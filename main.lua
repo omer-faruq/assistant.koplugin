@@ -189,6 +189,46 @@ function Assistant:isConfigured()
   return true
 end
 
+--- Load the active provider and finish the runtime setup that depends on it.
+--- Runs at init and again when a provider is added or edited from the UI: a
+--- fresh install starts with no provider, so init cannot wire anything then.
+--- One-time setup is guarded by assistant_dialog, created with the first load.
+--- @param force boolean|nil Reload the handler even when the provider is loaded
+--- @return boolean ready true when a provider is loaded and the runtime is set up
+function Assistant:ensureReady(force)
+  if not self.config or not next(self.config:getProviderSettings()) then return false end
+  self.config:clearLoadError()
+  local model_provider = self.config:getActiveProviderId()
+  if not model_provider then
+    self.config:setLoadError(_("configuration.lua: model providers are invalid."))
+    return false
+  end
+  if not self.querier then
+    self.querier = require("core/querier"):new({
+      assistant = self,
+      settings = self.settings,
+    })
+  end
+  local ok, err = self.querier:load_model(model_provider, force)
+  if not ok then
+    self.config:setLoadError(err)
+    UIManager:show(InfoMessage:new{ icon = "notice-warning", text = err })
+    return false
+  end
+  if not self.assistant_dialog then
+    Hooks.syncTranslateOverride(self)
+    Hooks.setupDictButtons(self)
+    self.assistant_dialog = AssistantDialog:new(self)
+    if self.ui.document then
+      if self.settings:readSetting("enable_auto_recap", false) then
+        Hooks.setupRecap(self)
+      end
+      Hooks.rebuildShowOnMainButtons(self)
+    end
+  end
+  return true
+end
+
 function Assistant:init()
   self.meta = dofile(Config.getMetaPath())
   self.settings = openSharedSettings(self.settings_file)
@@ -209,33 +249,10 @@ function Assistant:init()
   if self.ui.document then
     Hooks.setupHighlightMainButton(self)
   end
-  if not next(self.config:getProviderSettings()) then return end
-  self.config:clearLoadError()
-  if self.config then self.config:syncProviderSelection() end
-  local model_provider = self.config:getActiveProviderId()
-  if not model_provider then
-    self.config:setLoadError(_("configuration.lua: model providers are invalid."))
-    return
+  if next(self.config:getProviderSettings()) then
+    self.config:syncProviderSelection()
   end
-  self.querier = require("core/querier"):new({
-    assistant = self,
-    settings = self.settings,
-  })
-  local ok, err = self.querier:load_model(model_provider)
-  if not ok then
-    self.config:setLoadError(err)
-    UIManager:show(InfoMessage:new{ icon = "notice-warning", text = err })
-    return
-  end
-  Hooks.syncTranslateOverride(self)
-  Hooks.setupDictButtons(self)
-  self.assistant_dialog = AssistantDialog:new(self)
-  if self.ui.document then
-    if self.settings:readSetting("enable_auto_recap", false) then
-      Hooks.setupRecap(self)
-    end
-    Hooks.rebuildShowOnMainButtons(self)
-  end
+  self:ensureReady()
 end
 
 function Assistant:onAskAIQuestion()

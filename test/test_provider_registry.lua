@@ -57,7 +57,13 @@ local function mockAssistantForInstall()
         settings = mockSettings(),
         updated = false,
         querier = nil,
+        ensure_ready_calls = {},
     }
+    -- Runtime readiness is owned by main.lua's Assistant:ensureReady; record
+    -- the calls (and the force flag) here to check when Config asks for it.
+    assistant.ensureReady = function(_, force)
+        assistant.ensure_ready_calls[#assistant.ensure_ready_calls + 1] = force
+    end
     assistant.config = Config:new{
         assistant = assistant,
         data = { provider_settings = {} },
@@ -699,42 +705,47 @@ local tests = {
             "the edited model must not be shadowed by a stale override")
     end),
 
-    test("updateProvider re-syncs the handler when the active provider is edited", function()
+    test("installProvider readies the runtime for the first provider", function()
         local assistant = mockAssistantForInstall()
         local id = Registry.installProvider(assistant, "openai",
             "https://api.test.com/v1", "AMD", "key", "auto")
-        local forced = {}
-        assistant.querier = {
-            provider_name = id,
-            load_model = function(_, name, force) forced[#forced + 1] = force end,
-        }
+        assert.notNil(id)
+        assert.equal(#assistant.ensure_ready_calls, 1,
+            "the first provider must initialize the runtime")
+        assert.equal(assistant.ensure_ready_calls[1], true,
+            "the freshly installed provider must be force-loaded")
+    end),
+
+    test("updateProvider re-syncs the runtime when the active provider is edited", function()
+        local assistant = mockAssistantForInstall()
+        local id = Registry.installProvider(assistant, "openai",
+            "https://api.test.com/v1", "AMD", "key", "auto")
+        assistant.ensure_ready_calls = {}
 
         local same_id, err = Registry.updateProvider(assistant, id,
             "AMD", "https://api.test.com/v1", "key", "gpt-4o-mini")
         assert.equal(same_id, id, err)
-        assert.equal(forced[#forced], true,
+        assert.equal(assistant.ensure_ready_calls[#assistant.ensure_ready_calls], true,
             "the active provider must be force-reloaded")
     end),
 
-    test("updateProvider leaves an inactive provider's handler alone", function()
+    test("updateProvider leaves an inactive provider's runtime alone", function()
         local assistant = mockAssistantForInstall()
         local inactive_id = Registry.installProvider(assistant, "openai",
             "https://api.test.com/v1", "First", "key", "auto")
-        local active_id = Registry.installProvider(assistant, "openai",
+        Registry.installProvider(assistant, "openai",
             "https://api.test.com/v1", "Second", "key", "auto")
-        local loads = {}
-        assistant.querier = {
-            provider_name = active_id,
-            load_model = function(_, name, force) loads[#loads + 1] = { name = name, force = force } end,
-        }
+        local calls_before = #assistant.ensure_ready_calls
 
         local same_id, err = Registry.updateProvider(assistant, inactive_id,
             "First", "https://api.test.com/v1", "key", "gpt-4o-mini")
         assert.equal(same_id, inactive_id, err)
-        assert.equal(#loads, 0, "editing an inactive provider must not switch or reload the querier")
+        assert.equal(#assistant.ensure_ready_calls, calls_before,
+            "editing an inactive provider must not switch or reload the runtime")
 
         assistant.config:setSearchTool("tavilyapi", { api_key = "tvly-test", source = "ui" })
-        assert.equal(#loads, 0, "saving a search tool must never touch the querier")
+        assert.equal(#assistant.ensure_ready_calls, calls_before,
+            "saving a search tool must never touch the runtime")
     end),
 
     test("Edit dialog pre-fills the runtime-selected model over the record", function()

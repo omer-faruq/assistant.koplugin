@@ -243,8 +243,11 @@ local tests = {
         local init_pos = src:find("function Assistant:init", 1, true)
         local setup_pos = src:find("Hooks.setupBookDescription(self)", 1, true)
         assert.isTrue(setup_pos > init_pos, "setup must run inside init")
-        local ret_pos = src:find("if not next(self.config:getProviderSettings()) then return end", 1, true)
-        assert.isTrue(setup_pos < ret_pos, "setup must run before the provider early-return")
+        local ready_pos = src:find("self:ensureReady()", 1, true)
+        assert.notNil(ready_pos, "init must finish through the runtime readiness setup")
+        assert.isTrue(setup_pos < ready_pos, "setup must run before the provider-dependent runtime setup")
+        assert.isTrue(src:find("if not next(self.config:getProviderSettings()) then return end", 1, true) == nil,
+            "init must not early-return before the runtime is set up")
         assert_contains(src, "Hooks.syncTranslateOverride(self)",
             "translation patch must be delegated to hooks")
         assert_contains(src, "Hooks.setupRecap(self)",

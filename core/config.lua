@@ -226,13 +226,13 @@ function Config:setProvider(id, record)
     self._data.provider_settings = self._data.provider_settings or {}
     self._data.provider_settings[id] = record
     local assistant = self._assistant
-    -- Only the active provider is loaded into the querier: saving or editing
+    -- Only the active provider is loaded into the runtime: saving or editing
     -- any other record (including search tools, which share this table) must
     -- not switch the request path away from the selection in settings.
+    -- ensureReady also finishes the first-time setup when the plugin started
+    -- with no provider at all.
     if record ~= nil and id == self:getActiveProviderId() then
-        if assistant.querier and assistant.querier.load_model then
-            pcall(function() assistant.querier:load_model(id, true) end)
-        end
+        pcall(function() assistant:ensureReady(true) end)
     end
     -- Search credentials are read per-request; no module-level refresh needed.
     assistant.updated = true
