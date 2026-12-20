@@ -20,6 +20,7 @@ local ffi = require("ffi")
 local ffiutil = require("ffi/util")
 local Device = require("device")
 local ASUtils = require("utils/base")
+local StreamDecoder = require("core/stream_decoder")
 local TextUtils = require("utils/text")
 local ToolExecutor = require("core/tool_executor")
 local Conversation = require("core/conversation")
@@ -1325,6 +1326,12 @@ function Querier:processChunk(event, trunk_callback, result_buffer, reasoning_co
                     self.reasoning_key = reasoning_key
                 end
                 reasoning_content = ASUtils.json_default(cdelta[reasoning_key], "")
+            end
+
+            -- Shadow cross-check against the probe decoder (no behavior change).
+            local _dec = StreamDecoder.decode_openai(event)
+            if type(_dec.text) == "string" and _dec.text ~= result_content then
+                logger.warn("stream decoder mismatch (openai text):", tostring(_dec.text):sub(1, 80), "vs", tostring(result_content):sub(1, 80))
             end
         end
 
