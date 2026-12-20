@@ -1314,18 +1314,15 @@ function Querier:processChunk(event, trunk_callback, result_buffer, reasoning_co
                     return nil
                 end
 
-                result_content    = ASUtils.json_default(cdelta.content, "")
+                local _dec = StreamDecoder.decode_openai(event)
+                result_content    = ASUtils.json_default(_dec.text, "")
+                if not self.reasoning_key and _dec.reasoning_key then
+                    self.reasoning_key = _dec.reasoning_key
+                end
                 if self.reasoning_key then
                     reasoning_key = self.reasoning_key
                 end
-                if not reasoning_key then
-                    -- find the key starts with "reason", "reasoning/reasoning_content/reasoning_details(table)"
-                    -- the reasoning_key will be needed when build a tool_calls response
-                    for k, _ in pairs(cdelta) do if k:sub(1, 6) == "reason" and type(cdelta[k]) == "string"
-                        then reasoning_key = k break end end
-                    self.reasoning_key = reasoning_key
-                end
-                reasoning_content = ASUtils.json_default(cdelta[reasoning_key], "")
+                reasoning_content = ASUtils.json_default(_dec.reasoning, "")
             end
 
             -- Shadow cross-check against the probe decoder (no behavior change).
