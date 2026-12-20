@@ -71,7 +71,8 @@ local tests = {
         assert.equal("TOOLCALLS", signal)
         assert.equal(1, #tool_call_acc.tools)
         assert.equal("call1", tool_call_acc.tools[1].id)
-        assert.equal('{"q":"x"}', tool_call_acc.tools[1]["function"].arguments)
+        assert.equal('{"q":"x"}', tool_call_acc.tools[1].arguments)
+        assert.equal("search", tool_call_acc.tools[1].name)
     end),
 }
 

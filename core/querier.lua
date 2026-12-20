@@ -1439,11 +1439,8 @@ function Querier:processChunk(event, trunk_callback, result_buffer, reasoning_co
                 table.insert(tool_call_acc.tools, {
                     index = tc_index,
                     id = pending.call_id or pending.id,
-                    type = "function",
-                    ["function"] = {
-                        name = pending.name,
-                        arguments = args,
-                    },
+                    name = pending.name,
+                    arguments = args,
                 })
                 tool_call_acc.responses_pending[event.item_id] = nil
                 stop_reason = "tool_calls"
