@@ -503,6 +503,48 @@ function BaseHandler:testRequest(url, headers, body, extract)
     return report
 end
 
+--- Run a non-stream (synchronous) LLM request and decode its JSON body.
+---
+--- Unifies the transport/error/decode tail shared by every handler's
+--- non-stream `query` path: cancellation, structured error extraction,
+--- HTTP-prefix fallback, and JSON decoding. Protocol-specific validation
+--- and parsing stay in the caller.
+---
+--- @param url string full endpoint URL
+--- @param headers table request headers
+--- @param body string|table request body (table is JSON-encoded here)
+--- @param opts table|nil { timeout=number, maxtime=number, default_error=function(code,response):string }
+--- @return table|nil decoded JSON body
+--- @return string|nil error
+function BaseHandler:runNonStreamRequest(url, headers, body, opts)
+    opts = opts or {}
+    local body_str = body
+    if type(body) ~= "string" then
+        body_str = json.encode(body)
+    end
+
+    local success, code, response = self:makeRequest(url, headers, body_str, opts.timeout, opts.maxtime)
+    if not success then
+        if code == self.CODE_CANCELLED then
+            return nil, self.CODE_CANCELLED
+        end
+        local err_msg = self:extractErrorMessage(response)
+        if err_msg then
+            return nil, self.prefixHttpCode(code, err_msg)
+        end
+        if type(opts.default_error) == "function" then
+            return nil, opts.default_error(code, response)
+        end
+        return nil, self.prefixHttpCode(code, "Error: " .. tostring(self.model) .. "\n" .. url .. "\n- " .. tostring(code or "unknown") .. " - " .. tostring(response))
+    end
+
+    local ok, decoded = pcall(json.decode, response)
+    if not ok or type(decoded) ~= "table" then
+        return nil, "Error: failed to parse API response"
+    end
+    return decoded, nil
+end
+
 --- Query the model; behavior depends on query_option.use_stream_mode.
 ---
 --- @param message_history  table   conversation history

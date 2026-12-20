@@ -550,48 +550,30 @@ function ResponsesHandler:query(message_history, query_option)
     -- NON-STREAM path
     -- -----------------------------------------------------------------------
     local requestBody = json.encode(body)
-    local status, code, response = self:makeRequest(self.responses_url, headers, requestBody)
-
-    if not status then
-        if code == BaseHandler.CODE_CANCELLED then
-            return nil, BaseHandler.CODE_CANCELLED
-        end
-        -- Try to surface a structured error message from network-level failures
-        if response and #response > 0 then
-            local ok, rd = pcall(json.decode, response)
-            if ok then
-                local err_msg = self:extractErrorMessage(rd)
-                if err_msg then
-                    logger.warn(self.name, "HTTP", code, "error:", err_msg)
-                    return nil, BaseHandler.prefixHttpCode(code, err_msg)
-                end
-            end
-        end
-        logger.warn(self.name, "HTTP request failed:", code, "response:", tostring(response):sub(1, 200))
-        return nil, BaseHandler.prefixHttpCode(code, "Error: " .. tostring(self.model) .. "\n" .. self.responses_url .. "\n- " .. tostring(code or "unknown") .. " - " .. tostring(response))
-    end
-
-    local ok, responseData = pcall(json.decode, response)
-    if not ok or not responseData then
-        logger.warn(self.name, "failed to parse response:", tostring(response):sub(1, 200))
-        return nil, "Error: failed to parse API response"
+    local decoded, err = self:runNonStreamRequest(self.responses_url, headers, requestBody, {
+        default_error = function(code, response)
+            return BaseHandler.prefixHttpCode(code, "Error: " .. tostring(self.model) .. "\n" .. self.responses_url .. "\n- " .. tostring(code or "unknown") .. " - " .. tostring(response))
+        end,
+    })
+    if err then
+        return nil, err
     end
 
     -- Check for API-level error (HTTP 4xx/5xx with JSON error body)
-    local api_err = self:extractErrorMessage(responseData)
+    local api_err = self:extractErrorMessage(decoded)
     if api_err then
-        logger.warn(self.name, "API error (HTTP", code, "):", api_err, "| body:", tostring(response):sub(1, 200))
+        logger.warn(self.name, "API error:", api_err)
         return nil, api_err
     end
 
     -- Check for missing output (graceful fallback for unexpected response shape)
-    if type(responseData.output) ~= "table" then
-        logger.warn(self.name, "missing 'output' array in response (HTTP", code, "):", tostring(response):sub(1, 200))
+    if type(decoded.output) ~= "table" then
+        logger.warn(self.name, "missing 'output' array in response")
         return nil, "Unexpected API response: missing output"
     end
 
     -- Delegate text / reasoning / tool-call extraction to the unified base method
-    return self:parseToolCalls(responseData, "responses")
+    return self:parseToolCalls(decoded, "responses")
 end
 
 return ResponsesHandler

@@ -238,30 +238,20 @@ function GeminiHandler:query(message_history, query_option)
     -- In non-stream mode, inject tool definitions if web_search is enabled.
     -- Let the Querier handle the tool-call loop and search execution.
     logger.dbg("Gemini API request to model:", model)
-    local success, code, response = self:makeRequest(url_sync, headers, json.encode(requestBody))
-    if not success then
-        if code == BaseHandler.CODE_CANCELLED then
-            return nil, BaseHandler.CODE_CANCELLED
-        end
-        logger.warn("Gemini API request failed:",
-            "error:", tostring(response):sub(1, 200),
-            "model:", model,
-            "request_size:", #requestBody,
-            "message_count:", #message_history)
-        local err_msg = self:extractErrorMessage(response)
-        if err_msg then
-            return nil, BaseHandler.prefixHttpCode(code, err_msg)
-        end
-        return nil, BaseHandler.prefixHttpCode(code, "Error: Gemini API (" .. tostring(model) .. ")\n" .. url_sync .. "\n- " .. tostring(response))
+    local parsed, err = self:runNonStreamRequest(url_sync, headers, requestBody, {
+        default_error = function(code, response)
+            return BaseHandler.prefixHttpCode(code, "Error: Gemini API (" .. tostring(model) .. ")\n" .. url_sync .. "\n- " .. tostring(response))
+        end,
+    })
+    if err then
+        return nil, err
     end
 
-    local ok, parsed = pcall(json.decode, response)
-    if not ok or not parsed or not parsed.candidates then
-        local err = self:extractErrorMessage(parsed)
-        if err then
-            return nil, err
+    if not parsed or not parsed.candidates then
+        local e = self:extractErrorMessage(parsed)
+        if e then
+            return nil, e
         end
-        logger.warn("Gemini: JSON decode error:", tostring(response):sub(1, 200))
         return nil, "Error: Failed to parse Gemini API response"
     end
 

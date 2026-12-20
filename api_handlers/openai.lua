@@ -181,32 +181,17 @@ function OpenAIHandler:query(message_history, query_option)
     -- -----------------------------------------------------------------------
     -- NON-STREAM path: synchronous makeRequest, may return tool_call table.
     -- -----------------------------------------------------------------------
-    local requestBody = json.encode(body)
-    local status, code, response = self:makeRequest(self:getApiUrl(), headers, requestBody)
-
-    if not status then
-        if code == BaseHandler.CODE_CANCELLED then
-            return nil, BaseHandler.CODE_CANCELLED
-        end
-        -- Try to surface a structured error message from the response body
-        if response and #response > 0 then
-            local ok, rd = pcall(json.decode, response)
-            if ok then
-                local err_msg = self:extractErrorMessage(rd)
-                if err_msg then return nil, BaseHandler.prefixHttpCode(code, err_msg) end
-            end
-        end
-        return nil, BaseHandler.prefixHttpCode(code, "Error: " .. tostring(self.model) .. "\n" .. self:getApiUrl() .. "\n- " .. tostring(code or "unknown") .. " - " .. tostring(response))
-    end
-
-    local ok, responseData = pcall(json.decode, response)
-    if not ok or not responseData then
-        logger.warn(self.name, "failed to parse response:", tostring(response):sub(1, 200))
-        return nil, "Error: failed to parse API response"
+    local decoded, err = self:runNonStreamRequest(self:getApiUrl(), headers, body, {
+        default_error = function(code, response)
+            return BaseHandler.prefixHttpCode(code, "Error: " .. tostring(self.model) .. "\n" .. self:getApiUrl() .. "\n- " .. tostring(code or "unknown") .. " - " .. tostring(response))
+        end,
+    })
+    if err then
+        return nil, err
     end
 
     -- Delegate content / tool-call extraction to the unified base method
-    return self:parseToolCalls(responseData, "openai")
+    return self:parseToolCalls(decoded, "openai")
 end
 
 return OpenAIHandler

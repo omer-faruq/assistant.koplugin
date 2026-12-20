@@ -209,24 +209,13 @@ function AnthropicHandler:query(message_history, query_option)
     -- Let the Querier handle the tool-call loop and search execution.
     local requestBody = self:buildRequestBody(message_history, tools, false)
 
-    local success, code, response = self:makeRequest(
-        self:getApiUrl(), headers, json.encode(requestBody))
-
-    if not success then
-        if code == BaseHandler.CODE_CANCELLED then
-            return nil, BaseHandler.CODE_CANCELLED
-        end
-        local err_msg = self:extractErrorMessage(response)
-        if err_msg then
-            return nil, BaseHandler.prefixHttpCode(code, err_msg)
-        end
-        return nil, BaseHandler.prefixHttpCode(code, "Error: Anthropic API (" .. tostring(self.model) .. ")\n" .. self:getApiUrl() .. "\n- " .. tostring(response))
-    end
-
-    local ok, parsed = pcall(json.decode, response)
-    if not ok or not parsed then
-        logger.warn("Anthropic: JSON decode error:", tostring(response):sub(1, 200))
-        return nil, "Error: Failed to parse Anthropic API response"
+    local parsed, err = self:runNonStreamRequest(self:getApiUrl(), headers, requestBody, {
+        default_error = function(code, response)
+            return BaseHandler.prefixHttpCode(code, "Error: Anthropic API (" .. tostring(self.model) .. ")\n" .. self:getApiUrl() .. "\n- " .. tostring(response))
+        end,
+    })
+    if err then
+        return nil, err
     end
 
     -- Builtin answers carry server-side blocks; fold them here so the
