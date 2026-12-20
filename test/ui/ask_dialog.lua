@@ -206,6 +206,20 @@ check("shared query helper reports errors without appending an answer",
     failed_answer == nil and failed_err == query_error and #failed_history == 1
         and shown_errors == 1)
 
+local saved_note
+assistant.quicknote = {
+    saveNote = function(_, question, text)
+        saved_note = { question = question, text = text }
+    end,
+}
+local original_wrap = Trapper.wrap
+Trapper.wrap = function(_, callback) callback() end
+assistant_dialog:_saveQuickNote("note text", "selected passage", false, function() end)
+Trapper.wrap = original_wrap
+check("shared quick note saves the question with the selection",
+    saved_note ~= nil and saved_note.question == "note text"
+        and saved_note.text == "selected passage")
+
 query_error = nil
 query_result = "prompt answer"
 local rendered_history

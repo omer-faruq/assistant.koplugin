@@ -584,6 +584,25 @@ function AssistantDialog:_takeQuestion(input_dialog, controls, close)
   }
 end
 
+---Save the typed question as a quick note, closing the window first.
+---@param question string
+---@param highlighted_text string|nil Selection stored with the note
+---@param copy_to_clipboard boolean|nil Copy the question before saving
+---@param close function Callback that closes the window
+function AssistantDialog:_saveQuickNote(question, highlighted_text, copy_to_clipboard, close)
+  if copy_to_clipboard and question ~= "" and Device:hasClipboard() then
+    Device.input.setClipboardText(question)
+  end
+  close()
+  Trapper:wrap(function()
+    if not self.assistant.quicknote then
+      local QuickNote = require("dialogs/quicknote")
+      self.assistant.quicknote = QuickNote:new(self.assistant)
+    end
+    self.assistant.quicknote:saveNote(question, highlighted_text)
+  end)
+end
+
 ---Append a free-question turn and run it through the shared query path.
 ---@param opts table
 ---  - message_history table[] History to extend
@@ -697,19 +716,10 @@ function AssistantDialog:showAskDialog(highlightedText)
       text = quick_note_tab.text,
       callback = function()
         local user_question = self.input_dialog and self.input_dialog:getInputText() or ""
-        if user_question ~= "" and self.assistant.settings:readSetting("auto_copy_asked_question", true) and Device:hasClipboard() then
-          Device.input.setClipboardText(user_question)
-        end
-        self:_close()
-        Trapper:wrap(function()
-          -- Special case for quick note prompt
-          if not self.assistant.quicknote then
-            local QuickNote = require("dialogs/quicknote")
-            self.assistant.quicknote = QuickNote:new(self.assistant)
-          end
-          -- Save note with highlighted text
-          self.assistant.quicknote:saveNote(user_question, highlightedText)
-        end)
+        self:_saveQuickNote(user_question, highlightedText,
+          question_controls.copy_to_clipboard.checked, function()
+            self:_close()
+          end)
       end,
       hold_callback = function()
         local menukey = string.format("assistant_%02d_%s", quick_note_tab.order, quick_note_tab.idx)
@@ -932,23 +942,16 @@ function AssistantDialog:askAnotherQuestion(viewer, simple_mode)
     end
   end
 
-  local function saveQuickNote(question)
-    copyQuestion(question)
-    UIManager:close(input_dialog)
-    viewer.input_dialog = nil
-    if not self.assistant.quicknote then
-      local QuickNote = require("dialogs/quicknote")
-      self.assistant.quicknote = QuickNote:new(self.assistant)
-    end
-    self.assistant.quicknote:saveNote(question, highlighted_text)
-  end
-
   if quick_note_tab then
     table.insert(first_row, {
       text = quick_note_tab.text,
       callback = function()
         local question = input_dialog:getInputText() or ""
-        saveQuickNote(question)
+        self:_saveQuickNote(question, highlighted_text,
+          question_controls.copy_to_clipboard.checked, function()
+            UIManager:close(input_dialog)
+            viewer.input_dialog = nil
+          end)
       end,
     })
   end
