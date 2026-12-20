@@ -279,12 +279,35 @@ check("preset follow-up applies prompt web-search intent",
 check("preset follow-up appends the answer through the shared query path",
     followup_history[5] ~= nil and followup_history[5].role == "assistant"
         and followup_history[5].content == query_result)
+
+local query_count_before_free = #query_calls
+followup_result_viewer.onSubmit(followup_result_viewer, "A free question", true)
+local free_user = followup_history[6]
+local free_query = query_calls[query_count_before_free + 1]
+check("free follow-up appends a user turn inheriting the suggestion switch",
+    free_user ~= nil and free_user.role == "user"
+        and free_user.content == "A free question"
+        and ASUtils.get_attr(free_user, "show_suggestions") == false)
+check("free follow-up applies the ask window web-search choice",
+    free_query ~= nil and free_query.title == "A free question"
+        and free_query.options.use_websearch == "builtin")
+check("free follow-up appends the answer through the shared query path",
+    followup_history[7] ~= nil and followup_history[7].role == "assistant"
+        and followup_history[7].content == query_result)
+
+local submitted
+followup_viewer.onSubmit = function(_, question, web_search)
+    submitted = { question = question, web_search = web_search }
+end
+followup_dialog:setInputText("typed question")
+followup_dialog.button_table.buttons[1][3].callback()
+check("Ask another submits the typed question",
+    submitted ~= nil and submitted.question == "typed question"
+        and submitted.web_search == false)
 UIManager.show = original_show
 NetUtils.runWhenOnlineFast = original_online
 Trapper.wrap = original_wrap
 UIManager:close(followup_result_viewer)
 
-UIManager:close(followup_dialog)
-followup_viewer.input_dialog = nil
 UIManager:quit()
 os.exit(failed == 0 and 0 or 1)

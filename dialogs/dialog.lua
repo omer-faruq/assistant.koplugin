@@ -354,14 +354,24 @@ function AssistantDialog:_showResultViewer(highlightedText, message_history, tit
     onSubmit = function(viewer, user_question, use_websearch) -- callback for user follow-up
       local current_highlight = viewer.highlighted_text or highlightedText
       local viewer_title = ""
-      local show_suggestions
-      local web_search_intent = use_websearch
 
       if type(user_question) == "string" then
-        local user_message = self:_prepareMessageHistoryForUserQuery(
-          message_history, current_highlight, user_question, use_websearch,
-          include_book_context_for_followup)
-        show_suggestions = ASUtils.get_attr(user_message, "show_suggestions")
+        self:_runFreeQuestion{
+          message_history = message_history,
+          highlighted_text = current_highlight,
+          question = user_question,
+          web_search = use_websearch,
+          include_book_context = include_book_context_for_followup,
+          title = user_question,
+          online_guard = true,
+          on_success = function()
+            viewer:update(self:_createResultText(message_history, viewer.text, viewer_title))
+            if viewer.scroll_text_w then
+              viewer.scroll_text_w:resetScroll()
+            end
+          end,
+        }
+        return
       elseif type(user_question) == "table" then
         viewer_title = Prompts.getDisplayText(user_question.text or "Custom Prompt",
           user_question.use_websearch or false,
@@ -374,8 +384,7 @@ function AssistantDialog:_showResultViewer(highlightedText, message_history, tit
 
         local user_content = self:_formatUserPrompt(
           user_question.user_prompt, current_highlight, user_question.user_input or "")
-        local user_message
-        user_message, show_suggestions = Conversation.build_prompt_turn{
+        local user_message, show_suggestions = Conversation.build_prompt_turn{
           settings = self.assistant.settings,
           prompt_config = user_question,
           content = user_content,
@@ -384,37 +393,29 @@ function AssistantDialog:_showResultViewer(highlightedText, message_history, tit
           highlight_text = current_highlight,
         }
         table.insert(message_history, user_message)
-        web_search_intent = user_question.use_websearch
-      else
-        return
-      end
 
-      local request_title = viewer_title
-      if request_title == "" and type(user_question) == "string" then
-        request_title = user_question
-      end
+        NetUtils.runWhenOnlineFast(function()
+          Trapper:wrap(function()
+            local _, err = self:_queryAndAppend{
+              message_history = message_history,
+              title = viewer_title,
+              options = {
+                use_websearch = user_question.use_websearch
+                    and self.assistant.settings:readSetting("use_websearch", "none") or "none",
+              },
+              show_suggestions = show_suggestions,
+            }
+            if err then
+              return
+            end
 
-      NetUtils.runWhenOnlineFast(function()
-        Trapper:wrap(function()
-          local _, err = self:_queryAndAppend{
-            message_history = message_history,
-            title = request_title,
-            options = {
-              use_websearch = web_search_intent
-                  and self.assistant.settings:readSetting("use_websearch", "none") or "none",
-            },
-            show_suggestions = show_suggestions,
-          }
-          if err then
-            return
-          end
-
-          viewer:update(self:_createResultText(message_history, viewer.text, viewer_title))
-          if viewer.scroll_text_w then
-            viewer.scroll_text_w:resetScroll()
-          end
+            viewer:update(self:_createResultText(message_history, viewer.text, viewer_title))
+            if viewer.scroll_text_w then
+              viewer.scroll_text_w:resetScroll()
+            end
+          end)
         end)
-      end)
+      end
       end,
     highlighted_text = highlightedText,
     -- Re-assemble the whole transcript from the (in-place grown) history so a
@@ -529,6 +530,74 @@ function AssistantDialog:_prepareMessageHistoryForUserQuery(message_history, hig
   ASUtils.set_attr(question_message, "show_suggestions", show_suggestions)
   table.insert(message_history, question_message)
   return question_message
+end
+
+---Read the typed question, validate it, copy it when enabled, and close the window.
+---@param input_dialog table|nil InputDialog holding the typed text
+---@param controls table Option controls from addQuestionOptionControls
+---@param close function Callback that closes the window
+---@return table|nil turn { raw, text, web_search }
+function AssistantDialog:_takeQuestion(input_dialog, controls, close)
+  local raw = input_dialog and input_dialog:getInputText() or ""
+  if not raw or raw == "" then
+    UIManager:show(InfoMessage:new{
+      text = _("Enter a question before proceeding."),
+      timeout = 3,
+    })
+    return nil
+  end
+  if controls.copy_to_clipboard.checked and Device:hasClipboard() then
+    Device.input.setClipboardText(raw)
+  end
+  local web_search = controls.web_search.checked
+  close()
+  return {
+    raw = raw,
+    text = appendBookTextPrompt(self.assistant, raw, controls),
+    web_search = web_search,
+  }
+end
+
+---Append a free-question turn and run it through the shared query path.
+---@param opts table
+---  - message_history table[] History to extend
+---  - highlighted_text string|nil Selection for context and bubble caption
+---  - question string Question with any selected book text appended
+---  - web_search boolean|nil Whether the ask window requested web search
+---  - include_book_context boolean|nil Prepend fresh book context
+---  - title string|nil Request title shown while streaming
+---  - online_guard boolean|nil Wait for the network before querying
+---  - on_success function|nil Called after the answer is appended
+function AssistantDialog:_runFreeQuestion(opts)
+  local user_message = self:_prepareMessageHistoryForUserQuery(
+    opts.message_history, opts.highlighted_text, opts.question, opts.web_search,
+    opts.include_book_context)
+
+  local function query()
+    Trapper:wrap(function()
+      local _, err = self:_queryAndAppend{
+        message_history = opts.message_history,
+        title = opts.title,
+        options = {
+          use_websearch = opts.web_search
+              and self.assistant.settings:readSetting("use_websearch", "none") or "none",
+        },
+        show_suggestions = ASUtils.get_attr(user_message, "show_suggestions"),
+      }
+      if err then
+        return
+      end
+      if opts.on_success then
+        opts.on_success()
+      end
+    end)
+  end
+
+  if opts.online_guard then
+    NetUtils.runWhenOnlineFast(query)
+  else
+    query()
+  end
 end
 
 function AssistantDialog:_getBookContext()
@@ -677,41 +746,25 @@ function AssistantDialog:showAskDialog(highlightedText)
       text = _("Ask"),
       is_enter_default = true,
       callback = function()
-        local user_question = self.input_dialog and self.input_dialog:getInputText() or ""
-        if not user_question or user_question == "" then
-          UIManager:show(InfoMessage:new{
-            text = _("Enter a question before proceeding."),
-            timeout = 3
-          })
+        local turn = self:_takeQuestion(self.input_dialog, question_controls, function()
+          self:_close()
+        end)
+        if not turn then
           return
         end
-        if question_controls.copy_to_clipboard.checked and Device:hasClipboard() then
-          Device.input.setClipboardText(user_question)
-        end
-        self:_close()
-        local request_title = user_question
-        user_question = appendBookTextPrompt(self.assistant, user_question, question_controls)
-        local user_message = self:_prepareMessageHistoryForUserQuery(
-          message_history, highlightedText, user_question, question_controls.web_search.checked)
-        Trapper:wrap(function()
-          local _, err = self:_queryAndAppend{
-            message_history = message_history,
-            title = request_title,
-            options = {
-              use_websearch = question_controls.web_search.checked
-                  and self.assistant.settings:readSetting("use_websearch", "none") or "none",
-            },
-            show_suggestions = ASUtils.get_attr(user_message, "show_suggestions"),
-          }
-          if err then
-            return
-          end
-
-          -- do not have a title to display user prompt
-          local viewer_title = nil
-          -- Free questions can start a new context, so keep the book prefix.
-          self:_showResultViewer(highlightedText, message_history, viewer_title, true)
-        end)
+        self:_runFreeQuestion{
+          message_history = message_history,
+          highlighted_text = highlightedText,
+          question = turn.text,
+          web_search = turn.web_search,
+          title = turn.raw,
+          on_success = function()
+            -- do not have a title to display user prompt
+            local viewer_title = nil
+            -- Free questions can start a new context, so keep the book prefix.
+            self:_showResultViewer(highlightedText, message_history, viewer_title, true)
+          end,
+        }
       end
     })
 
@@ -890,21 +943,15 @@ function AssistantDialog:askAnotherQuestion(viewer, simple_mode)
     text = _("Ask"),
     is_enter_default = true,
     callback = function()
-      local question = input_dialog:getInputText()
-      if not question or question == "" then
-        UIManager:show(InfoMessage:new{
-          text = _("Enter a question before proceeding."),
-          timeout = 3,
-        })
+      local turn = self:_takeQuestion(input_dialog, question_controls, function()
+        UIManager:close(input_dialog)
+        viewer.input_dialog = nil
+      end)
+      if not turn then
         return
       end
-      copyQuestion(question)
-      question = appendBookTextPrompt(self.assistant, question, question_controls)
-      local use_websearch = question_controls.web_search.checked
-      UIManager:close(input_dialog)
-      viewer.input_dialog = nil
       if viewer.onSubmit then
-        viewer.onSubmit(viewer, question, use_websearch)
+        viewer.onSubmit(viewer, turn.text, turn.web_search)
       end
     end,
   })
