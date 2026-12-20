@@ -249,6 +249,8 @@ assert.matches(gate, 'readSetting%(%"compact_translate_overlay%"%, false%)',
     "the runPrompt gate must honor the compact-mode key")
 assert.matches(gate, 'Annotate%.answer_text%(message_history%)',
     "compact mode renders the answer without saving an annotation")
+assert.matches(gate, 'panel_options%.timeout = false',
+    "compact mode must stay visible until tapped")
 
 -- Shared-process cleanup: put the harness stubs back.
 UIManager.show = real_show

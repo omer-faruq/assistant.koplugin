@@ -5,8 +5,8 @@ the selection (below it when there is no room above, centered when there
 is no room on either side), instead of the near-fullscreen result window.
 
 Tap anywhere (or Back) dismisses it; it closes itself after `timeout`
-seconds. The note already carries the full text, so the panel simply
-shows what was saved.
+seconds unless `timeout` is false. The note already carries the full text,
+so the panel simply shows what was saved.
 ]]
 local Geom = require("ui/geometry")
 local Blitbuffer = require("ffi/blitbuffer")

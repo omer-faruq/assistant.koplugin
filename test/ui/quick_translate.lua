@@ -82,6 +82,7 @@ local panel = QT.QuickTranslate:new{
 UIManager:show(panel)
 UIManager:forceRePaint()
 check("panel paints without error", true)
+check("default panel schedules auto-close", panel._timeout_func ~= nil)
 
 -- The widget routes its child through a WidgetContainer with the
 -- computed align; the panel itself spans the screen for touch capture.
@@ -90,6 +91,19 @@ eq("touch-capture spans the screen", panel:getSize().w, W)
 panel:onTapClose()
 UIManager:forceRePaint()
 check("tap dismisses the panel", not UIManager:isWidgetShown(panel))
+
+-- timeout = false: stays visible until tapped.
+local pinned = QT.QuickTranslate:new{
+    text = "The Ring was forged in Mount Doom.",
+    timeout = false,
+}
+UIManager:show(pinned)
+UIManager:forceRePaint()
+check("timeout=false schedules no auto-close", pinned._timeout_func == nil)
+check("pinned panel stays shown", UIManager:isWidgetShown(pinned))
+pinned:onTapClose()
+UIManager:forceRePaint()
+check("tap dismisses the pinned panel", not UIManager:isWidgetShown(pinned))
 
 print(string.format("\nquick_translate: %d passed, %d failed", passed, failed))
 if failed > 0 then
