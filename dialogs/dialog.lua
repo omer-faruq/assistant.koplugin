@@ -640,7 +640,8 @@ function AssistantDialog:_runFreeQuestion(opts)
   end
 end
 
----Build and show an ask InputDialog with the shared option controls.
+---Build an ask InputDialog with the shared option controls; callers show it
+---after storing the dialog reference.
 ---@param title string Dialog title
 ---@param input_hint string|nil Hint shown inside the input field
 ---@param buttons table[] Button rows
@@ -650,7 +651,7 @@ end
 ---  - on_close function Callback for the title bar close button
 ---@return table input_dialog
 ---@return table question_controls
-function AssistantDialog:_showAskInput(title, input_hint, buttons, opts)
+function AssistantDialog:_buildAskInput(title, input_hint, buttons, opts)
   opts = opts or {}
   local input_dialog = InputDialog:new{
     title = title,
@@ -673,7 +674,6 @@ function AssistantDialog:_showAskInput(title, input_hint, buttons, opts)
   local question_controls = addQuestionOptionControls(self.assistant, input_dialog)
   input_dialog.title_bar.close_callback = opts.on_close
   input_dialog.title_bar:init()
-  UIManager:show(input_dialog)
   return input_dialog, question_controls
 end
 
@@ -898,7 +898,7 @@ function AssistantDialog:showAskDialog(highlightedText)
       has_book_context and _("Ask anything about this book...")
       or _("Ask anything...")  
   
-  self.input_dialog, question_controls = self:_showAskInput(
+  self.input_dialog, question_controls = self:_buildAskInput(
     _("AI Assistant"), input_hint, button_rows, {
       description = dialog_hint,
       text_height = text_height,
@@ -911,6 +911,7 @@ function AssistantDialog:showAskDialog(highlightedText)
       dismiss_callback = function() self:_close() end,
       on_close = function() self:_close() end,
     })
+  UIManager:show(self.input_dialog)
 end
 
 function AssistantDialog:askAnotherQuestion(viewer, simple_mode)
@@ -999,7 +1000,7 @@ function AssistantDialog:askAnotherQuestion(viewer, simple_mode)
   end
   appendPromptButtonRows(button_rows, prompt_buttons)
 
-  input_dialog, question_controls = self:_showAskInput(
+  input_dialog, question_controls = self:_buildAskInput(
     _("Ask Another Question"), _("Type your question here"), button_rows, {
       text_height = math.floor(10 * Screen:scaleBySize(20)),
       width = Screen:getWidth() * 0.8,
@@ -1012,6 +1013,7 @@ function AssistantDialog:askAnotherQuestion(viewer, simple_mode)
       end,
     })
   viewer.input_dialog = input_dialog
+  UIManager:show(input_dialog)
 end
 
 -- Process main select popup buttons
