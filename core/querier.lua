@@ -997,7 +997,7 @@ function Querier:processStream(bgQuery, trunk_callback)
     end  
   
     local tool_calls   -- set to the accumulated array when LLM issues tool calls
-    local tool_call_acc = { current = {}, tools = {} }  -- persistent accumulator: { current={...}, tools={...} }
+    local tool_call_acc = { current = {}, tools = {}, responses_pending = {}, responses_index = 0 }  -- persistent accumulator
     local non200_start -- byte offset in result_buffer when non-200 line was received
     local check_interval_sec = 0.125 -- loop check interval: 125ms  
     local chunksize = 1024 * 16 -- buffer size for reading data
@@ -1396,6 +1396,59 @@ function Querier:processChunk(event, trunk_callback, result_buffer, reasoning_co
         elseif anthropic_type == "message_stop" or
                anthropic_type == "message_start" or
                anthropic_type == "ping" then
+            return
+        end
+    end
+
+    -- 4. OpenAI Responses handles (native events, no longer transformed)
+    if type(event.type) == "string" and event.type:find("^response%.") then
+        local et = event.type
+        if et == "response.output_text.delta" then
+            result_content = event.delta or ""
+        elseif et:find("^response%.reasoning") and event.delta then
+            reasoning_content = event.delta
+            if et == "response.reasoning_summary_text.delta" then
+                reasoning_content = reasoning_content .. "\n"
+            end
+        elseif et == "response.output_item.added" then
+            local item = event.item
+            if type(item) == "table" and item.type == "function_call" then
+                tool_call_acc.responses_pending[item.id] = {
+                    id = item.id,
+                    call_id = item.call_id,
+                    name = item.name,
+                    arguments = strbuf.new(),
+                }
+            end
+            return
+        elseif et == "response.function_call_arguments.delta" then
+            local pending = tool_call_acc.responses_pending[event.item_id]
+            if pending then
+                pending.arguments:put(event.delta or "")
+            end
+            return
+        elseif et == "response.function_call_arguments.done" then
+            local pending = tool_call_acc.responses_pending[event.item_id]
+            if pending then
+                local args = event.arguments
+                if type(args) ~= "string" then
+                    args = pending.arguments:get()
+                end
+                local tc_index = tool_call_acc.responses_index or 0
+                tool_call_acc.responses_index = tc_index + 1
+                table.insert(tool_call_acc.tools, {
+                    index = tc_index,
+                    id = pending.call_id or pending.id,
+                    type = "function",
+                    ["function"] = {
+                        name = pending.name,
+                        arguments = args,
+                    },
+                })
+                tool_call_acc.responses_pending[event.item_id] = nil
+                stop_reason = "tool_calls"
+            end
+        elseif et == "response.completed" then
             return
         end
     end
