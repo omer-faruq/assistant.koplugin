@@ -23,26 +23,21 @@ local function test(name, fn)
 end
 
 local tests = {
-    test("both loops call executeSearch", function()
-        -- executeSearch is defined once and invoked from both paths.
-        assert.matches(querier_src, "search_ok, search_results = executeSearch%(")
-        assert.matches(querier_src, "search_ok, search_results = executeSearch%(res%.tool_calls")
-    end),
-
-    test("both loops build tool result messages", function()
+    test("both loops use the shared stageToolRound helper", function()
         local n = 0
-        for _ in querier_src:gmatch("ToolExecutor%.buildToolResultMessages") do
+        for _ in querier_src:gmatch("stageToolRound%(") do
             n = n + 1
         end
-        assert.isTrue(n >= 2, "expected buildToolResultMessages in both loops")
+        -- one definition + two call sites
+        assert.isTrue(n >= 3, "expected stageToolRound definition and calls in both loops")
     end),
 
-    test("both loops stage wire messages", function()
-        local n = 0
-        for _ in querier_src:gmatch("query_run:add_wire_messages%(tool_msgs%)") do
-            n = n + 1
-        end
-        assert.isTrue(n >= 2, "expected add_wire_messages in both loops")
+    test("shared helper still runs the search", function()
+        assert.matches(querier_src, "local search_ok, search_results = executeSearch%(tool_calls_array, tool_rounds%)")
+    end),
+
+    test("shared helper still stages wire messages", function()
+        assert.matches(querier_src, "query_run:add_wire_messages%(tool_msgs%)")
     end),
 
     test("commit and rollback are both present", function()

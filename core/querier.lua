@@ -530,6 +530,37 @@ function Querier:query(message_history, title, opts)
         return true, search_results
     end
 
+    -- Shared staging for one tool-call round: build the raw assistant payload
+    -- (stream path only; non-stream already has res.raw_assistant), run the
+    -- search, build tool-result messages, and stage them in QueryRun.
+    -- Returns ok, err, new_tool_rounds.
+    local function stageToolRound(tool_calls_array, raw_assistant, content, tool_rounds, format, query_run)
+        if raw_assistant == nil then
+            local build_ok, built = ToolExecutor.buildRawAssistantForToolCall(tool_calls_array, format, content)
+            if not build_ok then
+                return false, built, tool_rounds
+            end
+            raw_assistant = built
+        end
+
+        local search_ok, search_results = executeSearch(tool_calls_array, tool_rounds)
+        if not search_ok then
+            return false, search_results, tool_rounds
+        end
+        tool_rounds = tool_rounds + #search_results
+
+        local tool_msgs, build_err = ToolExecutor.buildToolResultMessages({
+            raw_assistant  = raw_assistant,
+            format         = format,
+            search_results = search_results,
+        })
+        if not tool_msgs then
+            return false, build_err, tool_rounds
+        end
+
+        query_run:add_wire_messages(tool_msgs)
+        return true, nil, tool_rounds
+    end
 
     local res, err
 
@@ -632,43 +663,17 @@ function Querier:query(message_history, title, opts)
 
                 -- Build tool result and append to history
                 local format = ToolExecutor.getHandlerFormat(self.handler_name)
-                local build_ok, raw_assistant = ToolExecutor.buildRawAssistantForToolCall(tool_calls_array, format, content)
-                if not build_ok then
+                local stage_ok, stage_err, new_tool_rounds = stageToolRound(tool_calls_array, nil, content, tool_rounds, format, query_run)
+                if not stage_ok then
                     res = nil
-                    err = raw_assistant
-                    logger.warn("failed to buildRawAssistantForToolCall", "content=" .. tostring(content):sub(1, 200), "tool_calls=#" .. #tool_calls_array)
-                    break
-                end
-
-                local search_ok, search_results
-                search_ok, search_results = executeSearch(tool_calls_array, tool_rounds)
-                if not search_ok then
-                    res = nil
-                    err = search_results
+                    err = stage_err
                     if err ~= self.handler.CODE_CANCELLED then
-                        logger.warn("failed to executeSearch at round", tool_rounds, "DETAIL", tostring(search_results):sub(1, 200),
-                                            "content=" .. tostring(content):sub(1, 200), "tool_calls=#" .. #tool_calls_array)
+                        logger.warn("failed to stage tool round", tostring(stage_err):sub(1, 200), "tool_calls=#" .. #tool_calls_array)
                     end
                     query_run:rollback()
                     break
                 end
-                tool_rounds = tool_rounds + #search_results
-
-                local tool_msgs, build_err = ToolExecutor.buildToolResultMessages({
-                    raw_assistant  = raw_assistant,
-                    format         = format,
-                    search_results = search_results,
-                })
-
-                if not tool_msgs then
-                    res = nil
-                    err = build_err
-                    logger.warn("failed to buildToolResultMessages", "content=" .. tostring(content):sub(1, 200), "tool_calls=#" .. #tool_calls_array, build_err)
-                    query_run:rollback()
-                    break
-                end
-
-                query_run:add_wire_messages(tool_msgs)
+                tool_rounds = new_tool_rounds
 
                 -- query_option stays unchanged; loop will call handler:query again with augmented history
                 res = nil
@@ -729,37 +734,23 @@ function Querier:query(message_history, title, opts)
                 end
 
                 -- Build tool result and stage in QueryRun
-                local search_ok, search_results
+                local format = ToolExecutor.getHandlerFormat(self.handler_name)
+                local stage_ok, stage_err, new_tool_rounds
                 if tool_rounds < MAX_TOOL_ROUNDS then
-                    search_ok, search_results = executeSearch(res.tool_calls, tool_rounds)
+                    stage_ok, stage_err, new_tool_rounds = stageToolRound(res.tool_calls, res.raw_assistant, nil, tool_rounds, format, query_run)
+                else
+                    stage_ok, stage_err, new_tool_rounds = false, _("Too many tool-call rounds; aborting."), tool_rounds
                 end
-                if not search_ok then
+                if not stage_ok then
                     res = nil
-                    err = search_results
+                    err = stage_err
                     if err ~= self.handler.CODE_CANCELLED then
-                        logger.warn("failed to executeSearch", "res=" .. tostring(res):sub(1, 200))
+                        logger.warn("failed to stage tool round", "res=" .. tostring(res):sub(1, 200), stage_err)
                     end
                     query_run:rollback()
                     break
                 end
-                tool_rounds = tool_rounds + #search_results
-
-                local format = ToolExecutor.getHandlerFormat(self.handler_name)
-                local tool_msgs, build_err = ToolExecutor.buildToolResultMessages({
-                    raw_assistant  = res.raw_assistant,
-                    format         = format,
-                    search_results = search_results,
-                })
-
-                if not tool_msgs then
-                    res = nil
-                    err = build_err
-                    logger.warn("failed to buildToolResultMessages", "res=" .. tostring(res):sub(1, 200), build_err)
-                    query_run:rollback()
-                    break
-                end
-
-                query_run:add_wire_messages(tool_msgs)
+                tool_rounds = new_tool_rounds
 
                 -- Refresh the loading indicator for the follow-up request
                 UIManager:close(self.handler:resetTrapWidget())
