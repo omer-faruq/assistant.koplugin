@@ -35,8 +35,10 @@ local tests = {
     test("processChunk keeps tool_call accumulation", function()
         assert.matches(querier_src, "tool_call_acc%.tools")
     end),
-    test("processChunk keeps shadow mismatch logging", function()
-        assert.matches(querier_src, "stream decoder mismatch")
+    test("processChunk keeps decoder calls", function()
+        assert.matches(querier_src, "StreamDecoder%.decode_openai%(event%)")
+        assert.matches(querier_src, "StreamDecoder%.decode_anthropic%(event%)")
+        assert.matches(querier_src, "StreamDecoder%.decode_gemini%(event%)")
     end),
 }
 
