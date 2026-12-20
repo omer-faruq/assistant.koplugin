@@ -635,6 +635,43 @@ function AssistantDialog:_runFreeQuestion(opts)
   end
 end
 
+---Build and show an ask InputDialog with the shared option controls.
+---@param title string Dialog title
+---@param input_hint string|nil Hint shown inside the input field
+---@param buttons table[] Button rows
+---@param opts table|nil Extra InputDialog fields and the close handler:
+---  - description, text_height, width, height, title_bar_left_icon,
+---    title_bar_left_icon_tap_callback, close_callback, dismiss_callback
+---  - on_close function Callback for the title bar close button
+---@return table input_dialog
+---@return table question_controls
+function AssistantDialog:_showAskInput(title, input_hint, buttons, opts)
+  opts = opts or {}
+  local input_dialog = InputDialog:new{
+    title = title,
+    description = opts.description,
+    input = "",
+    input_hint = input_hint,
+    input_type = "text",
+    input_height = 6,
+    allow_newline = true,
+    input_multiline = true,
+    text_height = opts.text_height,
+    width = opts.width,
+    height = opts.height,
+    buttons = buttons,
+    title_bar_left_icon = opts.title_bar_left_icon,
+    title_bar_left_icon_tap_callback = opts.title_bar_left_icon_tap_callback,
+    close_callback = opts.close_callback,
+    dismiss_callback = opts.dismiss_callback,
+  }
+  local question_controls = addQuestionOptionControls(self.assistant, input_dialog)
+  input_dialog.title_bar.close_callback = opts.on_close
+  input_dialog.title_bar:init()
+  UIManager:show(input_dialog)
+  return input_dialog, question_controls
+end
+
 function AssistantDialog:_getBookContext()
   local ui = self.assistant and self.assistant.ui
   local DocUtils = require("utils/doc")
@@ -858,33 +895,19 @@ function AssistantDialog:showAskDialog(highlightedText)
       has_book_context and _("Ask anything about this book...")
       or _("Ask anything...")  
   
-  self.input_dialog = InputDialog:new{
-    title = _("AI Assistant"),
-    description = dialog_hint,
-    input_hint = input_hint,
-    input_height = 6,
-    allow_newline = true,
-    input_multiline = true,
-    text_height = text_height,
-    buttons = button_rows,
-    title_bar_left_icon = "appbar.settings",
-    title_bar_left_icon_tap_callback = function ()
+  self.input_dialog, question_controls = self:_showAskInput(
+    _("AI Assistant"), input_hint, button_rows, {
+      description = dialog_hint,
+      text_height = text_height,
+      title_bar_left_icon = "appbar.settings",
+      title_bar_left_icon_tap_callback = function()
         self.input_dialog:onCloseKeyboard()
         SettingsMenu.showProviderDialog(self.assistant)
-    end,
-    close_callback = function () self:_close() end,
-    dismiss_callback = function () self:_close() end
-  }
-
-  -- Add checkboxes below the input field
-  question_controls = addQuestionOptionControls(self.assistant, self.input_dialog)
-
-  --  adds a close button to the top right
-  self.input_dialog.title_bar.close_callback = function() self:_close() end
-  self.input_dialog.title_bar:init()
-
-  -- Show the dialog
-  UIManager:show(self.input_dialog)
+      end,
+      close_callback = function() self:_close() end,
+      dismiss_callback = function() self:_close() end,
+      on_close = function() self:_close() end,
+    })
 end
 
 function AssistantDialog:askAnotherQuestion(viewer, simple_mode)
@@ -981,30 +1004,19 @@ function AssistantDialog:askAnotherQuestion(viewer, simple_mode)
   end
   appendPromptButtonRows(button_rows, prompt_buttons)
 
-  input_dialog = InputDialog:new {
-    title = _("Ask Another Question"),
-    input = "",
-    input_hint = _("Type your question here"),
-    input_type = "text",
-    input_height = 6,
-    allow_newline = true,
-    input_multiline = true,
-    text_height = math.floor(10 * Screen:scaleBySize(20)),
-    width = Screen:getWidth() * 0.8,
-    height = Screen:getHeight() * 0.4,
-    buttons = button_rows,
-  }
+  input_dialog, question_controls = self:_showAskInput(
+    _("Ask Another Question"), _("Type your question here"), button_rows, {
+      text_height = math.floor(10 * Screen:scaleBySize(20)),
+      width = Screen:getWidth() * 0.8,
+      height = Screen:getHeight() * 0.4,
+      on_close = function()
+        if viewer.input_dialog then
+          UIManager:close(viewer.input_dialog)
+          viewer.input_dialog = nil
+        end
+      end,
+    })
   viewer.input_dialog = input_dialog
-  question_controls = addQuestionOptionControls(self.assistant, input_dialog)
-
-  input_dialog.title_bar.close_callback = function()
-    if viewer.input_dialog then
-      UIManager:close(viewer.input_dialog)
-      viewer.input_dialog = nil
-    end
-  end
-  input_dialog.title_bar:init()
-  UIManager:show(input_dialog)
 end
 
 -- Process main select popup buttons
