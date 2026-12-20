@@ -233,6 +233,15 @@ local function appendBookTextPrompt(assistant, question, controls)
   return question .. buildBookTextPrompt(use_chapter, extractContextText(assistant, use_chapter))
 end
 
+---Copy the typed question when the clipboard option is enabled.
+---@param question string
+---@param enabled boolean|nil
+local function copyQuestionToClipboard(question, enabled)
+  if enabled and question ~= "" and Device:hasClipboard() then
+    Device.input.setClipboardText(question)
+  end
+end
+
 -- main dialog class
 ---@class AssistantDialog
 ---@field assistant any
@@ -562,9 +571,7 @@ function AssistantDialog:_takeQuestion(input_dialog, controls, close)
     })
     return nil
   end
-  if controls.copy_to_clipboard.checked and Device:hasClipboard() then
-    Device.input.setClipboardText(raw)
-  end
+  copyQuestionToClipboard(raw, controls.copy_to_clipboard.checked)
   local web_search = controls.web_search.checked
   close()
   return {
@@ -580,9 +587,7 @@ end
 ---@param copy_to_clipboard boolean|nil Copy the question before saving
 ---@param close function Callback that closes the window
 function AssistantDialog:_saveQuickNote(question, highlighted_text, copy_to_clipboard, close)
-  if copy_to_clipboard and question ~= "" and Device:hasClipboard() then
-    Device.input.setClipboardText(question)
-  end
+  copyQuestionToClipboard(question, copy_to_clipboard)
   close()
   Trapper:wrap(function()
     if not self.assistant.quicknote then
@@ -835,9 +840,7 @@ function AssistantDialog:showAskDialog(highlightedText)
   if is_highlighted then
     prompt_buttons = buildPromptButtons(sorted_prompts, function(tab)
       local user_question = self.input_dialog and self.input_dialog:getInputText() or ""
-      if user_question ~= "" and question_controls.copy_to_clipboard.checked and Device:hasClipboard() then
-        Device.input.setClipboardText(user_question)
-      end
+      copyQuestionToClipboard(user_question, question_controls.copy_to_clipboard.checked)
       self:_close()
       Trapper:wrap(function()
         if tab.order == -10 and tab.idx == "dictionary" then
@@ -947,14 +950,6 @@ function AssistantDialog:askAnotherQuestion(viewer, simple_mode)
     end
   end
 
-  local function copyQuestion(question)
-    if question ~= ""
-        and question_controls.copy_to_clipboard.checked
-        and Device:hasClipboard() then
-      Device.input.setClipboardText(question)
-    end
-  end
-
   if quick_note_tab then
     table.insert(first_row, {
       text = quick_note_tab.text,
@@ -992,7 +987,7 @@ function AssistantDialog:askAnotherQuestion(viewer, simple_mode)
   if is_highlighted then
     prompt_buttons = buildPromptButtons(sorted_prompts, function(tab)
       local question = input_dialog:getInputText() or ""
-      copyQuestion(question)
+      copyQuestionToClipboard(question, question_controls.copy_to_clipboard.checked)
       UIManager:close(input_dialog)
       viewer.input_dialog = nil
       local prompt_config = koutil.tableDeepCopy(merged_prompts[tab.idx])
