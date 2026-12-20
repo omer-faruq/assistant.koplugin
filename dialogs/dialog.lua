@@ -199,6 +199,32 @@ local function appendPromptButtonRows(button_rows, prompt_buttons)
   end
 end
 
+---Build the prompt-grid buttons; Quick Note is owned by the first row.
+---@param sorted_prompts table[] Prompt entries from _getPromptCatalog
+---@param on_prompt function Called with the prompt entry on tap
+---@param on_hold function|nil Called with the prompt entry on long-press
+---@return table[] prompt_buttons
+local function buildPromptButtons(sorted_prompts, on_prompt, on_hold)
+  local prompt_buttons = {}
+  for i, tab in ipairs(sorted_prompts) do
+    if tab.idx ~= "quick_note" then
+      local button = {
+        text = tab.text,
+        callback = function()
+          on_prompt(tab)
+        end,
+      }
+      if on_hold then
+        button.hold_callback = function()
+          on_hold(tab)
+        end
+      end
+      table.insert(prompt_buttons, button)
+    end
+  end
+  return prompt_buttons
+end
+
 local function appendBookTextPrompt(assistant, question, controls)
   if not controls.book_text or not controls.book_text.checked then
     return question
@@ -770,53 +796,41 @@ function AssistantDialog:showAskDialog(highlightedText)
 
   -- Only add additional buttons if there's highlighted text
   if is_highlighted then
-    -- logger.warn("Sorted prompts: ", sorted_prompts)
-    -- Add buttons in sorted order
-    for i, tab in ipairs(sorted_prompts) do
-      if tab.idx == "quick_note" then
-        -- Quick Note lives in first_row; do not duplicate it in the grid.
-      else
-        table.insert(prompt_buttons, {
-          text = tab.text,
-          callback = function()
-            local user_question = self.input_dialog and self.input_dialog:getInputText() or ""
-            if user_question ~= "" and question_controls.copy_to_clipboard.checked and Device:hasClipboard() then
-              Device.input.setClipboardText(user_question)
-            end
-            self:_close()
-            Trapper:wrap(function()
-              if tab.order == -10 and tab.idx == "dictionary" then
-                -- Special case for dictionary prompt
-                local showDictionaryDialog = require("dialogs/dict")
-                showDictionaryDialog(self.assistant, highlightedText)
-              elseif tab.idx == "term_xray" then
-                -- Special case for term_xray prompt - use dictionary dialog with enhanced context
-                local showDictionaryDialog = require("dialogs/dict")
-                showDictionaryDialog(self.assistant, highlightedText, nil, "term_xray")
-              else
-                user_question = appendBookTextPrompt(self.assistant, user_question, question_controls)
-                self:runPrompt(highlightedText, tab.idx, user_question)
-              end
-            end)
-          end,
-          hold_callback = function()
-            local menukey = string.format("assistant_%02d_%s", tab.order, tab.idx)
-            local settingkey = "showOnMain_" .. menukey
-            UIManager:show(ConfirmBox:new{
-              text = TextUtils.bold_format(
-                T(_("<b>%1:</b> %2\n\nAdd this button to the Highlight Menu?"), tab.text, tab.desc)
-              ),
-              ok_text = _("Add"),
-              ok_callback = function()
-                self.assistant:handleEvent(Event:new("AssistantSetButton", {order=tab.order, idx=tab.idx}, "add"))
-                -- Close the stale menu, keeping the selection.
-                self.assistant.ui.highlight:onClose(true)
-              end,
-            })
-          end
-        })
+    prompt_buttons = buildPromptButtons(sorted_prompts, function(tab)
+      local user_question = self.input_dialog and self.input_dialog:getInputText() or ""
+      if user_question ~= "" and question_controls.copy_to_clipboard.checked and Device:hasClipboard() then
+        Device.input.setClipboardText(user_question)
       end
-    end
+      self:_close()
+      Trapper:wrap(function()
+        if tab.order == -10 and tab.idx == "dictionary" then
+          -- Special case for dictionary prompt
+          local showDictionaryDialog = require("dialogs/dict")
+          showDictionaryDialog(self.assistant, highlightedText)
+        elseif tab.idx == "term_xray" then
+          -- Special case for term_xray prompt - use dictionary dialog with enhanced context
+          local showDictionaryDialog = require("dialogs/dict")
+          showDictionaryDialog(self.assistant, highlightedText, nil, "term_xray")
+        else
+          user_question = appendBookTextPrompt(self.assistant, user_question, question_controls)
+          self:runPrompt(highlightedText, tab.idx, user_question)
+        end
+      end)
+    end, function(tab)
+      local menukey = string.format("assistant_%02d_%s", tab.order, tab.idx)
+      local settingkey = "showOnMain_" .. menukey
+      UIManager:show(ConfirmBox:new{
+        text = TextUtils.bold_format(
+          T(_("<b>%1:</b> %2\n\nAdd this button to the Highlight Menu?"), tab.text, tab.desc)
+        ),
+        ok_text = _("Add"),
+        ok_callback = function()
+          self.assistant:handleEvent(Event:new("AssistantSetButton", {order=tab.order, idx=tab.idx}, "add"))
+          -- Close the stale menu, keeping the selection.
+          self.assistant.ui.highlight:onClose(true)
+        end,
+      })
+    end)
   end
   
   table.insert(button_rows, first_row)
@@ -960,26 +974,17 @@ function AssistantDialog:askAnotherQuestion(viewer, simple_mode)
   local prompt_buttons = {}
   -- The follow-up grid needs a selection; without one only the first row shows.
   if is_highlighted then
-    for i, tab in ipairs(sorted_prompts) do
-      if tab.idx == "quick_note" then
-        -- Quick Note shares the first row with Cancel and Ask.
-      else
-        table.insert(prompt_buttons, {
-          text = tab.text,
-          callback = function()
-            local question = input_dialog:getInputText() or ""
-            copyQuestion(question)
-            UIManager:close(input_dialog)
-            viewer.input_dialog = nil
-            local prompt_config = koutil.tableDeepCopy(merged_prompts[tab.idx])
-            prompt_config.user_input = appendBookTextPrompt(self.assistant, question, question_controls)
-            if viewer.onSubmit then
-              viewer.onSubmit(viewer, prompt_config)
-            end
-          end,
-        })
+    prompt_buttons = buildPromptButtons(sorted_prompts, function(tab)
+      local question = input_dialog:getInputText() or ""
+      copyQuestion(question)
+      UIManager:close(input_dialog)
+      viewer.input_dialog = nil
+      local prompt_config = koutil.tableDeepCopy(merged_prompts[tab.idx])
+      prompt_config.user_input = appendBookTextPrompt(self.assistant, question, question_controls)
+      if viewer.onSubmit then
+        viewer.onSubmit(viewer, prompt_config)
       end
-    end
+    end)
   end
   appendPromptButtonRows(button_rows, prompt_buttons)
 
