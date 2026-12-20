@@ -826,8 +826,10 @@ function AssistantDialog:askAnotherQuestion(viewer, simple_mode)
   end
 
   local highlighted_text = viewer.highlighted_text
-  local sorted_prompts, merged_prompts = self:_getPromptCatalog(
-      highlighted_text and highlighted_text ~= "" and not simple_mode)
+  local is_highlighted = highlighted_text and highlighted_text ~= "" and not simple_mode
+  -- Stub prompts (Dictionary, Term X-Ray) belong to the first Ask dialog,
+  -- which dispatches them to their own UI.
+  local sorted_prompts, merged_prompts = self:_getPromptCatalog(false)
 
   local input_dialog
   local question_controls
@@ -846,7 +848,7 @@ function AssistantDialog:askAnotherQuestion(viewer, simple_mode)
   }
 
   local quick_note_tab
-  if highlighted_text and highlighted_text ~= "" and not simple_mode then
+  if is_highlighted then
     for i, tab in ipairs(sorted_prompts) do
       if tab.idx == "quick_note" then
         quick_note_tab = tab
@@ -909,24 +911,27 @@ function AssistantDialog:askAnotherQuestion(viewer, simple_mode)
   table.insert(button_rows, first_row)
 
   local prompt_buttons = {}
-  for i, tab in ipairs(sorted_prompts) do
-    if tab.idx == "quick_note" then
-      -- Quick Note shares the first row with Cancel and Ask.
-    else
-      table.insert(prompt_buttons, {
-        text = tab.text,
-        callback = function()
-          local question = input_dialog:getInputText() or ""
-          copyQuestion(question)
-          UIManager:close(input_dialog)
-          viewer.input_dialog = nil
-          local prompt_config = koutil.tableDeepCopy(merged_prompts[tab.idx])
-          prompt_config.user_input = appendBookTextPrompt(self.assistant, question, question_controls)
-          if viewer.onSubmit then
-            viewer.onSubmit(viewer, prompt_config)
-          end
-        end,
-      })
+  -- The follow-up grid needs a selection; without one only the first row shows.
+  if is_highlighted then
+    for i, tab in ipairs(sorted_prompts) do
+      if tab.idx == "quick_note" then
+        -- Quick Note shares the first row with Cancel and Ask.
+      else
+        table.insert(prompt_buttons, {
+          text = tab.text,
+          callback = function()
+            local question = input_dialog:getInputText() or ""
+            copyQuestion(question)
+            UIManager:close(input_dialog)
+            viewer.input_dialog = nil
+            local prompt_config = koutil.tableDeepCopy(merged_prompts[tab.idx])
+            prompt_config.user_input = appendBookTextPrompt(self.assistant, question, question_controls)
+            if viewer.onSubmit then
+              viewer.onSubmit(viewer, prompt_config)
+            end
+          end,
+        })
+      end
     end
   end
   appendPromptButtonRows(button_rows, prompt_buttons)

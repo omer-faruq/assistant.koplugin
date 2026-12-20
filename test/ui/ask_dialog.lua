@@ -119,6 +119,17 @@ local function first_row_for(dialog)
     return names
 end
 
+local function all_button_texts(dialog)
+    local names = {}
+    for i = 1, #dialog.button_table.buttons do
+        local row = dialog.button_table.buttons[i]
+        for j = 1, #row do
+            names[row[j].text] = true
+        end
+    end
+    return names
+end
+
 print("\n== ask_dialog ==")
 
 assistant_dialog:showAskDialog("selected passage")
@@ -152,6 +163,24 @@ check("first Ask puts Quick Note before Ask",
     first_row[1] == _("Cancel") and first_row[2] == _("Quick Note") and first_row[3] == _("Ask"))
 check("Ask another puts Quick Note before Ask",
     followup_row[1] == _("Cancel") and followup_row[2] == _("Quick Note") and followup_row[3] == _("Ask"))
+
+local first_buttons = all_button_texts(first_dialog)
+local followup_buttons = all_button_texts(followup_dialog)
+check("first Ask offers Dictionary and Term X-Ray",
+    first_buttons[_("Dictionary")] == true and first_buttons[_("Term X-Ray")] == true)
+check("Ask another hides Dictionary and Term X-Ray",
+    not followup_buttons[_("Dictionary")] and not followup_buttons[_("Term X-Ray")])
+
+local no_selection_viewer = {
+    assistant = assistant,
+    onSubmit = function() end,
+}
+assistant_dialog:askAnotherQuestion(no_selection_viewer)
+local no_selection_dialog = no_selection_viewer.input_dialog
+check("Ask another without a selection has no prompt buttons",
+    #no_selection_dialog.button_table.buttons == 1)
+UIManager:close(no_selection_dialog)
+no_selection_viewer.input_dialog = nil
 
 local history = { { role = "user", content = "previous question" } }
 local answer, query_err = assistant_dialog:_queryAndAppend{
@@ -257,4 +286,5 @@ UIManager:close(followup_result_viewer)
 
 UIManager:close(followup_dialog)
 followup_viewer.input_dialog = nil
-UIManager:quit(failed == 0 and 0 or 1)
+UIManager:quit()
+os.exit(failed == 0 and 0 or 1)
