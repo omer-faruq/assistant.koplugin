@@ -54,6 +54,23 @@ function OpenAIHandler:SyncOptions(querier, overlay)
     self.reasoning_key = nil
 end
 
+--- Request headers: the provider's `extra_headers` table, then Content-Type and
+--- Authorization, which extra headers cannot override.
+--- @return table headers
+function OpenAIHandler:buildHeaders()
+    local headers = {}
+    if type(self.extra_headers) == "table" then
+        for k, v in pairs(self.extra_headers) do
+            if type(k) == "string" and type(v) == "string" then
+                headers[k] = v
+            end
+        end
+    end
+    headers["Content-Type"]  = "application/json"
+    headers["Authorization"] = "Bearer " .. self.api_key
+    return headers
+end
+
 --- Return the full API endpoint URL by appending the chat completions path.
 function OpenAIHandler:getApiUrl()
     return self.base_url .. "/chat/completions"
@@ -71,10 +88,7 @@ function OpenAIHandler:FetchModels()
         text = TextUtils.bold_format(_("<b>Fetching models...</b>")),
     }
     UIManager:show(infomsg)
-    local models, err = NetUtils.fetchJSON(model_url, {
-        ["Content-Type"]  = "application/json",
-        ["Authorization"] = "Bearer " .. self.api_key,
-    }, infomsg)
+    local models, err = NetUtils.fetchJSON(model_url, self:buildHeaders(), infomsg)
 
     if err then return nil, err end
     if models and models.data then
@@ -124,10 +138,7 @@ function OpenAIHandler:Test()
         messages = { { role = "user", content = self.TEST_PROMPT } },
     }
     self:mergeSupportedOptions(body)
-    local headers = {
-        ["Content-Type"]  = "application/json",
-        ["Authorization"] = "Bearer " .. self.api_key,
-    }
+    local headers = self:buildHeaders()
     return self:testRequest(self:getApiUrl(), headers, body, function(data)
         local parsed = ToolExecutor.parseToolCallsResponse(data, "openai")
         if type(parsed) == "table" then return parsed.content, parsed.reasoning end
@@ -157,10 +168,7 @@ end
 
 function OpenAIHandler:query(message_history, query_option)
 
-    local headers = {
-        ["Content-Type"]  = "application/json",
-        ["Authorization"] = "Bearer " .. self.api_key,
-    }
+    local headers = self:buildHeaders()
 
     local ws_mode = query_option.use_websearch or "none"
     local tools

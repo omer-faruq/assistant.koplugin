@@ -46,6 +46,12 @@ local CONFIGURATION = {
             --     top_p = 1.0,
             --     max_tokens = 4096,
             -- },
+            -- Optional: extra HTTP headers for gateways and proxies that need them,
+            -- e.g. Cloudflare AI Gateway's Workers AI route. Applies to `openai`
+            -- handler providers; Content-Type and Authorization cannot be overridden.
+            -- extra_headers = {
+            --     ["cf-aig-gateway-id"] = "default",
+            -- },
         },
         openai_deepseek = {
             display_name = "DeepSeek", -- shown in menu instead of "openai_deepseek"
