@@ -1,13 +1,31 @@
 -- test_openai_headers.lua
--- Tests for OpenAIHandler:buildHeaders: provider `extra_headers` reach the
--- request, while Content-Type and Authorization stay under handler control.
+-- Tests for OpenAIHandler:buildHeaders and provider `extra_headers`: they reach
+-- every request path, are cleared across providers, and cannot override
+-- reserved or transport-owned headers.
 local helper = require("test.helper")
 local assert = helper.assert
-local BaseHandler = require("api_handlers.base")
 local OpenAIHandler = require("api_handlers.openai")
 
 local function test(name, fn)
     return { name = name, fn = fn }
+end
+
+local function makeHandler(extra_headers)
+    return OpenAIHandler:new{
+        model = "m",
+        api_key = "sk-test",
+        base_url = "https://example.com/v1",
+        extra_headers = extra_headers,
+    }
+end
+
+local function makeQuerier(provider_name, provider_setting)
+    return {
+        provider_name = provider_name,
+        handler_name = "openai",
+        provider_setting = provider_setting,
+        settings = { readSetting = function() return nil end },
+    }
 end
 
 local tests = {
@@ -23,61 +41,122 @@ local tests = {
     end),
 
     test("buildHeaders: extra_headers are added", function()
-        local handler = OpenAIHandler:new{
-            api_key = "sk-test",
-            extra_headers = { ["cf-aig-gateway-id"] = "default" },
-        }
+        local handler = makeHandler({ ["cf-aig-gateway-id"] = "default" })
         local headers = handler:buildHeaders()
         assert.equal("default", headers["cf-aig-gateway-id"])
         assert.equal("Bearer sk-test", headers["Authorization"])
     end),
 
-    test("buildHeaders: extra_headers cannot override Content-Type or Authorization", function()
-        local handler = OpenAIHandler:new{
-            api_key = "sk-test",
-            extra_headers = { ["Content-Type"] = "text/plain", ["Authorization"] = "Bearer other" },
-        }
+    test("buildHeaders: reserved headers are blocked case-insensitively", function()
+        local handler = makeHandler({
+            ["Content-Type"] = "text/plain",
+            ["content-type"] = "text/plain",
+            ["CONTENT-TYPE"] = "text/plain",
+            ["Authorization"] = "Bearer other",
+            ["authorization"] = "Bearer other",
+            ["Content-Length"] = "999",
+            ["accept-encoding"] = "identity",
+            ["Accept"] = "application/json",
+            ["Host"] = "evil.example",
+            ["Connection"] = "close",
+            ["Transfer-Encoding"] = "chunked",
+            ["bad name"] = "x",
+            ["bad:name"] = "x",
+            ["x-newline"] = "ok\r\nX-Evil: 1",
+            ["x-ok"] = "1",
+        })
         local headers = handler:buildHeaders()
         assert.equal("application/json", headers["Content-Type"])
         assert.equal("Bearer sk-test", headers["Authorization"])
+        assert.equal("1", headers["x-ok"])
+        for _, name in ipairs({
+            "content-type", "CONTENT-TYPE", "authorization", "Content-Length",
+            "accept-encoding", "Accept", "Host", "Connection",
+            "Transfer-Encoding", "bad name", "bad:name", "x-newline",
+        }) do
+            assert.equal(nil, headers[name], "must ignore extra header: " .. name)
+        end
+        local count = 0
+        for _ in pairs(headers) do count = count + 1 end
+        assert.equal(3, count, "only reserved pair and valid extra header remain")
     end),
 
     test("buildHeaders: non-string entries are ignored", function()
-        local handler = OpenAIHandler:new{
-            api_key = "sk-test",
-            extra_headers = { ["x-ok"] = "1", ["x-num"] = 5, [1] = "positional" },
-        }
+        local handler = makeHandler({ ["x-ok"] = "1", ["x-num"] = 5, [1] = "positional" })
         local headers = handler:buildHeaders()
         assert.equal("1", headers["x-ok"])
         assert.equal(nil, headers["x-num"])
         assert.equal(nil, headers[1])
     end),
 
-    test("SyncOptions carries extra_headers from the provider setting", function()
-        local handler = BaseHandler:new{}
-        handler:SyncOptions({
-            provider_name = "p1",
-            handler_name = "openai",
-            provider_setting = {
-                model = "m", base_url = "https://example.com/v1", api_key = "sk-test",
-                extra_headers = { ["cf-aig-gateway-id"] = "default" },
-            },
-            settings = { readSetting = function() return nil end },
-        })
+    test("SyncOptions carries extra_headers and clears stale ones across providers", function()
+        local handler = OpenAIHandler:new{}
+        handler:SyncOptions(makeQuerier("p1", {
+            model = "m", base_url = "https://a.example.com/v1", api_key = "sk-a",
+            extra_headers = { ["cf-aig-gateway-id"] = "default" },
+        }))
         assert.equal("default", handler.extra_headers["cf-aig-gateway-id"])
+
+        handler:SyncOptions(makeQuerier("p2", {
+            model = "m", base_url = "https://b.example.com/v1", api_key = "sk-b",
+            extra_headers = { ["x-b"] = "b" },
+        }))
+        assert.equal("b", handler.extra_headers["x-b"])
+        assert.equal(nil, handler.extra_headers["cf-aig-gateway-id"],
+            "new provider must not inherit the previous extra headers")
+
+        handler:SyncOptions(makeQuerier("p3", {
+            model = "m", base_url = "https://c.example.com/v1", api_key = "sk-c",
+        }))
+        assert.equal(nil, handler.extra_headers,
+            "provider without extra_headers must clear the shared handler's headers")
     end),
 
     test("Test request sends extra_headers", function()
-        local handler = OpenAIHandler:new{
-            model = "m", api_key = "sk-test", base_url = "https://example.com/v1",
-            extra_headers = { ["cf-aig-gateway-id"] = "default" },
-        }
+        local handler = makeHandler({ ["cf-aig-gateway-id"] = "default" })
         local sent
         handler.testRequest = function(_, _, headers)
             sent = headers
             return { content = "OK" }
         end
         handler:Test()
+        assert.equal("default", sent["cf-aig-gateway-id"])
+        assert.equal("Bearer sk-test", sent["Authorization"])
+    end),
+
+    test("FetchModels request sends extra_headers", function()
+        local captured
+        local original = helper.NetUtils.fetchJSON
+        helper.NetUtils.fetchJSON = function(url, headers)
+            captured = { url = url, headers = headers }
+            return { data = { { id = "b" }, { id = "a" } } }, nil
+        end
+        local ok, err = pcall(function()
+            local handler = makeHandler({ ["cf-aig-gateway-id"] = "default" })
+            local models, ferr = handler:FetchModels()
+            assert.equal(nil, ferr)
+            assert.equal(2, #models)
+            assert.equal("a", models[1].id)
+            assert.equal("default", captured.headers["cf-aig-gateway-id"])
+            assert.equal("Bearer sk-test", captured.headers["Authorization"])
+        end)
+        helper.NetUtils.fetchJSON = original
+        if not ok then error(err, 0) end
+    end),
+
+    test("query request sends extra_headers", function()
+        local handler = makeHandler({ ["cf-aig-gateway-id"] = "default" })
+        local sent
+        handler.runNonStreamRequest = function(_, _, headers)
+            sent = headers
+            return {}, nil
+        end
+        handler.parseToolCalls = function() return "ok", nil end
+        local result, err = handler:query(
+            { { role = "user", content = "hi" } },
+            { use_stream_mode = false, use_websearch = "none" })
+        assert.equal(nil, err)
+        assert.equal("ok", result)
         assert.equal("default", sent["cf-aig-gateway-id"])
         assert.equal("Bearer sk-test", sent["Authorization"])
     end),

@@ -96,8 +96,8 @@ local ModelPickerDialog = InputDialog:extend{
     provider_label = nil,  -- optional title prefix; falls back to the active provider's label
     selected_model = nil,  -- staged choice (radio highlight) pending OK confirmation
     reopen_callback = nil,  -- hand the window back to the caller (skipped on long-press)
-    test_context = nil,  -- { handler, base_url, api_key } whose models are listed;
-                         -- falls back to the active provider when nil
+    test_context = nil,  -- { handler, base_url, api_key, extra_headers? } whose
+                         -- models are listed; falls back to active provider when nil
 }
 
 --- Lines per page, shared by the dialog layout and the fresh-open page jump.
@@ -124,6 +124,7 @@ function ModelPickerDialog:init()
                 handler = querier.handler_name,
                 base_url = koutil.tableGetValue(querier, "provider_setting", "base_url"),
                 api_key = koutil.tableGetValue(querier, "provider_setting", "api_key"),
+                extra_headers = koutil.tableGetValue(querier, "provider_setting", "extra_headers"),
             }
         end
     end
@@ -254,7 +255,8 @@ function ModelPickerDialog:init()
                     local model_id = testModelId()
                     if not model_id then return end
                     Registry.testConnection(test_context.handler,
-                        test_context.base_url, test_context.api_key, model_id)
+                        test_context.base_url, test_context.api_key, model_id,
+                        test_context.extra_headers)
                 end,
             },
             {
@@ -445,8 +447,8 @@ end
 ---        paging/search reopens (nil on a fresh entry)
 --- @param reopen_callback function|nil hand the window back to the caller on
 ---        a normal dismissal; skipped on long-press (the user is done)
---- @param test_context table|nil { handler, base_url, api_key } whose models
----        are listed; nil tests the active provider
+--- @param test_context table|nil { handler, base_url, api_key, extra_headers? }
+---        whose models are listed; nil tests the active provider
 showPickerDialog = function(assistant, all_models, close_callback, search_query, page, on_select, provider_label, selected_model, reopen_callback, test_context)
     search_query = search_query or ""
     page = page or 1
@@ -563,12 +565,14 @@ end
 --- @param handler_name string API handler name (e.g. "openai", "gemini")
 --- @param base_url string   provider base URL as entered by the user
 --- @param api_key string    provider API key
+--- @param extra_headers table|nil optional provider extra request headers
 --- @return table|nil model_list @return string|nil err
-local function fetchModels(handler_name, base_url, api_key)
+local function fetchModels(handler_name, base_url, api_key, extra_headers)
     local handler_module = require("api_handlers." .. handler_name)
     local provider_handler = handler_module:new{
         base_url = base_url,
         api_key = api_key,
+        extra_headers = extra_headers,
     }
     provider_handler:normalizeBaseUrl()
     return provider_handler:FetchModels()

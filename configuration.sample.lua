@@ -48,7 +48,9 @@ local CONFIGURATION = {
             -- },
             -- Optional: extra HTTP headers for gateways and proxies that need them,
             -- e.g. Cloudflare AI Gateway's Workers AI route. Applies to `openai`
-            -- handler providers; Content-Type and Authorization cannot be overridden.
+            -- handler providers; file configuration only (UI providers do not
+            -- store it). Content-Type, Authorization and transport headers cannot
+            -- be overridden.
             -- extra_headers = {
             --     ["cf-aig-gateway-id"] = "default",
             -- },

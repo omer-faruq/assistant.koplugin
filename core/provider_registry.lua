@@ -237,12 +237,14 @@ end
 --- @param base_url string   provider base URL as entered by the user
 --- @param api_key string    provider API key
 --- @param model string      model id to test against
-function Registry.testConnection(handler_name, base_url, api_key, model)
+--- @param extra_headers table|nil optional provider extra request headers
+function Registry.testConnection(handler_name, base_url, api_key, model, extra_headers)
     local handler_module = require("api_handlers." .. handler_name)
     local tester = handler_module:new{
         base_url = base_url,
         api_key  = api_key,
         model    = model,
+        extra_headers = extra_headers,
     }
     tester:normalizeBaseUrl()
     runConnectionTest(handler_name, base_url, model, tester, nil)

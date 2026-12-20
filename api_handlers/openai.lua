@@ -49,19 +49,39 @@ OpenAIHandler.SupportedOptions = {
     -- DeepSeek:   https://api-docs.deepseek.com/guides/thinking_mode
 }
 
+-- Headers owned by the handler/transport, compared lowercased so case variants
+-- of `extra_headers` cannot duplicate or override them.
+local RESERVED_HEADERS = {
+    ["accept"]            = true,
+    ["accept-encoding"]   = true,
+    ["authorization"]     = true,
+    ["connection"]        = true,
+    ["content-length"]    = true,
+    ["content-type"]      = true,
+    ["host"]              = true,
+    ["transfer-encoding"] = true,
+}
+
 function OpenAIHandler:SyncOptions(querier, overlay)
+    -- Handlers are shared module singletons; a provider without extra_headers
+    -- must not inherit the previous provider's headers.
+    self.extra_headers = nil
     BaseHandler.SyncOptions(self, querier, overlay)
     self.reasoning_key = nil
 end
 
 --- Request headers: the provider's `extra_headers` table, then Content-Type and
---- Authorization, which extra headers cannot override.
+--- Authorization, which extra headers cannot override (case-insensitively).
+--- Invalid header names/values and transport-owned headers are ignored.
 --- @return table headers
 function OpenAIHandler:buildHeaders()
     local headers = {}
     if type(self.extra_headers) == "table" then
         for k, v in pairs(self.extra_headers) do
-            if type(k) == "string" and type(v) == "string" then
+            if type(k) == "string" and type(v) == "string"
+                and #k > 0 and not k:find("[%s%c:]")
+                and not v:find("[%c]")
+                and not RESERVED_HEADERS[k:lower()] then
                 headers[k] = v
             end
         end
