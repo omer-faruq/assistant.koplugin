@@ -47,7 +47,6 @@ local Trapper = require("ui/trapper")
 local ViewerCSS = require("dialogs/css")
 local SettingsMenu = require("dialogs/settings_menu")local Notebook = require("feature/notebook")
 local Annotate = require("feature/annotate")
-local CheckButton = require("ui/widget/checkbutton")
 
 -- Viewer CSS lives in dialogs/css.lua (shared with the notebook viewer);
 -- _buildCSS() below is a thin wrapper resolving the display switches.
@@ -123,6 +122,7 @@ local ResultViewer = InputContainer:extend {
   default_hold_callback = nil,   -- on the Close button
   find_centered_lines_count = 5, -- line with find results to be not far from the center
 
+  onAskAnother = nil, -- callback(viewer: ResultViewer, simple_mode: boolean|nil)
   onSubmit = nil, -- callback(viewer: ResultViewer, input: table) when the user submits a follow-up
   -- function(viewer) -> string, re-assembles the reply from the caller's
   -- history. Required for a display switch to take effect on the turns that
@@ -614,177 +614,15 @@ function ResultViewer:onCloseWidget()
 end
 
 function ResultViewer:askAnotherQuestion(simple_mode)
-  -- Prevent multiple dialogs
-  if self.input_dialog and self.input_dialog.dialog_open then
+  if self.onAskAnother then
+    self.onAskAnother(self, simple_mode)
     return
   end
 
-  -- Initialize default options
-  local default_options = {}
-  local use_web_search_checkbox -- ref to the web search CheckButton widget
-  
-  local user_prompts = self.assistant.config:getFeature("prompts")
-  local merged_prompts = Prompts.getMergedPrompts(user_prompts) or {}
-
-  -- Load additional prompts from configuration if available
-  local sorted_prompts = Prompts.getSortedPrompts(function (prompt)
-    if prompt.visible == false then
-      return false
-    end
-    -- Exclude stub prompts (dictionary) button in follow up questions
-    -- (prompts defined only in configuration.lua may have no `order`)
-    if (prompt.order or 1000) < 0 then
-      return false
-    end
-    return true
-  end, Prompts.isWebSearchEnabled(self.assistant.settings)) or {}
-
-  -- Add buttons in sorted order
-  for _, tab in ipairs(sorted_prompts) do
-    table.insert(default_options, {
-      text = tab.text,
-      callback = function(dialog)
-        if not dialog then return end
-        local input_text = dialog:getInputText()
-        UIManager:close(dialog)
-
-        -- Special case for Quick Note - save directly instead of asking AI
-        if tab.idx == "quick_note" then
-          if not self.assistant.quicknote then
-            local QuickNote = require("dialogs/quicknote")
-            self.assistant.quicknote = QuickNote:new(self.assistant)
-          end
-          self.assistant.quicknote:saveNote(input_text, self.highlighted_text)
-          return
-        end
-
-        local prompt_config = koutil.tableDeepCopy(merged_prompts[tab.idx])
-        prompt_config.user_input = input_text
-        if self.onSubmit then
-          self.onSubmit(self, prompt_config)
-        end
-      end
-    })
+  local assistant_dialog = self.assistant and self.assistant.assistant_dialog
+  if assistant_dialog then
+    assistant_dialog:askAnotherQuestion(self, simple_mode)
   end
-  -- Prepare buttons
-  local first_row = {
-    {
-      text = _("Cancel"),
-      id = "close",
-      callback = function()
-        if self.input_dialog then
-          UIManager:close(self.input_dialog)
-          self.input_dialog = nil
-        end
-      end
-    },
-    {
-      text = _("Ask"),
-      is_enter_default = true,
-      callback = function()
-        local question = self.input_dialog:getInputText()
-        if not question or question == "" then
-          UIManager:show(InfoMessage:new{
-            text = _("Enter a question before proceeding."),
-            timeout = 3
-          })
-          return
-        end
-        if self.assistant.settings:readSetting("auto_copy_asked_question", true) and Device:hasClipboard() then
-          Device.input.setClipboardText(question)
-        end
-        local use_websearch = use_web_search_checkbox and use_web_search_checkbox.checked or false
-        UIManager:close(self.input_dialog)
-        self.input_dialog = nil
-        
-        if self.onSubmit then
-          self.onSubmit(self, question, use_websearch) -- question is string (user input)
-        end
-      end
-    }
-  }
-
-  local button_rows = {}
-  table.insert(button_rows, first_row)
-   -- Only add custom buttons if there's highlighted text
-  if self.highlighted_text and self.highlighted_text ~= "" and not simple_mode then 
-    local prompt_buttons = {}
-
-    -- Add custom prompt buttons
-    for _, option in ipairs(default_options) do
-      table.insert(prompt_buttons, {
-        text = option.text,
-        callback = function()
-          local dialog = self.input_dialog
-          local user_question = dialog:getInputText()
-          if user_question ~= "" and self.assistant.settings:readSetting("auto_copy_asked_question", true) and Device:hasClipboard() then
-            Device.input.setClipboardText(user_question)
-          end
-          UIManager:close(dialog)
-          self.input_dialog = nil
-          option.callback(dialog)
-        end
-      })
-    end
-
-    -- Split buttons into rows (3 buttons per row)
-    for i = 1, #prompt_buttons, 3 do
-      local row = {}
-      for j = 0, 2 do
-        if prompt_buttons[i + j] then
-          table.insert(row, prompt_buttons[i + j])
-        end
-      end
-      table.insert(button_rows, row)
-    end
-  end
-
-  -- Create input dialog
-  self.input_dialog = InputDialog:new {
-    title = _("Ask Another Question"),
-    input = "",
-    input_hint = _("Type your question here"),
-    input_type = "text",
-    input_height = 6,
-    allow_newline = true,
-    input_multiline = true,
-    text_height = math.floor( 10 * Screen:scaleBySize(20) ), -- about 10 lines of text
-    width = Screen:getWidth() * 0.8,
-    height = Screen:getHeight() * 0.4,
-    buttons = button_rows,
-  }
-
-  -- Add web search checkbox below the input field
-  local web_search_available = self.assistant.settings:readSetting("use_websearch", "none") ~= "none"
-  local saved_web_search = self.assistant.settings:readSetting("ask_use_websearch", false)
-  use_web_search_checkbox = CheckButton:new{
-    face = Font:getFace("xx_smallinfofont"),
-    text = _("Use web search") .. " 🌐",
-    parent = self.input_dialog,
-    checked = web_search_available and saved_web_search,
-    enabled = web_search_available,
-    callback = function()
-      self.assistant.settings:saveSetting("ask_use_websearch", use_web_search_checkbox.checked)
-      self.assistant.updated = true
-    end,
-  }
-  local vgroup = self.input_dialog.dialog_frame[1]
-  table.insert(vgroup, 2, HorizontalGroup:new{
-    HorizontalSpan:new{ width = Size.padding.large },
-    use_web_search_checkbox,
-  })
-
-  -- add close button (top right cross) to input dialog
-  self.input_dialog.title_bar.close_callback = function()
-    if self.input_dialog then
-      UIManager:close(self.input_dialog)
-      self.input_dialog = nil
-    end
-  end
-  self.input_dialog.title_bar:init()
-
-  -- Show the dialog
-  UIManager:show(self.input_dialog)
 end
 
 -- close all active dialog back to the reading UI

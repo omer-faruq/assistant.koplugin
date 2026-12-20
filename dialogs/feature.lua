@@ -305,6 +305,9 @@ local function showFeatureDialog(assistant, feature_type, title, author, progres
       title = feature_title,
       text = createResultText(),
       is_show_addnote = false,
+      onAskAnother = function(viewer, simple_mode)
+        assistant.assistant_dialog:askAnotherQuestion(viewer, simple_mode)
+      end,
       notebook_path = notebook_path,
       onSubmit = function(viewer, user_question, use_websearch)
         local viewer_title = ""

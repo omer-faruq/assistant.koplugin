@@ -50,8 +50,8 @@ end
   question when the "Include Text Read So Far" checkbox is checked.
 
   Returns "" when there is no book text to include. Single source of truth
-  for both Ask paths (regular Ask button and highlight prompt buttons) so
-  the LLM instruction stays identical everywhere.
+  for free questions, preset buttons, and follow-ups so the LLM instruction
+  stays identical everywhere.
 
   NOTE: Intentionally NOT wrapped in _() — this fragment is an instruction
   to the LLM (English-only models), not user-facing UI text.
@@ -65,7 +65,146 @@ local function buildBookTextPrompt(use_chapter, book_text)
       or "the book text up to my current position"
   return string.format(
     "\n\n [! IMPORTANT !] Here is %s, only consider this text for your response, and answer in language of previous part of the question:\n [BOOK TEXT BEGIN]\n%s\n[BOOK TEXT END]",
-    context_source, book_text)
+     context_source, book_text)
+end
+
+local function addQuestionOptionControls(assistant, input_dialog)
+  local vgroup = input_dialog.dialog_frame[1]
+  local position = 2
+  local available_w = input_dialog:getAddedWidgetAvailableWidth()
+  local gap = Size.padding.large
+  local input_extra = 2 * (Size.border.inputtext + Size.padding.small + Size.margin.default)
+  local left_gap = math.floor((input_dialog.width - available_w - input_extra) / 2)
+  local half_w = math.floor((available_w - left_gap - gap * 2) / 2)
+  if half_w < 50 then
+    half_w = math.floor((available_w - left_gap - gap) / 2)
+  end
+
+  table.insert(vgroup, position, VerticalSpan:new{ width = Size.padding.default })
+  position = position + 1
+  local line = LineWidget:new{
+    dimen = Geom:new{ w = available_w, h = Size.line.thin },
+    background = Blitbuffer.COLOR_DARK_GRAY,
+  }
+  table.insert(vgroup, position, CenterContainer:new{
+    dimen = Geom:new{ w = input_dialog.width, h = line:getSize().h },
+    line,
+  })
+  position = position + 1
+  table.insert(vgroup, position, VerticalSpan:new{ width = Size.padding.default })
+  position = position + 1
+
+  local settings = assistant.settings
+  local web_search_available = settings:readSetting("use_websearch", "none") ~= "none"
+  local use_web_search_checkbox
+  use_web_search_checkbox = CheckButton:new{
+    face = Font:getFace("xx_smallinfofont"),
+    text = "🌐 " .. _("Web Search"),
+    parent = input_dialog,
+    width = half_w,
+    checked = web_search_available and settings:readSetting("ask_use_websearch", false),
+    enabled = web_search_available,
+    callback = function()
+      settings:saveSetting("ask_use_websearch", use_web_search_checkbox.checked)
+      assistant.updated = true
+    end,
+  }
+
+  local use_copy_clipboard_checkbox
+  use_copy_clipboard_checkbox = CheckButton:new{
+    face = Font:getFace("smallffont"),
+    text = "⌨ " .. _("Copy to Clipboard"),
+    parent = input_dialog,
+    width = half_w,
+    checked = settings:readSetting("auto_copy_asked_question", true),
+    callback = function()
+      settings:saveSetting("auto_copy_asked_question", use_copy_clipboard_checkbox.checked)
+      assistant.updated = true
+    end,
+  }
+  table.insert(vgroup, position, HorizontalGroup:new{
+    HorizontalSpan:new{ width = left_gap },
+    use_web_search_checkbox,
+    HorizontalSpan:new{ width = gap },
+    use_copy_clipboard_checkbox,
+  })
+  position = position + 1
+
+  local use_book_text_checkbox
+  local use_chapter_checkbox
+  if assistant.ui and assistant.ui.document then
+    local chapter_range = DocUtils.getCurrentChapterRange(assistant.ui)
+    use_book_text_checkbox = CheckButton:new{
+      face = Font:getFace("smallffont"),
+      text = "✉ " .. _("Attach Prior Text"),
+      parent = input_dialog,
+      width = half_w,
+      callback = function()
+        if use_chapter_checkbox then
+          if use_book_text_checkbox.checked then
+            use_chapter_checkbox:enable()
+          else
+            use_chapter_checkbox:disable()
+          end
+        end
+      end,
+    }
+
+    if chapter_range then
+      use_chapter_checkbox = CheckButton:new{
+        face = Font:getFace("smallffont"),
+        text = "✎ " .. _("Current Chapter Only"),
+        parent = input_dialog,
+        width = half_w,
+        enabled = use_book_text_checkbox.checked,
+      }
+      table.insert(vgroup, position, HorizontalGroup:new{
+        HorizontalSpan:new{ width = left_gap },
+        use_book_text_checkbox,
+        HorizontalSpan:new{ width = gap },
+        use_chapter_checkbox,
+      })
+    else
+      table.insert(vgroup, position, HorizontalGroup:new{
+        HorizontalSpan:new{ width = left_gap },
+        use_book_text_checkbox,
+      })
+    end
+  end
+
+  return {
+    web_search = use_web_search_checkbox,
+    copy_to_clipboard = use_copy_clipboard_checkbox,
+    book_text = use_book_text_checkbox,
+    chapter = use_chapter_checkbox,
+  }
+end
+
+local function appendPromptButtonRows(button_rows, prompt_buttons)
+  if #prompt_buttons == 0 then
+    return
+  end
+
+  table.insert(button_rows, {})
+  local current_row = {}
+  for i = 1, #prompt_buttons do
+    table.insert(current_row, prompt_buttons[i])
+    if #current_row == 3 then
+      table.insert(button_rows, current_row)
+      current_row = {}
+    end
+  end
+  if #current_row > 0 then
+    table.insert(button_rows, current_row)
+  end
+end
+
+local function appendBookTextPrompt(assistant, question, controls)
+  if not controls.book_text or not controls.book_text.checked then
+    return question
+  end
+  local use_chapter = controls.chapter and controls.chapter.checked
+  return question .. buildBookTextPrompt(use_chapter, extractContextText(assistant, use_chapter))
 end
 
 -- main dialog class
@@ -90,6 +229,18 @@ function AssistantDialog:_close()
     UIManager:close(self.input_dialog)
     self.input_dialog = nil
   end
+end
+
+function AssistantDialog:_getPromptCatalog(include_stubs)
+  local merged_prompts = Prompts.getMergedPrompts(
+      self.assistant.config:getFeature("prompts")) or {}
+  local sorted_prompts = Prompts.getSortedPrompts(function(prompt)
+    if prompt.visible == false then
+      return false
+    end
+    return include_stubs or (prompt.order or 1000) >= 0
+  end, Prompts.isWebSearchEnabled(self.assistant.settings)) or {}
+  return sorted_prompts, merged_prompts
 end
 
 function AssistantDialog:_formatUserPrompt(user_prompt, highlightedText, user_input)
@@ -197,6 +348,9 @@ function AssistantDialog:_showResultViewer(highlightedText, message_history, tit
     ui = self.assistant.ui,
     -- Show Add Note button only when invoked with highlighted text
     is_show_addnote = (highlightedText ~= nil and highlightedText ~= ""),
+    onAskAnother = function(viewer, simple_mode)
+      self:askAnotherQuestion(viewer, simple_mode)
+    end,
     onSubmit = function(viewer, user_question, use_websearch) -- callback for user follow-up
         -- Use viewer's own highlighted_text value
         local current_highlight = viewer.highlighted_text or highlightedText
@@ -412,9 +566,7 @@ function AssistantDialog:showAskDialog(highlightedText)
   -- Create button rows (3 buttons per row)
   local button_rows = {}
   local prompt_buttons = {}
-  local use_book_text_checkbox -- ref to the CheckButton widget
-  local use_chapter_checkbox -- ref to the chapter-limit CheckButton widget
-  local use_web_search_checkbox -- ref to the web search CheckButton widget
+  local question_controls
   local function getNotebookButtonText()
     local notebooks = Notebook.list(self.assistant)
     if not notebooks or #notebooks == 0 then
@@ -424,13 +576,7 @@ function AssistantDialog:showAskDialog(highlightedText)
   end
   local sorted_prompts = {}
   if is_highlighted then
-    Prompts.getMergedPrompts(self.assistant.config:getFeature("prompts"))
-    sorted_prompts = Prompts.getSortedPrompts(function (prompt)
-      if prompt.visible == false then
-        return false
-      end
-      return true
-    end, Prompts.isWebSearchEnabled(self.assistant.settings)) or {}
+    sorted_prompts = self:_getPromptCatalog(true)
   end
   local first_row = {
     {
@@ -532,12 +678,6 @@ function AssistantDialog:showAskDialog(highlightedText)
       is_enter_default = true,
       callback = function()
         local user_question = self.input_dialog and self.input_dialog:getInputText() or ""
-        local book_text_prompt = ""
-        if use_book_text_checkbox and use_book_text_checkbox.checked then
-          local use_chapter = use_chapter_checkbox and use_chapter_checkbox.checked
-          book_text_prompt = buildBookTextPrompt(use_chapter,
-              extractContextText(self.assistant, use_chapter))
-        end
         if not user_question or user_question == "" then
           UIManager:show(InfoMessage:new{
             text = _("Enter a question before proceeding."),
@@ -545,16 +685,16 @@ function AssistantDialog:showAskDialog(highlightedText)
           })
           return
         end
-        if self.assistant.settings:readSetting("auto_copy_asked_question", true) and Device:hasClipboard() then
+        if question_controls.copy_to_clipboard.checked and Device:hasClipboard() then
           Device.input.setClipboardText(user_question)
         end
         self:_close()
         local request_title = user_question
-        user_question = user_question .. book_text_prompt
-        self:_prepareMessageHistoryForUserQuery(message_history, highlightedText, user_question, use_web_search_checkbox.checked)
+        user_question = appendBookTextPrompt(self.assistant, user_question, question_controls)
+        self:_prepareMessageHistoryForUserQuery(message_history, highlightedText, user_question, question_controls.web_search.checked)
         Trapper:wrap(function()
           local answer, err = self.querier:query(message_history, request_title, {
-            use_websearch = use_web_search_checkbox.checked and self.assistant.settings:readSetting("use_websearch", "none") or "none",
+            use_websearch = question_controls.web_search.checked and self.assistant.settings:readSetting("use_websearch", "none") or "none",
           })
 
           -- Check if we got a valid response
@@ -590,7 +730,7 @@ function AssistantDialog:showAskDialog(highlightedText)
           text = tab.text,
           callback = function()
             local user_question = self.input_dialog and self.input_dialog:getInputText() or ""
-            if user_question ~= "" and self.assistant.settings:readSetting("auto_copy_asked_question", true) and Device:hasClipboard() then
+            if user_question ~= "" and question_controls.copy_to_clipboard.checked and Device:hasClipboard() then
               Device.input.setClipboardText(user_question)
             end
             self:_close()
@@ -604,13 +744,7 @@ function AssistantDialog:showAskDialog(highlightedText)
                 local showDictionaryDialog = require("dialogs/dict")
                 showDictionaryDialog(self.assistant, highlightedText, nil, "term_xray")
               else
-                local book_text_prompt = ""
-                if use_book_text_checkbox and use_book_text_checkbox.checked then
-                  local use_chapter = use_chapter_checkbox and use_chapter_checkbox.checked
-                  book_text_prompt = buildBookTextPrompt(use_chapter,
-                      extractContextText(self.assistant, use_chapter))
-                end
-                user_question = user_question .. book_text_prompt
+                user_question = appendBookTextPrompt(self.assistant, user_question, question_controls)
                 self:runPrompt(highlightedText, tab.idx, user_question)
               end
             end)
@@ -636,24 +770,7 @@ function AssistantDialog:showAskDialog(highlightedText)
   end
   
   table.insert(button_rows, first_row)
-  if #prompt_buttons > 0 then
-    -- Empty row as a visual separator between first_row and the prompt grid.
-    -- ButtonTable skips zero-column rows in the focus manager.
-    table.insert(button_rows, {})
-  end
-  -- Organize buttons into rows of three
-  local current_row = {}
-  for _, button in ipairs(prompt_buttons) do
-    table.insert(current_row, button)
-    if #current_row == 3 then
-      table.insert(button_rows, current_row)
-      current_row = {}
-    end
-  end
-  
-  if #current_row > 0 then
-    table.insert(button_rows, current_row)
-  end
+  appendPromptButtonRows(button_rows, prompt_buttons)
 
   -- Show the dialog with the button rows
   local dialog_hint
@@ -696,127 +813,151 @@ function AssistantDialog:showAskDialog(highlightedText)
   }
 
   -- Add checkboxes below the input field
-  local vgroup = self.input_dialog.dialog_frame[1]
-  local checkbox_pos = 2 -- insert after the input text area
-  -- Separator line between Ask text/input and checkbox group
-  do
-    local available_w = self.input_dialog:getAddedWidgetAvailableWidth()
-    local line = LineWidget:new{
-      dimen = Geom:new{ w = available_w, h = Size.line.thin },
-      background = Blitbuffer.COLOR_DARK_GRAY,
-    }
-    local line_container = CenterContainer:new{
-      dimen = Geom:new{ w = self.input_dialog.width, h = line:getSize().h },
-      line,
-    }
-    table.insert(vgroup, checkbox_pos, VerticalSpan:new{ width = Size.padding.default })
-    checkbox_pos = checkbox_pos + 1
-    table.insert(vgroup, checkbox_pos, line_container)
-    checkbox_pos = checkbox_pos + 1
-    table.insert(vgroup, checkbox_pos, VerticalSpan:new{ width = Size.padding.default })
-    checkbox_pos = checkbox_pos + 1
-  end
-  local web_search_available = self.assistant.settings:readSetting("use_websearch", "none") ~= "none"
-  local saved_web_search = self.assistant.settings:readSetting("ask_use_websearch", false)
-  -- CheckButton must have explicit width or HorizontalGroup overflows (checkbutton.lua:77).
-  local available_w = self.input_dialog:getAddedWidgetAvailableWidth()
-  local gap = Size.padding.large
-  -- Align left edge with InputText visible border (see AGENTS.md).
-  local input_extra = 2 * (Size.border.inputtext + Size.padding.small + Size.margin.default)
-  local left_gap = math.floor((self.input_dialog.width - available_w - input_extra) / 2)
-  local half_w = math.floor((available_w - left_gap - gap * 2) / 2)
-  if half_w < 50 then half_w = math.floor((available_w - left_gap - gap) / 2) end
-  use_web_search_checkbox = CheckButton:new{
-    face = Font:getFace("xx_smallinfofont"),
-    text = "🌐 " .. _("Web Search"),
-    parent = self.input_dialog,
-    width = half_w,
-    checked = web_search_available and saved_web_search,
-    enabled = web_search_available,
-    callback = function()
-      self.assistant.settings:saveSetting("ask_use_websearch", use_web_search_checkbox.checked)
-      -- flush() only runs on reader exit when this flag is set; without it the
-      -- checkbox state lives in memory and is lost after a restart.
-      self.assistant.updated = true
-    end,
-  }
-  local use_copy_clipboard_checkbox
-  use_copy_clipboard_checkbox = CheckButton:new{
-    face = Font:getFace("smallffont"),
-    text = "⌨ " .. _("Copy to Clipboard"),
-    parent = self.input_dialog,
-    width = half_w,
-    checked = self.assistant.settings:readSetting("auto_copy_asked_question", true),
-    callback = function()
-      self.assistant.settings:saveSetting("auto_copy_asked_question", use_copy_clipboard_checkbox.checked)
-      self.assistant.updated = true
-    end,
-  }
-  table.insert(vgroup, checkbox_pos, HorizontalGroup:new{
-    HorizontalSpan:new{ width = left_gap },
-    use_web_search_checkbox,
-    HorizontalSpan:new{ width = gap },
-    use_copy_clipboard_checkbox,
-  })
-  checkbox_pos = checkbox_pos + 1
+  question_controls = addQuestionOptionControls(self.assistant, self.input_dialog)
 
-  -- Attach Prior Text stays available whenever a document is open, even
-  -- without metadata (txt books need it most).
-  local ui = self.assistant.ui
-  if ui and ui.document then
-    -- Chapter limit is only offered when a TOC chapter covers the current
-    -- position (no TOC / outside the TOC -> no option).
-    local chapter_range = DocUtils.getCurrentChapterRange(self.assistant.ui)
-    use_book_text_checkbox = CheckButton:new{
-      face = Font:getFace("smallffont"),
-      text = "✉ " .. _("Attach Prior Text"),
-      parent = self.input_dialog,
-      width = half_w,
-      callback = function()
-        -- The chapter-limit option only takes effect when book text is
-        -- enabled; mirror that state (greyed out / unchecked otherwise).
-        if use_chapter_checkbox then
-          if use_book_text_checkbox.checked then
-            use_chapter_checkbox:enable()
-          else
-            use_chapter_checkbox:disable()
-          end
-        end
-      end,
-    }
-    if chapter_range then
-      use_chapter_checkbox = CheckButton:new{
-        face = Font:getFace("smallffont"),
-        text = "✎ " .. _("Current Chapter Only"),
-        parent = self.input_dialog,
-        width = half_w,
-        -- No effect unless "Include Text Read So Far" is checked too;
-        -- starts disabled and follows that checkbox via its callback.
-        enabled = use_book_text_checkbox.checked,
-      }
-      table.insert(vgroup, checkbox_pos, HorizontalGroup:new{
-        HorizontalSpan:new{ width = left_gap },
-        use_book_text_checkbox,
-        HorizontalSpan:new{ width = gap },
-        use_chapter_checkbox,
-      })
-    else
-      table.insert(vgroup, checkbox_pos, HorizontalGroup:new{
-        HorizontalSpan:new{ width = left_gap },
-        use_book_text_checkbox,
-      })
-    end
-    checkbox_pos = checkbox_pos + 1
-  end
-
-
-  
   --  adds a close button to the top right
   self.input_dialog.title_bar.close_callback = function() self:_close() end
   self.input_dialog.title_bar:init()
 
   -- Show the dialog
   UIManager:show(self.input_dialog)
+end
+
+function AssistantDialog:askAnotherQuestion(viewer, simple_mode)
+  if viewer.input_dialog and viewer.input_dialog.dialog_open then
+    return
+  end
+
+  local highlighted_text = viewer.highlighted_text
+  local sorted_prompts, merged_prompts = self:_getPromptCatalog(
+      highlighted_text and highlighted_text ~= "" and not simple_mode)
+
+  local input_dialog
+  local question_controls
+  local button_rows = {}
+  local first_row = {
+    {
+      text = _("Cancel"),
+      id = "close",
+      callback = function()
+        if viewer.input_dialog then
+          UIManager:close(viewer.input_dialog)
+          viewer.input_dialog = nil
+        end
+      end,
+    },
+  }
+
+  local quick_note_tab
+  if highlighted_text and highlighted_text ~= "" and not simple_mode then
+    for i, tab in ipairs(sorted_prompts) do
+      if tab.idx == "quick_note" then
+        quick_note_tab = tab
+        break
+      end
+    end
+  end
+
+  local function copyQuestion(question)
+    if question ~= ""
+        and question_controls.copy_to_clipboard.checked
+        and Device:hasClipboard() then
+      Device.input.setClipboardText(question)
+    end
+  end
+
+  local function saveQuickNote(question)
+    copyQuestion(question)
+    UIManager:close(input_dialog)
+    viewer.input_dialog = nil
+    if not self.assistant.quicknote then
+      local QuickNote = require("dialogs/quicknote")
+      self.assistant.quicknote = QuickNote:new(self.assistant)
+    end
+    self.assistant.quicknote:saveNote(question, highlighted_text)
+  end
+
+  if quick_note_tab then
+    table.insert(first_row, {
+      text = quick_note_tab.text,
+      callback = function()
+        local question = input_dialog:getInputText() or ""
+        saveQuickNote(question)
+      end,
+    })
+  end
+
+  table.insert(first_row, {
+    text = _("Ask"),
+    is_enter_default = true,
+    callback = function()
+      local question = input_dialog:getInputText()
+      if not question or question == "" then
+        UIManager:show(InfoMessage:new{
+          text = _("Enter a question before proceeding."),
+          timeout = 3,
+        })
+        return
+      end
+      copyQuestion(question)
+      question = appendBookTextPrompt(self.assistant, question, question_controls)
+      local use_websearch = question_controls.web_search.checked
+      UIManager:close(input_dialog)
+      viewer.input_dialog = nil
+      if viewer.onSubmit then
+        viewer.onSubmit(viewer, question, use_websearch)
+      end
+    end,
+  })
+  table.insert(button_rows, first_row)
+
+  local prompt_buttons = {}
+  for i, tab in ipairs(sorted_prompts) do
+    if tab.idx == "quick_note" then
+      -- Quick Note shares the first row with Cancel and Ask.
+    else
+      table.insert(prompt_buttons, {
+        text = tab.text,
+        callback = function()
+          local question = input_dialog:getInputText() or ""
+          copyQuestion(question)
+          UIManager:close(input_dialog)
+          viewer.input_dialog = nil
+          local prompt_config = koutil.tableDeepCopy(merged_prompts[tab.idx])
+          prompt_config.user_input = appendBookTextPrompt(self.assistant, question, question_controls)
+          if viewer.onSubmit then
+            viewer.onSubmit(viewer, prompt_config)
+          end
+        end,
+      })
+    end
+  end
+  appendPromptButtonRows(button_rows, prompt_buttons)
+
+  input_dialog = InputDialog:new {
+    title = _("Ask Another Question"),
+    input = "",
+    input_hint = _("Type your question here"),
+    input_type = "text",
+    input_height = 6,
+    allow_newline = true,
+    input_multiline = true,
+    text_height = math.floor(10 * Screen:scaleBySize(20)),
+    width = Screen:getWidth() * 0.8,
+    height = Screen:getHeight() * 0.4,
+    buttons = button_rows,
+  }
+  viewer.input_dialog = input_dialog
+  question_controls = addQuestionOptionControls(self.assistant, input_dialog)
+
+  input_dialog.title_bar.close_callback = function()
+    if viewer.input_dialog then
+      UIManager:close(viewer.input_dialog)
+      viewer.input_dialog = nil
+    end
+  end
+  input_dialog.title_bar:init()
+  UIManager:show(input_dialog)
 end
 
 -- Process main select popup buttons
