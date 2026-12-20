@@ -1368,6 +1368,14 @@ function Querier:processChunk(event, trunk_callback, result_buffer, reasoning_co
             end
         end
 
+        local _dec = StreamDecoder.decode_gemini(event)
+        if type(_dec.text) == "string" and _dec.text ~= result_content then
+            logger.warn("stream decoder mismatch (gemini text):", tostring(_dec.text):sub(1, 80), "vs", tostring(result_content):sub(1, 80))
+        end
+        if type(_dec.reasoning) == "string" and _dec.reasoning ~= reasoning_content then
+            logger.warn("stream decoder mismatch (gemini reasoning):", tostring(_dec.reasoning):sub(1, 80), "vs", tostring(reasoning_content):sub(1, 80))
+        end
+
     -- 3. Anthropic handles
     elseif anthropic_type then
         if anthropic_type == "content_block_start" then
@@ -1406,6 +1414,17 @@ function Querier:processChunk(event, trunk_callback, result_buffer, reasoning_co
                anthropic_type == "message_start" or
                anthropic_type == "ping" then
             return
+        end
+    end
+
+    -- Shadow cross-check against the probe decoder (no behavior change).
+    if anthropic_type then
+        local _dec = StreamDecoder.decode_anthropic(event)
+        if type(_dec.text) == "string" and _dec.text ~= result_content then
+            logger.warn("stream decoder mismatch (anthropic text):", tostring(_dec.text):sub(1, 80), "vs", tostring(result_content):sub(1, 80))
+        end
+        if type(_dec.reasoning) == "string" and _dec.reasoning ~= reasoning_content then
+            logger.warn("stream decoder mismatch (anthropic reasoning):", tostring(_dec.reasoning):sub(1, 80), "vs", tostring(reasoning_content):sub(1, 80))
         end
     end
 
