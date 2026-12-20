@@ -141,8 +141,8 @@ local tests = {
     end),
 
     test("identify_book hidden from getSortedPrompts (dialog filter)", function()
-        Prompts.invalidateCache()
-        local sorted = Prompts.getSortedPrompts(function(prompt)
+        local merged = Prompts.getMergedPrompts(nil)
+        local sorted = Prompts.getSortedPrompts(merged, function(prompt)
             if prompt.visible == false then return false end
             return true
         end, false) or {}
@@ -154,8 +154,8 @@ local tests = {
     end),
 
     test("identify_book hidden from getSortedPrompts (viewer filter)", function()
-        Prompts.invalidateCache()
-        local sorted = Prompts.getSortedPrompts(function(prompt)
+        local merged = Prompts.getMergedPrompts(nil)
+        local sorted = Prompts.getSortedPrompts(merged, function(prompt)
             if prompt.visible == false then return false end
             if (prompt.order or 1000) < 0 then return false end
             return true

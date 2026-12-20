@@ -760,7 +760,6 @@ local WEBSEARCH_ICON = "🌐"
 local M = {
     builtin_prompts = builtin_prompts,       -- Built-in prompts for the AI
     assistant_prompts = assistant_prompts, -- Preconfigured prompts for the AI
-    merged_prompts = nil,                  -- Merged prompts from builtin and configuration
     WEBSEARCH_ICON = WEBSEARCH_ICON,
     getKoreaderVersion = get_koreader_version,
 }
@@ -904,22 +903,23 @@ M.getDisplayText = function(text, use_websearch, web_search_enabled)
     return text
 end
 
-M.invalidateCache = function()
-    M.merged_prompts = nil
-end
-
 -- Return an isolated merge so callers can add turn-specific values without
 -- changing built-in or configured prompt definitions.
+---@param conf_prompts table|nil Prompt overrides from configuration
+---@return table merged_prompts
 M.getMergedPrompts = function(conf_prompts)
-    M.merged_prompts = table_merge(builtin_prompts, conf_prompts)
-    return M.merged_prompts
+    return table_merge(builtin_prompts, conf_prompts)
 end
 
 -- Return prompts sorted by order. Filters and web-search labels are applied
 -- per call because different entry points expose different prompt sets.
-M.getSortedPrompts = function(filter_func, web_search_enabled)
+---@param merged_prompts table Catalog returned by getMergedPrompts
+---@param filter_func function|nil Return false to skip a prompt
+---@param web_search_enabled boolean|nil Prefix web-search prompts with the icon
+---@return table[] sorted_prompts
+M.getSortedPrompts = function(merged_prompts, filter_func, web_search_enabled)
     local sorted_prompts = {}
-    for prompt_index, prompt in pairs(M.merged_prompts or builtin_prompts) do
+    for prompt_index, prompt in pairs(merged_prompts) do
         if not filter_func or filter_func(prompt, prompt_index) == true then
             local display_text = prompt.text or prompt_index
             if web_search_enabled and prompt.use_websearch then

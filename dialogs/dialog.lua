@@ -234,7 +234,7 @@ end
 function AssistantDialog:_getPromptCatalog(include_stubs)
   local merged_prompts = Prompts.getMergedPrompts(
       self.assistant.config:getFeature("prompts")) or {}
-  local sorted_prompts = Prompts.getSortedPrompts(function(prompt)
+  local sorted_prompts = Prompts.getSortedPrompts(merged_prompts, function(prompt)
     if prompt.visible == false then
       return false
     end

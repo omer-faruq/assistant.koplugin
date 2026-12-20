@@ -95,7 +95,6 @@ local tests = {
     -- =========================================================================
 
     test("getMergedPrompts: field-level merge (explain flipped to false)", function()
-        M.invalidateCache()
         local merged = M.getMergedPrompts({ explain = { use_book_context = false } })
         assert.equal(merged.explain.use_book_context, false,
             "explain.use_book_context should be overridden to false")
@@ -105,15 +104,13 @@ local tests = {
     end),
 
     test("getMergedPrompts: flip default-false vocabulary up to true", function()
-        M.invalidateCache()
         local merged = M.getMergedPrompts({ vocabulary = { use_book_context = true } })
         assert.equal(merged.vocabulary.use_book_context, true,
             "vocabulary.use_book_context should be flipped to true")
         assert.notNil(merged.vocabulary.text, "vocabulary.text should be preserved")
     end),
 
-    test("getMergedPrompts: nil conf after invalidateCache returns built-in defaults", function()
-        M.invalidateCache()
+    test("getMergedPrompts: nil conf returns built-in defaults", function()
         local merged = M.getMergedPrompts(nil)
         assert.equal(merged.summarize.use_book_context, true, "summarize should default true")
         assert.equal(merged.vocabulary.use_book_context, false, "vocabulary should default false")
@@ -121,7 +118,6 @@ local tests = {
     end),
 
     test("getMergedPrompts: each call uses the supplied configuration", function()
-        M.invalidateCache()
         local first = M.getMergedPrompts({ explain = { text = "First label" } })
         local second = M.getMergedPrompts({ explain = { text = "Second label" } })
         assert.equal("First label", first.explain.text)
@@ -129,7 +125,6 @@ local tests = {
     end),
 
     test("getMergedPrompts: callers receive isolated prompt tables", function()
-        M.invalidateCache()
         local configured = { explain = { text = "Configured label" } }
         local merged = M.getMergedPrompts(configured)
         merged.explain.user_input = "question-specific"
@@ -140,12 +135,11 @@ local tests = {
     end),
 
     test("getSortedPrompts: filters are applied independently on every call", function()
-        M.invalidateCache()
-        M.getMergedPrompts(nil)
-        local visible = M.getSortedPrompts(function(prompt)
+        local merged = M.getMergedPrompts(nil)
+        local visible = M.getSortedPrompts(merged, function(prompt)
             return prompt.visible ~= false
         end, false)
-        local followup = M.getSortedPrompts(function(prompt)
+        local followup = M.getSortedPrompts(merged, function(prompt)
             return prompt.visible ~= false and (prompt.order or 1000) >= 0
         end, false)
         local visible_ids = {}
@@ -164,12 +158,11 @@ local tests = {
     end),
 
     test("getSortedPrompts: search labels follow the current call options", function()
-        M.invalidateCache()
-        M.getMergedPrompts({ wikipedia = { use_websearch = true } })
-        local with_search = M.getSortedPrompts(function(prompt, idx)
+        local merged = M.getMergedPrompts({ wikipedia = { use_websearch = true } })
+        local with_search = M.getSortedPrompts(merged, function(prompt, idx)
             return idx == "wikipedia"
         end, true)
-        local without_search = M.getSortedPrompts(function(prompt, idx)
+        local without_search = M.getSortedPrompts(merged, function(prompt, idx)
             return idx == "wikipedia"
         end, false)
         assert.equal(M.WEBSEARCH_ICON .. M.builtin_prompts.wikipedia.text, with_search[1].text)
