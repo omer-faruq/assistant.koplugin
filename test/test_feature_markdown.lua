@@ -285,7 +285,8 @@ local tests = {
         assert.matches(feature_src, 'onSubmit = function%(viewer, user_question, use_websearch%)', "feature viewer must receive the search checkbox value")
         assert.matches(feature_src, 'prepareMessageHistoryForAdditionalQuestion%(message_history, user_question, use_websearch%)', "free follow-ups must forward the search value")
         assert.matches(feature_src, 'set_attr%(context, "use_websearch", use_websearch or false%)', "free follow-ups must tag the last user message")
-        assert.matches(feature_src, 'set_attr%(followup_user, "use_websearch", user_question.use_websearch or false%)', "table follow-ups must tag the last user message")
+        -- build_prompt_turn tags use_websearch; test_conversation.lua asserts it.
+        assert.matches(feature_src, 'local followup_user = Conversation%.build_prompt_turn{', "table follow-ups must use the shared turn builder")
     end),
 }
 

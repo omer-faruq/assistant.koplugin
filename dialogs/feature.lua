@@ -280,22 +280,17 @@ local function showFeatureDialog(assistant, feature_type, title, author, progres
       table.insert(message_history, context)
     end
 
-    local answer, err = Querier:query(message_history, feature_title, {
-        use_websearch = user_prompt_use_websearch and ws_enabled and Prompts.isWebSearchEnabled(assistant.settings)
-                          and assistant.settings:readSetting("use_websearch", "none") or "none",
+    local _, err = Conversation.query_and_append(Querier, {
+        message_history = message_history,
+        title = feature_title,
+        options = {
+            use_websearch = user_prompt_use_websearch and ws_enabled and Prompts.isWebSearchEnabled(assistant.settings)
+                              and assistant.settings:readSetting("use_websearch", "none") or "none",
+        },
+        show_suggestions = Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config),
     })
     if err then
-      assistant.querier:showError(err, message_history)
       return
-    end
-
-    do
-      local assistant_msg = {
-        role = "assistant",
-        content = answer
-      }
-      ASUtils.set_attr(assistant_msg, "show_suggestions", Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config))
-      table.insert(message_history, assistant_msg)
     end
 
     local result_viewer
@@ -326,32 +321,32 @@ local function showFeatureDialog(assistant, feature_type, title, author, progres
             user_input = user_question.user_input or "",
             koreader_version = Prompts.getKoreaderVersion(),
           })
-          do
-            local followup_user = {
-              role = "user",
-              content = expanded_followup
-            }
-            ASUtils.set_attr(followup_user, "use_websearch", user_question.use_websearch or false)
-            ASUtils.set_attr(followup_user, "show_suggestions", Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config))
-            ASUtils.set_attr(followup_user, "prompt_title", viewer_title)
-            table.insert(message_history, followup_user)
-          end
+          local followup_user = Conversation.build_prompt_turn{
+            settings = assistant.settings,
+            prompt_config = user_question,
+            suggestion_config = feature_prompt_config,
+            content = expanded_followup,
+            user_input = user_question.user_input,
+            prompt_title = viewer_title,
+          }
+          table.insert(message_history, followup_user)
         end
 
         NetUtils.runWhenOnlineFast(function()
           Trapper:wrap(function()
-            local answer, err = Querier:query(message_history, viewer_title ~= "" and viewer_title or feature_title, {
+            local _, err = Conversation.query_and_append(Querier, {
+              message_history = message_history,
+              title = viewer_title ~= "" and viewer_title or feature_title,
+              options = {
                 use_websearch = use_websearch and Prompts.isWebSearchEnabled(assistant.settings)
                                 and assistant.settings:readSetting("use_websearch", "none") or "none",
+              },
+              show_suggestions = Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config),
             })
-            
             if err then
-              Querier:showError(err, message_history)
               return
             end
-            
-            Conversation.append_answer(message_history, answer,
-                Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config))
+
             viewer:update(viewer.text .. Conversation.Renderer.render_increment(message_history, {
                 title = nil,
                 settings = assistant.settings,

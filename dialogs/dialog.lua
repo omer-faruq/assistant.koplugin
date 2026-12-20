@@ -505,21 +505,11 @@ I have a question about this book.]], DocUtils.describeBook(book))
   return msg
 end
 
----@param request table Query request fields: message_history, title, options, show_suggestions
+---@param request Conversation.QueryAndAppendRequest
 ---@return string|nil answer
 ---@return string|table|nil err
 function AssistantDialog:_queryAndAppend(request)
-  local answer, err = self.querier:query(
-    request.message_history, request.title, request.options)
-  if err then
-    self.querier:showError(err, request.message_history)
-    return nil, err
-  end
-  if request.append_answer ~= "if_present" or answer then
-    Conversation.append_answer(
-      request.message_history, answer, request.show_suggestions)
-  end
-  return answer
+  return Conversation.query_and_append(self.querier, request)
 end
 
 ---@param message_history table[] Conversation history to extend

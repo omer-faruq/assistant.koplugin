@@ -27,6 +27,20 @@ local function make_settings(web_search, suggestions)
     }
 end
 
+local function make_querier(answer, err)
+    local calls = {}
+    return {
+        calls = calls,
+        query = function(_, history, title, options)
+            calls[#calls + 1] = { history = history, title = title, options = options }
+            return answer, err
+        end,
+        showError = function(_, shown_err)
+            calls.error = shown_err
+        end,
+    }
+end
+
 local tests = {
     test("TurnPolicy: web_search_intent=true + global builtin -> tool_mode=builtin", function()
         local input = Conversation.TurnInput:new{
@@ -199,6 +213,61 @@ local tests = {
         assert.equal("system", req.messages[1].content)
         assert.equal("Hello", req.messages[2].content)
         assert.equal("none", req.tool_mode)
+    end),
+
+    test("query_and_append: appends the answer with the suggestion switch", function()
+        local querier = make_querier("Answer")
+        local history = { { role = "user", content = "Question" } }
+        local answer, err = Conversation.query_and_append(querier, {
+            message_history = history,
+            title = "Explain",
+            options = { use_websearch = "builtin" },
+            show_suggestions = true,
+        })
+        assert.equal("Answer", answer)
+        assert.equal(nil, err)
+        assert.equal(2, #history)
+        assert.equal("assistant", history[2].role)
+        assert.equal("Answer", history[2].content)
+        assert.isTrue(ASUtils.get_attr(history[2], "show_suggestions"))
+        assert.equal("Explain", querier.calls[1].title)
+        assert.equal("builtin", querier.calls[1].options.use_websearch)
+    end),
+
+    test("query_and_append: reports the error and leaves the history unchanged", function()
+        local querier = make_querier(nil, "request failed")
+        local history = { { role = "user", content = "Question" } }
+        local answer, err = Conversation.query_and_append(querier, {
+            message_history = history,
+            show_suggestions = false,
+        })
+        assert.equal(nil, answer)
+        assert.equal("request failed", err)
+        assert.equal(1, #history)
+        assert.equal("request failed", querier.calls.error)
+    end),
+
+    test("query_and_append: if_present skips an empty answer", function()
+        local querier = make_querier(nil)
+        local history = { { role = "user", content = "Question" } }
+        local answer, err = Conversation.query_and_append(querier, {
+            message_history = history,
+            append_answer = "if_present",
+        })
+        assert.equal(nil, answer)
+        assert.equal(nil, err)
+        assert.equal(1, #history)
+    end),
+
+    test("build_prompt_turn: suggestion_config overrides the turn's prompt", function()
+        local message, suggestions = Conversation.build_prompt_turn{
+            settings = make_settings("builtin", true),
+            prompt_config = { show_suggestions = true },
+            suggestion_config = { show_suggestions = false },
+            content = "Explain.",
+        }
+        assert.isFalse(suggestions)
+        assert.isFalse(ASUtils.get_attr(message, "show_suggestions"))
     end),
 
     test("build_prompt_turn: content and metadata share the configured policy", function()
