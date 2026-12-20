@@ -120,6 +120,62 @@ local tests = {
         assert.equal(merged.explain.use_book_context, true, "explain should default true")
     end),
 
+    test("getMergedPrompts: each call uses the supplied configuration", function()
+        M.invalidateCache()
+        local first = M.getMergedPrompts({ explain = { text = "First label" } })
+        local second = M.getMergedPrompts({ explain = { text = "Second label" } })
+        assert.equal("First label", first.explain.text)
+        assert.equal("Second label", second.explain.text)
+    end),
+
+    test("getMergedPrompts: callers receive isolated prompt tables", function()
+        M.invalidateCache()
+        local configured = { explain = { text = "Configured label" } }
+        local merged = M.getMergedPrompts(configured)
+        merged.explain.user_input = "question-specific"
+        merged.vocabulary.user_input = "also question-specific"
+        assert.equal(nil, M.builtin_prompts.explain.user_input)
+        assert.equal(nil, M.builtin_prompts.vocabulary.user_input)
+        assert.equal(nil, configured.explain.user_input)
+    end),
+
+    test("getSortedPrompts: filters are applied independently on every call", function()
+        M.invalidateCache()
+        M.getMergedPrompts(nil)
+        local visible = M.getSortedPrompts(function(prompt)
+            return prompt.visible ~= false
+        end, false)
+        local followup = M.getSortedPrompts(function(prompt)
+            return prompt.visible ~= false and (prompt.order or 1000) >= 0
+        end, false)
+        local visible_ids = {}
+        local followup_ids = {}
+        for i, prompt in ipairs(visible) do
+            visible_ids[prompt.idx] = true
+        end
+        for i, prompt in ipairs(followup) do
+            followup_ids[prompt.idx] = true
+        end
+        assert.isTrue(visible_ids.dictionary)
+        assert.isTrue(visible_ids.term_xray)
+        assert.equal(nil, followup_ids.dictionary)
+        assert.equal(nil, followup_ids.term_xray)
+        assert.isTrue(followup_ids.explain)
+    end),
+
+    test("getSortedPrompts: search labels follow the current call options", function()
+        M.invalidateCache()
+        M.getMergedPrompts({ wikipedia = { use_websearch = true } })
+        local with_search = M.getSortedPrompts(function(prompt, idx)
+            return idx == "wikipedia"
+        end, true)
+        local without_search = M.getSortedPrompts(function(prompt, idx)
+            return idx == "wikipedia"
+        end, false)
+        assert.equal(M.WEBSEARCH_ICON .. M.builtin_prompts.wikipedia.text, with_search[1].text)
+        assert.equal(M.builtin_prompts.wikipedia.text, without_search[1].text)
+    end),
+
     -- =========================================================================
     -- 3. Feature switches: M.isSuggestionsEnabled
     -- =========================================================================

@@ -623,6 +623,9 @@ function ResultViewer:askAnotherQuestion(simple_mode)
   local default_options = {}
   local use_web_search_checkbox -- ref to the web search CheckButton widget
   
+  local user_prompts = self.assistant.config:getFeature("prompts")
+  local merged_prompts = Prompts.getMergedPrompts(user_prompts) or {}
+
   -- Load additional prompts from configuration if available
   local sorted_prompts = Prompts.getSortedPrompts(function (prompt)
     if prompt.visible == false then
@@ -636,9 +639,6 @@ function ResultViewer:askAnotherQuestion(simple_mode)
     return true
   end, Prompts.isWebSearchEnabled(self.assistant.settings)) or {}
 
-  local user_prompts = self.assistant.config:getFeature("prompts")
-  local merged_prompts = Prompts.getMergedPrompts(user_prompts) or {}
-    
   -- Add buttons in sorted order
   for _, tab in ipairs(sorted_prompts) do
     table.insert(default_options, {
@@ -658,7 +658,7 @@ function ResultViewer:askAnotherQuestion(simple_mode)
           return
         end
 
-        local prompt_config = merged_prompts[tab.idx]
+        local prompt_config = koutil.tableDeepCopy(merged_prompts[tab.idx])
         prompt_config.user_input = input_text
         if self.onSubmit then
           self.onSubmit(self, prompt_config)

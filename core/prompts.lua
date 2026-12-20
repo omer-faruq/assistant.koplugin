@@ -725,12 +725,18 @@ Begin writing the final answer now.
 
 local function table_merge(t1, t2)
     local result = {}
-    for k, v in pairs(t1) do
-        result[k] = v
+    for k, v in pairs(t1 or {}) do
+        if type(v) == "table" then
+            result[k] = table_merge(v, {})
+        else
+            result[k] = v
+        end
     end
-    for k, v in pairs(t2) do
+    for k, v in pairs(t2 or {}) do
         if type(v) == "table" and type(result[k]) == "table" then
             result[k] = table_merge(result[k], v)
+        elseif type(v) == "table" then
+            result[k] = table_merge({}, v)
         else
             result[k] = v
         end
@@ -755,7 +761,6 @@ local M = {
     builtin_prompts = builtin_prompts,       -- Built-in prompts for the AI
     assistant_prompts = assistant_prompts, -- Preconfigured prompts for the AI
     merged_prompts = nil,                  -- Merged prompts from builtin and configuration
-    sorted_prompts = nil,                  -- Sorted merged prompts
     WEBSEARCH_ICON = WEBSEARCH_ICON,
     getKoreaderVersion = get_koreader_version,
 }
@@ -901,44 +906,20 @@ end
 
 M.invalidateCache = function()
     M.merged_prompts = nil
-    M.sorted_prompts = nil
 end
 
--- Func description:
--- This function returns the merged prompts from the configuration and builtin prompts.
--- It merges the builtin prompts with the configuration prompts, if available.
--- return table of merged prompts
--- Example: { translate = { text = "Translate", user_prompt = "...", order = 1, show_on_main_popup = true }, ... }
+-- Return an isolated merge so callers can add turn-specific values without
+-- changing built-in or configured prompt definitions.
 M.getMergedPrompts = function(conf_prompts)
-    if M.merged_prompts then
-        return M.merged_prompts
-    end
-
-    -- Merge builtin prompts with configuration prompts
-    if conf_prompts then
-        M.merged_prompts = table_merge(builtin_prompts, conf_prompts)
-    else
-        M.merged_prompts = builtin_prompts
-    end
-
+    M.merged_prompts = table_merge(builtin_prompts, conf_prompts)
     return M.merged_prompts
 end
 
--- Func description:
--- This function returns a list of merged prompts sorted by their order.
--- filter_func: optional function to filter prompts, if it returns false, the prompt will be skipped.
--- web_search_enabled: optional boolean, if true and a prompt has use_websearch=true,
---                     the 🌐 icon is prepended to the display text.
--- return list item: {idx, order, text}
+-- Return prompts sorted by order. Filters and web-search labels are applied
+-- per call because different entry points expose different prompt sets.
 M.getSortedPrompts = function(filter_func, web_search_enabled)
-    if M.sorted_prompts then
-        return M.sorted_prompts
-    end
-
-    -- Sort the merged prompts by order
     local sorted_prompts = {}
     for prompt_index, prompt in pairs(M.merged_prompts or builtin_prompts) do
-        -- Only add the prompt if there is no filter, or if the filter function returns true.
         if not filter_func or filter_func(prompt, prompt_index) == true then
             local display_text = prompt.text or prompt_index
             if web_search_enabled and prompt.use_websearch then

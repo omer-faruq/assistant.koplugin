@@ -424,6 +424,7 @@ function AssistantDialog:showAskDialog(highlightedText)
   end
   local sorted_prompts = {}
   if is_highlighted then
+    Prompts.getMergedPrompts(self.assistant.config:getFeature("prompts"))
     sorted_prompts = Prompts.getSortedPrompts(function (prompt)
       if prompt.visible == false then
         return false
