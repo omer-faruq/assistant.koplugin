@@ -29,7 +29,8 @@ local Screen = Device.screen
 local M = {}
 
 local QuickTranslate = InputContainer:extend{
-    text = nil,        -- the translation, as saved into the note
+    text = nil,        -- the translation text shown in the panel
+    header = nil,      -- optional header label; defaults to the saved-as-annotation label
     boxes = nil,       -- selection screen rects (list of Geom); nil/empty centers the panel
     assistant = nil,   -- for the response_direction setting
     timeout = 6,       -- seconds before the panel closes itself
@@ -103,7 +104,7 @@ function QuickTranslate:init()
     end
 
     local header = TextBoxWidget:new{
-        text = _("Saved as Annotation"),
+        text = self.header or _("Saved as Annotation"),
         face = header_face,
         width = content_width,
     }

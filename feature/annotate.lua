@@ -48,6 +48,26 @@ function M.add_note(ui, note_text)
     return true
 end
 
+local function answer_body(message_history)
+    local last = message_history and message_history[#message_history]
+    if type(last) ~= "table" or last.role ~= "assistant" then
+        return nil
+    end
+    local text = TextUtils.formatAnswerOnly(last, {})
+    return text:gsub("^%s+", ""):gsub("%s+$", "")
+end
+
+--- Render the last assistant turn answer-only, trimmed.
+---@param message_history table[]|nil conversation history; the last
+---       message is the answer
+---@return string|nil text trimmed answer body; nil without an assistant
+---        turn or when the body is empty
+function M.answer_text(message_history)
+    local text = answer_body(message_history)
+    if not text or text == "" then return nil end
+    return text
+end
+
 --- Save the last assistant turn, rendered answer-only, as the note of a
 --- fresh highlight - the Translate-as-Annotation flow.
 ---@param ui table ReaderUI-like, as add_note
@@ -58,12 +78,8 @@ end
 ---@return string|nil note_text when the save succeeded, so the caller can
 ---        show exactly what was saved
 function M.auto_save_translation(ui, message_history)
-    local last = message_history and message_history[#message_history]
-    if type(last) ~= "table" or last.role ~= "assistant" then
-        return false
-    end
-    local note_text = TextUtils.formatAnswerOnly(last, {})
-    note_text = note_text:gsub("^%s+", ""):gsub("%s+$", "")
+    local note_text = answer_body(message_history)
+    if note_text == nil then return false end
     if not M.add_note(ui, note_text) then return false end
     return true, note_text
 end

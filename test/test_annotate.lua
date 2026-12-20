@@ -178,6 +178,20 @@ local tests = {
         reset()
         assert.isFalse(Annotate.auto_save_translation(make_ui(), nil))
     end),
+
+    test("answer_text: renders the answer alone without saving", function()
+        reset()
+        local answer = "```reasoning\nthink\n```\n\nThe Ring was forged.\n\n<suggestions>\n- q\n</suggestions>"
+        assert.equal(Annotate.answer_text(make_history(answer)),
+            "The Ring was forged.",
+            "compact mode shows the trimmed answer body")
+    end),
+
+    test("answer_text: rejects missing and empty answers", function()
+        assert.equal(Annotate.answer_text(nil), nil)
+        assert.equal(Annotate.answer_text({ { role = "user", content = "hi" } }), nil)
+        assert.equal(Annotate.answer_text(make_history("  \n ")), nil)
+    end),
 }
 
 local result = helper.runTests("annotate", tests)
@@ -214,15 +228,27 @@ assert.matches(read("core/hooks.lua"), "showTranslateOrDictionary%(assistant, te
 -- and is usable only while the override is on.
 local override_pos = menu:find([=[text = _("Use AI Assistant for 'Translate'")]=], 1, true)
 local toggle_pos = menu:find([=[text = _("'Translate' as Annotation")]=], 1, true)
+local compact_pos = menu:find([=[text = _("'Translate' in Compact Mode")]=], 1, true)
 local smart_pos = menu:find([=[text = _("Smart Dictionary Lookup for 'Translate'")]=], 1, true)
 assert.notNil(override_pos, "the override item must exist")
 assert.notNil(toggle_pos, "the annotation toggle must exist")
+assert.notNil(compact_pos, "the compact-mode toggle must exist")
 assert.isTrue(override_pos < toggle_pos,
     "the annotation toggle sits below the override")
-assert.isTrue(toggle_pos < (smart_pos or math.huge),
-    "the annotation toggle sits above the Smart Dictionary item")
+assert.isTrue(toggle_pos < compact_pos,
+    "the compact-mode toggle sits below the annotation toggle")
+assert.isTrue(compact_pos < (smart_pos or math.huge),
+    "the compact-mode toggle sits above the Smart Dictionary item")
 assert.matches(menu, 'enabled_func = function %(%) return assistant%.settings:readSetting%(%"ai_translate_override%"%, false%)',
     "the annotation toggle is usable only while the override is on")
+assert.matches(menu, 'saveSetting%(%"auto_annotate_translation%"%, false%)',
+    "enabling compact mode must turn annotation saving off")
+assert.matches(menu, 'saveSetting%(%"compact_translate_overlay%"%, false%)',
+    "enabling annotation saving must turn compact mode off")
+assert.matches(gate, 'readSetting%(%"compact_translate_overlay%"%, false%)',
+    "the runPrompt gate must honor the compact-mode key")
+assert.matches(gate, 'Annotate%.answer_text%(message_history%)',
+    "compact mode renders the answer without saving an annotation")
 
 -- Shared-process cleanup: put the harness stubs back.
 UIManager.show = real_show

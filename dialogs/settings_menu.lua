@@ -706,16 +706,38 @@ local function genMenuSettings(assistant)
                     enabled_func = function () return assistant.settings:readSetting("ai_translate_override", false) end,
                     checked_func = function () return assistant.settings:readSetting("auto_annotate_translation", false) end,
                     callback = function ()
-                        assistant.settings:toggle("auto_annotate_translation")
-                        assistant.updated = true
-                        if assistant.settings:readSetting("auto_annotate_translation") then
+                        local enabled = not assistant.settings:readSetting("auto_annotate_translation", false)
+                        assistant.settings:saveSetting("auto_annotate_translation", enabled)
+                        if enabled then
+                            assistant.settings:saveSetting("compact_translate_overlay", false)
                             -- The switch arms a future action; say what it will do.
                             Notification:notify(_("The built-in 'Translate' will save its result as an annotation and show it in a small overlay."), Notification.SOURCE_ALWAYS_SHOW)
                         end
+                        assistant.updated = true
                     end,
                     hold_callback = function ()
                         UIManager:show(InfoMessage:new{
-                            text = _([[Only the built-in 'Translate' action (the one replaced by "Use AI Assistant for 'Translate'") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual.]])
+                            text = _([[Only the built-in 'Translate' action (the one replaced by "Use AI Assistant for 'Translate'") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and "'Translate' in Compact Mode" are mutually exclusive.]])
+                        })
+                    end
+                },
+                {
+                    -- @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+                    text = _("'Translate' in Compact Mode"),
+                    enabled_func = function () return assistant.settings:readSetting("ai_translate_override", false) end,
+                    checked_func = function () return assistant.settings:readSetting("compact_translate_overlay", false) end,
+                    callback = function ()
+                        local enabled = not assistant.settings:readSetting("compact_translate_overlay", false)
+                        assistant.settings:saveSetting("compact_translate_overlay", enabled)
+                        if enabled then
+                            assistant.settings:saveSetting("auto_annotate_translation", false)
+                            Notification:notify(_("The built-in 'Translate' will show its result in a small overlay without saving an annotation."), Notification.SOURCE_ALWAYS_SHOW)
+                        end
+                        assistant.updated = true
+                    end,
+                    hold_callback = function ()
+                        UIManager:show(InfoMessage:new{
+                            text = _([[Only the built-in 'Translate' action (the one replaced by "Use AI Assistant for 'Translate'") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and "'Translate' as Annotation" are mutually exclusive.]])
                         })
                     end
                 },

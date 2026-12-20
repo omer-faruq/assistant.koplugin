@@ -1104,14 +1104,22 @@ function AssistantDialog:runPrompt(highlightedText, prompt_id, user_input, auto_
     return
   end
 
-  -- Translate as Annotation: only the built-in 'Translate' override may
-  -- save the answer instead of opening the viewer; failures fall back.
+  -- Translate as Annotation / Compact Mode: only the built-in 'Translate'
+  -- override may show a compact overlay instead of opening the viewer;
+  -- annotation save failures fall back to the viewer.
   if prompt_id == "translate"
       and auto_annotate
-      and highlightedText ~= nil and highlightedText ~= ""
-      and self.assistant.settings:readSetting("auto_annotate_translation", false) then
-    local saved, note_text = Annotate.auto_save_translation(self.assistant.ui, message_history)
-    if saved then
+      and highlightedText ~= nil and highlightedText ~= "" then
+    local compact = false
+    local text
+    if self.assistant.settings:readSetting("auto_annotate_translation", false) then
+      local saved, note_text = Annotate.auto_save_translation(self.assistant.ui, message_history)
+      if saved then text = note_text end
+    elseif self.assistant.settings:readSetting("compact_translate_overlay", false) then
+      text = Annotate.answer_text(message_history)
+      compact = true
+    end
+    if text then
       local ui = self.assistant.ui
       -- The selection rects must be read before the highlight close clears
       -- them; the panel anchors itself above that spot.
@@ -1121,7 +1129,8 @@ function AssistantDialog:runPrompt(highlightedText, prompt_id, user_input, auto_
         boxes = ui.document:getScreenBoxesFromPositions(sel.pos0, sel.pos1, true)
       end
       UIManager:show(QuickTranslate.QuickTranslate:new{
-        text = note_text,
+        text = text,
+        header = compact and _("Translation") or nil,
         boxes = boxes,
         assistant = self.assistant,
       })
