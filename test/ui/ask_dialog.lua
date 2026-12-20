@@ -12,6 +12,9 @@ local wb = require("test/wbuilder")
 local UIManager = wb.UIManager
 local AssistantDialog = require("dialogs/dialog")
 local _ = require("core/gettext")
+local ASUtils = require("utils/base")
+local NetUtils = require("utils/net")
+local Trapper = require("ui/trapper")
 
 local passed, failed = 0, 0
 local function check(name, ok, detail)
@@ -61,12 +64,30 @@ local ui = {
     },
 }
 
+local query_result = "query result"
+local query_error
+local shown_errors = 0
+local query_calls = {}
+local querier = {
+    query = function(_, history, title, options)
+        query_calls[#query_calls + 1] = {
+            history = history,
+            title = title,
+            options = options,
+        }
+        return query_result, query_error
+    end,
+    showError = function()
+        shown_errors = shown_errors + 1
+    end,
+}
+
 local assistant = {
     settings = settings,
     config = config,
     ui = ui,
     ui_language = "English",
-    querier = {},
+    querier = querier,
     handleEvent = function() end,
 }
 
@@ -131,6 +152,108 @@ check("first Ask puts Quick Note before Ask",
     first_row[1] == _("Cancel") and first_row[2] == _("Quick Note") and first_row[3] == _("Ask"))
 check("Ask another puts Quick Note before Ask",
     followup_row[1] == _("Cancel") and followup_row[2] == _("Quick Note") and followup_row[3] == _("Ask"))
+
+local history = { { role = "user", content = "previous question" } }
+local answer, query_err = assistant_dialog:_queryAndAppend{
+    message_history = history,
+    title = "Explain",
+    options = { use_websearch = "none" },
+    show_suggestions = true,
+}
+check("shared query helper returns the answer", answer == query_result and query_err == nil)
+check("shared query helper appends the answer with suggestion metadata",
+    #history == 2 and history[2].content == query_result
+        and ASUtils.get_attr(history[2], "show_suggestions") == true)
+
+query_error = "request failed"
+local failed_history = { { role = "user", content = "previous question" } }
+local failed_answer, failed_err = assistant_dialog:_queryAndAppend{
+    message_history = failed_history,
+    title = "Explain",
+    options = { use_websearch = "none" },
+    show_suggestions = false,
+}
+check("shared query helper reports errors without appending an answer",
+    failed_answer == nil and failed_err == query_error and #failed_history == 1
+        and shown_errors == 1)
+
+query_error = nil
+query_result = "prompt answer"
+local rendered_history
+local rendered_title
+local original_show_result_viewer = assistant_dialog._showResultViewer
+assistant_dialog._showResultViewer = function(_, highlighted_text, history, title)
+    rendered_history = history
+    rendered_title = title
+end
+assistant_dialog:runPrompt("selected\npassage", "wikipedia")
+local preset_user = rendered_history and rendered_history[2]
+check("runPrompt uses the shared preset-turn builder",
+    preset_user ~= nil and preset_user.role == "user"
+        and ASUtils.get_attr(preset_user, "highlight_text") == "selected\n\npassage"
+        and ASUtils.get_attr(preset_user, "prompt_title") == rendered_title)
+check("runPrompt appends its answer through the shared query path",
+    rendered_history and rendered_history[#rendered_history].role == "assistant"
+        and rendered_history[#rendered_history].content == query_result
+        and query_calls[#query_calls].title == rendered_title)
+
+assistant_dialog._showResultViewer = original_show_result_viewer
+settings_store.use_websearch = "builtin"
+query_result = "follow-up answer"
+local previous_user = { role = "user", content = "Initial prompt" }
+ASUtils.set_attr(previous_user, "show_suggestions", true)
+local previous_answer = { role = "assistant", content = "Initial answer" }
+ASUtils.set_attr(previous_answer, "show_suggestions", true)
+local followup_history = {
+    { role = "system", content = "System prompt" },
+    previous_user,
+    previous_answer,
+}
+
+local shown_widgets = {}
+local original_show = UIManager.show
+UIManager.show = function(self, widget, ...)
+    shown_widgets[#shown_widgets + 1] = widget
+    return original_show(self, widget, ...)
+end
+local original_online = NetUtils.runWhenOnlineFast
+NetUtils.runWhenOnlineFast = function(callback) callback() end
+local original_wrap = Trapper.wrap
+Trapper.wrap = function(_, callback) callback() end
+assistant_dialog:_showResultViewer("selected passage", followup_history, "Initial Prompt", false)
+local followup_result_viewer = shown_widgets[#shown_widgets]
+followup_result_viewer.update = function(self, text)
+    self.text = text
+end
+followup_result_viewer.scroll_text_w = { resetScroll = function() end }
+local query_count_before_followup = #query_calls
+followup_result_viewer.onSubmit(followup_result_viewer, {
+    text = "Follow-up Prompt",
+    user_prompt = "Explain {highlight}. {user_input}",
+    user_input = "Keep it short.",
+    use_websearch = true,
+    show_suggestions = false,
+})
+local followup_user = followup_history[4]
+local followup_query = query_calls[query_count_before_followup + 1]
+check("preset follow-up appends a shared prompt turn",
+    followup_user ~= nil and followup_user.role == "user"
+        and followup_user.content == "Explain selected passage. Keep it short."
+        and ASUtils.get_attr(followup_user, "prompt_title") == "🌐Follow-up Prompt"
+        and ASUtils.get_attr(followup_user, "show_suggestions") == false,
+    string.format("content=%s title=%s suggestions=%s",
+        tostring(followup_user and followup_user.content),
+        tostring(followup_user and ASUtils.get_attr(followup_user, "prompt_title")),
+        tostring(followup_user and ASUtils.get_attr(followup_user, "show_suggestions"))))
+check("preset follow-up applies prompt web-search intent",
+    followup_query ~= nil and followup_query.options.use_websearch == "builtin")
+check("preset follow-up appends the answer through the shared query path",
+    followup_history[5] ~= nil and followup_history[5].role == "assistant"
+        and followup_history[5].content == query_result)
+UIManager.show = original_show
+NetUtils.runWhenOnlineFast = original_online
+Trapper.wrap = original_wrap
+UIManager:close(followup_result_viewer)
 
 UIManager:close(followup_dialog)
 followup_viewer.input_dialog = nil

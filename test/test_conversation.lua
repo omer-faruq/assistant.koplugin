@@ -10,6 +10,7 @@ local helper = require("test.helper")
 local assert = helper.assert
 local Conversation = require("core/conversation")
 local koutil = require("util")
+local ASUtils = require("utils/base")
 
 local function test(name, fn)
     return { name = name, fn = fn }
@@ -198,6 +199,30 @@ local tests = {
         assert.equal("system", req.messages[1].content)
         assert.equal("Hello", req.messages[2].content)
         assert.equal("none", req.tool_mode)
+    end),
+
+    test("build_prompt_turn: content and metadata share the configured policy", function()
+        local prompt_config = {
+            use_websearch = true,
+            show_suggestions = false,
+        }
+        local message, suggestions = Conversation.build_prompt_turn{
+            settings = make_settings("builtin", true),
+            prompt_config = prompt_config,
+            content = "Explain this passage.",
+            user_input = "Keep it brief.",
+            prompt_title = "Explain",
+            highlight_text = "A passage.",
+        }
+        assert.equal("user", message.role)
+        assert.equal("Explain this passage.", message.content)
+        assert.isFalse(suggestions)
+        assert.equal("Keep it brief.", ASUtils.get_attr(message, "user_input"))
+        assert.equal("Explain", ASUtils.get_attr(message, "prompt_title"))
+        assert.equal("A passage.", ASUtils.get_attr(message, "highlight_text"))
+        assert.isTrue(ASUtils.get_attr(message, "use_websearch"))
+        assert.isFalse(ASUtils.get_attr(message, "show_suggestions"))
+        assert.equal(nil, message.prompt_title)
     end),
 }
 

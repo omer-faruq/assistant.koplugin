@@ -352,87 +352,69 @@ function AssistantDialog:_showResultViewer(highlightedText, message_history, tit
       self:askAnotherQuestion(viewer, simple_mode)
     end,
     onSubmit = function(viewer, user_question, use_websearch) -- callback for user follow-up
-        -- Use viewer's own highlighted_text value
-        local current_highlight = viewer.highlighted_text or highlightedText
-        local viewer_title = ""
-        local pending_show_suggestions = false
+      local current_highlight = viewer.highlighted_text or highlightedText
+      local viewer_title = ""
+      local show_suggestions
+      local web_search_intent = use_websearch
 
-        if type(user_question) == "string" then
-          -- inherit show_suggestions from last user message for free follow-up
-          local inherited_suggestions = nil
-          for i = #message_history, 1, -1 do
-            if message_history[i].role == "user" then
-              local v = ASUtils.get_attr(message_history[i], "show_suggestions")
-              if v ~= nil then inherited_suggestions = v; break end
-            end
-          end
-          self:_prepareMessageHistoryForUserQuery(message_history, current_highlight, user_question, use_websearch,
-            include_book_context_for_followup)
-          if inherited_suggestions ~= nil then
-            pending_show_suggestions = inherited_suggestions
-            -- _prepare already set inherited value, but ensure the last user reflects it
-            for i = #message_history, 1, -1 do
-              if message_history[i].role == "user" then
-                ASUtils.set_attr(message_history[i], "show_suggestions", inherited_suggestions)
-                break
-              end
-            end
-          else
-            pending_show_suggestions = Prompts.isSuggestionsEnabled(self.assistant.settings, Prompts.assistant_prompts.default)
-          end
-        elseif type(user_question) == "table" then
-          -- Use custom prompt from configuration
-          viewer_title = Prompts.getDisplayText(user_question.text or "Custom Prompt",
-            user_question.use_websearch or false,
-            Prompts.isWebSearchEnabled(self.assistant.settings))
-          if include_book_context_for_followup
-              and user_question.use_book_context == true
-              and self.assistant.settings:readSetting("prepend_book_metadata", true) then
-            table.insert(message_history, self:_buildBookContextMessage(current_highlight))
-          end
+      if type(user_question) == "string" then
+        local user_message = self:_prepareMessageHistoryForUserQuery(
+          message_history, current_highlight, user_question, use_websearch,
+          include_book_context_for_followup)
+        show_suggestions = ASUtils.get_attr(user_message, "show_suggestions")
+      elseif type(user_question) == "table" then
+        viewer_title = Prompts.getDisplayText(user_question.text or "Custom Prompt",
+          user_question.use_websearch or false,
+          Prompts.isWebSearchEnabled(self.assistant.settings))
+        if include_book_context_for_followup
+            and user_question.use_book_context == true
+            and self.assistant.settings:readSetting("prepend_book_metadata", true) then
+          table.insert(message_history, self:_buildBookContextMessage(current_highlight))
+        end
 
-          local _user = {
-            role = "user",
-            content = self:_formatUserPrompt(user_question.user_prompt, current_highlight, user_question.user_input or ""),
+        local user_content = self:_formatUserPrompt(
+          user_question.user_prompt, current_highlight, user_question.user_input or "")
+        local user_message
+        user_message, show_suggestions = Conversation.build_prompt_turn{
+          settings = self.assistant.settings,
+          prompt_config = user_question,
+          content = user_content,
+          user_input = user_question.user_input,
+          prompt_title = viewer_title,
+          highlight_text = current_highlight,
+        }
+        table.insert(message_history, user_message)
+        web_search_intent = user_question.use_websearch
+      else
+        return
+      end
+
+      local request_title = viewer_title
+      if request_title == "" and type(user_question) == "string" then
+        request_title = user_question
+      end
+
+      NetUtils.runWhenOnlineFast(function()
+        Trapper:wrap(function()
+          local _, err = self:_queryAndAppend{
+            message_history = message_history,
+            title = request_title,
+            options = {
+              use_websearch = web_search_intent
+                  and self.assistant.settings:readSetting("use_websearch", "none") or "none",
+            },
+            show_suggestions = show_suggestions,
           }
-          -- set these attributes in metatable (won't be encoded to API calls)
-          ASUtils.set_attr(_user, "user_input", user_question.user_input)
-          ASUtils.set_attr(_user, "prompt_title", viewer_title)
-          -- The bubble caption names what this turn was pointed at.
-          ASUtils.set_attr(_user, "highlight_text", current_highlight)
-          ASUtils.set_attr(_user, "use_websearch", user_question.use_websearch)
-          pending_show_suggestions = Prompts.isSuggestionsEnabled(self.assistant.settings, user_question)
-          ASUtils.set_attr(_user, "show_suggestions", pending_show_suggestions)
-          table.insert(message_history, _user)
-        end
+          if err then
+            return
+          end
 
-        -- Name the request in the streaming dialog: prompt name when the user
-        -- picked one, otherwise the typed question.
-        local request_title = viewer_title
-        if request_title == "" and type(user_question) == "string" then
-          request_title = user_question
-        end
-
-        NetUtils.runWhenOnlineFast(function()
-          Trapper:wrap(function()
-            local answer, err = self.querier:query(message_history, request_title, {
-              use_websearch = use_websearch and self.assistant.settings:readSetting("use_websearch", "none") or "none",
-            })
-            
-            -- Check if we got a valid response
-            if err then
-              self.querier:showError(err, message_history)
-              return
-            end
-            
-            Conversation.append_answer(message_history, answer, pending_show_suggestions)
-            viewer:update(self:_createResultText(message_history, viewer.text, viewer_title))
-            
-            if viewer.scroll_text_w then
-              viewer.scroll_text_w:resetScroll()
-            end
-          end)
+          viewer:update(self:_createResultText(message_history, viewer.text, viewer_title))
+          if viewer.scroll_text_w then
+            viewer.scroll_text_w:resetScroll()
+          end
         end)
+      end)
       end,
     highlighted_text = highlightedText,
     -- Re-assemble the whole transcript from the (in-place grown) history so a
@@ -496,6 +478,23 @@ I have a question about this book.]], DocUtils.describeBook(book))
   return msg
 end
 
+---@param request table Query request fields: message_history, title, options, show_suggestions
+---@return string|nil answer
+---@return string|table|nil err
+function AssistantDialog:_queryAndAppend(request)
+  local answer, err = self.querier:query(
+    request.message_history, request.title, request.options)
+  if err then
+    self.querier:showError(err, request.message_history)
+    return nil, err
+  end
+  if request.append_answer ~= "if_present" or answer then
+    Conversation.append_answer(
+      request.message_history, answer, request.show_suggestions)
+  end
+  return answer
+end
+
 ---@param message_history table[] Conversation history to extend
 ---@param highlightedText string|nil Current selected text
 ---@param user_question string User-entered question
@@ -529,6 +528,7 @@ function AssistantDialog:_prepareMessageHistoryForUserQuery(message_history, hig
   ASUtils.set_attr(question_message, "use_websearch", use_websearch or false)
   ASUtils.set_attr(question_message, "show_suggestions", show_suggestions)
   table.insert(message_history, question_message)
+  return question_message
 end
 
 function AssistantDialog:_getBookContext()
@@ -691,24 +691,21 @@ function AssistantDialog:showAskDialog(highlightedText)
         self:_close()
         local request_title = user_question
         user_question = appendBookTextPrompt(self.assistant, user_question, question_controls)
-        self:_prepareMessageHistoryForUserQuery(message_history, highlightedText, user_question, question_controls.web_search.checked)
+        local user_message = self:_prepareMessageHistoryForUserQuery(
+          message_history, highlightedText, user_question, question_controls.web_search.checked)
         Trapper:wrap(function()
-          local answer, err = self.querier:query(message_history, request_title, {
-            use_websearch = question_controls.web_search.checked and self.assistant.settings:readSetting("use_websearch", "none") or "none",
-          })
-
-          -- Check if we got a valid response
+          local _, err = self:_queryAndAppend{
+            message_history = message_history,
+            title = request_title,
+            options = {
+              use_websearch = question_controls.web_search.checked
+                  and self.assistant.settings:readSetting("use_websearch", "none") or "none",
+            },
+            show_suggestions = ASUtils.get_attr(user_message, "show_suggestions"),
+          }
           if err then
-            self.querier:showError(err, message_history)
             return
           end
-
-          local assistant_msg = {
-            role = "assistant",
-            content = answer,
-          }
-          ASUtils.set_attr(assistant_msg, "show_suggestions", Prompts.isSuggestionsEnabled(self.assistant.settings, Prompts.assistant_prompts.default))
-          table.insert(message_history, assistant_msg)
 
           -- do not have a title to display user prompt
           local viewer_title = nil
@@ -986,7 +983,8 @@ function AssistantDialog:runPrompt(highlightedText, prompt_id, user_input, auto_
   local language = self.assistant.settings:readSetting("response_language") or self.assistant.ui_language
   local system_prompt = koutil.tableGetValue(prompt_config, "system_prompt") or koutil.tableGetValue(Prompts, "assistant_prompts", "default", "system_prompt")
 
-  if Prompts.isSuggestionsEnabled(self.assistant.settings, prompt_config) then
+  local show_suggestions = Prompts.isSuggestionsEnabled(self.assistant.settings, prompt_config)
+  if show_suggestions then
     system_prompt = system_prompt .. Prompts.assistant_prompts.suggestions_prompt
   end
   system_prompt = Prompts.withResponseLanguage(system_prompt, language)
@@ -1001,33 +999,28 @@ function AssistantDialog:runPrompt(highlightedText, prompt_id, user_input, auto_
     table.insert(message_history, self:_buildBookContextMessage(highlightedText))
   end
 
-  local _user = {
-    role = "user",
+  local user_message = Conversation.build_prompt_turn{
+    settings = self.assistant.settings,
+    prompt_config = prompt_config,
     content = user_content,
+    user_input = user_input,
+    prompt_title = title,
+    highlight_text = highlightedText,
   }
-  -- set attributes in metatable (won't be encoded to API calls)
-  ASUtils.set_attr(_user, "user_input", user_input)
-  ASUtils.set_attr(_user, "prompt_title", title)
-  -- The bubble caption names what this turn was pointed at.
-  ASUtils.set_attr(_user, "highlight_text", highlightedText)
-  ASUtils.set_attr(_user, "use_websearch", koutil.tableGetValue(prompt_config, "use_websearch") or false)
-  ASUtils.set_attr(_user, "show_suggestions", Prompts.isSuggestionsEnabled(self.assistant.settings, prompt_config))
-  table.insert(message_history, _user)
+  table.insert(message_history, user_message)
   
-  local answer, err = self.querier:query(message_history, title or prompt_id, {
-    use_websearch = koutil.tableGetValue(prompt_config, "use_websearch") and self.assistant.settings:readSetting("use_websearch", "none") or "none",
-  })
+  local answer, err = self:_queryAndAppend{
+    message_history = message_history,
+    title = title or prompt_id,
+    options = {
+      use_websearch = prompt_config.use_websearch
+          and self.assistant.settings:readSetting("use_websearch", "none") or "none",
+    },
+    show_suggestions = show_suggestions,
+    append_answer = "if_present",
+  }
   if err then
-    self.querier:showError(err, message_history)
     return
-  end
-  if answer then
-    local assistant_msg = {
-      role = "assistant",
-      content = answer
-    }
-    ASUtils.set_attr(assistant_msg, "show_suggestions", Prompts.isSuggestionsEnabled(self.assistant.settings, prompt_config))
-    table.insert(message_history, assistant_msg)
   end
 
   if prompt_id == "flashcards" then
