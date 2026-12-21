@@ -1,6 +1,8 @@
 # UI / Dialogs
 
-KOReader UI is niche. **Reuse existing scaffolding** (`ResultViewer`, `dialogs/dialog.lua`, `core/provider_registry.lua`) rather than building new widget trees. When hand-building, scan `<KOReader root>/frontend/ui/widget/` and `<KOReader root>/plugins/` for reference patterns first. The installation path varies by platform; if no local runtime is present, use the matching upstream source release.
+KOReader UI is niche. **Reuse existing scaffolding** (`ResultViewer`, `dialogs/dialog.lua`, `core/provider_registry.lua`) rather than building new widget trees. If a needed control is not already available, first inspect the matching KOReader source (`frontend/ui/widget/`), KOReader's bundled plugins (`<KOReader root>/plugins/`), and community KOReader plugins on GitHub for proven patterns to reuse or adapt. The installation path varies by platform; if no local runtime is present, use the matching upstream source release.
+
+KOReader's official [Development Guide](https://koreader.rocks/doc/topics/Development_guide.md.html) is a useful high-level source map: `frontend/document/` covers document parsing/rendering, `frontend/apps/reader/` reader behavior, and `frontend/ui/widget/` the widget toolkit. Treat it as orientation, not an API reference: the generated docs may track a different KOReader revision than this plugin targets, so verify behavior against the matching local or upstream source.
 
 ## General conventions
 
