@@ -96,17 +96,6 @@ function OpenAIHandler:getApiUrl()
     return self.base_url .. "/chat/completions"
 end
 
---- Return the full models-list endpoint URL.
---- OpenRouter exposes the guardrail-filtered catalog at /models/user; every
---- other OpenAI-compatible endpoint lists everything under /models.
-function OpenAIHandler:getModelsUrl()
-    if self.models_url then return self.models_url end
-    if self.base_url:match("openrouter%.ai") then
-        return self.base_url .. "/models/user"
-    end
-    return self.base_url .. "/models"
-end
-
 function OpenAIHandler:FetchModels()
     local model_url = self:getModelsUrl()
     local infomsg = InfoMessage:new{

@@ -435,6 +435,18 @@ end
 function BaseHandler:FetchModels()
 end
 
+--- Models-list endpoint URL: an explicit models_url wins, then OpenRouter's
+--- guardrail-filtered /models/user, otherwise the standard /models. Gemini
+--- overrides this because its base_url already ends with /models.
+--- @return string url
+function BaseHandler:getModelsUrl()
+    if self.models_url then return self.models_url end
+    if self.base_url:match("openrouter%.ai") then
+        return self.base_url .. "/models/user"
+    end
+    return self.base_url .. "/models"
+end
+
 --- Strip known API path suffixes from base_url.
 function BaseHandler:normalizeBaseUrl()
     if not self.base_url or self.base_url == "" then return end

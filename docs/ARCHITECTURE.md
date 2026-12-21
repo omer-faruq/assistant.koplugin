@@ -16,7 +16,7 @@ KOReader plugin adding AI assistant features: 10+ providers, OpenAI Responses AP
 
 ## API handlers (`api_handlers/`)
 
-`base.lua` (`BaseHandler`) provides `SyncOptions`, `makeRequest`/`backgroundRequest`, `normalizeBaseUrl`, and `parseToolCalls`; every handler implements `query`. Handlers use metatable inheritance: `BaseHandler:new{...}` with `self.__index = self` (e.g. `local H = BaseHandler:new{ name = "x" }`).
+`base.lua` (`BaseHandler`) provides `SyncOptions`, `makeRequest`/`backgroundRequest`, `normalizeBaseUrl`, `getModelsUrl`, and `parseToolCalls`; every handler implements `query`. Handlers use metatable inheritance: `BaseHandler:new{...}` with `self.__index = self` (e.g. `local H = BaseHandler:new{ name = "x" }`).
 
 - `openai.lua` — `Authorization: Bearer`, `/chat/completions`; set `base_url` for any OpenAI-compatible endpoint. Legacy standalone names (`deepseek`, `groq`, `mistral`, `ollama`, `openrouter`) resolve to it via `BaseHandler.resolveHandlerName`.
 - `anthropic.lua` — `x-api-key` + `anthropic-version` headers, `/v1/messages`.

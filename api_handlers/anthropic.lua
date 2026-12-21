@@ -50,7 +50,7 @@ end
 
 function AnthropicHandler:FetchModels()
 
-    local model_url = self.base_url .. "/models"
+    local model_url = self:getModelsUrl()
     local infomsg = InfoMessage:new{
         text = TextUtils.bold_format(_("<b>Fetching models...</b>")),
     }

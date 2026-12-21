@@ -24,10 +24,15 @@ GeminiHandler.SupportedOptions = {
     ["thinking_budget"]=true,   -- top-level convenience for thinkingConfig.thinkingBudget
 }
 
+--- Gemini base_url already ends with /models/ (e.g. .../v1beta/models/),
+--- so the models listing endpoint is the base_url itself.
+function GeminiHandler:getModelsUrl()
+    if self.models_url then return self.models_url end
+    return self.base_url
+end
+
 function GeminiHandler:FetchModels()
-    -- Gemini base_url already ends with /models/ (e.g. .../v1beta/models/)
-    -- The models listing endpoint is the base_url itself
-    local model_url = self.base_url
+    local model_url = self:getModelsUrl()
 
     local infomsg = InfoMessage:new{
         text = TextUtils.bold_format(_("<b>Fetching models...</b>")),

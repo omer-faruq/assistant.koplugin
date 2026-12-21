@@ -91,8 +91,8 @@ function ResponsesHandler:Test()
 end
 
 function ResponsesHandler:FetchModels()
-    -- Use the standard /v1/models endpoint (same as Chat Completions)
-    local model_url = self.base_url .. "/models"
+    -- Same endpoint resolution as the openai handler (OpenRouter included).
+    local model_url = self:getModelsUrl()
     local infomsg = InfoMessage:new{
         text = TextUtils.bold_format(_("<b>Fetching models...</b>")),
     }
