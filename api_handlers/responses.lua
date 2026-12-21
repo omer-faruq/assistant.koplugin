@@ -9,35 +9,6 @@ local UIManager = require("ui/uimanager")
 local _ = require("core/gettext")
 local InfoMessage = require("ui/widget/infomessage")
 
--- Socket/HTTP modules for custom stream transformation
-local http = require("socket.http")
-local https = require("ssl.https")
-local ltn12 = require("ltn12")
-local socket = require("socket")
-local socket_url = require("socket.url")
-local ffi = require("ffi")
-local ffiutil = require("ffi/util")
-local strbuf = require("string.buffer")
-
--- Lifecycle / metadata events that carry no content to emit.  They are matched
--- by key lookup rather than an ever-growing `elseif ev_type == "..."` chain.
--- Side-effectful events (deltas, completed, tool-call accumulation, web_search
--- lifecycle) are intentionally excluded and handled explicitly below.
-local NOOP_TYPES = {
-    ["response.output_text.done"]              = true,
-    ["response.created"]                       = true,
-    ["response.in_progress"]                   = true,
-    ["response.content_part.added"]            = true,
-    ["response.content_part.done"]             = true,
-    ["response.reasoning_text.done"]           = true,
-    ["response.reasoning_summary_part.added"]  = true,
-    ["response.reasoning_summary_text.done"]   = true,
-    ["response.reasoning_summary_part.done"]   = true,
-    ["response.output_item.done"]              = true,
-    ["response.output_text.annotation.added"]  = true,
-    ["response.output_text.annotation.updated"]= true,
-}
-
 --- OpenAI Responses API handler.
 --- Supports the /v1/responses endpoint with built-in web_search,
 --- file_search, and function-calling tools.
