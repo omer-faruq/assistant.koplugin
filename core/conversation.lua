@@ -241,7 +241,6 @@ end
 ---@return string The increment text (starts with --- separator)
 function Conversation.Renderer.render_increment(history, opts)
     local TextUtils = require("utils/text")
-    local ASUtils = require("utils/base")
 
     local minimal = opts.settings:readSetting("minimalist_mode", false)
     local parts = { "---\n\n" }

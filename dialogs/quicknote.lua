@@ -6,9 +6,7 @@ local DocUtils = require("utils/doc")
 local InputDialog = require("ui/widget/inputdialog")
 local UIManager = require("ui/uimanager")
 local InfoMessage = require("ui/widget/infomessage")
-local logger = require("logger")
 local T = require("ffi/util").template
-local util = require("util")
 local _ = require("core/gettext")
 local Notebook = require("feature/notebook")
 

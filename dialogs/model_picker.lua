@@ -1,5 +1,4 @@
 ---  model picker — fetch and select models from UI
-local json = require("rapidjson")
 local Blitbuffer = require("ffi/blitbuffer")
 local CenterContainer = require("ui/widget/container/centercontainer")
 local FrameContainer = require("ui/widget/container/framecontainer")
@@ -14,14 +13,12 @@ local Notification = require("ui/widget/notification")
 local RadioButtonTable = require("ui/widget/radiobuttontable")
 local Size = require("ui/size")
 local TextBoxWidget = require("ui/widget/textboxwidget")
-local Trapper = require("ui/trapper")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local koutil = require("util")
 local _ = require("core/gettext")
 local T = require("ffi/util").template
 local Screen = require("device").screen
-local logger = require("logger")
 local Registry = require("core/provider_registry")
 local BaseHandler = require("api_handlers.base")
 

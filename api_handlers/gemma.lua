@@ -1,4 +1,3 @@
-local logger = require("logger")
 local BaseHandler = require("api_handlers.base")
 
 local GemmaHandler = BaseHandler:new({ name = "GemmaHandler" })

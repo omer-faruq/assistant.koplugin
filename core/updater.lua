@@ -1,4 +1,3 @@
-local TrapWidget  = require("ui/widget/trapwidget")
 local NetUtils = require("utils/net")
 local TextUtils = require("utils/text")
 local Notification = require("ui/widget/notification")
@@ -10,7 +9,6 @@ local logger = require("logger")
 local _ = require("core/gettext")
 local FFIUtil = require("ffi/util")
 local T = FFIUtil.template
-local koutil = require("util")
 local ASUtils = require("utils/base")
 
 local joinPath = ASUtils.joinPath

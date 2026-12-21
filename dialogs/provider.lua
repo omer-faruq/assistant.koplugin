@@ -4,8 +4,6 @@ Provider selection dialog ("Providers and Models").
 
 local Trapper = require("ui/trapper")
 local NetUtils = require("utils/net")
-local DocUtils = require("utils/doc")
-local NetUtils = require("utils/net")
 local koutil = require("util")
 local Blitbuffer = require("ffi/blitbuffer")
 local CenterContainer = require("ui/widget/container/centercontainer")

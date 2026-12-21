@@ -3,7 +3,6 @@ Settings menu builders: pure menu-item generators plus their local helpers.
 ]]
 
 local Trapper = require("ui/trapper")
-local DocUtils = require("utils/doc")
 local NetUtils = require("utils/net")
 local ASUtils = require("utils/base")
 local TextUtils = require("utils/text")

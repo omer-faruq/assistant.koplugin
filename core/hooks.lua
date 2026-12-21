@@ -15,7 +15,6 @@ local N_ = _.ngettext
 local ffiutil = require("ffi/util")
 local T = ffiutil.template
 local lfs = require("libs/libkoreader-lfs")
-local DocUtils = require("utils/doc")
 local NetUtils = require("utils/net")
 local Prompts = require("core/prompts")
 local TextUtils = require("utils/text")
@@ -122,10 +121,6 @@ function M.setupBookDescription(assistant)
                         callback = function()
                             if not assistant:isConfigured() then return end
                             if not assistant.assistant_dialog then return end
-                            -- Lazy require: avoids pulling the network stack
-                            -- during test-suite init (same reason DocUtils
-                            -- lazy-requires NetworkMgr inside runWhenOnlineFast).
-                            local DocUtils = require("utils/doc")
                             NetUtils.runWhenOnlineFast(function()
                                 Trapper:wrap(function()
                                     assistant.assistant_dialog:runPrompt(plain, "translate")

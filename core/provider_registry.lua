@@ -10,7 +10,6 @@
 -- File providers are imported as-is with source="file", immutable=true injected.
 
 local json = require("rapidjson")
-local NetUtils = require("utils/net")
 local DocUtils = require("utils/doc")
 local NetUtils = require("utils/net")
 local TextUtils = require("utils/text")

@@ -15,7 +15,6 @@ local Notebook = require("feature/notebook")
 local logger = require("logger")
 local koutil = require("util")
 local _ = require("core/gettext")
-local T = require("ffi/util").template
 
 local M = {}
 
