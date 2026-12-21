@@ -68,6 +68,25 @@ Some invariants are enforced by source-scanning tests rather than runtime checks
 
 `test/wbuilder` bootstraps the KOReader UI framework and plugin path for isolated widget tests. A UI test requires `test/wbuilder`, shows widgets with `UIManager:show(...)`, and ends with `UIManager:run()`.
 
+### Timer-driven UI and device responsiveness
+
+For animations, delayed work, or periodic repaint, test behavior through the
+shipped widget and KOReader's real `UIManager`, not only by scanning source:
+
+- Verify cancellation behavior: after content arrives, the dialog closes, or
+  an operation errors/cancels, the callback must not run again or schedule
+  itself again.
+- Exercise the event loop with a fake clock and a deliberately slow repaint.
+  Assert that input polling still happens while callbacks are active; include
+  the e-ink timing branch, and check that small status changes dirty only their
+  own region.
+- A desktop/fast-refresh pass is not evidence that an e-ink device remains
+  responsive. Simulate the e-ink path in `runui`; if hardware is available,
+  verify on the affected Kobo model as well.
+- Use `test/ui/stream_animation_responsive.lua` as the project example and
+  regression baseline:
+  `SDL_VIDEODRIVER=dummy ./test/runui.sh -s=kobo-clara ui/stream_animation_responsive`.
+
 ### Visual verification (preferred over source scans)
 
 Widgets can be rendered and captured headlessly, so UI wiring does not need to be asserted by grepping source. `test/screenshot.lua` shows a real widget, captures the framebuffer, and reduces it to numbers a test can assert on:

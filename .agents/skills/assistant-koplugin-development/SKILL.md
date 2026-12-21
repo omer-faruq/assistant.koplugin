@@ -1,5 +1,5 @@
 ---
-name: assistant.koplugin Development
+name: assistant-koplugin-development
 description: Use when making changes in the assistant.koplugin repository, especially KOReader UI, networking, async work, API handlers, configuration, tests, translations, or releases. Includes project-specific conventions and environment discovery.
 ---
 
@@ -64,6 +64,10 @@ relevant reference before changing that area.
 - Widget construction alone does not prove a dialog works: repaint it and
   exercise callbacks with `./test/runui.sh`. Prefer visual tests over source
   scans.
+- Keep wait screens static unless animation has a clear user benefit. Before
+  adding or changing a waiting animation or periodic repaint, read
+  `references/development.md`'s scheduled-UI rules and the regression history
+  it cites; e-ink refreshes can flash, drain the battery, or starve touch input.
 - MuPDF's HTML/CSS renderer is not a browser. Use only its supported properties
   and verify RTL or glyph changes with the UI tests described in
   `references/ui-dialogs.md`.
@@ -87,8 +91,11 @@ relevant reference before changing that area.
   consumption, UI updates, and interruption; inspect `core/querier.lua` before
   changing that flow.
 - `UIManager:scheduleIn` returns no task handle. Keep the callback function
-  itself if it may need to be passed to `UIManager:unschedule`, and clean up
-  scheduled callbacks, dialogs, and subprocess state on every exit path.
+  itself for `UIManager:unschedule`. For recurring callbacks, guard both work
+  and rescheduling with an active/closed flag; deactivate and unschedule before
+  closing or interrupting, and clean up on every completion, cancellation,
+  exception, and early return. See `references/development.md` before adding
+  any periodic UI update.
 - Only yield from the KOReader coroutine/trapper flow that owns the operation.
   Resume through a scheduled UI callback, handle cancellation explicitly, and
   do not let a request or wait outlive its dialog.

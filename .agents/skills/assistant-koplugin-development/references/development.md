@@ -79,6 +79,39 @@
 - Prefer existing dialog and result-viewer scaffolding. See `ui-dialogs.md`
   before building widget trees.
 
+### Scheduled UI callbacks, animations, and refreshes
+
+- Wait screens should be static by default. Add a spinner or periodic repaint
+  only for a clear user benefit; do not animate merely to fill the wait.
+- Before changing a timer-driven UI, inspect the matching KOReader
+  `ui/uimanager.lua` and device refresh code. Understand how `scheduleIn`,
+  `unschedule`, dirty regions, repaint, and `handleInput` interact; a timer
+  callback is not independent of rendering or input polling.
+- `UIManager:scheduleIn` returns no handle. Preserve the callback function and
+  pass that same function to `UIManager:unschedule`. For a recurring callback,
+  keep an explicit active/closed flag, check it before doing UI work and before
+  scheduling the next tick, and deactivate it before unscheduling.
+- A dialog owns its scheduled work. Stop and unschedule callbacks before
+  closing the dialog or interrupting its operation, and on every terminal path:
+  first content, normal completion, user cancellation, errors, empty/tool-only
+  results, exceptions, and early returns. Do not rely on the happy path or on
+  closing a widget to cancel its timers.
+- Invalidate only the smallest region that changed; do not repaint a whole
+  dialog for a small animated glyph. E-ink refreshes can block for longer than
+  a timer interval. Repeated dirtying can keep UIManager's task loop busy,
+  delay touch polling, and prevent suspend even when the callback interval
+  looks modest. Choose an interval based on measured device behavior, not
+  desktop assumptions.
+
+The regression history is instructive: `5873802` introduced waiting animation
+in both non-stream and stream paths; PR #175 (`37f382a`) removed the flashing
+non-stream animation but left the stream path. `7d0f22b` fixed the recurring
+callback that `scheduleIn` had failed to cancel, which kept Kobo's EPD timer
+active during suspend. `624ddf7` fixed touch/input starvation caused by frequent
+whole-dialog refreshes on a slow e-ink display. Review these changes before
+reintroducing timer-driven waiting UI; fixing one path does not establish that
+parallel UI paths are safe.
+
 ## Lua style and comments
 
 - Target Lua 5.1 / LuaJIT 2.1. Use `string.buffer` in hot loops.
