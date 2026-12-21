@@ -334,6 +334,11 @@ local tests = {
         assert.isTrue(updater.isValidPluginMeta(meta_content))
     end),
 
+    test("version metadata uses the X.Y.Z-dev format", function()
+        assert.notNil(meta_content, "_meta.lua must be readable")
+        assert.matches(meta_content, 'version%s*=%s*"%d+%.%d+%.%d+%-dev"')
+    end),
+
     test("isValidPluginMeta: rejects empty and unrelated content", function()
         assert.isFalse(updater.isValidPluginMeta(nil))
         assert.isFalse(updater.isValidPluginMeta(""))

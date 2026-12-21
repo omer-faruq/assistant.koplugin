@@ -219,7 +219,7 @@ end
 
 -- A more robust version comparison function compliant with Semantic Versioning.
 -- Returns true if v1_str is newer than v2_str, false otherwise.
--- Handles versions like "1.8", "1.8.0-rc.1", "1.8.0-rc.11", "1.8.0".
+-- Handles versions like "1.8.0", "1.8.0-rc.1", "1.8.0-rc.11".
 local function isVersionNewer(v1_str, v2_str)
     if not v1_str or not v2_str then return false end
 
@@ -669,7 +669,7 @@ local function getDefaultOtaInput(assistant)
         return saved
     end
     -- No saved latest: fallback to current stable version as tag (v-prefix)
-    -- Ensure tag format matches GitHub tags (v1.16)
+    -- Ensure tag format matches GitHub tags (v1.16.0)
     local cur_stripped = current:match("^v?(.*)$") or current
     if cur_stripped ~= "" then
         return "v" .. cur_stripped
