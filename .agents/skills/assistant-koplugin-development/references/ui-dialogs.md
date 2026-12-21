@@ -1,6 +1,6 @@
 # UI / Dialogs
 
-KOReader UI is niche. **Reuse existing scaffolding** (`ResultViewer`, `dialogs/dialog.lua`, `core/provider_registry.lua`) rather than building new widget trees. When hand-building, scan `/usr/lib/koreader/frontend/ui/widget/` and `/usr/lib/koreader/plugins/` for reference patterns first.
+KOReader UI is niche. **Reuse existing scaffolding** (`ResultViewer`, `dialogs/dialog.lua`, `core/provider_registry.lua`) rather than building new widget trees. When hand-building, scan `<KOReader root>/frontend/ui/widget/` and `<KOReader root>/plugins/` for reference patterns first. The installation path varies by platform; if no local runtime is present, use the matching upstream source release.
 
 ## General conventions
 
@@ -104,7 +104,7 @@ System-level capture is unavailable under WSL2 — WSLg's weston never paints th
 
 ## KOReader widget internals (last resort)
 
-Check the public API first, then read the widget source under `/usr/lib/koreader/frontend/ui/widget/` to trace the `widget[1]`/`[2]` tree; swap a sub-widget and nil `_size`/`_offsets`/`dimen` up the tree to re-layout. Always comment the widget-tree path.
+Check the public API first, then read the widget source under `<KOReader root>/frontend/ui/widget/` to trace the `widget[1]`/`[2]` tree; swap a sub-widget and nil `_size`/`_offsets`/`dimen` up the tree to re-layout. Always comment the widget-tree path.
 
 ## Safe symbols in model output
 

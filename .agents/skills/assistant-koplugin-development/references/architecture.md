@@ -14,6 +14,23 @@ KOReader plugin adding AI assistant features: 10+ providers, OpenAI Responses AP
 - `core/tool_executor.lua` (`ToolExecutor`) — normalizes tool-calling across the `openai`/`anthropic`/`gemini` wire formats; loads enabled search tools from `SearchRegistry` at query time.
 - `core/exttools.lua` — search API clients (SerpAPI, Tavily, SearXNG, Exa).
 
+## Module map
+
+- `feature/book_actions.lua` owns book actions, identification, and the
+  FileManager long-press row. `feature/lookup.lua` routes selection lookups;
+  `feature/term_xray.lua` builds term context; `feature/notebook.lua` displays
+  notebook entries.
+- `core/hooks.lua` owns KOReader monkey patches. `core/config.lua` owns the
+  effective configuration.
+- `dialogs/` contains the ask and result dialogs, feature and dictionary views,
+  provider settings, model picker, quick notes, and settings menu.
+- `utils/text.lua`, `utils/net.lua`, `utils/doc.lua`, and `utils/base.lua`
+  provide shared rendering, network, document, and runtime helpers.
+
+The `main.lua` entry point stays limited to KOReader lifecycle and dispatcher
+callbacks. See `development.md` for the complete module-boundary and direct
+require rules.
+
 ## API handlers (`api_handlers/`)
 
 `base.lua` (`BaseHandler`) provides `SyncOptions`, `makeRequest`/`backgroundRequest`, `normalizeBaseUrl`, `getModelsUrl`, and `parseToolCalls`; every handler implements `query`. Handlers use metatable inheritance: `BaseHandler:new{...}` with `self.__index = self` (e.g. `local H = BaseHandler:new{ name = "x" }`).
@@ -36,7 +53,7 @@ KOReader plugin adding AI assistant features: 10+ providers, OpenAI Responses AP
 
 ## Registries
 
-`core/provider_registry.lua` (`Registry`) and `core/search_registry.lua` (`SearchRegistry`) manage UI-configured providers and web-search tools stored as JSON in settings. Lifecycle, storage keys, validation and config rules: **`docs/REGISTRIES.md`**.
+`core/provider_registry.lua` (`Registry`) and `core/search_registry.lua` (`SearchRegistry`) manage UI-configured providers and web-search tools stored as JSON in settings. Lifecycle, storage keys, validation and config rules: **`registries.md`**.
 
 ## Term X-Ray (anchor-based)
 
@@ -56,7 +73,7 @@ KOReader plugin adding AI assistant features: 10+ providers, OpenAI Responses AP
 
 ## Config
 
-`core/config.lua` (`Config` at `assistant.config`) owns the effective `CONFIGURATION`, built from `configuration.lua` + UI registries via `config:buildEffectiveConfig()`. Getters: `getFeature` / `getProvider` / `getProviderSettings` / `getFeatures` / `isProviderEnabled` / `getActiveProviderId`; mutators: `setProvider` / `deleteProvider` / `setSearchTool` / `deleteSearchTool`; errors: `getLoadError`/`setLoadError`/`clearLoadError`; statics: `loadRawConfig`/`getConfigPath`/`getMetaPath`/`testConfigFile`. Access rules: `docs/REGISTRIES.md`.
+`core/config.lua` (`Config` at `assistant.config`) owns the effective `CONFIGURATION`, built from `configuration.lua` + UI registries via `config:buildEffectiveConfig()`. Getters: `getFeature` / `getProvider` / `getProviderSettings` / `getFeatures` / `isProviderEnabled` / `getActiveProviderId`; mutators: `setProvider` / `deleteProvider` / `setSearchTool` / `deleteSearchTool`; errors: `getLoadError`/`setLoadError`/`clearLoadError`; statics: `loadRawConfig`/`getConfigPath`/`getMetaPath`/`testConfigFile`. Access rules: `registries.md`.
 
 ## Shared utils & gettext
 

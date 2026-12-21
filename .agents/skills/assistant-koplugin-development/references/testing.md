@@ -6,7 +6,7 @@ The suite runs inside KOReader's LuaJIT runtime via `setupkoenv` with UI modules
 
 - All modules: `./test/run.sh`
 - Single module: `./test/run.sh exttools` (substring match on the `test_*.lua` name)
-- Syntax (LuaJIT): `/usr/lib/koreader/luajit -e "assert(loadfile('main.lua'))"` — **never** `luajit -bl` (the stripped build lacks `jit.*`)
+- Syntax (KOReader LuaJIT): `<KOReader root>/luajit -e "assert(loadfile('main.lua'))"`; first locate the KOReader installation because its bundled LuaJIT is not present before installation. **Never** use `luajit -bl` (the stripped build lacks `jit.*`).
 - Standard Lua: `luac -p file.lua` (basic errors only, not LuaJIT constructs)
 - UI widget test: `./test/runui.sh model_picker` (add `-w=1072 -h=1448 -d=300` or `-s=kobo-clara` to simulate a device)
 - Visual/screenshot test: `SDL_VIDEODRIVER=dummy ./test/runui.sh ui/<script>` (see [Visual verification](#visual-verification-preferred-over-source-scans))
@@ -16,7 +16,7 @@ The suite runs inside KOReader's LuaJIT runtime via `setupkoenv` with UI modules
 
 ## How it works
 
-- `test/run.sh` `cd`s to `/usr/lib/koreader`, then runs `test/run_tests.lua`, which requires `setupkoenv`, adds the project root to `package.path`, discovers `test/test_*.lua` **alphabetically**, and exits non-zero on failure.
+- `test/run.sh` currently `cd`s to `/usr/lib/koreader`, then runs `test/run_tests.lua`, which requires `setupkoenv`, adds the project root to `package.path`, discovers `test/test_*.lua` **alphabetically**, and exits non-zero on failure. This is a repository runner assumption, not a universal KOReader install path. If it does not match the host, locate/install the supported runtime or ask before changing the runner; do not substitute system Lua for KOReader's runtime.
 - `test/helper.lua` stubs UI/widget modules, mocks `fetchJSON`, and exposes `assert.*` (`equal`, `notNil`, `isTrue`, `isFalse`, `matches`, `notMatches`) plus `runTests(name, tests)`.
 - Each test file must end with `return helper.runTests("<name>", tests)`.
 
@@ -57,7 +57,7 @@ Some invariants are enforced by source-scanning tests rather than runtime checks
 
 ## Static diagnostics (lua-language-server)
 
-`./test/run_diagnose.sh` runs a `lua-language-server --check` pass over the source tree with `.luarc.json` — the same whole-project diagnostics an editor shows. Run it after the unit suite, not instead of it.
+`./test/run_diagnose.sh` runs a `lua-language-server --check` pass over the source tree with `.luarc.json` — the same whole-project diagnostics an editor shows. Run it after Lua code changes and after the unit suite, not instead of it. If the script skips because no server is installed, use an available Lua LSP integration or report that the scan could not run.
 
 - Default check level is `Warning`; pass a level to widen or narrow the scan: `./test/run_diagnose.sh Information`.
 - The server is not part of KOReader's runtime. The script searches PATH and a few common per-user locations first; when none is found it prints `lua-language-server not found; skipping diagnostic scan.` and exits 0, so `./test/run.sh && ./test/run_diagnose.sh` is safe to always run.
