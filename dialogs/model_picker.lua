@@ -23,6 +23,7 @@ local T = require("ffi/util").template
 local Screen = require("device").screen
 local logger = require("logger")
 local Registry = require("core/provider_registry")
+local BaseHandler = require("api_handlers.base")
 
 -- Forward declarations
 local showPickerDialog, showManualInput
@@ -568,7 +569,7 @@ end
 --- @param extra_headers table|nil optional provider extra request headers
 --- @return table|nil model_list @return string|nil err
 local function fetchModels(handler_name, base_url, api_key, extra_headers)
-    local handler_module = require("api_handlers." .. handler_name)
+    local handler_module = require("api_handlers." .. BaseHandler.resolveHandlerName(handler_name))
     local provider_handler = handler_module:new{
         base_url = base_url,
         api_key = api_key,

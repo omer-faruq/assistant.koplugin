@@ -18,19 +18,19 @@ KOReader plugin adding AI assistant features: 10+ providers, OpenAI Responses AP
 
 `base.lua` (`BaseHandler`) provides `SyncOptions`, `makeRequest`/`backgroundRequest`, `normalizeBaseUrl`, and `parseToolCalls`; every handler implements `query`. Handlers use metatable inheritance: `BaseHandler:new{...}` with `self.__index = self` (e.g. `local H = BaseHandler:new{ name = "x" }`).
 
-- `openai.lua` (+ `deepseek`/`ollama`/`openrouter`/`mistral` aliases) — `Authorization: Bearer`, `/chat/completions`; set `base_url` for any OpenAI-compatible endpoint.
+- `openai.lua` — `Authorization: Bearer`, `/chat/completions`; set `base_url` for any OpenAI-compatible endpoint. Legacy standalone names (`deepseek`, `groq`, `mistral`, `ollama`, `openrouter`) resolve to it via `BaseHandler.resolveHandlerName`.
 - `anthropic.lua` — `x-api-key` + `anthropic-version` headers, `/v1/messages`.
 - `gemini.lua` — API key as query param, `{base_url}/{model}:generateContent`.
 - `responses.lua` — OpenAI `/v1/responses` with built-in `web_search`/`file_search`/function tools.
-- Deltas: `groq.lua` (free-tier debounce), `gigachat.lua` (OAuth token), `gemma.lua` (picks OpenAI/Gemini parent by `base_url`; strips `<thought>`).
+- Deltas: `gigachat.lua` (OAuth token), `gemma.lua` (picks OpenAI/Gemini parent by `base_url`; strips `<thought>`).
 
 ### Handler discovery
 
-`Querier` scans `api_handlers/` at runtime. File providers use config keys `{handler}_{description}` (the prefix before the first underscore selects the handler, e.g. `openai_perplexity` → `openai`). UI providers use stable IDs `custom:N` plus a `provider.handler` field naming the handler. `Registry.HANDLERS` allows only `openai`/`anthropic`/`gemini`/`responses` — thin wrappers and deltas are **not** UI-selectable.
+`Querier` scans `api_handlers/` at runtime. File providers use config keys `{handler}_{description}` (the prefix before the first underscore selects the handler, e.g. `openai_perplexity` → `openai`). UI providers use stable IDs `custom:N` plus a `provider.handler` field naming the handler. Legacy standalone names resolve through `BaseHandler.resolveHandlerName` before the module lookup, so old keys keep working without a handler file of their own. `Registry.HANDLERS` allows only `openai`/`anthropic`/`gemini`/`responses` — thin wrappers and deltas are **not** UI-selectable.
 
 ### New providers & tool calling
 
-- OpenAI-compatible → alias `OpenAIHandler:new{name="..."}`.
+- OpenAI-compatible → use the `openai` handler with the provider's `base_url`.
 - Custom auth/shape → extend `BaseHandler` (`query`/`SyncOptions`/`FetchModels`) and route parsing through `self:parseToolCalls(...)`.
 - Route all tool-call logic through `ToolExecutor` — it already normalizes the three wire formats; do not duplicate per provider.
 

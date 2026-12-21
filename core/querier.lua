@@ -20,6 +20,7 @@ local ffi = require("ffi")
 local ffiutil = require("ffi/util")
 local Device = require("device")
 local ASUtils = require("utils/base")
+local BaseHandler = require("api_handlers.base")
 local StreamDecoder = require("core/stream_decoder")
 local TextUtils = require("utils/text")
 local ToolExecutor = require("core/tool_executor")
@@ -91,13 +92,10 @@ end
 
 function Querier:is_handler(provider_name)
     if API_HANDLERS[provider_name] then return true end
-    
-    local handler_name
-    local underscore_pos = provider_name:find("_")
-    if underscore_pos and underscore_pos > 0 then
-        handler_name = provider_name:sub(1, underscore_pos - 1)
-    end
-    return handler_name and API_HANDLERS[handler_name]
+
+    local handler_name = type(provider_name) == "string" and provider_name:match("^([^_]+)")
+    return handler_name ~= nil
+        and API_HANDLERS[BaseHandler.resolveHandlerName(handler_name)] == true
 end
 
 --- Check if a provider_key maps to a known handler, either via
@@ -105,7 +103,8 @@ end
 --- Also accepts provider_setting table for direct handler check.
 function Querier:is_valid_provider(provider_key, provider_setting)
     -- Check explicit handler field first (UI providers)
-    if provider_setting and provider_setting.handler and API_HANDLERS[provider_setting.handler] then
+    if provider_setting and provider_setting.handler
+        and API_HANDLERS[BaseHandler.resolveHandlerName(provider_setting.handler)] then
         return true
     end
     -- Fallback to prefix convention (file providers)
@@ -182,6 +181,8 @@ function Querier:load_model(provider_name, force)
         logger.warn("Querier initialization failed: " .. err)
         return false, err
     end
+    -- Legacy standalone names resolve to the handler that implements them
+    handler_name = BaseHandler.resolveHandlerName(handler_name)
     -- Verify handler is in API_HANDLERS
     if not API_HANDLERS[handler_name] then
         local err = T(_("Handler %1 not available for provider: %2"), handler_name,

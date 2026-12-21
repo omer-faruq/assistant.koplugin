@@ -902,11 +902,11 @@ local tests = {
         assert.equal(overlay.reasoning_effort, "none")
     end),
 
-    test("resolveCatalogKey maps alias handlers onto openai", function()
-        local aliases = { "deepseek", "ollama", "groq", "mistral", "openrouter", "gigachat" }
-        for i, alias in ipairs(aliases) do
-            assert.equal(Registry.resolveCatalogKey("custom:1", { handler = alias }), "openai",
-                alias .. " should resolve to the openai catalog")
+    test("resolveCatalogKey maps legacy handler names onto openai", function()
+        local legacy = { "deepseek", "ollama", "groq", "mistral", "openrouter", "gigachat" }
+        for i, name in ipairs(legacy) do
+            assert.equal(Registry.resolveCatalogKey("custom:1", { handler = name }), "openai",
+                name .. " should resolve to the openai catalog")
         end
     end),
 

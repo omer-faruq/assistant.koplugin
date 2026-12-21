@@ -38,6 +38,7 @@ local Screen = Device.screen
 local MultiInputDialog = require("ui/widget/multiinputdialog")
 local Trapper = require("ui/trapper")
 local T = require("ffi/util").template
+local BaseHandler = require("api_handlers.base")
 
 local Registry = {}
 
@@ -81,7 +82,7 @@ local function formatTestReport(handler_name, base_url, model, report)
     -- Each handler owns its wire format; resolve it by name, no shared fallback.
     local api_error
     if type(handler_name) == "string" and handler_name ~= "" then
-        local ok_mod, mod = pcall(require, "api_handlers." .. handler_name)
+        local ok_mod, mod = pcall(require, "api_handlers." .. BaseHandler.resolveHandlerName(handler_name))
         if ok_mod and type(mod) == "table" and mod.extractErrorMessage then
             local ok_ex, msg = pcall(function() return mod:extractErrorMessage(report.raw) end)
             if ok_ex then api_error = msg end
@@ -131,7 +132,7 @@ Registry.formatTestReport = formatTestReport
 --- @param content string|nil extracted assistant text (non-empty on success)
 --- @return string
 local function formatTestSuccess(content)
-    if require("api_handlers.base").isEchoOk(content) then
+    if BaseHandler.isEchoOk(content) then
         return _("Connection test successful.")
     end
     return _("Connection test successful.") .. "\n\n"
@@ -239,6 +240,7 @@ end
 --- @param model string      model id to test against
 --- @param extra_headers table|nil optional provider extra request headers
 function Registry.testConnection(handler_name, base_url, api_key, model, extra_headers)
+    handler_name = BaseHandler.resolveHandlerName(handler_name)
     local handler_module = require("api_handlers." .. handler_name)
     local tester = handler_module:new{
         base_url = base_url,
@@ -264,9 +266,9 @@ function Registry.testReasoningOptions(assistant, provider_id, overlay)
     if not ps then return end
     -- Same handler resolution as Querier:load_model: explicit field first,
     -- provider-key prefix as the fallback for file providers.
-    local handler_name = koutil.tableGetValue(ps, "handler")
+    local handler_name = BaseHandler.resolveHandlerName(koutil.tableGetValue(ps, "handler")
         or tostring(provider_id):match("^([^_]+)")
-        or "openai"
+        or "openai")
     local ok_mod, handler_module = pcall(require, "api_handlers." .. handler_name)
     if not ok_mod then
         UIManager:show(InfoMessage:new{
@@ -762,9 +764,10 @@ function Registry.getReasoningOverlay(settings, provider_id)
     return overlay
 end
 
---- Resolve the PARAM_CATALOG key for a provider, handling alias handlers.
---- Alias handlers (deepseek, ollama, groq, mistral, openrouter, gigachat)
---- are thin wrappers around openai; gemma dispatches between openai/gemini
+--- Resolve the PARAM_CATALOG key for a provider, handling legacy handlers.
+--- Legacy standalone names (deepseek, ollama, groq, mistral, openrouter)
+--- resolve to openai through BaseHandler.resolveHandlerName; gigachat
+--- inherits the openai parameter set; gemma dispatches between openai/gemini
 --- based on base_url. Returns the resolved key (e.g. "openai") that can be
 --- looked up in PARAM_CATALOG, or nil if unresolvable.
 ---@param provider_id string The provider key (file key or "custom:N")
@@ -779,18 +782,10 @@ function Registry.resolveCatalogKey(provider_id, ps)
     if not raw and type(provider_id) == "string" then
         raw = provider_id:match("^([^_]+)")
     end
-    raw = raw or "openai"
+    raw = BaseHandler.resolveHandlerName(raw or "openai")
 
-    -- 2. Alias mapping: thin openai wrappers → openai
-    local ALIAS_TO_OPENAI = {
-        deepseek = true,
-        ollama = true,
-        groq = true,
-        mistral = true,
-        openrouter = true,
-        gigachat = true,
-    }
-    if ALIAS_TO_OPENAI[raw] then
+    -- 2. GigaChat inherits the OpenAI parameter set
+    if raw == "gigachat" then
         return "openai"
     end
 
@@ -841,7 +836,7 @@ function Registry.showParametersDialog(assistant, provider_id)
     local ps = assistant.config:getProvider(provider_id)
     if not ps then return end
 
-    -- Resolve the catalog key, handling alias handlers (deepseek, ollama, etc.)
+    -- Resolve the catalog key, handling legacy handler names (deepseek, ollama, etc.)
     local catalog_key = Registry.resolveCatalogKey(provider_id, ps)
     local catalog = (catalog_key and Registry.PARAM_CATALOG[catalog_key]) or {}
     local handler = catalog_key or "openai"
