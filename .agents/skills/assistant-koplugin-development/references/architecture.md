@@ -83,7 +83,8 @@ Dictionary result display.
 - `utils/base.lua` — slim core: metatable attrs, JSON default, and shared path joining.
 - `utils/text.lua` — UTF-8-safe truncation, selection cleanup, PTF bold, page-text flattening, single-message renderer.
 - `utils/net.lua` — `httpRequest`, JSON fetch, headers, error messages, online guard.
-- `utils/doc.lua` — book/chapter/page extraction, page info, dialog field trim/validate.
+- `utils/doc.lua` — book metadata, chapter/page reading, reading position, identification, and dialog field validation.
+- `core/book_tools.lua` — bounded read-only document tools exposed to models.
 - `feature/lookup.lua` — selection routing: `lookup_mode_for_selection` (CJK runs are measured in characters, not words, because `koutil.splitToWords` collapses a CJK run into one token) and `resolve_translate_route` (whether a short selection may prompt the explainer), plus `showTranslateOrDictionary`.
 - `core/gettext.lua` — isolated MO shim, `textdomain "assistant"`, reads `l10n/*/assistant.mo` (MO, not PO); exposes the same `_`/`N_`/`C_`/`NC_` API as upstream, keeping plugin strings out of KOReader's core catalog.
 - `core/prompts.lua` — prompt templates.

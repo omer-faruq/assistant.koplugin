@@ -566,6 +566,15 @@ function M.getOpeningText(ui, max_chars)
         -- Reflowable documents: read the text by walking forward one character
         -- at a time from the first page, so a document shorter than one screen
         -- still yields its full text, capped at max_chars.
+        local saved_xp
+        local ok_xp, xp = pcall(function() return ui.document:getXPointer() end)
+        if ok_xp then saved_xp = xp end
+        local saved_selection
+        if ui.highlight and ui.highlight.selected_text
+            and ui.highlight.selected_text.pos0 and ui.highlight.selected_text.pos1 then
+            saved_selection = koutil.tableDeepCopy(ui.highlight.selected_text)
+        end
+
         local buf = strbuf.new()
         buf:reset()
         local len = 0
@@ -580,6 +589,18 @@ function M.getOpeningText(ui, max_chars)
                 cur = nxt
             end
         end)
+        pcall(function()
+            if saved_xp then ui.document:gotoXPointer(saved_xp) end
+        end)
+        if saved_selection then
+            pcall(function()
+                ui.highlight.selected_text = saved_selection
+                local pos0, pos1 = saved_selection.pos0, saved_selection.pos1
+                if type(pos0) == "string" and type(pos1) == "string" then
+                    ui.document:getTextFromXPointers(pos0, pos1, true)
+                end
+            end)
+        end
         out = buf:get()
     end
     if #out > max_chars then

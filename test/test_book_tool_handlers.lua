@@ -57,7 +57,7 @@ local tests = {
         })
         local captured = query(makeMessage(), true)
         assert.equal("image_url", captured.body.messages[1].content[2].type)
-        assert.equal(4, #captured.body.tools)
+        assert.equal(8, #captured.body.tools)
 
         captured = query({ { role = "user", content = "Question" } }, false)
         assert.equal(nil, captured.body.tools)
@@ -70,7 +70,7 @@ local tests = {
         })
         local captured = query(makeMessage(), true)
         assert.equal("image", captured.body.messages[1].content[2].type)
-        assert.equal(4, #captured.body.tools)
+        assert.equal(8, #captured.body.tools)
 
         captured = query({ { role = "user", content = "Question" } }, false)
         assert.equal(nil, captured.body.tools)
@@ -85,7 +85,7 @@ local tests = {
         })
         local captured = query(makeMessage(), true)
         assert.equal("image/png", captured.body.contents[1].parts[2].inlineData.mimeType)
-        assert.equal(4, #captured.body.tools[1].function_declarations)
+        assert.equal(8, #captured.body.tools[1].function_declarations)
 
         captured = query({ { role = "user", content = "Question" } }, false)
         assert.equal(nil, captured.body.tools)
@@ -100,7 +100,7 @@ local tests = {
         })
         local captured = query(makeMessage(), true)
         assert.equal("input_image", captured.body.input[1].content[2].type)
-        assert.equal(4, #captured.body.tools)
+        assert.equal(8, #captured.body.tools)
 
         captured = query({ { role = "user", content = "Question" } }, false)
         assert.equal(nil, captured.body.tools)

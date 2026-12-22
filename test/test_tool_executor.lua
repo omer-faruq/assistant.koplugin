@@ -26,6 +26,14 @@ local tests = {
             ToolExecutor.getToolStatus("read_chapter", { chapter_id = 4, start_page = 22 }))
         assert.equal("Reading the book outline ...",
             ToolExecutor.getToolStatus("get_book_outline", {}))
+        assert.equal("Reading local book metadata ...",
+            ToolExecutor.getToolStatus("get_book_metadata", {}))
+        assert.equal("Checking chapter information ...",
+            ToolExecutor.getToolStatus("get_chapter_info", {}))
+        assert.equal("Checking the reading position ...",
+            ToolExecutor.getToolStatus("get_reading_position", {}))
+        assert.equal("Reading the opening pages ...",
+            ToolExecutor.getToolStatus("read_book_opening", {}))
     end),
 
     test("tool activity records web and local book actions", function()
@@ -41,6 +49,14 @@ local tests = {
             ToolExecutor.getToolActivity("read_chapter", { chapter_id = 4, start_page = 22 }))
         assert.equal("☰ Reading the book outline ...",
             ToolExecutor.getToolActivity("get_book_outline", {}))
+        assert.equal("☰ Reading local book metadata ...",
+            ToolExecutor.getToolActivity("get_book_metadata", {}))
+        assert.equal("▤ Checking chapter information ...",
+            ToolExecutor.getToolActivity("get_chapter_info", {}))
+        assert.equal("▤ Checking the reading position ...",
+            ToolExecutor.getToolActivity("get_reading_position", {}))
+        assert.equal("▤ Reading the opening pages ...",
+            ToolExecutor.getToolActivity("read_book_opening", {}))
         assert.equal(nil, ToolExecutor.getToolActivity("unknown_tool", {}))
     end),
 
@@ -209,23 +225,25 @@ local tests = {
         local gemini = ToolExecutor.buildToolDefinitions("gemini", "none", true)
         local responses = ToolExecutor.buildToolDefinitions("responses", "none", true)
 
-        assert.equal(4, #openai)
-        assert.equal("get_book_outline", openai[1]["function"].name)
-        assert.equal(nil, openai[1]["function"].parameters.required)
-        assert.equal("search_book", openai[2]["function"].name)
-        assert.equal("query", openai[2]["function"].parameters.required[1])
-        assert.equal("read_page", openai[3]["function"].name)
-        assert.equal(5, openai[3]["function"].parameters.properties.pages.maximum)
-        assert.equal("read_chapter", openai[4]["function"].name)
-        assert.equal("get_book_outline", anthropic[1].name)
-        assert.equal("get_book_outline", gemini[1].function_declarations[1].name)
-        assert.equal("read_page", responses[3].name)
+        assert.equal(8, #openai)
+        assert.equal("get_book_metadata", openai[1]["function"].name)
+        assert.equal("get_book_outline", openai[2]["function"].name)
+        assert.equal(nil, openai[2]["function"].parameters.required)
+        assert.equal("search_book", openai[5]["function"].name)
+        assert.equal("query", openai[5]["function"].parameters.required[1])
+        assert.equal("read_page", openai[6]["function"].name)
+        assert.equal(5, openai[6]["function"].parameters.properties.pages.maximum)
+        assert.equal("read_chapter", openai[7]["function"].name)
+        assert.equal("read_book_opening", openai[8]["function"].name)
+        assert.equal("get_book_outline", anthropic[2].name)
+        assert.equal("get_book_metadata", gemini[1].function_declarations[1].name)
+        assert.equal("read_page", responses[6].name)
         assert.equal(nil, ToolExecutor.buildToolDefinitions("openai", "none", false))
 
         local both = ToolExecutor.buildToolDefinitions("openai", "tavilyapi", true)
-        assert.equal(5, #both)
+        assert.equal(9, #both)
         assert.equal("assistant_web_search", both[1]["function"].name)
-        assert.equal("get_book_outline", both[2]["function"].name)
+        assert.equal("get_book_metadata", both[2]["function"].name)
     end),
 
     test("tool call normalization keeps name and decoded arguments", function()

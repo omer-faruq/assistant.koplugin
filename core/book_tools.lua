@@ -19,6 +19,7 @@ local MAX_IMAGE_BYTES = 4 * 1024 * 1024
 local MAX_LOCAL_BOOK_DESCRIPTION_BYTES = 5000
 local MAX_LOCAL_BOOK_TOC_ENTRIES = 50
 local MAX_LOCAL_BOOK_TOC_BYTES = 6000
+local MAX_OPENING_TEXT_BYTES = 5000
 
 local function trim(text)
     if type(text) ~= "string" then return "" end
@@ -78,12 +79,20 @@ function BookTools.capture(assistant)
     elseif page_count and page > page_count then
         page = page_count
     end
+    local selection_position
+    if koutil.tableGetValue(ui, "highlight", "selected_text", "pos0") then
+        local ok_position, position = pcall(DocUtils.getPageInfo, ui)
+        if ok_position and type(position) == "string" and position ~= "" then
+            selection_position = position
+        end
+    end
 
     return {
         ui = ui,
         document = doc,
         page = page,
         page_count = page_count,
+        selection_position = selection_position,
         images_used = 0,
         images_seen = {},
     }
@@ -437,6 +446,90 @@ local function getOutline(context, args)
     return table.concat(lines, "\n")
 end
 
+local function getBookMetadata(context)
+    local meta = DocUtils.getBookMeta(context.ui, context.document.file)
+    local lines = {
+        "Local book metadata (not independently verified; the description may be publisher-provided):",
+    }
+    if type(meta.title) == "string" and meta.title ~= "" then
+        lines[#lines + 1] = "Title: " .. meta.title
+    end
+    if type(meta.authors) == "string" and meta.authors ~= "" then
+        lines[#lines + 1] = "Author(s): " .. meta.authors
+    end
+    if type(meta.description) == "string" and trim(meta.description) ~= "" then
+        local ok_plain, description = pcall(koutil.htmlToPlainTextIfHtml, meta.description)
+        description = trim(ok_plain and description or meta.description)
+        if description ~= "" then
+            local truncated = #description > MAX_LOCAL_BOOK_DESCRIPTION_BYTES
+            description = TextUtils.truncateToHeadUtf8Safe(
+                description, MAX_LOCAL_BOOK_DESCRIPTION_BYTES)
+            lines[#lines + 1] = "Description: " .. description
+                .. (truncated and "\n[Description truncated.]" or "")
+        end
+    end
+    if not meta.title and meta.display_title then
+        lines[#lines + 1] = "File name label (not verified as the book title): "
+            .. meta.display_title
+    end
+    if #lines == 1 then
+        return "No usable local book metadata is available."
+    end
+    return table.concat(lines, "\n")
+end
+
+local function getChapterInfo(context, args)
+    local range
+    if args.chapter_id ~= nil then
+        local chapter_id = tonumber(args.chapter_id)
+        if not chapter_id or chapter_id % 1 ~= 0 or chapter_id < 1 then
+            return "chapter_id must be a positive integer from get_book_outline."
+        end
+        range = DocUtils.getChapterRangeByIndex(context.ui, chapter_id)
+    else
+        range = DocUtils.getCurrentChapterRange(context.ui, context.page)
+    end
+    if not range then
+        return args.chapter_id == nil
+            and "The current chapter cannot be resolved from this book's outline."
+            or "The requested chapter_id is not present in this document's outline."
+    end
+
+    return string.format(
+        "Chapter %d: %s (pages %d-%d).%s",
+        range.chapter_id,
+        range.title or "Untitled",
+        range.start_page,
+        range.end_page,
+        args.chapter_id == nil and context.page
+            and string.format(" Current reading page: %d.", context.page)
+            or "")
+end
+
+local function getReadingPosition(context)
+    local lines = { BookTools.getPositionDescription(context) }
+    if context.selection_position then
+        lines[#lines + 1] = "Selected text position at request start:"
+            .. context.selection_position
+    end
+    return table.concat(lines, "\n")
+end
+
+local function readBookOpening(context, args)
+    local max_chars = math.floor(tonumber(args.max_chars) or 3000)
+    max_chars = math.max(1, math.min(MAX_OPENING_TEXT_BYTES, max_chars))
+    local ok, opening = pcall(DocUtils.getOpeningText, context.ui, max_chars)
+    if not ok then
+        return "The opening text could not be read: " .. tostring(opening)
+    end
+    opening = TextUtils.truncateToHeadUtf8Safe(opening or "", max_chars)
+    if trim(opening) == "" then
+        return "No local opening text is available. The opening pages may have no text layer."
+    end
+    return string.format("Opening excerpt from the local book (up to %d bytes):\n%s",
+        max_chars, opening)
+end
+
 local function searchBook(context, args)
     local query = trim(args.query)
     if query == "" then return "Search query is empty." end
@@ -594,12 +687,32 @@ end
 
 local TOOL_DEFINITIONS = {
     {
+        name = "get_book_metadata",
+        description = "Read available local book metadata: title, authors, and description. Metadata may be incomplete or publisher-provided and can contain spoilers; respect the task's spoiler boundary. A file name is not verified as a title.",
+        properties = {},
+        required = {},
+    },
+    {
         name = "get_book_outline",
         description = "List the current book's table of contents. Use chapter_id values from this result with read_chapter.",
         properties = {
             offset = { type = "integer", minimum = 0, description = "Zero-based outline offset, for pagination." },
             limit = { type = "integer", minimum = 1, maximum = MAX_OUTLINE_ENTRIES, description = "Maximum entries to return." },
         },
+        required = {},
+    },
+    {
+        name = "get_chapter_info",
+        description = "Get the page range and title for the current chapter, or for a chapter_id from get_book_outline. Omit chapter_id to use the reading position captured when this request began; for spoiler-limited tasks, do not request later chapters.",
+        properties = {
+            chapter_id = { type = "integer", minimum = 1, description = "Optional one-based chapter_id from get_book_outline." },
+        },
+        required = {},
+    },
+    {
+        name = "get_reading_position",
+        description = "Get the current reading page and chapter captured when this request began, plus the location of an active text selection if available.",
+        properties = {},
         required = {},
     },
     {
@@ -640,13 +753,30 @@ local TOOL_DEFINITIONS = {
         },
         required = {},
     },
+    {
+        name = "read_book_opening",
+        description = "Read a bounded excerpt from the beginning of the current book. Returns local text only; scanned pages without a text layer may have no result.",
+        properties = {
+            max_chars = {
+                type = "integer",
+                minimum = 1,
+                maximum = MAX_OPENING_TEXT_BYTES,
+                description = "Maximum UTF-8 bytes to return. Defaults to 3000.",
+            },
+        },
+        required = {},
+    },
 }
 
 local TOOL_NAMES = {
+    get_book_metadata = true,
     get_book_outline = true,
+    get_chapter_info = true,
+    get_reading_position = true,
     search_book = true,
     read_page = true,
     read_chapter = true,
+    read_book_opening = true,
 }
 
 --- Return whether name is one of the local read-only book tools.
@@ -714,12 +844,20 @@ function BookTools.execute(name, args, context)
     end
     if name == "get_book_outline" then
         return { text = getOutline(context, args) }
+    elseif name == "get_book_metadata" then
+        return { text = getBookMetadata(context) }
+    elseif name == "get_chapter_info" then
+        return { text = getChapterInfo(context, args) }
+    elseif name == "get_reading_position" then
+        return { text = getReadingPosition(context) }
     elseif name == "search_book" then
         return { text = searchBook(context, args) }
     elseif name == "read_page" then
         return readPages(context, args)
     elseif name == "read_chapter" then
         return { text = readChapter(context, args) }
+    elseif name == "read_book_opening" then
+        return { text = readBookOpening(context, args) }
     end
     return { text = "Unknown book tool." }
 end

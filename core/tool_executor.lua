@@ -202,6 +202,14 @@ function ToolExecutor.getToolStatus(name, args, book_context)
         return T(_("Reading chapter %1 ..."), chapter_id)
     elseif name == "get_book_outline" then
         return _("Reading the book outline ...")
+    elseif name == "get_book_metadata" then
+        return _("Reading local book metadata ...")
+    elseif name == "get_chapter_info" then
+        return _("Checking chapter information ...")
+    elseif name == "get_reading_position" then
+        return _("Checking the reading position ...")
+    elseif name == "read_book_opening" then
+        return _("Reading the opening pages ...")
     end
     return T(_("Running tool: %1 ..."), statusValue(name))
 end
@@ -212,6 +220,10 @@ local TOOL_ACTIVITY_ICONS = {
     read_page = "▤",
     read_chapter = "▤",
     get_book_outline = "☰",
+    get_book_metadata = "☰",
+    get_chapter_info = "▤",
+    get_reading_position = "▤",
+    read_book_opening = "▤",
 }
 
 --- Describe a completed tool call for the displayed result history.

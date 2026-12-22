@@ -62,6 +62,76 @@ local tests = {
             BookTools.getPositionDescription(context))
     end),
 
+    test("reading-position tool reports the captured page and selected-text location", function()
+        local toc = {
+            getTocTitleByPage = function(_, page)
+                return page == 2 and "Current Chapter" or "Selected Chapter"
+            end,
+        }
+        local doc = {
+            info = { has_pages = true, number_of_pages = 10 },
+            getPageCount = function() return 10 end,
+        }
+        local ui = makePagedUI(doc, 2, toc)
+        ui.highlight = { selected_text = { pos0 = { page = 5 } } }
+        local context = BookTools.capture({ ui = ui })
+        ui.view.state.page = 8
+        ui.highlight.selected_text.pos0.page = 9
+
+        local result = BookTools.execute("get_reading_position", {}, context)
+        assert.matches(result.text, "Current book position: page 2 of 10")
+        assert.matches(result.text, "Current Chapter")
+        assert.matches(result.text, "Selected text position at request start")
+        assert.matches(result.text, "Page 5")
+        assert.notMatches(result.text, "page 8")
+        assert.notMatches(result.text, "Page 9")
+    end),
+
+    test("book-metadata tool returns available local metadata without the file path", function()
+        local doc = {
+            file = "/books/private-copy.epub",
+            info = { has_pages = true },
+            getPageCount = function() return 4 end,
+        }
+        local ui = makePagedUI(doc, 2)
+        ui.doc_props = {
+            title = "A Local Book",
+            authors = { "A. Writer", "B. Editor" },
+            description = "<p>A publisher-provided description.</p>",
+        }
+        local context = BookTools.capture({ ui = ui })
+        local result = BookTools.execute("get_book_metadata", {}, context)
+
+        assert.matches(result.text, "Title: A Local Book")
+        assert.matches(result.text, "Author%(s%): A%. Writer, B%. Editor")
+        assert.matches(result.text, "A publisher%-provided description")
+        assert.notMatches(result.text, "/books/private%-copy%.epub")
+    end),
+
+    test("chapter-info tool resolves the current chapter and explicit outline ids", function()
+        local toc = {
+            toc = {
+                { page = 1, title = "Opening", depth = 1 },
+                { page = 4, title = "Middle", depth = 1 },
+            },
+            fillToc = function() end,
+            getTocIndexByPage = function(_, page)
+                return page < 4 and 1 or 2
+            end,
+        }
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 8 end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 5, toc) })
+
+        local current = BookTools.execute("get_chapter_info", {}, context)
+        local requested = BookTools.execute("get_chapter_info", { chapter_id = 1 }, context)
+        assert.matches(current.text, "Chapter 2: Middle %(pages 4%-8%)")
+        assert.matches(current.text, "Current reading page: 5")
+        assert.matches(requested.text, "Chapter 1: Opening %(pages 1%-3%)")
+    end),
+
     test("Book Info context uses the book description and TOC without reading a page", function()
         local page_text_calls = 0
         local toc = {
@@ -310,6 +380,23 @@ local tests = {
         assert.matches(chapter.text, "%[Page 2%]")
         assert.matches(chapter.text, "start_page=3")
         assert.notMatches(chapter.text, "%[Page 4%]")
+    end),
+
+    test("opening-text tool returns a bounded excerpt from the start of the book", function()
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 3 end,
+            getPageText = function(_, page)
+                if page == 1 then return "Opening chapter." end
+                return "Later page text."
+            end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 3) })
+        local result = BookTools.execute("read_book_opening", { max_chars = 7 }, context)
+
+        assert.matches(result.text, "Opening excerpt from the local book")
+        assert.matches(result.text, "Opening")
+        assert.notMatches(result.text, "Later page text")
     end),
 
     test("read_chapter without an id reads the chapter at the current position", function()

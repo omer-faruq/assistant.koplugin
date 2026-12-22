@@ -49,6 +49,43 @@ local tests = {
         assert.equal(#out, 100)
     end),
 
+    test("getOpeningText restores the reading position and active selection", function()
+        local text = "Opening text."
+        local pos = 0
+        local current_xp = "reader-position"
+        local selected_text = {
+            text = "selected",
+            pos0 = "selection-start",
+            pos1 = "selection-end",
+        }
+        local ui
+        ui = {
+            highlight = { selected_text = selected_text },
+            document = {
+                info = { has_pages = false },
+                getXPointer = function() return current_xp end,
+                gotoXPointer = function(_, xp) current_xp = xp end,
+                getPageXPointer = function() return 0 end,
+                getNextVisibleChar = function(_, cur)
+                    if pos >= #text then return nil end
+                    pos = pos + 1
+                    return pos
+                end,
+                getTextFromXPointers = function(_, from, to, restore_selection)
+                    if not restore_selection then
+                        current_xp = "opening-position"
+                        ui.highlight.selected_text = nil
+                    end
+                    return string.sub(text, from + 1, to)
+                end,
+            },
+        }
+
+        assert.equal(text, DocUtils.getOpeningText(ui, 3000))
+        assert.equal("reader-position", current_xp)
+        assert.equal("selected", ui.highlight.selected_text.text)
+    end),
+
     test("getOpeningText returns a document shorter than one screen in full", function()
         -- Regression: gotoPos() is a scroll offset, so a one-screen document
         -- used to collapse to a single character.
