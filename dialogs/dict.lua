@@ -1,6 +1,7 @@
 local InputDialog = require("ui/widget/inputdialog")
 local ResultViewer = require("dialogs/viewer")
 local UIManager = require("ui/uimanager")
+local Trapper = require("ui/trapper")
 local InfoMessage = require("ui/widget/infomessage")
 local _ = require("core/gettext")
 local T = require("ffi/util").template
@@ -9,6 +10,7 @@ local koutil = require("util")
 local ASUtils = require("utils/base")
 local TextUtils = require("utils/text")
 local DocUtils = require("utils/doc")
+local NetUtils = require("utils/net")
 local Conversation = require("core/conversation")
 local Prompts = require("core/prompts")
 local dict_prompts = Prompts.assistant_prompts.dict
@@ -111,7 +113,7 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
                             UIManager:close(input_dialog)
                             if word and word ~= "" then
                                 -- Recursively call with the entered word
-                                showDictionaryDialog(assistant, word, message_history)
+                                showDictionaryDialog(assistant, word, message_history, prompt_type)
                             end
                         end,
                     },
@@ -124,14 +126,20 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
     end
 
     local message_history = message_history or {}
+    local is_term_xray = prompt_type == "term_xray"
+    local prompt_config = is_term_xray and term_xray_prompts or dict_prompts
+    local show_suggestions = Prompts.isSuggestionsEnabled(assistant.settings, prompt_config)
 
     -- Set up system prompt based on prompt type
     if #message_history == 0 then
         local system_prompt
-        if prompt_type == "term_xray" then
+        if is_term_xray then
             system_prompt = term_xray_prompts.system_prompt
         else
             system_prompt = dict_prompts.system_prompt
+        end
+        if show_suggestions then
+            system_prompt = system_prompt .. Prompts.assistant_prompts.suggestions_prompt
         end
         local language = assistant.settings:readSetting("response_language") or assistant.ui_language
         system_prompt = Prompts.withResponseLanguage(system_prompt, language)
@@ -146,7 +154,7 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
     -- passages through the authorized book tools.
     local dict_language = assistant.settings:readSetting("dict_language") or assistant.ui_language
     local prev_context, next_context = "", ""
-    if prompt_type ~= "term_xray" then
+    if not is_term_xray then
         prev_context, next_context = extractSelectedWordContext(ui, highlightedText)
     end
 
@@ -158,7 +166,7 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
 
     -- Choose the appropriate prompt and context based on prompt type
     local user_prompt, context_content, title
-    if prompt_type == "term_xray" then
+    if is_term_xray then
         user_prompt = term_xray_prompts.user_prompt
         context_content = ""
         title = Prompts.getDisplayText(_("Term X-Ray"),
@@ -213,16 +221,11 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
         return
     end
 
-    -- Suggestion switch for this prompt (off for dict and term_xray): the
-    -- shared formatter falls back to it when messages carry no attr.
-    local prompt_config = (prompt_type == "term_xray") and term_xray_prompts or dict_prompts
-
-    Conversation.append_answer(message_history, ret,
-        Prompts.isSuggestionsEnabled(assistant.settings, prompt_config))
+    Conversation.append_answer(message_history, ret, show_suggestions)
 
     local function createResultText(highlightedText)
         local header
-        if prompt_type == "term_xray" then
+        if is_term_xray then
             header = T('<div class="dict-excerpt"><b>%1</b></div>\n\n',
                 koutil.htmlEscape(koutil.cleanupSelectedText(highlightedText)))
         else
@@ -245,6 +248,48 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
 
     local result = createResultText(highlightedText)
     local result_viewer
+
+    local function submitTermXrayFollowup(viewer, user_question, use_websearch)
+        if type(user_question) ~= "string" or user_question == "" then return end
+
+        local followup_suggestions =
+            Prompts.isSuggestionsEnabled(assistant.settings, prompt_config)
+        local followup = {
+            role = "user",
+            content = user_question,
+        }
+        ASUtils.set_attr(followup, "use_websearch", use_websearch or false)
+        ASUtils.set_attr(followup, "show_suggestions", followup_suggestions)
+        table.insert(message_history, followup)
+
+        NetUtils.runWhenOnlineFast(function()
+            Trapper:wrap(function()
+                local search_mode = "none"
+                if use_websearch and Prompts.isWebSearchEnabled(assistant.settings) then
+                    search_mode = assistant.settings:readSetting("use_websearch", "none")
+                end
+                local _, followup_err = Conversation.query_and_append(Querier, {
+                    message_history = message_history,
+                    title = title,
+                    options = {
+                        use_websearch = search_mode,
+                        include_book_page_context = false,
+                    },
+                    show_suggestions = followup_suggestions,
+                })
+                if followup_err then return end
+
+                viewer:update(viewer.text .. Conversation.Renderer.render_increment(message_history, {
+                    title = nil,
+                    settings = assistant.settings,
+                    default_config = prompt_config,
+                }))
+                if viewer.scroll_text_w then
+                    viewer.scroll_text_w:resetScroll()
+                end
+            end)
+        end)
+    end
 
     -- Shared by the button and the auto-add path, so the WordLookedUp event
     -- is fired from exactly one place. `show_notification` gates the success
@@ -298,6 +343,7 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
         ui = ui,
         title = title,
         text = result,
+        onSubmit = is_term_xray and submitTermXrayFollowup or nil,
         -- message_history is managed by the showDictionaryDialog closure,
         extra_buttons = extra_buttons,
         -- Re-assemble the result so a display switch in the viewer's menu can

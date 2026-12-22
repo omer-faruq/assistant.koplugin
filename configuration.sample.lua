@@ -183,8 +183,9 @@ local CONFIGURATION = {
         -- Built-in defaults: use_book_context = true for term_xray, explain, historical_context, summarize, key_points, ELI5;
         -- false for translate, vocabulary, grammar, wikipedia, simplify, dictionary, quick_note and others.
         -- Per-prompt override `show_suggestions = true/false` -- whether to append follow-up questions after this prompt (requires global Show Follow-up Questions enabled).
-        -- Built-in defaults: show_suggestions = true only for key_points, ELI5, explain, historical_context, wikipedia;
-        -- false for vocabulary, grammar, translate, summarize, simplify, dictionary, quick_note, term_xray.
+        -- Built-in defaults: true for key_points, ELI5, explain, historical_context,
+        -- wikipedia and term_xray; false for dictionary, quick_note, vocabulary,
+        -- grammar, translate, summarize, simplify, flashcards and identify_book.
         prompts = {
 
             -- hide some prompts to keep the UI clean
