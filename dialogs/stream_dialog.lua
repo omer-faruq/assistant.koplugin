@@ -117,6 +117,22 @@ function StreamDialog:appendText(delta, auto_scroll)
     end
 end
 
+--- Append a status line to the composing window, separated from any existing
+--- text with line breaks.
+--- @param line string
+--- @param auto_scroll boolean
+function StreamDialog:appendLine(line, auto_scroll)
+    local widget = self._input_widget
+    if not widget or type(line) ~= "string" or line == "" then return end
+    local prefix = ""
+    local last = widget.charlist[#widget.charlist]
+    if #widget.charlist > 0 and last ~= "\n" then
+        prefix = "\n"
+    end
+    local suffix = line:sub(-1) == "\n" and "" or "\n"
+    self:appendText(prefix .. line .. suffix, auto_scroll)
+end
+
 --- Clear the composing window when a reasoning block gives way to the answer.
 function StreamDialog:resetText()
     local widget = self._input_widget

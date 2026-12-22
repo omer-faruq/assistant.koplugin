@@ -124,7 +124,7 @@ do
 end
 
 -- 2. A tool-call response keeps its stream window open while the local tool
---    runs, and the call details are rendered in the existing status row.
+--    runs, and the call details are logged as a line in the composing window.
 do
     local dialog, closed = build_dialog(function()
         return { content = "" }, {
@@ -132,14 +132,19 @@ do
         }
     end)
     UIManager:forceRePaint()
-    Querier:setToolStatus(ToolExecutor.getToolStatus(
-        "read_page", { page = 7 }, { page_count = 80 }))
-    local status_matches = dialog.status_label == "Reading page 7 of 80 ..."
+    local tool_status = ToolExecutor.getToolStatus(
+        "read_page", { page = 7 }, { page_count = 80 })
+    Querier:setToolStatus(tool_status)
+    local content = dialog._input_widget:getText()
+    local content_matches = content:find(tool_status, 1, true) ~= nil
+    local status_replaced = dialog.status_label == tool_status
     Querier.tool_status_dialog = nil
     UIManager:close(dialog)
 
     check("tool-call stream window remains open for status", not closed)
-    check("tool-call details appear in the status row", status_matches)
+    check("tool-call details are logged in the composing window",
+        content_matches, content)
+    check("tool-call details do not replace the status row", not status_replaced)
 end
 
 -- 3. A slow repaint must not lock UIManager out of polling input while the
