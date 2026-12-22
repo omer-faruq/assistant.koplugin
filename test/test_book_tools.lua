@@ -44,6 +44,24 @@ local tests = {
         assert.equal(0, render_calls)
     end),
 
+    test("position context includes the current chapter title when available", function()
+        local toc = {
+            getTocTitleByPage = function(_, page)
+                assert.equal(3, page)
+                return "The Crossing"
+            end,
+        }
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 12 end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 3, toc) })
+
+        assert.equal(
+            'Current book position: page 3 of 12. Current chapter from the local table of contents: "The Crossing".',
+            BookTools.getPositionDescription(context))
+    end),
+
     test("Book Info context uses the book description and TOC without reading a page", function()
         local page_text_calls = 0
         local toc = {

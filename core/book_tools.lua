@@ -233,19 +233,29 @@ end
 ---@param context table Captured document snapshot
 ---@return string
 function BookTools.getPositionDescription(context)
+    local position
     if context.page and context.page_count then
-        return string.format("Current book position: page %d of %d.",
+        position = string.format("Current book position: page %d of %d.",
             context.page, context.page_count)
     elseif context.page then
-        return string.format(
+        position = string.format(
             "Current book position: page %d; total page count is unavailable.",
             context.page)
     elseif context.page_count then
-        return string.format(
+        position = string.format(
             "Current page number is unavailable; the book has %d pages.",
             context.page_count)
+    else
+        position = "The current page number and total page count are unavailable."
     end
-    return "The current page number and total page count are unavailable."
+
+    local chapter_title = context.page and getChapterTitle(context.ui, context.page)
+    chapter_title = trim(chapter_title):gsub("[%c]+", " ")
+    if chapter_title ~= "" then
+        position = position .. string.format(
+            " Current chapter from the local table of contents: %q.", chapter_title)
+    end
+    return position
 end
 
 --- Build the initial book context for a request without forcing page-text input.
