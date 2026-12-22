@@ -290,7 +290,7 @@ function BaseHandler:isRetryable429(code, headers, body)
     return true
 end
 
---- Compute the 429 retry decision with backoff capped at 5s.
+--- Compute the 429 retry decision with exponential backoff capped at 16s.
 --- @return table { retryable=boolean, delay=number, reason=string }
 function BaseHandler:getRetryDelay(code, headers, body, attempt)
     if not self:isRetryable429(code, headers, body) then
@@ -298,17 +298,12 @@ function BaseHandler:getRetryDelay(code, headers, body, attempt)
     end
     attempt = tonumber(attempt) or 1
     if attempt < 1 then attempt = 1 end
-    -- Exponential backoff: 1s * 2^(attempt-1), capped at 5s with ±25% jitter.
-    local base = 1 * (2 ^ (attempt - 1))
-    local capped = math.min(base, 5)
-    local jitter = capped * 0.25
-    local backoff = capped + (math.random() * 2 - 1) * jitter
-    if backoff < 0 then backoff = 0 end
-    if backoff > 5 then backoff = 5 end
+    -- Exponential backoff: 2, 4, 8, 16 seconds, capped at 16s.
+    local backoff = math.min(2 ^ attempt, 16)
     local server_delay = self:parseRetryAfter(headers, body)
     if server_delay and server_delay > 0 then
         local delay = math.max(server_delay, backoff)
-        if delay > 5 then delay = 5 end
+        if delay > 16 then delay = 16 end
         if server_delay >= backoff then
             return { retryable = true, delay = delay, reason = "retry-after" }
         end

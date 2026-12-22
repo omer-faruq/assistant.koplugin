@@ -8,6 +8,7 @@ local NetUtils = helper.NetUtils
 
 local BaseHandler = require("api_handlers.base")
 local OpenAIHandler = require("api_handlers.openai")
+local Querier = require("core/querier")
 
 -- test/run_tests.lua runs every test_*.lua alphabetically in ONE shared
 -- process, so a stub installed into a module field outlives this file and
@@ -223,38 +224,39 @@ local tests = {
     -- ------------------------------------------------------------------
     -- getRetryDelay
     -- ------------------------------------------------------------------
-    test("getRetryDelay: server retry-after is capped at 5s", function()
+    test("getRetryDelay: server retry-after is capped at 16s", function()
         local h = newHandler()
-        -- Both a mid-range and a far-future hint clamp to the 5s ceiling and
-        -- keep the server as the reason (a low backoff must not win here).
-        local hints = { "10", "30" }
+        -- Far-future hints clamp to the 16s ceiling and keep the server as the
+        -- reason (a low backoff must not win here).
+        local hints = { "20", "30" }
         for i = 1, #hints do
             local info = h:getRetryDelay(429, { ["retry-after"] = hints[i] }, "", 1)
             assert.isTrue(info.retryable)
-            assert.equal(info.delay, 5)
+            assert.equal(info.delay, 16)
             assert.equal(info.reason, "retry-after")
         end
     end),
 
-    test("getRetryDelay: backoff fallback stays within jitter range", function()
+    test("getRetryDelay: exponential backoff follows 2, 4, 8, 16 and caps at 16", function()
         local h = newHandler()
-        local info = h:getRetryDelay(429, {}, "", 1)
-        assert.isTrue(info.retryable)
-        assert.equal(info.reason, "backoff")
-        assert.isTrue(info.delay >= 0.75 and info.delay <= 1.25, "delay ~= " .. tostring(info.delay))
+        local expected = { 2, 4, 8, 16, 16, 16 }
+        for attempt, delay in ipairs(expected) do
+            local info = h:getRetryDelay(429, {}, "", attempt)
+            assert.isTrue(info.retryable)
+            assert.equal(info.reason, "backoff")
+            assert.equal(info.delay, delay)
+        end
     end),
 
-    test("getRetryDelay: backoff caps at 5s and lifts a small server hint", function()
+    test("getRetryDelay: server hint lifts backoff but never exceeds 16s", function()
         local h = newHandler()
-        -- Pure backoff on a high attempt: base 2^9 clamped to 5s +/-25%.
-        local capped = h:getRetryDelay(429, {}, "", 10)
-        assert.equal(capped.reason, "backoff")
-        assert.isTrue(capped.delay >= 3.75 and capped.delay <= 5, "delay ~= " .. tostring(capped.delay))
-        -- Retry-After:1 alone would finish 8 retries in 8s; backoff must lift it.
         local lifted = h:getRetryDelay(429, { ["retry-after"] = "1" }, "", 5)
         assert.isTrue(lifted.retryable)
         assert.equal(lifted.reason, "backoff")
-        assert.isTrue(lifted.delay >= 3.75 and lifted.delay <= 5, "delay ~= " .. tostring(lifted.delay))
+        assert.equal(lifted.delay, 16)
+        local server_wins = h:getRetryDelay(429, { ["retry-after"] = "12" }, "", 2)
+        assert.equal(server_wins.reason, "retry-after")
+        assert.equal(server_wins.delay, 12)
     end),
 
     test("getRetryDelay: non-retryable 429 returns retryable=false", function()
@@ -355,6 +357,60 @@ local tests = {
         assert.isFalse(success)
         assert.equal(code, BaseHandler.CODE_TIMEOUT)
         assert.equal(content, "timed out")
+    end),
+
+    test("stream: successful response resets the consecutive 429 retry count", function()
+        local retry_attempts = {}
+        local sleep_attempts = {}
+        local stream_results = {
+            { false, "rate limited", { code = 429, resp_headers = {}, raw_body = "busy" } },
+            { true, {}, { { id = "t1", name = "get_reading_position", args = {} } } },
+            { false, "rate limited", { code = 429, resp_headers = {}, raw_body = "busy" } },
+            { true, "Answer", nil },
+        }
+        local handler = {
+            name = "openai",
+            model = "test-model",
+            CODE_CANCELLED = "cancelled",
+            SyncOptions = function() end,
+            getMaxRetries = function() return 8 end,
+            getRetryDelay = function(_, _, _, _, attempt)
+                retry_attempts[#retry_attempts + 1] = attempt
+                return { retryable = true, delay = 2, reason = "backoff" }
+            end,
+            extractRetryDetail = function() return nil end,
+            sleepWithRetryInfo = function(_, _, attempt)
+                sleep_attempts[#sleep_attempts + 1] = attempt
+                return true
+            end,
+            query = function() return function() end, nil end,
+        }
+        local querier = setmetatable({
+            settings = {
+                readSetting = function(_, _, default) return default end,
+            },
+            assistant = {
+                config = { getProvider = function() return nil end },
+            },
+            handler = handler,
+            handler_name = "openai",
+            provider_name = "test-provider",
+            provider_setting = { model = "test-model", display_name = "Test" },
+        }, { __index = Querier })
+        querier.showStremDialog = function()
+            local result = table.remove(stream_results, 1)
+            return result[1], result[2], result[3]
+        end
+
+        local answer, err = querier:query(
+            { { role = "user", content = "Question" } },
+            nil,
+            { use_websearch = "none", use_stream_mode = true })
+
+        assert.equal(nil, err)
+        assert.equal("Answer", answer)
+        assert.equal(table.concat(retry_attempts, ","), "1,1")
+        assert.equal(table.concat(sleep_attempts, ","), "1,1")
     end),
 
     -- ------------------------------------------------------------------

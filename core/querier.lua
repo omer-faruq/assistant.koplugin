@@ -578,6 +578,8 @@ function Querier:query(message_history, title, opts)
                     break
                 end
             else
+                -- A completed response breaks the consecutive-429 streak.
+                retry_attempt = 0
                 -- Only when the stream dialog finished ok do we treat the
                 -- content as a real answer or as tool calls.
                 if type(content) == "string" then
