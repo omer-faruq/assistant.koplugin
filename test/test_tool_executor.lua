@@ -35,7 +35,7 @@ local tests = {
             ToolExecutor.getToolActivity("search_book", { query = "river" }))
         assert.equal("▤ Reading pages 7-9 ...",
             ToolExecutor.getToolActivity("read_page", { page = 7, pages = 3 }))
-        assert.equal("▤ Reading page 7 of 80 ...",
+        assert.equal("▤ Reading page 7 ...",
             ToolExecutor.getToolActivity("read_page", { page = 7 }, { page_count = 80 }))
         assert.equal("▤ Reading chapter 4 from page 22 ...",
             ToolExecutor.getToolActivity("read_chapter", { chapter_id = 4, start_page = 22 }))

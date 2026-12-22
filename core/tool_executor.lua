@@ -230,7 +230,13 @@ function ToolExecutor.getToolActivity(name, args, book_context)
         return icon .. " " .. statusValue(keywords)
     end
 
-    return icon .. " " .. ToolExecutor.getToolStatus(name, args, book_context)
+    -- Result history only needs the page being read; keep the book's total
+    -- page count for the live status row, where it may provide useful context.
+    local activity_context = book_context
+    if name == "read_page" then
+        activity_context = nil
+    end
+    return icon .. " " .. ToolExecutor.getToolStatus(name, args, activity_context)
 end
 
 
