@@ -27,13 +27,13 @@ local function make_settings(web_search, suggestions)
     }
 end
 
-local function make_querier(answer, err)
+local function make_querier(answer, err, tool_call_count)
     local calls = {}
     return {
         calls = calls,
         query = function(_, history, title, options)
             calls[#calls + 1] = { history = history, title = title, options = options }
-            return answer, err
+            return answer, err, tool_call_count
         end,
         showError = function(_, shown_err)
             calls.error = shown_err
@@ -233,7 +233,7 @@ local tests = {
     end),
 
     test("query_and_append: appends the answer with the suggestion switch", function()
-        local querier = make_querier("Answer")
+        local querier = make_querier("Answer", nil, 3)
         local history = { { role = "user", content = "Question" } }
         local options = {
             use_websearch = "builtin",
@@ -253,6 +253,7 @@ local tests = {
         assert.equal("assistant", history[2].role)
         assert.equal("Answer", history[2].content)
         assert.isTrue(ASUtils.get_attr(history[2], "show_suggestions"))
+        assert.equal(3, ASUtils.get_attr(history[2], "tool_call_count"))
         assert.equal("Explain", querier.calls[1].title)
         assert.equal("builtin", querier.calls[1].options.use_websearch)
         assert.isTrue(querier.calls[1].options.use_book_tools)

@@ -52,6 +52,7 @@ local stubs = {
     ["ui/widget/verticalgroup"] = {},
     ["ui/widget/horizontalgroup"] = {},
     ["ui/widget/horizontalspan"]  = {},
+    ["ui/widget/overlapgroup"]    = { new = function(_, o) return o or {} end },
     ["ui/widget/titlebar"]      = {},
     ["ffi/blitbuffer"]          = { COLOR_WHITE = {}, COLOR_BLACK = {} },
     -- headless screen metrics for hand-built dialogs

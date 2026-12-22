@@ -1,5 +1,7 @@
 local helper = require("test.helper")
 local assert = helper.assert
+local ASUtils = helper.ASUtils
+local Conversation = require("core/conversation")
 local Querier = require("core/querier")
 local ToolExecutor = require("core/tool_executor")
 
@@ -109,6 +111,147 @@ local tests = {
                 end
             end
             assert.equal(4, local_results)
+        end)
+
+        ToolExecutor.executeWebSearch = original_executeWebSearch
+        if not ok then
+            error(failure, 0)
+        end
+    end),
+
+    test("tool call count covers every tool and resets each turn", function()
+        local original_executeWebSearch = ToolExecutor.executeWebSearch
+        ToolExecutor.executeWebSearch = function()
+            return true, "web result"
+        end
+
+        local ok, failure = pcall(function()
+            local queries = {}
+            local responses = {
+                {
+                    __is_tool_call = true,
+                    raw_assistant = { role = "assistant", content = "" },
+                    tool_calls = {
+                        toolCall("w1", "assistant_web_search", { keywords = "one" }),
+                        toolCall("l1", "get_reading_position", {}),
+                    },
+                },
+                {
+                    __is_tool_call = true,
+                    raw_assistant = { role = "assistant", content = "" },
+                    tool_calls = {
+                        toolCall("l2", "get_reading_position", {}),
+                        toolCall("l3", "get_reading_position", {}),
+                        toolCall("l4", "get_reading_position", {}),
+                    },
+                },
+                "Answer",
+                "Answer 2",
+            }
+            local ui = {
+                paging = true,
+                view = { state = { page = 2 } },
+                document = {
+                    info = { has_pages = true },
+                    getPageCount = function() return 5 end,
+                },
+            }
+            local querier = newQuerier(newHandler(responses, queries), ui)
+            local history = { { role = "user", content = "Question" } }
+
+            local answer, err = Conversation.query_and_append(querier, {
+                message_history = history,
+                options = {
+                    use_websearch = "tavilyapi",
+                    use_stream_mode = false,
+                    use_book_tools = true,
+                },
+                show_suggestions = false,
+            })
+
+            assert.equal(nil, err)
+            assert.equal("Answer", answer)
+            assert.equal(5, ASUtils.get_attr(history[#history], "tool_call_count"))
+
+            local answer2, err2, count2 = querier:query(
+                { { role = "user", content = "Second question" } },
+                nil,
+                { use_websearch = "tavilyapi", use_stream_mode = false, use_book_tools = true })
+
+            assert.equal(nil, err2)
+            assert.equal("Answer 2", answer2)
+            assert.equal(0, count2)
+        end)
+
+        ToolExecutor.executeWebSearch = original_executeWebSearch
+        if not ok then
+            error(failure, 0)
+        end
+    end),
+
+    test("streaming tool count updates live and carries across tool rounds", function()
+        local original_executeWebSearch = ToolExecutor.executeWebSearch
+        ToolExecutor.executeWebSearch = function()
+            return true, "web result"
+        end
+
+        local ok, failure = pcall(function()
+            local initial_counts = {}
+            local updates = {}
+            local responses = {
+                {
+                    toolCall("w1", "assistant_web_search", { keywords = "one" }),
+                    toolCall("l1", "get_reading_position", {}),
+                },
+                {
+                    toolCall("l2", "get_reading_position", {}),
+                },
+                "Answer",
+            }
+            local handler = {
+                name = "openai",
+                model = "test-model",
+                CODE_CANCELLED = "cancelled",
+                SyncOptions = function() end,
+                getMaxRetries = function() return 0 end,
+                query = function() return function() end end,
+            }
+            local ui = {
+                paging = true,
+                view = { state = { page = 2 } },
+                document = {
+                    info = { has_pages = true },
+                    getPageCount = function() return 5 end,
+                },
+            }
+            local querier = newQuerier(handler, ui)
+            querier.showStremDialog = function(self)
+                local response = table.remove(responses, 1)
+                initial_counts[#initial_counts + 1] = self.tool_call_count
+                if type(response) == "string" then
+                    return true, response, nil
+                end
+                local dialog = {
+                    appendLine = function() end,
+                    setToolCallCount = function(d, count)
+                        d.count = count
+                        updates[#updates + 1] = count
+                    end,
+                }
+                self.tool_status_dialog = dialog
+                return true, {}, response
+            end
+
+            local answer, err, count = querier:query(
+                { { role = "user", content = "Question" } },
+                nil,
+                { use_websearch = "tavilyapi", use_stream_mode = true, use_book_tools = true })
+
+            assert.equal(nil, err)
+            assert.equal("Answer", answer)
+            assert.equal(3, count)
+            assert.equal(table.concat(initial_counts, ","), "0,2,3")
+            assert.equal(table.concat(updates, ","), "1,2,3")
         end)
 
         ToolExecutor.executeWebSearch = original_executeWebSearch

@@ -53,6 +53,7 @@ local Querier = {
     interrupt_stream = nil,      -- function to interrupt the stream query
     user_interrupted = false,  -- flag to indicate if the stream was interrupted
     show_reasoning = false,    -- per-stream snapshot of the Reasoning Text switch
+    tool_call_count = 0,       -- tool calls made in the current query turn
 }
 
 --- Normalize tool call: merge arguments_parts into a single arguments string
@@ -80,6 +81,13 @@ function Querier:setToolStatus(label)
     dialog:appendLine(label, self.settings:readSetting("stream_mode_auto_scroll", true))
     if UIManager.forceRePaint then
         UIManager:forceRePaint()
+    end
+end
+
+function Querier:setToolCallCount(count)
+    local dialog = self.tool_status_dialog
+    if dialog and dialog.setToolCallCount then
+        dialog:setToolCallCount(count)
     end
 end
 
@@ -316,6 +324,7 @@ function Querier:query(message_history, title, opts)
     if not self:is_inited() then
         return nil, _("Plugin is not configured.")
     end
+    self.tool_call_count = 0
 
     -- Handler modules are require-cached singletons shared across querier
     -- instances; re-assert this querier's options before freezing the request.
@@ -378,11 +387,18 @@ function Querier:query(message_history, title, opts)
 
     -- Shared dispatcher for web search and read-only book tools.
     -- Only web-search calls consume the request limit; local book tools are
-    -- always executed and never count toward it.
+    -- always executed and never count toward it. All tool calls count toward
+    -- the per-turn tool_call_count shown in the stream status row.
+    local tool_call_count = 0
     local function executeTools(tool_calls_array, web_search_count)
         local err
         local tool_results = {}
         for _, tool_call in ipairs(tool_calls_array) do
+            tool_call_count = tool_call_count + 1
+            self.tool_call_count = tool_call_count
+            if query_option.use_stream_mode then
+                self:setToolCallCount(tool_call_count)
+            end
             local tool_call_id, tool_name, args, extract_err =
                 ToolExecutor.extractToolCall(tool_call)
             if not tool_call_id or not tool_name then
@@ -725,18 +741,18 @@ function Querier:query(message_history, title, opts)
     if err == self.handler.CODE_CANCELLED then
         self.user_interrupted = true
         closeToolStatusDialog(self)
-        return nil, _("Request cancelled by user.")
+        return nil, _("Request cancelled by user."), tool_call_count
     end
 
     -- Final validation
     if type(res) ~= "string" or err ~= nil then
         closeToolStatusDialog(self)
-        return nil, tostring(err)
+        return nil, tostring(err), tool_call_count
     elseif #res == 0 then
         closeToolStatusDialog(self)
-        return nil, _("No response received.") .. (err and tostring(err) or "")
+        return nil, _("No response received.") .. (err and tostring(err) or ""), tool_call_count
     end
-    return res
+    return res, nil, tool_call_count
 end
 function Querier:showStremDialog(res, request_title, request_identity)
 
@@ -780,6 +796,7 @@ function Querier:showStremDialog(res, request_title, request_identity)
         title = request_title or _("AI is responding"),
         description = T("✦ %1/%2", request_identity.label, request_identity.model),
         input_face = Font:getFace("infofont", self.settings:readSetting("response_font_size") or 20),
+        tool_call_count = self.tool_call_count or 0,
         title_bar_left_icon = "appbar.settings",
         title_bar_left_icon_tap_callback = function ()
             require("dialogs/settings_menu").showProviderDialog(self.assistant)

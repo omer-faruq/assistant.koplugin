@@ -6,11 +6,13 @@ local TextWidget = require("ui/widget/textwidget")
 local TitleBar = require("ui/widget/titlebar")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local HorizontalSpan = require("ui/widget/horizontalspan")
+local OverlapGroup = require("ui/widget/overlapgroup")
 local UIManager = require("ui/uimanager")
 local Geom = require("ui/geometry")
 local Font = require("ui/font")
 local Size = require("ui/size")
 local koutil = require("util")
+local T = require("ffi/util").template
 
 -- InputText class for showing streaming responses; ignores all input events.
 local StreamText = InputText:extend{}
@@ -34,11 +36,16 @@ local STREAM_STATUS_LABELS = {
     answer    = "✍ " .. _("Composing answer ..."),
 }
 
+local function formatToolCallCount(count)
+    return T(_("Tool Calls: %1"), count)
+end
+
 -- InputDialog with a live status row below the title bar. InputDialog has no
 -- hook for an extra title-area row, so init() reserves the row's height through
 -- the `_added_widgets` budget, then moves it from above the buttons to vgroup[2].
 local StreamDialog = InputDialog:extend{
     inputtext_class = StreamText,
+    tool_call_count = 0,
 }
 
 --- Region a status-row update has to repaint: one full-width line at the
@@ -58,6 +65,17 @@ function StreamDialog:getStatusRegion()
     }
 end
 
+--- Keep the main status label clear of the right-aligned tool counter.
+function StreamDialog:updateStatusLayout()
+    if not self._status_widget or not self._tool_count_widget then return end
+    local content_width = self.width - 2*Size.padding.large
+    local count_width = self._tool_count_widget:getSize().w
+    local gap = count_width > 0 and Size.padding.large or 0
+    local max_width = content_width - count_width - gap
+    if max_width < 0 then max_width = 0 end
+    self._status_widget:setMaxWidth(max_width)
+end
+
 --- Set the status row text. An unchanged label is a no-op.
 --- @param label string
 function StreamDialog:setStatus(label)
@@ -65,8 +83,31 @@ function StreamDialog:setStatus(label)
     self.status_label = label
     if self._status_widget then
         self._status_widget:setText(label)
+        if self._status_left_group then
+            self._status_left_group:resetLayout()
+        end
         -- Repaint only the row: a whole-dialog refresh per waiting-animation
         -- frame blocks the UI thread on e-ink and starves input polling.
+        UIManager:setDirty(self, function() return "ui", self:getStatusRegion() end)
+    end
+end
+
+--- Update the right-aligned tool-call counter in the status row.
+--- @param count number
+function StreamDialog:setToolCallCount(count)
+    count = math.floor(tonumber(count) or 0)
+    if count < 0 then count = 0 end
+    if count == self.tool_call_count then return end
+    self.tool_call_count = count
+    if self._tool_count_widget then
+        self._tool_count_widget:setText(formatToolCallCount(count))
+        if self._tool_count_group then
+            self._tool_count_group:resetLayout()
+        end
+        self:updateStatusLayout()
+        if self._status_left_group then
+            self._status_left_group:resetLayout()
+        end
         UIManager:setDirty(self, function() return "ui", self:getStatusRegion() end)
     end
 end
@@ -143,17 +184,40 @@ end
 
 function StreamDialog:init()
     -- Rebuild the row on every init (reinit() frees the previous widget tree).
+    self.tool_call_count = math.floor(tonumber(self.tool_call_count) or 0)
+    if self.tool_call_count < 0 then self.tool_call_count = 0 end
+    local status_face = Font:getFace("xx_smallinfofont")
     self._status_widget = TextWidget:new{
         text = self.status_label or "",
-        face = Font:getFace("x_smallinfofont"),
+        face = status_face,
         max_width = self.width - 2*Size.padding.large,
         truncate_with_ellipsis = true,
     }
+    self._tool_count_widget = TextWidget:new{
+        text = formatToolCallCount(self.tool_call_count),
+        face = status_face,
+        truncate_with_ellipsis = true,
+    }
     -- Indent to align with the title bar's description line (title_h_padding).
-    self._status_row = HorizontalGroup:new{
+    self._status_left_group = HorizontalGroup:new{
+        allow_mirroring = false,
         HorizontalSpan:new{ width = Size.padding.large },
         self._status_widget,
     }
+    self._tool_count_group = HorizontalGroup:new{
+        allow_mirroring = false,
+        overlap_align = "right",
+        self._tool_count_widget,
+        HorizontalSpan:new{ width = Size.padding.large },
+    }
+    local status_h = self._status_widget:getSize().h
+    self._status_row = OverlapGroup:new{
+        allow_mirroring = false,
+        dimen = Geom:new{ x = 0, y = 0, w = self.width, h = status_h },
+        self._status_left_group,
+        self._tool_count_group,
+    }
+    self:updateStatusLayout()
     -- Budget the row through _added_widgets, then move it under the title bar.
     self._added_widgets = { self._status_row }
     InputDialog.init(self)

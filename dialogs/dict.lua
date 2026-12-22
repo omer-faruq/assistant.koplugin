@@ -166,13 +166,13 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
             and assistant.settings:readSetting("prepend_book_metadata", true) or false,
         book_toc_up_to_current_position = is_term_xray,
     }
-    local ret, err = Querier:query(message_history, title, query_options)
+    local ret, err, tool_call_count = Querier:query(message_history, title, query_options)
     if err ~= nil then
         assistant.querier:showError(err, message_history)
         return
     end
 
-    Conversation.append_answer(message_history, ret, show_suggestions)
+    Conversation.append_answer(message_history, ret, show_suggestions, tool_call_count)
 
     local function createResultText(highlightedText)
         local header

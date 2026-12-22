@@ -33,6 +33,8 @@ local UIManager = wb.UIManager
 local Screen = wb.Screen
 local Querier = require("core/querier")
 local InputDialog = require("ui/widget/inputdialog")
+local Font = require("ui/font")
+local Png = require("ffi/png")
 
 local W, H = Screen:getWidth(), Screen:getHeight()
 
@@ -79,8 +81,9 @@ local built = {}
 
 --- @param phase string|nil value for self.stream_phase (nil == "waiting")
 --- @param text string|nil chunk handed to the trunk callback
+--- @param tool_count number|nil initial tool-call counter shown in the status row
 --- @return table the live StreamDialog
-local function build_stream_dialog(phase, text)
+local function build_stream_dialog(phase, text, tool_count)
     local captured
     local saved_show = UIManager.show
     local saved_close = UIManager.close
@@ -108,6 +111,7 @@ local function build_stream_dialog(phase, text)
     UIManager.close = saved_close
     if not ok then error(err) end
     if not captured then error("showStremDialog never showed a dialog") end
+    if tool_count then captured:setToolCallCount(tool_count) end
     built.stream_dialog = captured
     return captured
 end
@@ -261,6 +265,9 @@ shot.run({
             end
             ctx.check("the row has a real height", g.row.h > 0.01 * H,
                 string.format("row height %d of %d", g.row.h, H))
+            ctx.check("the status row uses the smaller info font",
+                dialog._status_widget.face.size < Font:getFace("x_smallinfofont").size,
+                tostring(dialog._status_widget.face.size))
             local painted = glyph_rows(fp, g.row_top, g.row_bottom - 1)
             ctx.check("the row paints glyphs across its own band",
                 painted >= 5,
@@ -328,6 +335,52 @@ shot.run({
                 unknown_painted >= 5,
                 string.format("%d glyph rows in rows %d..%d",
                     unknown_painted, band.y0, band.y1))
+        end,
+    },
+
+    -- 4. The tool-call counter is painted right-aligned on the status line and
+    --    updates without moving the main status label.
+    {
+        name = "tool call count sits on the right of the status row",
+        shots = {
+            { name = "count0", build = function() return build_stream_dialog(nil, nil, 0) end },
+            { name = "count2", build = function() return build_stream_dialog(nil, nil, 2) end },
+        },
+        verify = function(ctx)
+            local dialog = built.stream_dialog
+            local g = geometry(dialog)
+            if not g then
+                ctx.check("the row is in the dialog's vgroup", false,
+                    "_status_row is not a vgroup child")
+                return
+            end
+            local y0, y1 = changed_band(ctx.shots.count0, ctx.shots.count2)
+            local band = { y0 = g.row_top, y1 = g.row_bottom - 1 }
+            ctx.check("changing the tool count repaints the status row",
+                y0 ~= nil and y1 ~= nil and y0 >= band.y0 - 2 and y1 <= band.y1 + 2,
+                band_text(ctx.shots.count0, y0, y1))
+
+            local ok_a, a = Png.decodeFromFile(ctx.paths.count0, 1)
+            local ok_b, b = Png.decodeFromFile(ctx.paths.count2, 1)
+            if not ok_a or not ok_b then
+                ctx.check("both count shots decode", false, tostring(a or b))
+                return
+            end
+            local x0, x1
+            for y = band.y0, band.y1 do
+                local base = y * a.width
+                for x = 0, a.width - 1 do
+                    if math.abs(a.data[base + x] - b.data[base + x]) > 20 then
+                        if not x0 or x < x0 then x0 = x end
+                        if not x1 or x > x1 then x1 = x end
+                    end
+                end
+            end
+            local midpoint = g.title.x + g.title.w / 2
+            ctx.check("the tool count change lands in the right half of the row",
+                x0 ~= nil and x0 > midpoint,
+                string.format("changed x %s..%s, row midpoint %.1f",
+                    tostring(x0), tostring(x1), midpoint))
         end,
     },
 

@@ -364,11 +364,15 @@ end
 ---@param message_history table[] Canonical history to extend
 ---@param answer string The final answer text
 ---@param suggestions boolean Whether follow-up suggestions are enabled
-function Conversation.append_answer(message_history, answer, suggestions)
+---@param tool_call_count number|nil Tool calls made in this turn
+function Conversation.append_answer(message_history, answer, suggestions, tool_call_count)
     local assistant_msg = {
         role = "assistant",
         content = answer,
     }
+    local count = math.floor(tonumber(tool_call_count) or 0)
+    if count < 0 then count = 0 end
+    ASUtils.set_attr(assistant_msg, "tool_call_count", count)
     ASUtils.set_attr(assistant_msg, "show_suggestions", suggestions)
     table.insert(message_history, assistant_msg)
 end
@@ -394,13 +398,13 @@ function Conversation.query_and_append(querier, request)
     -- them automatically when there is no open document to capture.
     options.use_book_tools = true
 
-    local answer, err = querier:query(request.message_history, request.title, options)
+    local answer, err, tool_call_count = querier:query(request.message_history, request.title, options)
     if err then
         querier:showError(err, request.message_history)
         return nil, err
     end
     if request.append_answer ~= "if_present" or answer then
-        Conversation.append_answer(request.message_history, answer, request.show_suggestions)
+        Conversation.append_answer(request.message_history, answer, request.show_suggestions, tool_call_count)
     end
     return answer
 end
