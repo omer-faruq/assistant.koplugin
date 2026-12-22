@@ -84,14 +84,12 @@ parts[#parts + 1] = TextUtils.formatSingleMessage({}, { role = "assistant",
 })
 parts[#parts + 1] = "\n---\n\n"
 
--- The dict dialog's excerpt header, exactly as createResultText emits it.
-parts[#parts + 1] = T('<div class="dict-excerpt">... %1 <b>%2</b> %3 ...</div>\n\n',
-    "he said &lt;Turned&gt; and &amp; waited",
-    "mount Doom",
-    "but the road east wound on")
+-- The dict dialog's term header, exactly as createResultText emits it.
+parts[#parts + 1] = T('<div class="dict-term"><b>%1</b></div>\n\n',
+    "mount Doom")
 
 -- Dict / Term X-Ray: the turn is context, so the renderer skips it entirely and
--- no user bubble is drawn. The excerpt header above carries the word instead.
+-- no user bubble is drawn. The term header above carries the word instead.
 local dict_ctx = { role = "user", content = "PROMPT TEMPLATE THAT MUST NOT LEAK" }
 ASUtils.set_attr(dict_ctx, "is_context", true)
 local dict_answer = { role = "assistant", content = "Mount Doom is the volcanic ridge where the Ring was forged." }

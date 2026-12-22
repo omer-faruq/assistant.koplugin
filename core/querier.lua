@@ -485,28 +485,22 @@ function Querier:query(message_history, title, opts)
         use_websearch   = user_setting_ws ~= "none" and user_setting_ws or "none",
         use_book_tools  = opts.use_book_tools == true,
         include_book_metadata_context = opts.include_book_metadata_context == true,
-        include_book_synopsis_context = opts.include_book_synopsis_context == true,
         book_toc_up_to_current_position = opts.book_toc_up_to_current_position == true,
     }
-    local include_book_page_context = opts.include_book_page_context ~= false
 
     local book_context = query_option.use_book_tools and BookTools.capture(self.assistant) or nil
     query_option.use_book_tools = book_context ~= nil
     local query_history = message_history
     if book_context then
         local request_context = BookTools.getRequestContext(
-            book_context, include_book_page_context,
+            book_context,
             query_option.include_book_metadata_context,
-            query_option.include_book_synopsis_context,
             query_option.book_toc_up_to_current_position)
         local context_message = {
             role = "user",
             content = request_context.text,
         }
         ASUtils.set_attr(context_message, "is_context", true)
-        if request_context.image then
-            ASUtils.set_attr(context_message, "book_images", { request_context.image })
-        end
         query_history = {}
         for i, message in ipairs(message_history) do
             query_history[i] = message

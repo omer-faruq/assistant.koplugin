@@ -421,36 +421,7 @@ local function genMenuSettings(assistant)
                     end,
                     hold_callback = function ()
                         UIManager:show(InfoMessage:new{
-                            text = _("Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book Info may also include a clearly labeled synopsis excerpt when available. Prompt buttons can opt in or out with use_book_context in the configuration file.")
-                        })
-                    end
-                },
-                {
-                    text = _("Add Nearby Page Text as Context"),
-                    checked_func = function() return assistant.settings:readSetting("include_page_text", false) end,
-                    callback = function()
-                        assistant.settings:toggle("include_page_text")
-                        assistant.updated = true
-                    end,
-                    hold_callback = function ()
-                        UIManager:show(InfoMessage:new{
-                            -- @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-                            text = _("Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage.")
-                        })
-                    end
-                },
-                {
-                    -- @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-                    text = _("Use Book Text for X-Ray and Recap"),
-                    checked_func = function () return assistant.settings:readSetting("use_book_text_for_analysis", false) end,
-                    callback = function()
-                        assistant.settings:toggle("use_book_text_for_analysis")
-                        assistant.updated = true
-                    end,
-                    hold_callback = function ()
-                        UIManager:show(InfoMessage:new{
-                            -- @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-                            text = _("When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage.")
+                            text = _("Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file.")
                         })
                     end
                 },

@@ -16,7 +16,7 @@ local function makePagedUI(doc, page, toc)
 end
 
 local tests = {
-    test("request context can omit current-page text and image preloading", function()
+    test("request context leaves passages to the local book tools", function()
         local page_text_calls = 0
         local render_calls = 0
         local doc = {
@@ -37,7 +37,7 @@ local tests = {
         local request = BookTools.getRequestContext(context, false)
 
         assert.matches(request.text, "Current book position: page 2 of 5")
-        assert.matches(request.text, "No book text was preloaded")
+        assert.matches(request.text, "Use local book tools to retrieve relevant passages")
         assert.notMatches(request.text, "Private page text")
         assert.equal(nil, request.image)
         assert.equal(0, page_text_calls)
@@ -91,7 +91,7 @@ local tests = {
         }
         local context = BookTools.capture({ ui = ui })
         local generic = BookTools.getRequestContext(context, false)
-        local book_info = BookTools.getRequestContext(context, false, true)
+        local book_info = BookTools.getRequestContext(context, true)
         local shared_metadata = BookTools.getLocalBookMetadataContext(context)
 
         assert.notMatches(generic.text, "local synopsis")
@@ -102,12 +102,13 @@ local tests = {
         assert.matches(book_info.text, "First Encounter")
         assert.matches(shared_metadata, "A short local synopsis")
         assert.matches(shared_metadata, "Local table of contents")
-        assert.notMatches(shared_metadata, "In-book synopsis excerpt")
+        assert.notMatches(shared_metadata, "Narrative page text")
         assert.isTrue(toc.filled, "the KOReader TOC should be populated before reading it")
         assert.equal(0, page_text_calls, "metadata context must not read page text")
     end),
 
-    test("Book Info falls back to a clearly labeled local synopsis section", function()
+    test("Book Info does not preload a synopsis from the book body", function()
+        local page_text_calls = 0
         local toc = {
             toc = {
                 { title = "Synopsis", depth = 1, page = 1 },
@@ -119,17 +120,18 @@ local tests = {
             info = { has_pages = true },
             getPageCount = function() return 4 end,
             getPageText = function(_, page)
+                page_text_calls = page_text_calls + 1
                 return page == 1 and "A synopsis printed inside the book." or "Continuation."
             end,
         }
         local context = BookTools.capture({ ui = makePagedUI(doc, 1, toc) })
-        local shared = BookTools.getRequestContext(context, false, true, false)
-        local request = BookTools.getRequestContext(context, false, true, true)
+        local request = BookTools.getRequestContext(context, true)
 
-        assert.notMatches(shared.text, "A synopsis printed inside the book")
-        assert.matches(request.text, 'In%-book synopsis excerpt from the TOC section "Synopsis"')
-        assert.matches(request.text, "A synopsis printed inside the book")
+        assert.matches(request.text, "Local table of contents")
+        assert.matches(request.text, "Synopsis")
+        assert.notMatches(request.text, "A synopsis printed inside the book")
         assert.notMatches(request.text, "Description from the local book metadata")
+        assert.equal(0, page_text_calls)
     end),
 
     test("book-aware context omits table-of-contents entries beyond the current position", function()
@@ -146,37 +148,12 @@ local tests = {
             getPageCount = function() return 8 end,
         }
         local context = BookTools.capture({ ui = makePagedUI(doc, 4, toc) })
-        local request = BookTools.getRequestContext(context, false, true, false, true)
+        local request = BookTools.getRequestContext(context, true, true)
 
         assert.matches(request.text, "Opening")
         assert.matches(request.text, "Current Chapter")
         assert.notMatches(request.text, "Later Revelation")
         assert.matches(request.text, "intentionally omitted to avoid spoilers")
-    end),
-
-    test("current page reads local text before considering a PDF image", function()
-        local render_calls = 0
-        local doc = {
-            info = { has_pages = true },
-            is_pdf = true,
-            configurable = { text_wrap = 0 },
-            getPageCount = function() return 5 end,
-            getPageText = function(_, page) return page == 2 and "  searchable text  " or "" end,
-            getPageDimensions = function() return { w = 612, h = 792 } end,
-            renderPage = function()
-                render_calls = render_calls + 1
-                return nil
-            end,
-        }
-        local context = BookTools.capture({ ui = makePagedUI(doc, 2) })
-        local result = BookTools.getCurrentPageContext(context)
-
-        assert.equal("Current book position: page 2 of 5.",
-            BookTools.getPositionDescription(context))
-        assert.matches(result.text, "searchable text")
-        assert.equal("Page 2 of 5", result.label)
-        assert.equal(nil, result.image)
-        assert.equal(0, render_calls)
     end),
 
     test("an empty paged PDF page uses bounded offscreen image rendering", function()
@@ -333,6 +310,33 @@ local tests = {
         assert.matches(chapter.text, "%[Page 2%]")
         assert.matches(chapter.text, "start_page=3")
         assert.notMatches(chapter.text, "%[Page 4%]")
+    end),
+
+    test("read_chapter without an id reads the chapter at the current position", function()
+        local toc = {
+            toc = {
+                { page = 1, title = "Opening", depth = 1 },
+                { page = 4, title = "Middle", depth = 1 },
+            },
+            fillToc = function() end,
+            getTocIndexByPage = function(_, page)
+                return page < 4 and 1 or 2
+            end,
+        }
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 8 end,
+            getPageText = function(_, page) return "Text on page " .. page end,
+        }
+        local ui = makePagedUI(doc, 5, toc)
+        local context = BookTools.capture({ ui = ui })
+        ui.view.state.page = 2
+        local chapter = BookTools.execute("read_chapter", { pages = 2 }, context)
+
+        assert.matches(chapter.text, "Chapter 2: Middle %(pages 4%-8%)%.")
+        assert.matches(chapter.text, "Text on page 4")
+        assert.matches(chapter.text, "Text on page 5")
+        assert.notMatches(chapter.text, "Text on page 1")
     end),
 
     test("book search resolves reflowable xpointer results to pages", function()

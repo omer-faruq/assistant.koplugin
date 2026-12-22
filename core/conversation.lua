@@ -196,7 +196,7 @@ Conversation.Renderer = {}
 ---
 ---@param history table[] Full message history (system prompt at [1])
 ---@param opts table
----   - `header string|nil` — prepended header text (e.g. book info, word excerpt)
+---   - `header string|nil` — prepended header text (e.g. book info or selected term)
 ---   - `title string|nil` — title for formatSingleMessage
 ---   - `settings table` — assistant settings
 ---   - `default_config table` — default suggestion config
@@ -209,7 +209,7 @@ function Conversation.Renderer.render(history, opts)
     local minimal = opts.settings:readSetting("minimalist_mode", false)
     local parts = {}
 
-    -- Header (book info, word excerpt, etc.)
+    -- Header (book info, selected term, etc.)
     if opts.header then
         table.insert(parts, opts.header)
     end
@@ -391,12 +391,8 @@ function Conversation.query_and_append(querier, request)
         options[key] = value
     end
     -- Local book tools are available to every feature request. Querier disables
-    -- them automatically when there is no open document to capture. Let the
-    -- model fetch only relevant passages instead of preloading the current page.
+    -- them automatically when there is no open document to capture.
     options.use_book_tools = true
-    if options.include_book_page_context == nil then
-        options.include_book_page_context = false
-    end
 
     local answer, err = querier:query(request.message_history, request.title, options)
     if err then

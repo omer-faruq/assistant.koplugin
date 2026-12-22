@@ -99,11 +99,6 @@ local function make_assistant(suggestions_enabled)
         ui_language = "English",
         ui = {
             document = { file = "/books/test.epub" },
-            highlight = {
-                getSelectedWordContext = function()
-                    return "before", "after"
-                end,
-            },
         },
         querier = querier,
     }
@@ -142,8 +137,6 @@ local tests = {
         assert.equal(#calls, 2, "submitting a follow-up must query again")
         assert.equal(calls[2].options.use_book_tools, true,
             "follow-up requests must retain local book tools")
-        assert.equal(calls[2].options.include_book_page_context, false,
-            "follow-up requests must not preload the current page")
         assert.equal(calls[2].history[#calls[2].history - 1].content,
             "Why does it matter?")
         assert.isTrue(viewer.text:find("It shapes the character", 1, true) ~= nil,
@@ -156,7 +149,13 @@ local tests = {
         assert.equal(viewer.onSubmit, nil,
             "ordinary Dictionary results must not expose follow-up submission")
         assert.notMatches(viewer.text, '<div class="user%-bubble',
-            "Dictionary must keep representing the selection with its excerpt")
+            "Dictionary must represent the selection in its term header")
+        assert.isTrue(calls[1].options.use_book_tools,
+            "ordinary Dictionary requests must be able to retrieve local passages")
+        local prompt = calls[1].history[#calls[1].history - 1].content
+        assert.matches(prompt, "Ring", "the selected term must remain available to the model")
+        assert.notMatches(prompt, "before", "surrounding book text must not be preloaded")
+        assert.notMatches(prompt, "after", "surrounding book text must not be preloaded")
         assert.isTrue(calls[1].history[1].content:find(
             Prompts.assistant_prompts.suggestions_prompt, 1, true) == nil,
             "Dictionary system prompt must not request suggestions")

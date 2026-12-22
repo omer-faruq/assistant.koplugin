@@ -82,7 +82,7 @@ local function make_assistant(auto_add_vocab)
     local ui = {
         doc_settings = true,
         dictionary = { dict_window = nil },
-        -- No getSelectedWordContext, so the excerpt context stays empty.
+        -- No static surrounding passage is added to the dictionary prompt.
         highlight = { clear = function() end, onClose = function() end },
         document = {
             getProps = function() return { title = "The Hobbit", authors = "Tolkien" } end,

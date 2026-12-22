@@ -54,27 +54,20 @@ local function test(name, fn)
 end
 
 local tests = {
-    test("excerpt: book text is escaped, not eaten as markup", function()
-        -- A raw HTML block is passed through verbatim, so unescaped "<" in the
-        -- surrounding sentence would be swallowed as a tag.
+    test("term header escapes the selected term", function()
         local history = {
             make_msg("system", "system prompt"),
             make_msg("user", "Define the word."),
         }
-        local header = T('<div class="dict-excerpt">... %1 <b>%2</b> %3 ...</div>\n\n',
-            koutil.htmlEscape("he said <b>no</b> & left"),
-            koutil.htmlEscape("word"),
-            koutil.htmlEscape("then >stopped<"))
+        local header = T('<div class="dict-term"><b>%1</b></div>\n\n',
+            koutil.htmlEscape("<word> &"))
         local out = render(history, header)
-        assert.matches(out, '&lt;b&gt;no&lt;', "angle brackets in the book text must be escaped")
-        assert.matches(out, '&amp; left', "ampersands in the book text must be escaped")
-        assert.matches(out, 'then &gt;stopped&lt;', "the trailing context must be escaped too")
-        assert.matches(out, '<b>word</b>', "the word itself stays bold")
-        -- The escape is what protects it: without it the renderer eats the tag.
-        assert.notMatches(out, '<b>no', "raw book text must not become real markup")
+        assert.matches(out, '<div class="dict%-term"><b>&lt;word&gt; &amp;</b></div>',
+            "the selected term is escaped inside its styled heading")
+        assert.notMatches(out, '<b>word', "user text must not become markup")
     end),
 
-    test("excerpt: the header leads once, then the history, with no user bubble", function()
+    test("term header leads once, then tool activity and the answer", function()
         local settings = make_settings(true)
         local history = { make_msg("system", "system prompt") }
         local ctx = make_msg("user", "Defineories: the word in context.")
@@ -87,9 +80,9 @@ local tests = {
         local answer_msg = make_msg("assistant", "The term names a ship.")
         ASUtils.set_attr(answer_msg, "show_suggestions", false)
         table.insert(history, answer_msg)
-        local out = render(history, '<div class="dict-excerpt">... prev <b>word</b> next ...</div>\n\n', settings)
-        assert.matches(out, '^<div class="dict%-excerpt">%.%.%. prev <b>word</b> next %.%.%.</div>',
-            "the excerpt header must lead once, as a styled div")
+        local out = render(history, '<div class="dict-term"><b>word</b></div>\n\n', settings)
+        assert.matches(out, '^<div class="dict%-term"><b>word</b></div>',
+            "the term header must lead once, as a styled div")
         assert.matches(out, "Searching the book for: xray term context",
             "book-tool activity must render")
         assert.matches(out, 'The term names a ship', "answer body must survive")
@@ -98,7 +91,7 @@ local tests = {
     end),
 
     test("the dict turn is context, so the renderer skips it", function()
-        -- The user never typed it: the excerpt header carries the word instead.
+        -- The user never typed it: the term header carries the word instead.
         local history = { make_msg("system", "system prompt") }
         local ctx = make_msg("user", "PROMPT TEMPLATE THAT MUST NOT LEAK")
         ASUtils.set_attr(ctx, "is_context", true)
@@ -106,7 +99,7 @@ local tests = {
         local answer_msg = make_msg("assistant", "The term names a ship.")
         ASUtils.set_attr(answer_msg, "show_suggestions", false)
         table.insert(history, answer_msg)
-        local out = render(history, '<div class="dict-excerpt">... <b>word</b> ...</div>\n\n')
+        local out = render(history, '<div class="dict-term"><b>word</b></div>\n\n')
         assert.notMatches(out, 'PROMPT TEMPLATE', "the prompt template must never reach the page")
         assert.equal(count_plain(out, '<div class="user-bubble'), 0,
             "a context turn must not draw a bubble")
@@ -115,7 +108,7 @@ local tests = {
         -- template, so the same history with the tag removed is the control.
         local untagged = { make_msg("system", "system prompt"),
             make_msg("user", "PROMPT TEMPLATE THAT MUST NOT LEAK"), answer_msg }
-        assert.matches(render(untagged, '<div class="dict-excerpt">x</div>\n\n'), 'PROMPT TEMPLATE',
+        assert.matches(render(untagged, '<div class="dict-term">x</div>\n\n'), 'PROMPT TEMPLATE',
             "an untagged prompt turn would leak, which is what the tag prevents")
     end),
 
@@ -127,7 +120,7 @@ local tests = {
         local answer_msg = make_msg("assistant", "A word.\n<suggestions>\n- Follow up?\n</suggestions>\n")
         ASUtils.set_attr(answer_msg, "show_suggestions", false)
         table.insert(history, answer_msg)
-        local out = render(history, "... prev **word** next ...\n\n", make_settings(true))
+        local out = render(history, '<div class="dict-term"><b>word</b></div>\n\n', make_settings(true))
         assert.notMatches(out, '#q:', "no suggestion links when the prompt keeps them off")
         assert.notMatches(out, '<suggestions>', "the raw block must not reach the page")
         assert.matches(out, 'A word%.', "the answer body must survive")

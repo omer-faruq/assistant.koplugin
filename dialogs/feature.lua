@@ -9,12 +9,10 @@ local assistant_prompts = require("core/prompts").assistant_prompts
 local Prompts = require("core/prompts")
 local ASUtils = require("utils/base")
 local TextUtils = require("utils/text")
-local DocUtils = require("utils/doc")
 local NetUtils = require("utils/net")
 local json = require("rapidjson")
 local strbuf = require("string.buffer")
 local Conversation = require("core/conversation")
-local extractBookTextForAnalysis = DocUtils.extractBookTextForAnalysis
 
 local function extractHighlightsNotesAndNotebook(assistant, include_notebook)
     local ui = assistant and assistant.ui
@@ -69,9 +67,9 @@ local function extractHighlightsNotesAndNotebook(assistant, include_notebook)
         end
     end
 
-    local max_text_length_for_analysis = assistant.config:getFeature("max_text_length_for_analysis", 100000)
-    if #combined > max_text_length_for_analysis then
-        combined = TextUtils.truncateToTailUtf8Safe(combined, max_text_length_for_analysis)
+    local max_context_bytes = assistant.config:getFeature("max_text_length_for_analysis", 100000)
+    if #combined > max_context_bytes then
+        combined = TextUtils.truncateToTailUtf8Safe(combined, max_context_bytes)
     end
 
     return combined
@@ -98,7 +96,7 @@ local function showFeatureDialog(
     end
 
     local formatted_progress_percent = string.format("%.2f", progress_percent * 100)
-    local feature_title, system_prompt, user_prompt_template, user_prompt_use_websearch, book_text, highlights_notes
+    local feature_title, system_prompt, user_prompt_template, user_prompt_use_websearch, highlights_notes
 
     local language = assistant.settings:readSetting("response_language") or assistant.ui_language
 
@@ -114,11 +112,7 @@ local function showFeatureDialog(
         feature_prompt_config = custom_config
 
         -- Handle use flags
-        book_text = nil
         highlights_notes = nil
-        if custom_config.use_book_text and custom_config.use_book_text == true then
-            book_text = extractBookTextForAnalysis(assistant)
-        end
         if custom_config.use_highlight_with_notebook and custom_config.use_highlight_with_notebook == true then
             highlights_notes = extractHighlightsNotesAndNotebook(assistant, true)
         elseif custom_config.use_highlight_without_notebook and custom_config.use_highlight_without_notebook == true then
@@ -185,16 +179,10 @@ local function showFeatureDialog(
         user_prompt_use_websearch = koutil.tableGetValue(file_config, "use_websearch")
             or koutil.tableGetValue(assistant_prompts, prompts_key, "use_websearch")
 
-        book_text = nil
         highlights_notes = nil
-        if feature_type == "xray" or feature_type == "recap" then
-          if assistant.settings:readSetting("use_book_text_for_analysis", false) then
-            book_text = extractBookTextForAnalysis(assistant)
-          end
-        elseif feature_type == "annotations" then
+        if feature_type == "annotations" then
           highlights_notes = extractHighlightsNotesAndNotebook(assistant, true)
         elseif feature_type == "summary_using_annotations" then
-          book_text = extractBookTextForAnalysis(assistant)
           highlights_notes = extractHighlightsNotesAndNotebook(assistant, false)
         end
         -- build effective prompt config for show_suggestions (file override > builtin)
@@ -218,7 +206,6 @@ local function showFeatureDialog(
         or (type(feature_type) == "table"
             and feature_type.use_book_context == true
             and local_book_context_enabled)
-    local include_local_synopsis = feature_type == "book_info"
     local book_toc_up_to_current_position = feature_type == "recap"
         or (type(feature_type) == "table" and feature_type.use_book_context == true)
 
@@ -227,13 +214,6 @@ local function showFeatureDialog(
     end
     system_prompt = Prompts.withResponseLanguage(system_prompt, language)
     
-    local book_text_prompt = ""
-    if book_text then
-        book_text_prompt = string.format(
-            "\n\n[BOOK TEXT EXCERPT: locally extracted text through the reader's current position; it may be partial or truncated. It is not the complete book or a limit on the feature's scope. Use local book tools to retrieve other relevant passages when needed.]\n[BOOK TEXT BEGIN]\n%s\n[BOOK TEXT END]",
-            book_text)
-    end
-
     local local_book_description_prompt = ""
     if feature_type == "book_info" and not (ui and ui.document and ui.document.info)
         and type(local_book_description) == "string" then
@@ -270,7 +250,7 @@ local function showFeatureDialog(
       koreader_version = Prompts.getKoreaderVersion()
     })
 
-    user_content = user_content .. book_text_prompt .. highlights_notes_prompt .. local_book_description_prompt
+    user_content = user_content .. highlights_notes_prompt .. local_book_description_prompt
     
     local context_message = {
         role = "user",
@@ -312,9 +292,7 @@ local function showFeatureDialog(
         options = {
             use_websearch = user_prompt_use_websearch and ws_enabled and Prompts.isWebSearchEnabled(assistant.settings)
                               and assistant.settings:readSetting("use_websearch", "none") or "none",
-            include_book_page_context = false,
             include_book_metadata_context = include_local_book_context,
-            include_book_synopsis_context = include_local_synopsis,
             book_toc_up_to_current_position = book_toc_up_to_current_position,
         },
         show_suggestions = Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config),
@@ -370,9 +348,7 @@ local function showFeatureDialog(
               options = {
                 use_websearch = use_websearch and Prompts.isWebSearchEnabled(assistant.settings)
                                 and assistant.settings:readSetting("use_websearch", "none") or "none",
-                include_book_page_context = false,
                 include_book_metadata_context = include_local_book_context,
-                include_book_synopsis_context = include_local_synopsis,
                 book_toc_up_to_current_position = book_toc_up_to_current_position,
               },
               show_suggestions = Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config),

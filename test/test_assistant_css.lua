@@ -27,7 +27,7 @@ local tests = {
         local css = CSS.build()
         assert.matches(css, '@page', "base @page block missing")
         local carriers = { "user-bubble", "tiny-text", "short-text", "long-text", "source-text",
-            "thought-block", "dict-excerpt", "user-bubble-title", "user-bubble-meta",
+            "thought-block", "dict-term", "user-bubble-title", "user-bubble-meta",
             "suggestion-link" }
         for carrier_idx = 1, #carriers do
             local class = carriers[carrier_idx]

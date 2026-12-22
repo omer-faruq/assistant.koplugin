@@ -32,42 +32,6 @@ local Annotate = require("feature/annotate")
 local QuickTranslate = require("dialogs/translate_quick")
 local Conversation = require("core/conversation")
 
---[[
-  Extract the context text selected by the Ask dialog checkboxes.
-  When `use_chapter` is set, narrow the context to the chapter containing
-  the current position (see DocUtils.extractCurrentChapterText); otherwise
-  fall back to the full "book text up to current position" extraction.
---]]
-local function extractContextText(assistant, use_chapter)
-  if use_chapter then
-    return DocUtils.extractCurrentChapterText(assistant)
-  end
-  return DocUtils.extractBookTextForAnalysis(assistant)
-end
-
---[[
-  Format the "[! IMPORTANT !] Here is ..." fragment appended to the user
-  question when the "Include Text Read So Far" checkbox is checked.
-
-  Returns "" when there is no book text to include. Single source of truth
-  for free questions, preset buttons, and follow-ups so the LLM instruction
-  stays identical everywhere.
-
-  NOTE: Intentionally NOT wrapped in _() — this fragment is an instruction
-  to the LLM (English-only models), not user-facing UI text.
---]]
-local function buildBookTextPrompt(use_chapter, book_text)
-  if not book_text or book_text == "" then
-    return ""
-  end
-  local context_source = use_chapter
-      and "the text of the current chapter I am reading"
-      or "the book text up to my current position"
-  return string.format(
-    "\n\n [! IMPORTANT !] Here is %s, only consider this text for your response, and answer in language of previous part of the question:\n [BOOK TEXT BEGIN]\n%s\n[BOOK TEXT END]",
-     context_source, book_text)
-end
-
 local function addQuestionOptionControls(assistant, input_dialog)
   local vgroup = input_dialog.dialog_frame[1]
   local position = 2
@@ -130,53 +94,9 @@ local function addQuestionOptionControls(assistant, input_dialog)
   })
   position = position + 1
 
-  local use_book_text_checkbox
-  local use_chapter_checkbox
-  if assistant.ui and assistant.ui.document then
-    local chapter_range = DocUtils.getCurrentChapterRange(assistant.ui)
-    use_book_text_checkbox = CheckButton:new{
-      face = Font:getFace("smallffont"),
-      text = "✉ " .. _("Attach Prior Text"),
-      parent = input_dialog,
-      width = half_w,
-      callback = function()
-        if use_chapter_checkbox then
-          if use_book_text_checkbox.checked then
-            use_chapter_checkbox:enable()
-          else
-            use_chapter_checkbox:disable()
-          end
-        end
-      end,
-    }
-
-    if chapter_range then
-      use_chapter_checkbox = CheckButton:new{
-        face = Font:getFace("smallffont"),
-        text = "✎ " .. _("Current Chapter Only"),
-        parent = input_dialog,
-        width = half_w,
-        enabled = use_book_text_checkbox.checked,
-      }
-      table.insert(vgroup, position, HorizontalGroup:new{
-        HorizontalSpan:new{ width = left_gap },
-        use_book_text_checkbox,
-        HorizontalSpan:new{ width = gap },
-        use_chapter_checkbox,
-      })
-    else
-      table.insert(vgroup, position, HorizontalGroup:new{
-        HorizontalSpan:new{ width = left_gap },
-        use_book_text_checkbox,
-      })
-    end
-  end
-
   return {
     web_search = use_web_search_checkbox,
     copy_to_clipboard = use_copy_clipboard_checkbox,
-    book_text = use_book_text_checkbox,
-    chapter = use_chapter_checkbox,
   }
 end
 
@@ -223,14 +143,6 @@ local function buildPromptButtons(sorted_prompts, on_prompt, on_hold)
     end
   end
   return prompt_buttons
-end
-
-local function appendBookTextPrompt(assistant, question, controls)
-  if not controls.book_text or not controls.book_text.checked then
-    return question
-  end
-  local use_chapter = controls.chapter and controls.chapter.checked
-  return question .. buildBookTextPrompt(use_chapter, extractContextText(assistant, use_chapter))
 end
 
 ---Copy the typed question when the clipboard option is enabled.
@@ -493,26 +405,10 @@ I have a question about this book.]], DocUtils.describeBook(book))
   if self.assistant.settings:readSetting("prepend_book_metadata", true) then
     local book_context = BookTools.capture(self.assistant)
     if book_context then
-      local local_metadata = BookTools.getLocalBookMetadataContext(book_context, false, true)
+      local local_metadata = BookTools.getLocalBookMetadataContext(book_context, true)
       if local_metadata then
         buf:put("\n\n", local_metadata)
       end
-    end
-  end
-
-  local include_page_text = self.assistant.settings:readSetting("include_page_text", false)
-  local metadata_missing = not book.title and not book.author
-  if metadata_missing and not self.assistant.settings:has("include_page_text") then
-    include_page_text = true
-  end
-  if highlighted_text and highlighted_text ~= ""
-      and include_page_text then
-    local max_chars = self.assistant.config:getFeature("max_page_context_chars", 6000)
-    local page_text = DocUtils.getPageRangeText(self.assistant.ui, 1, 1, max_chars)
-    if page_text ~= "" then
-      buf:put("\n\n", string.format(
-        "Surrounding text from the book (for reference only - the task applies ONLY to the highlighted passage):\n```\n%s\n```",
-        page_text))
     end
   end
 
@@ -586,7 +482,7 @@ function AssistantDialog:_takeQuestion(input_dialog, controls, close)
   close()
   return {
     raw = raw,
-    text = appendBookTextPrompt(self.assistant, raw, controls),
+    text = raw,
     web_search = web_search,
   }
 end
@@ -612,7 +508,7 @@ end
 ---@param opts table
 ---  - message_history table[] History to extend
 ---  - highlighted_text string|nil Selection for context and bubble caption
----  - question string Question with any selected book text appended
+---  - question string User-entered question
 ---  - web_search boolean|nil Whether the ask window requested web search
 ---  - include_book_context boolean|nil Prepend fresh book context
 ---  - title string|nil Request title shown while streaming
@@ -862,7 +758,6 @@ function AssistantDialog:showAskDialog(highlightedText)
           local showDictionaryDialog = require("dialogs/dict")
           showDictionaryDialog(self.assistant, highlightedText, nil, "term_xray")
         else
-          user_question = appendBookTextPrompt(self.assistant, user_question, question_controls)
           self:runPrompt(highlightedText, tab.idx, user_question)
         end
       end)
@@ -1002,7 +897,7 @@ function AssistantDialog:askAnotherQuestion(viewer, simple_mode)
       UIManager:close(input_dialog)
       viewer.input_dialog = nil
       local prompt_config = koutil.tableDeepCopy(merged_prompts[tab.idx])
-      prompt_config.user_input = appendBookTextPrompt(self.assistant, question, question_controls)
+      prompt_config.user_input = question
       if viewer.onSubmit then
         viewer.onSubmit(viewer, prompt_config)
       end

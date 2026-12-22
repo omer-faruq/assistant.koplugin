@@ -81,7 +81,7 @@ Dictionary result display.
 ## Shared utils & gettext
 
 - `utils/base.lua` — slim core: metatable attrs, JSON default, and shared path joining.
-- `utils/text.lua` — truncation and excerpt clipping, selection cleanup, PTF bold, page-text flattening, single-message renderer.
+- `utils/text.lua` — UTF-8-safe truncation, selection cleanup, PTF bold, page-text flattening, single-message renderer.
 - `utils/net.lua` — `httpRequest`, JSON fetch, headers, error messages, online guard.
 - `utils/doc.lua` — book/chapter/page extraction, page info, dialog field trim/validate.
 - `feature/lookup.lua` — selection routing: `lookup_mode_for_selection` (CJK runs are measured in characters, not words, because `koutil.splitToWords` collapses a CJK run into one token) and `resolve_translate_route` (whether a short selection may prompt the explainer), plus `showTranslateOrDictionary`.

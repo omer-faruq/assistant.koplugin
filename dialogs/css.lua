@@ -135,8 +135,8 @@ ul li {
     padding-left: 0;
 }
 
-/* The word in its surrounding sentence, shown once above the definition. */
-.dict-excerpt {
+/* The selected term, shown once above the definition. */
+.dict-term {
     margin: 0 0 0.8em;
     padding: 0.5em 0.8em;
     font-size: 0.9em;

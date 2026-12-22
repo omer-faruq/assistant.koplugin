@@ -19,7 +19,6 @@ local MAX_IMAGE_BYTES = 4 * 1024 * 1024
 local MAX_LOCAL_BOOK_DESCRIPTION_BYTES = 5000
 local MAX_LOCAL_BOOK_TOC_ENTRIES = 50
 local MAX_LOCAL_BOOK_TOC_BYTES = 6000
-local MAX_LOCAL_BOOK_SYNOPSIS_BYTES = 4000
 
 local function trim(text)
     if type(text) ~= "string" then return "" end
@@ -90,64 +89,14 @@ function BookTools.capture(assistant)
     }
 end
 
-local function getInBookSynopsis(context, toc)
-    local title_hints = {
-        "synopsis", "summary", "about this book", "book description", "blurb",
-        "resumen", "résumé", "摘要", "内容简介", "内容提要", "梗概", "あらすじ",
-    }
-    for index, entry in ipairs(toc) do
-        local title = type(entry) == "table" and entry.title
-        if type(title) == "string" then
-            local lower_title = title:lower()
-            local looks_like_synopsis = false
-            for _, hint in ipairs(title_hints) do
-                if lower_title:find(hint, 1, true) then
-                    looks_like_synopsis = true
-                    break
-                end
-            end
-            if looks_like_synopsis then
-                local ok_range, range = pcall(
-                    DocUtils.getChapterRangeByIndex, context.ui, index)
-                if ok_range and range and type(range.start_page) == "number" then
-                    local end_page = math.min(range.end_page or range.start_page,
-                        range.start_page + 1)
-                    local parts = {}
-                    local bytes = 0
-                    for page = range.start_page, end_page do
-                        local ok_text, text = pcall(DocUtils.getPageText, context.ui, page)
-                        if ok_text and type(text) == "string" and trim(text) ~= "" then
-                            local trimmed = trim(text)
-                            local remaining = MAX_LOCAL_BOOK_SYNOPSIS_BYTES - bytes
-                            if remaining <= 0 then break end
-                            local excerpt = TextUtils.truncateToHeadUtf8Safe(trimmed, remaining)
-                            parts[#parts + 1] = excerpt
-                            bytes = bytes + #excerpt
-                            if #excerpt < #trimmed then break end
-                        end
-                    end
-                    local synopsis = trim(table.concat(parts, "\n\n"))
-                    if synopsis ~= "" then
-                        return string.format(
-                            "In-book synopsis excerpt from the TOC section %q:\n%s",
-                            title, synopsis)
-                    end
-                end
-            end
-        end
-    end
-end
-
 ---@param context table Frozen document snapshot
----@param include_synopsis boolean|nil Include a clearly labeled synopsis section
 ---@param toc_up_to_current_position boolean|nil Omit TOC entries after the reading position
 ---@return string|nil Local metadata/TOC context, or nil when unavailable
-function BookTools.getLocalBookMetadataContext(context, include_synopsis, toc_up_to_current_position)
+function BookTools.getLocalBookMetadataContext(context, toc_up_to_current_position)
     if not context or not context.document then return nil end
     local sections = {}
     local meta = DocUtils.getBookMeta(context.ui, context.document.file)
     local description = meta and meta.description
-    local has_description = false
     if type(description) == "string" and trim(description) ~= "" then
         local ok, plain = pcall(function()
             return koutil.htmlToPlainTextIfHtml(description)
@@ -156,7 +105,6 @@ function BookTools.getLocalBookMetadataContext(context, include_synopsis, toc_up
         if description ~= "" then
             sections[#sections + 1] = "Description from the local book metadata (often EPUB dc:description; it may be publisher-provided):\n"
                 .. TextUtils.truncateToHeadUtf8Safe(description, MAX_LOCAL_BOOK_DESCRIPTION_BYTES)
-            has_description = true
         end
     end
 
@@ -219,10 +167,6 @@ function BookTools.getLocalBookMetadataContext(context, include_synopsis, toc_up
             end
             sections[#sections + 1] = table.concat(lines, "\n")
         end
-        if include_synopsis and not has_description then
-            local synopsis = getInBookSynopsis(context, getToc(context))
-            if synopsis then sections[#sections + 1] = synopsis end
-        end
     end
 
     if #sections == 0 then return nil end
@@ -258,37 +202,23 @@ function BookTools.getPositionDescription(context)
     return position
 end
 
---- Build the initial book context for a request without forcing page-text input.
+--- Build compact position and optional metadata context; passages are retrieved via tools.
 ---@param context table Captured document snapshot
----@param include_page_text boolean|nil Whether to preload current-page text/image
 ---@param include_book_metadata_context boolean|nil Include local description and TOC
----@param include_book_synopsis_context boolean|nil Include an explicitly titled synopsis section
 ---@param book_toc_up_to_current_position boolean|nil Omit TOC entries after current position
----@return table { text: string, image?: table }
+---@return table { text: string }
 function BookTools.getRequestContext(
-    context, include_page_text, include_book_metadata_context,
-    include_book_synopsis_context, book_toc_up_to_current_position)
-    local page_context
-    if include_page_text ~= false then
-        page_context = BookTools.getCurrentPageContext(context)
-    end
+    context, include_book_metadata_context, book_toc_up_to_current_position)
     local text = BookTools.getPositionDescription(context)
     if include_book_metadata_context then
         local metadata_context = BookTools.getLocalBookMetadataContext(
-            context, include_book_synopsis_context, book_toc_up_to_current_position)
+            context, book_toc_up_to_current_position)
         if metadata_context then
             text = text .. "\n\n" .. metadata_context
         end
     end
-    if page_context then
-        text = text .. "\n\nCurrent page from the open book (reference material only):\n"
-            .. (page_context.text or "No local text is available for the current page.")
-    else
-        text = text .. "\n\nNo book text was preloaded. Use the book tools to retrieve passages relevant to the question."
-    end
     return {
-        text = text,
-        image = page_context and page_context.image or nil,
+        text = text .. "\n\nUse local book tools to retrieve relevant passages when needed.",
     }
 end
 
@@ -480,14 +410,6 @@ local function readPages(context, args)
     return result
 end
 
---- Read the current page as initial, text-first book context.
----@param context table Frozen document snapshot
----@return table|nil { text, image? }
-function BookTools.getCurrentPageContext(context)
-    if not context or not context.page then return nil end
-    return readPage(context, context.page, true)
-end
-
 local function getOutline(context, args)
     local toc = getToc(context)
     if not toc then
@@ -525,7 +447,7 @@ local function searchBook(context, args)
     local scope = args.scope or "book"
     local results
     if scope == "current_chapter" then
-        local range = DocUtils.getCurrentChapterRange(context.ui)
+        local range = DocUtils.getCurrentChapterRange(context.ui, context.page)
         if not range then
             return "The current chapter cannot be resolved from this book's outline."
         end
@@ -608,12 +530,22 @@ local function searchBook(context, args)
 end
 
 local function readChapter(context, args)
-    local chapter_id = tonumber(args.chapter_id)
-    if not chapter_id or chapter_id % 1 ~= 0 then
-        return "chapter_id must be an integer from get_book_outline."
+    local chapter_id
+    local range
+    if args.chapter_id ~= nil then
+        chapter_id = tonumber(args.chapter_id)
+        if not chapter_id or chapter_id % 1 ~= 0 then
+            return "chapter_id must be an integer from get_book_outline."
+        end
+        range = DocUtils.getChapterRangeByIndex(context.ui, chapter_id)
+    else
+        range = DocUtils.getCurrentChapterRange(context.ui, context.page)
+        chapter_id = range and range.chapter_id
     end
-    local range = DocUtils.getChapterRangeByIndex(context.ui, chapter_id)
     if not range then
+        if args.chapter_id == nil then
+            return "The current chapter cannot be resolved from this book's outline."
+        end
         return "The requested chapter_id is not present in this document's outline."
     end
 
@@ -700,13 +632,13 @@ local TOOL_DEFINITIONS = {
     },
     {
         name = "read_chapter",
-        description = "Read a bounded page chunk from one outline chapter. Continue with the returned start_page; use read_page for a scanned PDF page that has no text layer.",
+        description = "Read a bounded page chunk from the current chapter, or from one outline chapter. Omit chapter_id to read the chapter at the current reading position. Continue with the returned start_page; use read_page for a scanned PDF page that has no text layer.",
         properties = {
-            chapter_id = { type = "integer", minimum = 1, description = "One-based chapter_id from get_book_outline." },
+            chapter_id = { type = "integer", minimum = 1, description = "Optional one-based chapter_id from get_book_outline. Omit it to read the chapter at the current reading position." },
             start_page = { type = "integer", minimum = 1, description = "Optional page within the chapter to continue from." },
             pages = { type = "integer", minimum = 1, maximum = MAX_CHAPTER_PAGES, description = "Maximum pages in this chunk." },
         },
-        required = { "chapter_id" },
+        required = {},
     },
 }
 

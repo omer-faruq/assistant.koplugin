@@ -161,10 +161,7 @@ local CONFIGURATION = {
         -- The OTA dialog also accepts user/repo (fork, main branch) or user/repo@branch/tag.
         ota_github_url = "https://codeload.github.com/omer-faruq/assistant.koplugin", -- Full codeload URL prefix for OTA updates (appends /zip/refs/{heads|tags}/{version})
         default_folder_for_logs = nil,         -- Set the default folder for auto saved logs, nil for the same folder as the book, ex: "/mnt/onboard/logs/" for Kobo , "/mnt/us/documents/logs/" for Kindle
-        max_text_length_for_analysis = 100000, -- max text length to be used on xray-recap-book analyzes,
-        max_page_size_for_analysis = 250,      -- maximum page size to be used on xray-recap-book analyzes (for page-based documents, ex: PDF)
-        max_page_context_chars = 6000,         -- max characters of nearby-page text sent as context when "Add Nearby Page Text as Context" is enabled
-
+        max_text_length_for_analysis = 100000, -- maximum bytes of highlights, notes and notebook context sent for annotation analysis
         -- These are prompts defined in `core/prompts.lua`, can be overriden here.
         -- each prompt shown as a button in the main dialog.
         -- The `order` determines the position in the main popup.
@@ -177,10 +174,9 @@ local CONFIGURATION = {
         -- description and a bounded table of contents) is prepended to the prompt for book awareness. This
         -- is gated by the global master switch
         -- "Add Book Metadata as Context" in the plugin settings menu (enabled by default); that switch is
-        -- NOT set in configuration.lua. This flag is the general "book awareness" gate for prompts; larger
-        -- text excerpts remain controlled by their own separate settings.
-        -- Enabling "Add Nearby Page Text as Context" in the settings menu additionally appends ±1 page of
-        -- surrounding book text (default off; requires the prompt's use_book_context).
+        -- NOT set in configuration.lua. This flag controls static book metadata context for prompts.
+        -- Book passages are not automatically attached; when a book is open, local tools can retrieve them
+        -- on demand.
         -- Built-in defaults: use_book_context = true for term_xray, explain, historical_context, summarize, key_points, ELI5 and flashcards;
         -- false for translate, vocabulary, grammar, wikipedia, simplify, dictionary, quick_note and others.
         -- Per-prompt override `show_suggestions = true/false` -- whether to append follow-up questions after this prompt (requires global Show Follow-up Questions enabled).

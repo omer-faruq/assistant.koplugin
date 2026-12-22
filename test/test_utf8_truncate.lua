@@ -3,8 +3,6 @@
 -- utils/text.lua (truncateToTailUtf8Safe / truncateToHeadUtf8Safe):
 -- how a budget of any size lands on a character boundary for 2-, 3- and 4-byte
 -- sequences, and that a cut never leaves invalid bytes or a replacement mark.
--- Word-boundary snapping of a dictionary excerpt is TextUtils.clip_excerpt and
--- is covered by test_text_excerpt.lua.
 local helper = require("test.helper")
 local assert = helper.assert
 local TextUtils = helper.TextUtils
@@ -88,22 +86,6 @@ local tests = {
         assert.notMatches(out, "_", "tail result must not contain a '_' artifact")
     end),
 
-    test("excerpt header composed from both truncation sides stays valid UTF-8", function()
-        -- The dictionary header shape: a prev-context excerpt kept from its
-        -- tail, the looked-up word, and a next-context excerpt kept from its
-        -- head -- both capped to the same byte budget.
-        local prev = string.rep("字", 50)
-        local next_ctx = string.rep("词", 40)
-        local prev_lim = TextUtils.truncateToTailUtf8Safe(prev, 100)
-        local next_lim = TextUtils.truncateToHeadUtf8Safe(next_ctx, 100)
-        local header = "... " .. prev_lim .. " **word** " .. next_lim .. " ..."
-
-        assert.isTrue(#prev_lim <= 100, "prev excerpt must stay within budget")
-        assert.isTrue(#next_lim <= 100, "next excerpt must stay within budget")
-        assert.isTrue(is_valid_utf8(header), "excerpt header must be valid UTF-8")
-        assert.notMatches(next_lim, "_", "next excerpt must not end in a '_' artifact")
-        assert.equal(next_lim, next_ctx:sub(1, 99))
-    end),
 }
 
 return helper.runTests("utf8_truncate", tests)

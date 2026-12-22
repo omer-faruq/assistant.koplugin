@@ -16,61 +16,6 @@ local Prompts = require("core/prompts")
 local dict_prompts = Prompts.assistant_prompts.dict
 local term_xray_prompts = Prompts.builtin_prompts.term_xray
 
--- Original book text immediately before/after the selected word for the
--- Dictionary excerpt. Returns "", "" when the selection API is unavailable.
-local function extractSelectedWordContext(ui, highlightedText)
-    local prev_context, next_context = "", ""
-    if not (ui.highlight and ui.highlight.getSelectedWordContext) then
-        return prev_context, next_context
-    end
-
-    -- Helper function to count words in a string.
-    local function countWords(str)
-        if not str or str == "" then return 0 end
-        local _, count = string.gsub(str, "%S+", "")
-        return count
-    end
-
-    local use_fallback_context = true
-    -- Try to get the full sentence containing the word. If `getSelectedSentence()` doesn't exist,
-    -- the code will gracefully use the fallback method.
-    if ui.highlight.getSelectedSentence then
-        local success, sentence = pcall(function() return ui.highlight:getSelectedSentence() end)
-        if success and sentence then
-            -- Find the selected word in the sentence to split it.
-            local word_start, word_end = string.find(sentence, highlightedText, 1, true)
-            if word_start then
-                local prev_part = string.sub(sentence, 1, word_start - 1)
-                local next_part = string.sub(sentence, word_end + 1)
-
-                -- Check if the sentence context is too short on both sides.
-                if countWords(prev_part) < 50 and countWords(next_part) < 50 then
-                    -- The sentence is short, so we'll use the fallback to get more context.
-                    use_fallback_context = true
-                else
-                    -- The sentence provides enough context, so we'll use it.
-                    prev_context = prev_part
-                    next_context = next_part
-                    use_fallback_context = false
-                end
-            end
-        end
-    end
-
-    -- Use the fallback method (word count) if we couldn't get a good sentence context.
-    if use_fallback_context then
-        local success, prev, next = pcall(function()
-            return ui.highlight:getSelectedWordContext(50)
-        end)
-        if success then
-            prev_context = prev or ""
-            next_context = next or ""
-        end
-    end
-
-    return prev_context, next_context
-end
-
 local function showDictionaryDialog(assistant, highlightedText, message_history, prompt_type)
     local Querier = assistant.querier
     local ui = assistant.ui
@@ -150,16 +95,11 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
         })
     end
 
-    -- Dictionary gets a local excerpt; Term X-Ray lets the model choose book
-    -- passages through the authorized book tools.
+    -- Both dictionary modes let the model retrieve relevant passages through
+    -- the bounded local book tools rather than preloading surrounding text.
     local dict_language = assistant.settings:readSetting("dict_language") or assistant.ui_language
-    local prev_context, next_context = "", ""
-    if not is_term_xray then
-        prev_context, next_context = extractSelectedWordContext(ui, highlightedText)
-    end
 
     -- Get book information (shared by both branches)
-    local DocUtils = require("utils/doc")
     local meta = DocUtils.getBookMeta(ui, ui and ui.document and ui.document.file)
     local book_title = meta.title or "title unavailable"
     local book_author = meta.authors or "author unavailable"
@@ -192,7 +132,7 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
             ASUtils.set_attr(user_message, "user_input", "")
             ASUtils.set_attr(user_message, "highlight_text", highlightedText)
         else
-            -- Dictionary uses its excerpt header to represent the selection.
+            -- The term header represents the selection without preloading text.
             ASUtils.set_attr(user_message, "is_context", true)
         end
         table.insert(message_history, user_message)
@@ -200,7 +140,7 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
         user_prompt = Prompts.build_dict_prompt(
             Prompts.resolveDictSections(assistant.settings),
             { concise = assistant.settings:readSetting("dict_concise", false) })
-        context_content = prev_context .. highlightedText .. next_context
+        context_content = highlightedText
         title = _("Dictionary")
         local context_message = {
             role = "user",
@@ -222,7 +162,6 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
     -- back to the global setting when no explicit override is given.
     local query_options = {
         use_book_tools = true,
-        include_book_page_context = false,
         include_book_metadata_context = is_term_xray
             and assistant.settings:readSetting("prepend_book_metadata", true) or false,
         book_toc_up_to_current_position = is_term_xray,
@@ -238,14 +177,8 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
     local function createResultText(highlightedText)
         local header
         if not is_term_xray then
-            -- Bound the inline excerpt so it cannot dominate the result panel.
-            -- Escape raw book text because this is an HTML block.
-            local prev_context_limited = TextUtils.clip_excerpt(prev_context, 100, "tail")
-            local next_context_limited = TextUtils.clip_excerpt(next_context, 100, "head")
-            header = T('<div class="dict-excerpt">... %1 <b>%2</b> %3 ...</div>\n\n',
-                koutil.htmlEscape(prev_context_limited),
-                koutil.htmlEscape(koutil.cleanupSelectedText(highlightedText)),
-                koutil.htmlEscape(next_context_limited))
+            header = T('<div class="dict-term"><b>%1</b></div>\n\n',
+                koutil.htmlEscape(koutil.cleanupSelectedText(highlightedText)))
         end
         return Conversation.Renderer.render(message_history, {
             header = header,
@@ -282,7 +215,6 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
                     title = title,
                     options = {
                         use_websearch = search_mode,
-                        include_book_page_context = false,
                         include_book_metadata_context = is_term_xray
                             and assistant.settings:readSetting("prepend_book_metadata", true) or false,
                         book_toc_up_to_current_position = is_term_xray,

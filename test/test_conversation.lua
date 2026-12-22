@@ -239,7 +239,6 @@ local tests = {
             use_websearch = "builtin",
             use_book_tools = false,
             include_book_metadata_context = true,
-            include_book_synopsis_context = true,
             book_toc_up_to_current_position = true,
         }
         local answer, err = Conversation.query_and_append(querier, {
@@ -257,9 +256,7 @@ local tests = {
         assert.equal("Explain", querier.calls[1].title)
         assert.equal("builtin", querier.calls[1].options.use_websearch)
         assert.isTrue(querier.calls[1].options.use_book_tools)
-        assert.isFalse(querier.calls[1].options.include_book_page_context)
         assert.isTrue(querier.calls[1].options.include_book_metadata_context)
-        assert.isTrue(querier.calls[1].options.include_book_synopsis_context)
         assert.isTrue(querier.calls[1].options.book_toc_up_to_current_position)
         assert.isFalse(options.use_book_tools, "request options should not be mutated")
     end),

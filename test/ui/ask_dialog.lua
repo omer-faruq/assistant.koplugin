@@ -150,8 +150,6 @@ local followup_controls = controls_for(followup_dialog)
 for i, label in ipairs({
     "🌐 " .. _("Web Search"),
     "⌨ " .. _("Copy to Clipboard"),
-    "✉ " .. _("Attach Prior Text"),
-    "✎ " .. _("Current Chapter Only"),
 }) do
     check("first Ask includes " .. label, first_controls[label] == true)
     check("Ask another includes " .. label, followup_controls[label] == true)

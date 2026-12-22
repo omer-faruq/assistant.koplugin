@@ -146,8 +146,7 @@ local function dict_answer()
     ASUtils.set_attr(context, "is_context", true)
     table.insert(history, context)
     push_answer(history, "The term names a ship.")
-    return render(history,
-        '<div class="dict-excerpt">... he said <b>word</b> and then >stopped< ...</div>\n\n')
+    return render(history, '<div class="dict-term"><b>word</b></div>\n\n')
 end
 
 -- ── Fingerprint shorthands ─────────────────────────────────────────────
@@ -305,26 +304,26 @@ shot.run({
         end,
     },
 
-    -- 5. The dictionary excerpt is a full-width band above the answer, and it
-    --    is not styled like a bubble.
+    -- 5. The dictionary term is a full-width band above the answer, and it is
+    --    not styled like a bubble.
     {
-        name = "dictionary excerpt",
+        name = "dictionary term",
         shots = {
             { name = "dict", build = function() return page(dict_answer()) end },
         },
         verify = function(ctx)
             local fp = ctx.shots.dict
             local list = boxes(fp)
-            ctx.check("the excerpt paints one band", #list == 1,
+            ctx.check("the term paints one band", #list == 1,
                 "panel boxes: " .. #list .. "\n" .. shot.describe(fp))
             if #list == 1 then
-                ctx.check("the excerpt spans the full page width",
+                ctx.check("the term spans the full page width",
                     list[1].x0 <= FULL_WIDTH * W and list[1].x1 >= RIGHT_EDGE * W,
-                    string.format("excerpt x %d..%d of %d", list[1].x0, list[1].x1, W))
-                ctx.check("the answer is painted below the excerpt",
+                    string.format("term x %d..%d of %d", list[1].x0, list[1].x1, W))
+                ctx.check("the answer is painted below the term",
                     fp.last_marked_row and fp.last_marked_row > list[1].y1 + 5,
                     "answer ends at " .. tostring(fp.last_marked_row)
-                    .. ", excerpt ends at " .. list[1].y1)
+                    .. ", term ends at " .. list[1].y1)
             end
         end,
     },

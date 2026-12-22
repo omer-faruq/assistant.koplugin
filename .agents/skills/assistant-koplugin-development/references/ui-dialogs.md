@@ -16,7 +16,7 @@ Side-by-side rows: `HorizontalGroup{ HorizontalSpan(left_gap) + CheckButton(widt
 
 - Each `CheckButton` needs an explicit `width = half_w` or it overflows (`checkbutton.lua:77`).
 - Left inset `left_gap = (dialog_width - available_w - input_extra)/2` where `input_extra = 2*(Size.border.inputtext + Size.padding.small + Size.margin.default)` — aligns to the InputText border; don't hardcode `Size.padding.large`.
-- Actual labels are emoji-prefixed: `✉ Attach Prior Text`, `✎ Current Chapter Only`, `🌐 Web Search`, `⌨ Copy to Clipboard`.
+- Actual labels are emoji-prefixed: `🌐 Web Search`, `⌨ Copy to Clipboard`.
 
 ## Hand-built dialogs (no input field)
 

@@ -1,4 +1,4 @@
---- KOReader support helpers: book extraction, page info, online guard, fields.
+--- KOReader support helpers: page info, book metadata, identification, and fields.
 local koutil = require("util")
 local strbuf = require("string.buffer")
 local TextUtils = require("utils/text")
@@ -6,59 +6,6 @@ local T = require("ffi/util").template
 local _ = require("core/gettext")
 
 local M = {}
-
---- Extract book text up to the current reading position for analysis.
---- @param assistant table plugin object with ui and config
---- @param pages_ahead number|nil extra pages past the position (defaults to 0)
---- @return string|nil book text, or nil when no document is open
-function M.extractBookTextForAnalysis(assistant, pages_ahead)
-    local ui = assistant and assistant.ui
-    pages_ahead = pages_ahead or 0
-    local book_text = nil
-      if not ui or not ui.document or not ui.document.info then return nil end
-      if not ui.document.info.has_pages then
-          -- Only extract text for EPUB documents
-          local current_xp = ui.document:getXPointer()
-          ui.document:gotoPos(0)
-          local start_xp = ui.document:getXPointer()
-          ui.document:gotoXPointer(current_xp)
-          -- getXPointer() is the top of the current view, so the range would end
-          -- before the page the reader is on. Extend `pages_ahead` pages so the
-          -- visible page (and the text the reader selected there) is included.
-          local end_xp = current_xp
-          if pages_ahead > 0 then
-              local current_page = ui.document:getPageFromXPointer(current_xp)
-              if current_page then
-                  local ahead_xp = ui.document:getPageXPointer(current_page + pages_ahead)
-                  if ahead_xp then end_xp = ahead_xp end
-              end
-          end
-          book_text = ui.document:getTextFromXPointers(start_xp, end_xp) or ""
-          local max_text_length_for_analysis = assistant.config:getFeature("max_text_length_for_analysis", 100000)
-          if #book_text > max_text_length_for_analysis then
-              book_text = TextUtils.truncateToTailUtf8Safe(book_text, max_text_length_for_analysis)
-          end
-      else
-        -- Extract text from the last n pages up to current reading position for page-based documents
-        local current_page = ui.view.state.page
-        local total_pages = ui.document:getPageCount()
-        local max_page_size_for_analysis = assistant.config:getFeature("max_page_size_for_analysis", 250)
-        local start_page = math.max(1, current_page - max_page_size_for_analysis)
-        local end_page = math.min(total_pages, current_page + pages_ahead)
-        local buf = strbuf.new()
-        buf:reset()
-        for page = start_page, end_page do
-            local page_text = TextUtils.pageTextToString(ui.document:getPageText(page))
-            buf:put(page_text, "\n")
-        end
-        book_text = buf:get()
-        local max_text_length_for_analysis = assistant.config:getFeature("max_text_length_for_analysis", 100000)
-        if #book_text > max_text_length_for_analysis then
-            book_text = TextUtils.truncateToTailUtf8Safe(book_text, max_text_length_for_analysis)
-        end
-    end
-    return book_text
-end
 
 --- Describe the current selection position as " (Page N - NN%) - chapter".
 --- @param ui table KOReader ui object
@@ -168,162 +115,12 @@ function M.validate_credential_field(record, key, opts)
 end
 
 --[[
-  Pure budget-assembly helper for nearby-page context.
-
-  Given three text segments (prev / current / next), assemble them into a single
-  string bounded by max_chars:
-    - current-page text has priority within max_chars;
-    - any remaining budget is split evenly between prev (keep its TAIL, closest
-      to the highlight) and next (keep its HEAD, closest to the highlight);
-    - when current alone exceeds max_chars, only its HEAD is kept;
-    - truncations drop a broken leading/trailing UTF-8 byte sequence;
-    - non-empty parts are joined with "\n\n";
-    - returns "" when everything is empty.
---]]
---- @param prev string|nil text before the anchor page
---- @param current string|nil anchor-page text (budget priority)
---- @param next string|nil text after the anchor page
---- @param max_chars number|nil maximum total bytes (defaults to 6000)
---- @return string assembled context, "" when everything is empty
-function M.assemblePageContext(prev, current, next, max_chars)
-  prev = (type(prev) == "string" and prev ~= "") and prev or ""
-  current = (type(current) == "string" and current ~= "") and current or ""
-  next = (type(next) == "string" and next ~= "") and next or ""
-
-  if prev == "" and current == "" and next == "" then
-    return ""
-  end
-
-  max_chars = max_chars or 6000
-  local parts = {}
-
-  if #current <= max_chars then
-    parts.current = current
-    local remaining = max_chars - #current
-    local half = math.floor(remaining / 2)
-
-    if prev ~= "" then
-      parts.prev = TextUtils.truncateToTailUtf8Safe(prev, half)
-    end
-
-    if next ~= "" then
-      parts.next = TextUtils.truncateToHeadUtf8Safe(next, half)
-    end
-  else
-    -- current alone exceeds the budget: keep its HEAD only
-    parts.current = TextUtils.truncateToHeadUtf8Safe(current, max_chars)
-  end
-
-  local out = {}
-  if parts.prev and parts.prev ~= "" then table.insert(out, parts.prev) end
-  if parts.current and parts.current ~= "" then table.insert(out, parts.current) end
-  if parts.next and parts.next ~= "" then table.insert(out, parts.next) end
-  return table.concat(out, "\n\n")
-end
-
---[[
-  Returns nearby-page text around the current text selection, or "" whenever
-  anything is unavailable (no ui / document / selection pos0).
-
-  Anchor page resolution (mirrors getPageInfo):
-    - paging mode:   ui.highlight.selected_text.pos0.page
-    - rolling mode:  ui.document:getPageFromXPointer(pos0)
-
-  Paged documents (document.info.has_pages): collect prev/current/next page
-  texts via getPageText (clamped to [1, total], out-of-range sides skipped).
-
-  Reflowable documents: save the xpointer, extract three segments via
-  getTextFromXPointers over getPageXPointer ranges, then restore the xpointer.
---]]
---- @param ui table KOReader ui object (ui.document, ui.highlight, ...)
---- @param before number Pages before the anchor to include in the prev segment
---- @param after number Pages after the anchor to include in the current segment
---- @param max_chars number Maximum total characters for the assembled context
---- @return string nearby-page context, "" when unavailable
-function M.getPageRangeText(ui, before, after, max_chars)
-  if not ui or not ui.document then
-    return ""
-  end
-  if not ui.highlight or not ui.highlight.selected_text or not ui.highlight.selected_text.pos0 then
-    return ""
-  end
-  if not ui.document.info then
-    return ""
-  end
-
-  local pos0 = ui.highlight.selected_text.pos0
-  local anchor_page
-  if ui.paging then
-    anchor_page = pos0.page
-  else
-    anchor_page = ui.document:getPageFromXPointer(pos0)
-  end
-  if not anchor_page then
-    return ""
-  end
-
-  local total_pages = ui.document:getPageCount()
-  if not total_pages or total_pages < 1 then
-    return ""
-  end
-
-  before = before or 1
-  after = after or 1
-
-  local prev, current, next = "", "", ""
-
-  if ui.document.info.has_pages then
-    -- Paged documents: collect prev/current/next page texts via getPageText.
-    local prev_start = math.max(1, anchor_page - before)
-    local prev_pages = {}
-    for p = prev_start, anchor_page - 1 do
-      local t = TextUtils.pageTextToString(ui.document:getPageText(p))
-      if t ~= "" then table.insert(prev_pages, t) end
-    end
-    prev = table.concat(prev_pages, "\n\n")
-
-    current = TextUtils.pageTextToString(ui.document:getPageText(anchor_page))
-
-    local next_end = math.min(total_pages, anchor_page + after)
-    local next_pages = {}
-    for p = anchor_page + 1, next_end do
-      local t = TextUtils.pageTextToString(ui.document:getPageText(p))
-      if t ~= "" then table.insert(next_pages, t) end
-    end
-    next = table.concat(next_pages, "\n\n")
-  else
-    -- Reflowable documents: use xpointer ranges (getTextFromXPointers mutates
-    -- the view position, so save/restore the xpointer around extraction).
-    local saved_xp = ui.document:getXPointer()
-    local ok = pcall(function()
-      local xp_anchor = ui.document:getPageXPointer(anchor_page)
-      local xp_prev_start = ui.document:getPageXPointer(math.max(1, anchor_page - before))
-      prev = ui.document:getTextFromXPointers(xp_prev_start, xp_anchor) or ""
-
-      local xp_after = ui.document:getPageXPointer(math.min(total_pages, anchor_page + after))
-      current = ui.document:getTextFromXPointers(xp_anchor, xp_after) or ""
-
-      local xp_next_end = ui.document:getPageXPointer(math.min(total_pages, anchor_page + after + 1))
-      next = ui.document:getTextFromXPointers(xp_after, xp_next_end) or ""
-    end)
-    -- Always restore the view position.
-    pcall(function() ui.document:gotoXPointer(saved_xp) end)
-    if not ok then
-      return ""
-    end
-  end
-
-  return M.assemblePageContext(prev, current, next, max_chars)
-end
-
---[[
   Resolve the TOC chapter range containing the current reading position.
 
   NOTE on nested TOCs: "chapter" here means the flat TOC entry covering the
   position, which for nested TOCs may be a subsection (depth > 1) rather than
   the top-level chapter. Resolving the top-level chapter would require
-  walking up via entry.parent/depth and is left as future work; extraction is
-  scoped to the entry found here.
+  walking up via entry.parent/depth and is left as future work.
 
   Returns nil when there is no usable TOC or the position is outside it:
     - no ui / document / toc module
@@ -331,13 +128,13 @@ end
     - current page lies before the first TOC entry ("outside the TOC")
 
   On success returns:
-    { start_page, end_page, next_page, title, start_xp, end_xp }
-  where next_page/end_xp are nil for the last chapter (extraction then runs
-  to the end of the document).
+    { chapter_id, start_page, end_page, next_page, title, start_xp, end_xp }
+  where chapter_id is the one-based TOC index.
 --]]
 --- @param ui table KOReader ui object (ui.document, ui.toc, ui.view, ...)
+--- @param page_override number|nil Captured page to resolve instead of live position
 --- @return table|nil chapter range, or nil when unresolvable
-function M.getCurrentChapterRange(ui)
+function M.getCurrentChapterRange(ui, page_override)
   if not ui or not ui.document or not ui.toc then
     return nil
   end
@@ -353,7 +150,9 @@ function M.getCurrentChapterRange(ui)
 
   local page
   local index
-  if ui.document.info.has_pages then
+  if type(page_override) == "number" and page_override >= 1 then
+    page = page_override
+  elseif ui.document.info.has_pages then
     page = ui.view and ui.view.state and ui.view.state.page
   else
     local xp_ok, xp = pcall(function() return ui.document:getXPointer() end)
@@ -404,6 +203,7 @@ function M.getCurrentChapterRange(ui)
   return {
     start_page = entry.page,
     end_page = end_page,
+    chapter_id = index,
     next_page = next_entry and next_entry.page or nil,
     title = entry.title,
     start_xp = entry.xpointer,
@@ -442,6 +242,7 @@ function M.getChapterRangeByIndex(ui, chapter_index)
   return {
     start_page = entry.page,
     end_page = end_page,
+    chapter_id = chapter_index,
     next_page = next_entry and next_entry.page or nil,
     title = entry.title,
     start_xp = entry.xpointer,
@@ -450,9 +251,8 @@ function M.getChapterRangeByIndex(ui, chapter_index)
 end
 
 --[[
-  Best-effort end-of-document xpointer for reflowable documents, so the last
-  TOC chapter extracts to the true end (a page xpointer only reaches the
-  start of the last page, cutting its tail). Candidates, first valid one wins:
+  Best-effort end-of-document xpointer for reflowable documents, so reading
+  the final page includes its trailing text. Candidates, first valid one wins:
     1. xpointer of the page after the last (engines may clamp it to the end;
        some return nil for the out-of-range page, which is discarded)
     2. gotoPos beyond the document (clamps to the end) then getXPointer()
@@ -594,103 +394,6 @@ function M.getPageText(ui, page)
   end
   return TextUtils.pageTextToString(page_text)
 end
-
---[[
-  Extract the text of the current TOC chapter (see getCurrentChapterRange).
-
-  Returns nil when the chapter range cannot be resolved (no TOC / position
-  outside it), otherwise a string trimmed to features.max_text_length_for_analysis,
-  keeping the TAIL so the text nearest the reading position survives.
-
-  Extraction mutates the view position and the engine's selection rendering;
-  both are saved before and restored after (best effort for the selection).
---]]
---- @param assistant table plugin object with ui and config
---- @return string|nil chapter text, or nil when the range cannot be resolved
-function M.extractCurrentChapterText(assistant)
-  local ui = assistant and assistant.ui
-  local range = M.getCurrentChapterRange(ui)
-  if not range then
-    return nil
-  end
-
-  local book_text = ""
-  if ui.document.info.has_pages then
-    -- Paged documents: collect the chapter's page texts (per-page pcall so a
-    -- failing page is skipped instead of aborting the whole extraction).
-    local buf = strbuf.new()
-    buf:reset()
-    for page = range.start_page, range.end_page do
-      local ok_text, text = pcall(function() return ui.document:getPageText(page) end)
-      if ok_text and text then
-        buf:put(TextUtils.pageTextToString(text), "\n")
-      end
-    end
-    book_text = buf:get()
-  else
-    -- Reflowable documents: xpointer range (extraction mutates the view
-    -- position, so save/restore the xpointer around it, as getPageRangeText).
-    -- getTextFromXPointers also drives the engine's selection rendering, so
-    -- preserve any active text selection alongside the position.
-    local saved_xp
-    local ok_xp, xp = pcall(function() return ui.document:getXPointer() end)
-    if ok_xp then
-      saved_xp = xp
-    end
-    local saved_selection
-    if ui.highlight and ui.highlight.selected_text
-        and ui.highlight.selected_text.pos0 and ui.highlight.selected_text.pos1 then
-      saved_selection = koutil.tableDeepCopy(ui.highlight.selected_text)
-    end
-    local ok = pcall(function()
-      local start_xp = range.start_xp
-      if not start_xp then
-        start_xp = ui.document:getPageXPointer(range.start_page)
-      end
-      local end_xp = range.end_xp
-      if not end_xp then
-        if range.next_page then
-          -- No xpointer on the next TOC entry: an end xpointer at the START
-          -- of the following page still includes the chapter's final page
-          -- (same boundary convention as getPageRangeText).
-          end_xp = ui.document:getPageXPointer(range.next_page)
-        else
-          -- Last chapter: extract to the true end of the document.
-          end_xp = getDocumentEndXPointer(ui)
-        end
-      end
-      book_text = ui.document:getTextFromXPointers(start_xp, end_xp) or ""
-    end)
-    -- Always restore the view position.
-    pcall(function()
-      if saved_xp then ui.document:gotoXPointer(saved_xp) end
-    end)
-    -- Restore the text selection the extraction disturbed. There is no
-    -- ReaderHighlight API to re-select, so restore the state table and, for
-    -- rolling documents (pos0/pos1 are xpointers), re-issue the engine's own
-    -- draw-selection call the way readerhighlight.lua does.
-    if saved_selection then
-      pcall(function()
-        ui.highlight.selected_text = saved_selection
-        local sel_pos0, sel_pos1 = saved_selection.pos0, saved_selection.pos1
-        if type(sel_pos0) == "string" and type(sel_pos1) == "string" then
-          ui.document:getTextFromXPointers(sel_pos0, sel_pos1, true)
-        end
-      end)
-    end
-    if not ok then
-      return nil
-    end
-  end
-
-  local max_text_length_for_analysis = assistant.config:getFeature("max_text_length_for_analysis", 100000)
-  if #book_text > max_text_length_for_analysis then
-    book_text = TextUtils.truncateToTailUtf8Safe(book_text, max_text_length_for_analysis)
-  end
-  return book_text
-end
-
-
 
 --[[
   Resolve book metadata through one unified chain that honors user-edited
