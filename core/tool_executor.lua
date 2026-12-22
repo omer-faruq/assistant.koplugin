@@ -230,8 +230,9 @@ local TOOL_ACTIVITY_ICONS = {
 ---@param name string Tool name
 ---@param args table|nil Decoded arguments
 ---@param book_context table|nil Captured document snapshot
+---@param web_search_mode string|nil Configured search tool key (e.g. "tavilyapi")
 ---@return string|nil
-function ToolExecutor.getToolActivity(name, args, book_context)
+function ToolExecutor.getToolActivity(name, args, book_context, web_search_mode)
     args = type(args) == "table" and args or {}
     local icon = TOOL_ACTIVITY_ICONS[name]
     if not icon then return nil end
@@ -239,8 +240,12 @@ function ToolExecutor.getToolActivity(name, args, book_context)
     if name == "assistant_web_search" then
         local keywords = args.keywords or args.query
         if type(keywords) ~= "string" or keywords == "" then return nil end
-        -- @translators Label shown after the web-search icon in the result viewer.
-        return icon .. " " .. T(_("web search: %1"), statusValue(keywords))
+        local tool_name = ToolExecutor.ToolToText(web_search_mode)
+        if tool_name == "" then
+            tool_name = _("web search")
+        end
+        -- @translators Search tool name followed by the search keywords.
+        return icon .. " " .. T(_("%1: %2"), tool_name, statusValue(keywords))
     end
 
     -- Result history only needs the page being read; keep the book's total
@@ -282,29 +287,34 @@ end
 --- @param handler            table   BaseHandler instance with search methods
 --- @param tool_round         integer  Notice for the number of rounds the tool called
 --- @param config             table|nil  Request-level credential snapshot from getSearchConfig
+--- @param opts               table|nil  { show_progress = boolean } (default true)
 --- @return boolean success
 --- @return string|nil result
-function ToolExecutor.executeWebSearch(keywords, ws_mode, handler, tool_round, config)
+function ToolExecutor.executeWebSearch(keywords, ws_mode, handler, tool_round, config, opts)
     if not keywords or #keywords == 0 then
         return false, _("Search keywords are empty.")
     end
 
-    -- Show search indicator
-    UIManager:close(handler:resetTrapWidget())
-    local keywordmsg = InfoMessage:new({
-        face = Font:getFace("smallinfofont"),
-        icon = "appbar.search",
-        text = TextUtils.bold_format(
-            T("<b>%1</b>\n\n<b>🌐 </b>%2", T(_("Searching with %1 ... [%2]"), ToolExecutor.ToolToText(ws_mode), tool_round), keywords)
-        ),
-    })
-    UIManager:show(keywordmsg)
+    -- The streaming dialog already logs tool activity lines; only the
+    -- non-stream path needs this popup as its search progress indicator.
+    local keywordmsg
+    if not (type(opts) == "table" and opts.show_progress == false) then
+        UIManager:close(handler:resetTrapWidget())
+        keywordmsg = InfoMessage:new({
+            face = Font:getFace("smallinfofont"),
+            icon = "appbar.search",
+            text = TextUtils.bold_format(
+                T("<b>%1</b>\n\n<b>🌐 </b>%2", T(_("Searching with %1 ... [%2]"), ToolExecutor.ToolToText(ws_mode), tool_round), keywords)
+            ),
+        })
+        UIManager:show(keywordmsg)
+    end
 
     -- Execute search API based on mode
     local search_ok, search_result
     local API = ExtTools[ws_mode]
     if not API then
-        UIManager:close(keywordmsg)
+        if keywordmsg then UIManager:close(keywordmsg) end
         return false, "Unknown web-search mode: " .. tostring(ws_mode)
     end
     search_ok, search_result = API:SearchKeywords(keywords, keywordmsg, config and config[ws_mode])
@@ -312,7 +322,7 @@ function ToolExecutor.executeWebSearch(keywords, ws_mode, handler, tool_round, c
         search_result = ToolExecutor.stripUrls(search_result)
     end
 
-    UIManager:close(keywordmsg)
+    if keywordmsg then UIManager:close(keywordmsg) end
     return search_ok, search_result
 end
 

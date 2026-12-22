@@ -37,6 +37,9 @@ local tests = {
     end),
 
     test("tool activity records web and local book actions", function()
+        assert.equal("🌐 Tavily: old maps",
+            ToolExecutor.getToolActivity("assistant_web_search",
+                { keywords = "old maps" }, nil, "tavilyapi"))
         assert.equal("🌐 web search: old maps",
             ToolExecutor.getToolActivity("assistant_web_search", { keywords = "old maps" }))
         assert.equal("⌕ Searching the book for: river ...",
@@ -58,6 +61,29 @@ local tests = {
         assert.equal("▤ Reading the opening pages ...",
             ToolExecutor.getToolActivity("read_book_opening", {}))
         assert.equal(nil, ToolExecutor.getToolActivity("unknown_tool", {}))
+    end),
+
+    test("web search progress popup is suppressed when requested", function()
+        local UIManager = require("ui/uimanager")
+        local shown = 0
+        local saved_show, saved_close = UIManager.show, UIManager.close
+        local search = helper.extools.tavilyapi.SearchKeywords
+        UIManager.show = function() shown = shown + 1 end
+        UIManager.close = function() end
+        helper.extools.tavilyapi.SearchKeywords = function() return true, "result" end
+        local ok, err = pcall(function()
+            local handler = { resetTrapWidget = function() return nil end }
+            local search_ok = ToolExecutor.executeWebSearch(
+                "query", "tavilyapi", handler, 1, nil, { show_progress = false })
+            assert.isTrue(search_ok)
+            assert.equal(0, shown, "stream mode must not show the popup")
+
+            ToolExecutor.executeWebSearch("query", "tavilyapi", handler, 1, nil)
+            assert.equal(1, shown, "non-stream mode keeps the progress popup")
+        end)
+        UIManager.show, UIManager.close = saved_show, saved_close
+        helper.extools.tavilyapi.SearchKeywords = search
+        if not ok then error(err, 0) end
     end),
 
     test("tool activity is attached to each provider's tool-call turn", function()

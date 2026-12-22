@@ -393,7 +393,9 @@ function Querier:query(message_history, title, opts)
 
             if query_option.use_stream_mode then
                 self:setToolStatus(
-                    ToolExecutor.getToolStatus(tool_name, args, book_context))
+                    ToolExecutor.getToolActivity(tool_name, args, book_context,
+                        query_option.use_websearch)
+                    or ToolExecutor.getToolStatus(tool_name, args, book_context))
             end
 
             local result_text
@@ -413,10 +415,11 @@ function Querier:query(message_history, title, opts)
                         web_search_count = web_search_count + 1
                         if web_search_count <= MAX_WEB_SEARCH_CALLS then
                             tool_activity = ToolExecutor.getToolActivity(
-                                tool_name, args, book_context)
+                                tool_name, args, book_context, query_option.use_websearch)
                             local search_ok, search_result = ToolExecutor.executeWebSearch(
                                 search_keywords, query_option.use_websearch, self.handler,
-                                web_search_count, search_config)
+                                web_search_count, search_config,
+                                { show_progress = not query_option.use_stream_mode })
                             if not search_ok then
                                 err = search_result or "Web search failed."
                                 if err ~= self.handler.CODE_CANCELLED then
@@ -435,7 +438,7 @@ function Querier:query(message_history, title, opts)
                 end
             elseif BookTools.isTool(tool_name) and query_option.use_book_tools then
                 tool_activity = ToolExecutor.getToolActivity(
-                    tool_name, args, book_context)
+                    tool_name, args, book_context, query_option.use_websearch)
                 local book_result = BookTools.execute(tool_name, args, book_context)
                 result_text = book_result.text
                 images = book_result.images
