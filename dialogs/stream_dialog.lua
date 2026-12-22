@@ -174,7 +174,9 @@ function StreamDialog:appendLine(line, auto_scroll)
     self:appendText(prefix .. line .. suffix, auto_scroll)
 end
 
---- Clear the composing window when a reasoning block gives way to the answer.
+--- Clear the composing window when the model starts producing the answer.
+--- This leaves only the answer in view and marks the transition from
+--- reasoning/tool activity to the formal response.
 function StreamDialog:resetText()
     local widget = self._input_widget
     widget.charlist = {}

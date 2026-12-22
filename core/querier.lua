@@ -54,6 +54,7 @@ local Querier = {
     user_interrupted = false,  -- flag to indicate if the stream was interrupted
     show_reasoning = false,    -- per-stream snapshot of the Reasoning Text switch
     tool_call_count = 0,       -- tool calls made in the current query turn
+    _stream_active = false,    -- processStream is currently reading a live stream
 }
 
 --- Normalize tool call: merge arguments_parts into a single arguments string
@@ -70,8 +71,9 @@ end
 
 local function closeToolStatusDialog(self)
     local dialog = self.tool_status_dialog
-    if not dialog then return end
     self.tool_status_dialog = nil
+    self._stream_active = false
+    if not dialog then return end
     UIManager:close(dialog)
 end
 
@@ -325,6 +327,7 @@ function Querier:query(message_history, title, opts)
         return nil, _("Plugin is not configured.")
     end
     self.tool_call_count = 0
+    closeToolStatusDialog(self)
 
     -- Handler modules are require-cached singletons shared across querier
     -- instances; re-assert this querier's options before freezing the request.
@@ -755,86 +758,100 @@ function Querier:query(message_history, title, opts)
     return res, nil, tool_call_count
 end
 function Querier:showStremDialog(res, request_title, request_identity)
-
-    closeToolStatusDialog(self)
+    -- The dialog is kept across tool rounds of the same query so the composing
+    -- window can hold the transcript (tool-call lines included). Only a fresh
+    -- query creates a new one.
+    local streamDialog = self.tool_status_dialog
+    local creating = streamDialog == nil
     self.user_interrupted = false -- reset the stream interrupted flag
     self.stream_phase = nil       -- reset the status row to "waiting"
-    local streamDialog
-    local animation_task = nil -- Will be set during animation setup
+    local round_state = { animation_task = nil }
+    local auto_scroll = streamDialog and streamDialog.auto_scroll
+        or self.settings:readSetting("stream_mode_auto_scroll", true)
 
     local function _closeStreamDialog()
-        if animation_task then
-            UIManager:unschedule(animation_task)
-            animation_task = nil
+        local task = streamDialog._round_state and streamDialog._round_state.animation_task
+        if task then
+            UIManager:unschedule(task)
+            streamDialog._round_state.animation_task = nil
+        end
+        if self._stream_active then
+            if self.interrupt_stream then
+                self.interrupt_stream()
+            end
+        elseif self.tool_status_dialog == streamDialog then
+            self.user_interrupted = true
         end
         if self.tool_status_dialog == streamDialog then
             self.tool_status_dialog = nil
-            self.user_interrupted = true
-        elseif self.interrupt_stream then
-            self.interrupt_stream()
         end
         UIManager:close(streamDialog)
     end
 
-    -- user may prefer smaller stream dialog on big screen device 
-    local width, use_available_height, text_height, is_movable
-    if self.settings:readSetting("large_stream_dialog", true) then
-        width = Screen:getWidth() - 2*Size.margin.default
-        text_height = nil
-        use_available_height = true
-        is_movable = false
-    else
-        width = Screen:getWidth() - Screen:scaleBySize(80) 
-        text_height = math.floor(Screen:getHeight() * 0.35)
-        use_available_height = false
-        is_movable = true
-    end
+    if creating then
+        -- user may prefer smaller stream dialog on big screen device
+        local width, use_available_height, text_height, is_movable
+        if self.settings:readSetting("large_stream_dialog", true) then
+            width = Screen:getWidth() - 2*Size.margin.default
+            text_height = nil
+            use_available_height = true
+            is_movable = false
+        else
+            width = Screen:getWidth() - Screen:scaleBySize(80)
+            text_height = math.floor(Screen:getHeight() * 0.35)
+            use_available_height = false
+            is_movable = true
+        end
 
-    local stream_mode_auto_scroll = self.settings:readSetting("stream_mode_auto_scroll", true)
+        streamDialog = StreamDialog:new{
+            title = request_title or _("AI is responding"),
+            description = T("✦ %1/%2", request_identity.label, request_identity.model),
+            input_face = Font:getFace("infofont", self.settings:readSetting("response_font_size") or 20),
+            tool_call_count = self.tool_call_count or 0,
+            title_bar_left_icon = "appbar.settings",
+            title_bar_left_icon_tap_callback = function ()
+                require("dialogs/settings_menu").showProviderDialog(self.assistant)
+            end,
 
-    streamDialog = StreamDialog:new{
-        title = request_title or _("AI is responding"),
-        description = T("✦ %1/%2", request_identity.label, request_identity.model),
-        input_face = Font:getFace("infofont", self.settings:readSetting("response_font_size") or 20),
-        tool_call_count = self.tool_call_count or 0,
-        title_bar_left_icon = "appbar.settings",
-        title_bar_left_icon_tap_callback = function ()
-            require("dialogs/settings_menu").showProviderDialog(self.assistant)
-        end,
+            -- size parameters
+            width = width, use_available_height = use_available_height, text_height = text_height, is_movable = is_movable,
 
-        -- size parameters
-        width = width, use_available_height = use_available_height, text_height = text_height, is_movable = is_movable,
-
-        -- other behavior parameters
-        readonly = true, fullscreen = false, 
-        allow_newline = true, add_nav_bar = false, cursor_at_end = true, add_scroll_buttons = true,
-        condensed = true, auto_para_direction = true,  scroll_by_pan = true, 
-        buttons = {
-            {
+            -- other behavior parameters
+            readonly = true, fullscreen = false,
+            allow_newline = true, add_nav_bar = false, cursor_at_end = true, add_scroll_buttons = true,
+            condensed = true, auto_para_direction = true,  scroll_by_pan = true,
+            buttons = {
                 {
-                    text = "❌ " .. _("Stop"),
-                    id = "close", -- id:close response to default cancel action (esc key ...)
-                    callback = _closeStreamDialog,
-                },
-                {
-                    text_func = function() return stream_mode_auto_scroll and "■ " .. _("Scroll") or "▶ " .. _("Scroll") end,
-                    id = "auto_scroll",
-                    callback = function()
-                        stream_mode_auto_scroll = not stream_mode_auto_scroll
-                        self.settings:toggle("stream_mode_auto_scroll")
-                        local btn = streamDialog.button_table:getButtonById("auto_scroll")
-                        btn:setText(btn.text_func(), btn.width)
-                        streamDialog:refreshButtons()
-                    end,
-                },
+                    {
+                        text = "❌ " .. _("Stop"),
+                        id = "close", -- id:close response to default cancel action (esc key ...)
+                        callback = _closeStreamDialog,
+                    },
+                    {
+                        text_func = function() return auto_scroll and "■ " .. _("Scroll") or "▶ " .. _("Scroll") end,
+                        id = "auto_scroll",
+                        callback = function()
+                            auto_scroll = not auto_scroll
+                            streamDialog.auto_scroll = auto_scroll
+                            self.settings:toggle("stream_mode_auto_scroll")
+                            local btn = streamDialog.button_table:getButtonById("auto_scroll")
+                            btn:setText(btn.text_func(), btn.width)
+                            streamDialog:refreshButtons()
+                        end,
+                    },
+                }
             }
         }
-    }
+        streamDialog.auto_scroll = auto_scroll
 
-    --  adds a close button to the top right
-    streamDialog.title_bar.close_callback = _closeStreamDialog
-    streamDialog.title_bar:init()
-    UIManager:show(streamDialog)
+        --  adds a close button to the top right
+        streamDialog.title_bar.close_callback = _closeStreamDialog
+        streamDialog.title_bar:init()
+        UIManager:show(streamDialog)
+    end
+
+    self.tool_status_dialog = streamDialog
+    streamDialog._round_state = round_state
 
     -- Reflect self.stream_phase in the status row; defaults to "waiting".
     local last_status
@@ -863,12 +880,12 @@ function Querier:showStremDialog(res, request_title, request_identity)
     end
     streamDialog:setWaitingFrame(animation:getNextFrame())
     -- scheduleIn returns nothing; keep the function reference so unschedule can cancel it
-    animation_task = updateAnimation
-    UIManager:scheduleIn(animation_interval, animation_task)
+    round_state.animation_task = updateAnimation
+    UIManager:scheduleIn(animation_interval, round_state.animation_task)
 
     local pending_delta = strbuf.new()  -- delta since the last UI flush
     local flush_scheduled = false
-    local reasoning_was_ended = false
+    local answer_log_cleared = false
     -- Text repaints are the slowest updates on e-ink: flushing less often keeps
     -- a finished repaint from immediately re-arming the next one (same
     -- dirty-loop starvation as the waiting animation).
@@ -877,20 +894,24 @@ function Querier:showStremDialog(res, request_title, request_identity)
         flush_scheduled = false
         local delta = pending_delta:get()
         if #delta == 0 then return end
-        streamDialog:appendText(delta, stream_mode_auto_scroll)
+        streamDialog:appendText(delta, streamDialog.auto_scroll)
     end
+    self._stream_active = true
     local ok, content, tool_calls_or_err, err_struct = pcall(self.processStream, self, res, function (content, buffer)
         updateStatusRow()
         if not first_content_received and content and #content > 0 then
             first_content_received = true
-            if animation_task then
-                UIManager:unschedule(animation_task)
-                animation_task = nil
+            if round_state.animation_task then
+                UIManager:unschedule(round_state.animation_task)
+                round_state.animation_task = nil
             end
         end
         if first_content_received then
-            if self.reasoning_phase_ended and not reasoning_was_ended then
-                reasoning_was_ended = true
+            -- The first visible answer chunk marks the formal response: clear
+            -- the tool-call log / reasoning transcript once, so the composing
+            -- window shows only the answer being written.
+            if not answer_log_cleared and self.stream_phase ~= "reasoning" then
+                answer_log_cleared = true
                 if flush_scheduled then
                     UIManager:unschedule(flush_to_ui)
                     flush_to_ui()
@@ -904,10 +925,11 @@ function Querier:showStremDialog(res, request_title, request_identity)
             end
         end
     end)
+    self._stream_active = false
     -- Cancel the waiting animation on every exit path (error, empty, tool-only, exception)
-    if animation_task then
-        UIManager:unschedule(animation_task)
-        animation_task = nil
+    if round_state.animation_task then
+        UIManager:unschedule(round_state.animation_task)
+        round_state.animation_task = nil
     end
     local err
     if flush_scheduled then
@@ -925,6 +947,9 @@ function Querier:showStremDialog(res, request_title, request_identity)
     else
         -- Normal text response; tool_calls_or_err may be a trailing error string or nil
         err = tool_calls_or_err
+    end
+    if self.tool_status_dialog == streamDialog then
+        self.tool_status_dialog = nil
     end
     UIManager:close(streamDialog)
 

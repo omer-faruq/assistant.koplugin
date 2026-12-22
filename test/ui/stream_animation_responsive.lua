@@ -147,6 +147,75 @@ do
     check("tool-call details do not replace the status row", not status_replaced)
 end
 
+-- 2b. The next stream round reuses the dialog and keeps the transcript while
+--     waiting, then the first visible answer chunk clears the tool log and
+--     reasoning text so the composing window marks the formal answer.
+do
+    local round = 0
+    local shown = 0
+    local dialog
+    local content_at_round_start
+    local saved_show, saved_close = UIManager.show, UIManager.close
+    local saved_process_stream = Querier.processStream
+
+    UIManager.show = function(self, widget, ...)
+        shown = shown + 1
+        dialog = widget
+        return saved_show(self, widget, ...)
+    end
+    UIManager.close = function(self, widget, ...)
+        if widget == dialog then return end
+        return saved_close(self, widget, ...)
+    end
+    Querier.processStream = function(self, res, trunk)
+        round = round + 1
+        if round == 1 then
+            return { content = "" }, {
+                { id = "call-1", name = "read_page", args = { page = 7 } },
+            }
+        end
+        content_at_round_start = dialog._input_widget:getText()
+        self.stream_phase = "reasoning"
+        trunk("thinking through the tool result")
+        self.reasoning_phase_ended = true
+        self.stream_phase = "answer"
+        trunk("final answer")
+        return "final answer"
+    end
+
+    local tool_status = ToolExecutor.getToolStatus(
+        "read_page", { page = 7 }, { page_count = 80 })
+    local ok, err = pcall(function()
+        Querier:showStremDialog(function() return nil end, "Round probe", IDENTITY)
+        Querier:setToolStatus(tool_status)
+        Querier:showStremDialog(function() return nil end, "Round probe", IDENTITY)
+    end)
+    UIManager.show, UIManager.close = saved_show, saved_close
+    Querier.processStream = saved_process_stream
+
+    local content = dialog and dialog._input_widget:getText() or ""
+    local log_kept_while_waiting = content_at_round_start
+        and content_at_round_start:find(tool_status, 1, true) ~= nil
+    local log_cleared = content:find(tool_status, 1, true) == nil
+    local cleared_reasoning =
+        content:find("thinking through the tool result", 1, true) == nil
+    local shows_answer = content:find("final answer", 1, true) ~= nil
+    Querier.tool_status_dialog = nil
+    if dialog then UIManager:close(dialog) end
+
+    check("the next round reuses the stream dialog instead of rebuilding it",
+        ok and shown == 1,
+        err or ("shown=" .. tostring(shown)))
+    check("the tool log stays visible while waiting for the next round",
+        log_kept_while_waiting, content_at_round_start)
+    check("the tool log is cleared when the formal answer starts",
+        log_cleared, content)
+    check("the next round's reasoning is cleared before its answer",
+        cleared_reasoning, content)
+    check("only the answer remains once it starts streaming",
+        shows_answer and log_cleared and cleared_reasoning, content)
+end
+
 -- 3. A slow repaint must not lock UIManager out of polling input while the
 --    waiting animation keeps rescheduling itself.
 do
