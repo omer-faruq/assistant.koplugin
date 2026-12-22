@@ -3,8 +3,8 @@
 -- utils/text.lua (truncateToTailUtf8Safe / truncateToHeadUtf8Safe):
 -- how a budget of any size lands on a character boundary for 2-, 3- and 4-byte
 -- sequences, and that a cut never leaves invalid bytes or a replacement mark.
--- Word-boundary snapping of a dictionary excerpt is TermXray.clip_excerpt and
--- is covered by test_term_xray.lua.
+-- Word-boundary snapping of a dictionary excerpt is TextUtils.clip_excerpt and
+-- is covered by test_text_excerpt.lua.
 local helper = require("test.helper")
 local assert = helper.assert
 local TextUtils = helper.TextUtils

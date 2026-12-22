@@ -18,8 +18,7 @@ KOReader plugin adding AI assistant features: 10+ providers, OpenAI Responses AP
 
 - `feature/book_actions.lua` owns book actions, identification, and the
   FileManager long-press row. `feature/lookup.lua` routes selection lookups;
-  `feature/term_xray.lua` clips dictionary excerpts; `feature/notebook.lua` displays
-  notebook entries.
+  `feature/notebook.lua` displays notebook entries.
 - `core/hooks.lua` owns KOReader monkey patches. `core/config.lua` owns the
   effective configuration.
 - `dialogs/` contains the ask and result dialogs, feature and dictionary views,
@@ -60,7 +59,7 @@ require rules.
 `dialogs/dict.lua` sends the highlighted term and book metadata without
 precomputing surrounding passages or preloading current-page text. It authorizes
 the bounded book tools and lets the model choose search terms and relevant
-pages. `feature/term_xray.lua` contains only excerpt clipping used by the
+pages. `utils/text.lua` owns the UTF-8-safe excerpt clipping used by the
 Dictionary result display.
 
 ## UI / Dialogs
@@ -82,7 +81,7 @@ Dictionary result display.
 ## Shared utils & gettext
 
 - `utils/base.lua` — slim core: metatable attrs, JSON default, and shared path joining.
-- `utils/text.lua` — truncation, selection cleanup, PTF bold, page-text flattening, single-message renderer.
+- `utils/text.lua` — truncation and excerpt clipping, selection cleanup, PTF bold, page-text flattening, single-message renderer.
 - `utils/net.lua` — `httpRequest`, JSON fetch, headers, error messages, online guard.
 - `utils/doc.lua` — book/chapter/page extraction, page info, dialog field trim/validate.
 - `feature/lookup.lua` — selection routing: `lookup_mode_for_selection` (CJK runs are measured in characters, not words, because `koutil.splitToWords` collapses a CJK run into one token) and `resolve_translate_route` (whether a short selection may prompt the explainer), plus `showTranslateOrDictionary`.

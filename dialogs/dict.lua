@@ -9,7 +9,6 @@ local koutil = require("util")
 local ASUtils = require("utils/base")
 local TextUtils = require("utils/text")
 local DocUtils = require("utils/doc")
-local TermXray = require("feature/term_xray")
 local Conversation = require("core/conversation")
 local Prompts = require("core/prompts")
 local dict_prompts = Prompts.assistant_prompts.dict
@@ -229,8 +228,8 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
         else
             -- Bound the inline excerpt so it cannot dominate the result panel.
             -- Escape raw book text because this is an HTML block.
-            local prev_context_limited = TermXray.clip_excerpt(prev_context, 100, "tail")
-            local next_context_limited = TermXray.clip_excerpt(next_context, 100, "head")
+            local prev_context_limited = TextUtils.clip_excerpt(prev_context, 100, "tail")
+            local next_context_limited = TextUtils.clip_excerpt(next_context, 100, "head")
             header = T('<div class="dict-excerpt">... %1 <b>%2</b> %3 ...</div>\n\n',
                 koutil.htmlEscape(prev_context_limited),
                 koutil.htmlEscape(koutil.cleanupSelectedText(highlightedText)),

@@ -141,6 +141,53 @@ function M.truncateToHeadUtf8Safe(text, max_len)
   return ""
 end
 
+-- Word-class for excerpt snapping: alphanumerics plus apostrophes and
+-- hyphens, so contractions and hyphenated words stay intact.
+local function is_excerpt_word_byte(b)
+    if not b then return false end
+    return string.char(b):match("[%w'%-]") ~= nil
+end
+
+---Clip an excerpt to a byte budget without leaving a mid-word fragment.
+---CJK text stays cut on the UTF-8 character boundary.
+---@param text string|nil Excerpt text
+---@param max_len number Maximum byte length
+---@param side string "head" or "tail"
+---@return string
+function M.clip_excerpt(text, max_len, side)
+    if type(text) ~= "string" or text == "" then return text or "" end
+    if type(max_len) ~= "number" or max_len < 1 then return text end
+    if #text <= max_len then return text end
+
+    if side == "head" then
+        local clipped = M.truncateToHeadUtf8Safe(text, max_len)
+        if clipped == "" then return clipped end
+        local last = clipped:byte(#clipped)
+        local after = text:byte(#clipped + 1)
+        if is_excerpt_word_byte(last) and is_excerpt_word_byte(after) then
+            local snapped = clipped:gsub("%s*%S+$", "")
+            if snapped:match("^%s*$") then
+                return clipped
+            end
+            return snapped
+        end
+        return clipped
+    end
+
+    local clipped = M.truncateToTailUtf8Safe(text, max_len)
+    if clipped == "" then return clipped end
+    local first = clipped:byte(1)
+    local before = text:byte(#text - #clipped)
+    if is_excerpt_word_byte(first) and is_excerpt_word_byte(before) then
+        local snapped = clipped:gsub("^%S+%s*", "")
+        if snapped:match("^%s*$") then
+            return clipped
+        end
+        return snapped
+    end
+    return clipped
+end
+
 -- Marks a word selection can pick up at its edges but that are not part of the
 -- word. ASCII punctuation/whitespace is matched by [%p%s]; these are the common
 -- non-ASCII marks (general punctuation, CJK and fullwidth forms).
