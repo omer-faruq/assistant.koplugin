@@ -173,14 +173,15 @@ local CONFIGURATION = {
         -- Set `visible = false` to hide the prompt from all popups.
         -- Available placeholders to use in the prompts: {user_input},{highlight},{title},{author},{language},{progress},{chapter},{koreader_version}
         -- Per-prompt override `use_book_context = true/false` (deep-merged over the built-in defaults below).
-        -- When true, book metadata (title, author, current reading position incl. chapter) is prepended to the
-        -- prompt so the AI can answer with awareness of the book. This is gated by the global master switch
+        -- When true, locally available book metadata (title, author, current reading position incl. chapter,
+        -- description and a bounded table of contents) is prepended to the prompt for book awareness. This
+        -- is gated by the global master switch
         -- "Add Book Metadata as Context" in the plugin settings menu (enabled by default); that switch is
-        -- NOT set in configuration.lua. This flag is the general "book awareness" gate for prompts; future
-        -- context levels (e.g. surrounding page text) would reuse it behind their own separate switches.
+        -- NOT set in configuration.lua. This flag is the general "book awareness" gate for prompts; larger
+        -- text excerpts remain controlled by their own separate settings.
         -- Enabling "Add Nearby Page Text as Context" in the settings menu additionally appends ±1 page of
         -- surrounding book text (default off; requires the prompt's use_book_context).
-        -- Built-in defaults: use_book_context = true for term_xray, explain, historical_context, summarize, key_points, ELI5;
+        -- Built-in defaults: use_book_context = true for term_xray, explain, historical_context, summarize, key_points, ELI5 and flashcards;
         -- false for translate, vocabulary, grammar, wikipedia, simplify, dictionary, quick_note and others.
         -- Per-prompt override `show_suggestions = true/false` -- whether to append follow-up questions after this prompt (requires global Show Follow-up Questions enabled).
         -- Built-in defaults: true for key_points, ELI5, explain, historical_context,

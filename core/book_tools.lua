@@ -16,10 +16,10 @@ local MAX_CHAPTER_TEXT_BYTES = 12000
 local MAX_IMAGES_PER_QUERY = 2
 local MAX_IMAGE_EDGE = 2000
 local MAX_IMAGE_BYTES = 4 * 1024 * 1024
-local MAX_BOOK_INFO_DESCRIPTION_BYTES = 5000
-local MAX_BOOK_INFO_TOC_ENTRIES = 50
-local MAX_BOOK_INFO_TOC_BYTES = 6000
-local MAX_BOOK_INFO_SYNOPSIS_BYTES = 4000
+local MAX_LOCAL_BOOK_DESCRIPTION_BYTES = 5000
+local MAX_LOCAL_BOOK_TOC_ENTRIES = 50
+local MAX_LOCAL_BOOK_TOC_BYTES = 6000
+local MAX_LOCAL_BOOK_SYNOPSIS_BYTES = 4000
 
 local function trim(text)
     if type(text) ~= "string" then return "" end
@@ -118,7 +118,7 @@ local function getInBookSynopsis(context, toc)
                         local ok_text, text = pcall(DocUtils.getPageText, context.ui, page)
                         if ok_text and type(text) == "string" and trim(text) ~= "" then
                             local trimmed = trim(text)
-                            local remaining = MAX_BOOK_INFO_SYNOPSIS_BYTES - bytes
+                            local remaining = MAX_LOCAL_BOOK_SYNOPSIS_BYTES - bytes
                             if remaining <= 0 then break end
                             local excerpt = TextUtils.truncateToHeadUtf8Safe(trimmed, remaining)
                             parts[#parts + 1] = excerpt
@@ -138,7 +138,12 @@ local function getInBookSynopsis(context, toc)
     end
 end
 
-local function getBookInfoMetadataContext(context)
+---@param context table Frozen document snapshot
+---@param include_synopsis boolean|nil Include a clearly labeled synopsis section
+---@param toc_up_to_current_position boolean|nil Omit TOC entries after the reading position
+---@return string|nil Local metadata/TOC context, or nil when unavailable
+function BookTools.getLocalBookMetadataContext(context, include_synopsis, toc_up_to_current_position)
+    if not context or not context.document then return nil end
     local sections = {}
     local meta = DocUtils.getBookMeta(context.ui, context.document.file)
     local description = meta and meta.description
@@ -150,41 +155,72 @@ local function getBookInfoMetadataContext(context)
         description = trim(ok and plain or description)
         if description ~= "" then
             sections[#sections + 1] = "Description from the local book metadata (often EPUB dc:description; it may be publisher-provided):\n"
-                .. TextUtils.truncateToHeadUtf8Safe(description, MAX_BOOK_INFO_DESCRIPTION_BYTES)
+                .. TextUtils.truncateToHeadUtf8Safe(description, MAX_LOCAL_BOOK_DESCRIPTION_BYTES)
             has_description = true
         end
     end
 
     local toc = getToc(context)
-    if toc then
-        local heading = string.format("Local table of contents (%d entries; titles are from this document):", #toc)
-        local lines = { heading }
-        local bytes = #heading
-        local last = math.min(#toc, MAX_BOOK_INFO_TOC_ENTRIES)
-        local truncated = #toc > last
-        for index = 1, last do
-            local entry = toc[index]
-            if type(entry) == "table" and type(entry.title) == "string" then
-                local title = trim(entry.title):gsub("[\r\n]+", " ")
-                if title ~= "" then
-                    local depth = math.floor(tonumber(entry.depth) or 1)
-                    depth = math.max(1, math.min(6, depth))
-                    local line = string.rep("  ", depth - 1) .. "- " .. title
-                    if bytes + #line + 1 > MAX_BOOK_INFO_TOC_BYTES then
-                        truncated = true
-                        break
-                    end
-                    lines[#lines + 1] = line
-                    bytes = bytes + #line + 1
+    local toc_total = toc and #toc or 0
+    local toc_partial = false
+    if toc and toc_up_to_current_position then
+        local current_page = context.page
+        local visible_toc = {}
+        if current_page then
+            for _, entry in ipairs(toc) do
+                if type(entry) == "table" and type(entry.page) == "number"
+                    and entry.page <= current_page then
+                    visible_toc[#visible_toc + 1] = entry
                 end
             end
         end
-        if truncated then
-            lines[#lines + 1] = "TOC context is partial; use get_book_outline for more entries."
+        toc_partial = #visible_toc < #toc
+        toc = visible_toc
+    end
+    if toc then
+        if #toc > 0 then
+            local heading
+            if toc_up_to_current_position then
+                heading = string.format(
+                    "Local table of contents through the current position (%d of %d entries):",
+                    #toc, toc_total)
+            else
+                heading = string.format(
+                    "Local table of contents (%d entries; titles are from this document):",
+                    #toc)
+            end
+            local lines = { heading }
+            local bytes = #heading
+            local last = math.min(#toc, MAX_LOCAL_BOOK_TOC_ENTRIES)
+            local truncated = toc_partial or #toc > last
+            for index = 1, last do
+                local entry = toc[index]
+                if type(entry) == "table" and type(entry.title) == "string" then
+                    local title = trim(entry.title):gsub("[\r\n]+", " ")
+                    if title ~= "" then
+                        local depth = math.floor(tonumber(entry.depth) or 1)
+                        depth = math.max(1, math.min(6, depth))
+                        local line = string.rep("  ", depth - 1) .. "- " .. title
+                        if bytes + #line + 1 > MAX_LOCAL_BOOK_TOC_BYTES then
+                            truncated = true
+                            break
+                        end
+                        lines[#lines + 1] = line
+                        bytes = bytes + #line + 1
+                    end
+                end
+            end
+            if truncated then
+                if toc_up_to_current_position then
+                    lines[#lines + 1] = "Later TOC entries are intentionally omitted to avoid spoilers."
+                else
+                    lines[#lines + 1] = "TOC context is partial; use get_book_outline for more entries."
+                end
+            end
+            sections[#sections + 1] = table.concat(lines, "\n")
         end
-        sections[#sections + 1] = table.concat(lines, "\n")
-        if not has_description then
-            local synopsis = getInBookSynopsis(context, toc)
+        if include_synopsis and not has_description then
+            local synopsis = getInBookSynopsis(context, getToc(context))
             if synopsis then sections[#sections + 1] = synopsis end
         end
     end
@@ -215,16 +251,21 @@ end
 --- Build the initial book context for a request without forcing page-text input.
 ---@param context table Captured document snapshot
 ---@param include_page_text boolean|nil Whether to preload current-page text/image
----@param include_book_info_metadata boolean|nil Include local description and TOC
+---@param include_book_metadata_context boolean|nil Include local description and TOC
+---@param include_book_synopsis_context boolean|nil Include an explicitly titled synopsis section
+---@param book_toc_up_to_current_position boolean|nil Omit TOC entries after current position
 ---@return table { text: string, image?: table }
-function BookTools.getRequestContext(context, include_page_text, include_book_info_metadata)
+function BookTools.getRequestContext(
+    context, include_page_text, include_book_metadata_context,
+    include_book_synopsis_context, book_toc_up_to_current_position)
     local page_context
     if include_page_text ~= false then
         page_context = BookTools.getCurrentPageContext(context)
     end
     local text = BookTools.getPositionDescription(context)
-    if include_book_info_metadata then
-        local metadata_context = getBookInfoMetadataContext(context)
+    if include_book_metadata_context then
+        local metadata_context = BookTools.getLocalBookMetadataContext(
+            context, include_book_synopsis_context, book_toc_up_to_current_position)
         if metadata_context then
             text = text .. "\n\n" .. metadata_context
         end

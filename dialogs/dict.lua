@@ -223,6 +223,9 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
     local query_options = {
         use_book_tools = true,
         include_book_page_context = false,
+        include_book_metadata_context = is_term_xray
+            and assistant.settings:readSetting("prepend_book_metadata", true) or false,
+        book_toc_up_to_current_position = is_term_xray,
     }
     local ret, err = Querier:query(message_history, title, query_options)
     if err ~= nil then
@@ -280,6 +283,9 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
                     options = {
                         use_websearch = search_mode,
                         include_book_page_context = false,
+                        include_book_metadata_context = is_term_xray
+                            and assistant.settings:readSetting("prepend_book_metadata", true) or false,
+                        book_toc_up_to_current_position = is_term_xray,
                     },
                     show_suggestions = followup_suggestions,
                 })

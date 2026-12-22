@@ -421,8 +421,7 @@ local function genMenuSettings(assistant)
                     end,
                     hold_callback = function ()
                         UIManager:show(InfoMessage:new{
-                            -- @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-                            text = _("Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file.")
+                            text = _("Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book Info may also include a clearly labeled synopsis excerpt when available. Prompt buttons can opt in or out with use_book_context in the configuration file.")
                         })
                     end
                 },

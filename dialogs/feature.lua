@@ -210,6 +210,17 @@ local function showFeatureDialog(
 
     local ws_enabled = Prompts.isWebSearchEnabled(assistant.settings)
     feature_title = Prompts.getDisplayText(feature_title, user_prompt_use_websearch or false, ws_enabled)
+    local local_book_context_enabled =
+        assistant.settings:readSetting("prepend_book_metadata", true)
+    local include_local_book_context = feature_type == "book_info"
+        or ((feature_type == "recap" or feature_type == "xray")
+            and local_book_context_enabled)
+        or (type(feature_type) == "table"
+            and feature_type.use_book_context == true
+            and local_book_context_enabled)
+    local include_local_synopsis = feature_type == "book_info"
+    local book_toc_up_to_current_position = feature_type == "recap"
+        or (type(feature_type) == "table" and feature_type.use_book_context == true)
 
     if Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config) then
       system_prompt = system_prompt .. assistant_prompts.suggestions_prompt
@@ -224,7 +235,8 @@ local function showFeatureDialog(
     end
 
     local local_book_description_prompt = ""
-    if feature_type == "book_info" and type(local_book_description) == "string" then
+    if feature_type == "book_info" and not (ui and ui.document and ui.document.info)
+        and type(local_book_description) == "string" then
         local ok_description, description = pcall(function()
             return koutil.htmlToPlainTextIfHtml(local_book_description)
         end)
@@ -301,7 +313,9 @@ local function showFeatureDialog(
             use_websearch = user_prompt_use_websearch and ws_enabled and Prompts.isWebSearchEnabled(assistant.settings)
                               and assistant.settings:readSetting("use_websearch", "none") or "none",
             include_book_page_context = false,
-            include_book_info_context = feature_type == "book_info",
+            include_book_metadata_context = include_local_book_context,
+            include_book_synopsis_context = include_local_synopsis,
+            book_toc_up_to_current_position = book_toc_up_to_current_position,
         },
         show_suggestions = Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config),
     })
@@ -357,7 +371,9 @@ local function showFeatureDialog(
                 use_websearch = use_websearch and Prompts.isWebSearchEnabled(assistant.settings)
                                 and assistant.settings:readSetting("use_websearch", "none") or "none",
                 include_book_page_context = false,
-                include_book_info_context = feature_type == "book_info",
+                include_book_metadata_context = include_local_book_context,
+                include_book_synopsis_context = include_local_synopsis,
+                book_toc_up_to_current_position = book_toc_up_to_current_position,
               },
               show_suggestions = Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config),
             })

@@ -25,6 +25,7 @@ local CheckButton = require("ui/widget/checkbutton")
 local ASUtils = require("utils/base")
 local TextUtils = require("utils/text")
 local DocUtils = require("utils/doc")
+local BookTools = require("core/book_tools")
 local NetUtils = require("utils/net")
 local Notebook = require("feature/notebook")
 local Annotate = require("feature/annotate")
@@ -487,6 +488,16 @@ I have a question about this book.]], DocUtils.describeBook(book))
   local page_info = DocUtils.getPageInfo(self.assistant.ui)
   if page_info and page_info ~= "" then
     buf:put("\n\n", string.format("My current reading position is:%s.", page_info))
+  end
+
+  if self.assistant.settings:readSetting("prepend_book_metadata", true) then
+    local book_context = BookTools.capture(self.assistant)
+    if book_context then
+      local local_metadata = BookTools.getLocalBookMetadataContext(book_context, false, true)
+      if local_metadata then
+        buf:put("\n\n", local_metadata)
+      end
+    end
   end
 
   local include_page_text = self.assistant.settings:readSetting("include_page_text", false)
