@@ -77,7 +77,9 @@ local function extractHighlightsNotesAndNotebook(assistant, include_notebook)
     return combined
 end
 
-local function showFeatureDialog(assistant, feature_type, title, author, progress_percent, message_history, notebook_path)
+local function showFeatureDialog(
+    assistant, feature_type, title, author, progress_percent, message_history,
+    notebook_path, local_book_description)
     local Querier = assistant.querier
     local ui = assistant.ui
 
@@ -221,6 +223,20 @@ local function showFeatureDialog(assistant, feature_type, title, author, progres
             book_text)
     end
 
+    local local_book_description_prompt = ""
+    if feature_type == "book_info" and type(local_book_description) == "string" then
+        local ok_description, description = pcall(function()
+            return koutil.htmlToPlainTextIfHtml(local_book_description)
+        end)
+        description = koutil.trim(ok_description and description or local_book_description)
+        if description ~= "" then
+            description = TextUtils.truncateToHeadUtf8Safe(description, 5000)
+            local_book_description_prompt =
+                "\n\n[LOCAL BOOK DESCRIPTION: Copied from the book's metadata; it may be publisher-written and is not an independent review. Paraphrase it and use it only as evidence about this book.]\n"
+                .. description
+        end
+    end
+
     local highlights_notes_prompt = ""
     if highlights_notes and highlights_notes ~= "" then
         highlights_notes_prompt = string.format("\n\n[BOOK HIGHLIGHTS, NOTES AND NOTEBOOK CONTENT BEGIN]\n%s\n[BOOK HIGHLIGHTS, NOTES AND NOTEBOOK CONTENT END]", highlights_notes)
@@ -242,7 +258,7 @@ local function showFeatureDialog(assistant, feature_type, title, author, progres
       koreader_version = Prompts.getKoreaderVersion()
     })
 
-    user_content = user_content .. book_text_prompt .. highlights_notes_prompt
+    user_content = user_content .. book_text_prompt .. highlights_notes_prompt .. local_book_description_prompt
     
     local context_message = {
         role = "user",
@@ -285,6 +301,7 @@ local function showFeatureDialog(assistant, feature_type, title, author, progres
             use_websearch = user_prompt_use_websearch and ws_enabled and Prompts.isWebSearchEnabled(assistant.settings)
                               and assistant.settings:readSetting("use_websearch", "none") or "none",
             include_book_page_context = false,
+            include_book_info_context = feature_type == "book_info",
         },
         show_suggestions = Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config),
     })
@@ -340,6 +357,7 @@ local function showFeatureDialog(assistant, feature_type, title, author, progres
                 use_websearch = use_websearch and Prompts.isWebSearchEnabled(assistant.settings)
                                 and assistant.settings:readSetting("use_websearch", "none") or "none",
                 include_book_page_context = false,
+                include_book_info_context = feature_type == "book_info",
               },
               show_suggestions = Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config),
             })

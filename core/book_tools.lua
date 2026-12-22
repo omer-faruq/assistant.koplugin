@@ -16,6 +16,10 @@ local MAX_CHAPTER_TEXT_BYTES = 12000
 local MAX_IMAGES_PER_QUERY = 2
 local MAX_IMAGE_EDGE = 2000
 local MAX_IMAGE_BYTES = 4 * 1024 * 1024
+local MAX_BOOK_INFO_DESCRIPTION_BYTES = 5000
+local MAX_BOOK_INFO_TOC_ENTRIES = 50
+local MAX_BOOK_INFO_TOC_BYTES = 6000
+local MAX_BOOK_INFO_SYNOPSIS_BYTES = 4000
 
 local function trim(text)
     if type(text) ~= "string" then return "" end
@@ -28,6 +32,16 @@ local function getChapterTitle(ui, page)
     if ok and type(title) == "string" and title ~= "" then
         return title
     end
+end
+
+local function getToc(context)
+    local toc_widget = context and context.ui and context.ui.toc
+    if not toc_widget or type(toc_widget.fillToc) ~= "function" then return nil end
+    local ok = pcall(function() toc_widget:fillToc() end)
+    if not ok or type(toc_widget.toc) ~= "table" or #toc_widget.toc == 0 then
+        return nil
+    end
+    return toc_widget.toc
 end
 
 local function pageLabel(context, page)
@@ -76,6 +90,109 @@ function BookTools.capture(assistant)
     }
 end
 
+local function getInBookSynopsis(context, toc)
+    local title_hints = {
+        "synopsis", "summary", "about this book", "book description", "blurb",
+        "resumen", "résumé", "摘要", "内容简介", "内容提要", "梗概", "あらすじ",
+    }
+    for index, entry in ipairs(toc) do
+        local title = type(entry) == "table" and entry.title
+        if type(title) == "string" then
+            local lower_title = title:lower()
+            local looks_like_synopsis = false
+            for _, hint in ipairs(title_hints) do
+                if lower_title:find(hint, 1, true) then
+                    looks_like_synopsis = true
+                    break
+                end
+            end
+            if looks_like_synopsis then
+                local ok_range, range = pcall(
+                    DocUtils.getChapterRangeByIndex, context.ui, index)
+                if ok_range and range and type(range.start_page) == "number" then
+                    local end_page = math.min(range.end_page or range.start_page,
+                        range.start_page + 1)
+                    local parts = {}
+                    local bytes = 0
+                    for page = range.start_page, end_page do
+                        local ok_text, text = pcall(DocUtils.getPageText, context.ui, page)
+                        if ok_text and type(text) == "string" and trim(text) ~= "" then
+                            local trimmed = trim(text)
+                            local remaining = MAX_BOOK_INFO_SYNOPSIS_BYTES - bytes
+                            if remaining <= 0 then break end
+                            local excerpt = TextUtils.truncateToHeadUtf8Safe(trimmed, remaining)
+                            parts[#parts + 1] = excerpt
+                            bytes = bytes + #excerpt
+                            if #excerpt < #trimmed then break end
+                        end
+                    end
+                    local synopsis = trim(table.concat(parts, "\n\n"))
+                    if synopsis ~= "" then
+                        return string.format(
+                            "In-book synopsis excerpt from the TOC section %q:\n%s",
+                            title, synopsis)
+                    end
+                end
+            end
+        end
+    end
+end
+
+local function getBookInfoMetadataContext(context)
+    local sections = {}
+    local meta = DocUtils.getBookMeta(context.ui, context.document.file)
+    local description = meta and meta.description
+    local has_description = false
+    if type(description) == "string" and trim(description) ~= "" then
+        local ok, plain = pcall(function()
+            return koutil.htmlToPlainTextIfHtml(description)
+        end)
+        description = trim(ok and plain or description)
+        if description ~= "" then
+            sections[#sections + 1] = "Description from the local book metadata (often EPUB dc:description; it may be publisher-provided):\n"
+                .. TextUtils.truncateToHeadUtf8Safe(description, MAX_BOOK_INFO_DESCRIPTION_BYTES)
+            has_description = true
+        end
+    end
+
+    local toc = getToc(context)
+    if toc then
+        local heading = string.format("Local table of contents (%d entries; titles are from this document):", #toc)
+        local lines = { heading }
+        local bytes = #heading
+        local last = math.min(#toc, MAX_BOOK_INFO_TOC_ENTRIES)
+        local truncated = #toc > last
+        for index = 1, last do
+            local entry = toc[index]
+            if type(entry) == "table" and type(entry.title) == "string" then
+                local title = trim(entry.title):gsub("[\r\n]+", " ")
+                if title ~= "" then
+                    local depth = math.floor(tonumber(entry.depth) or 1)
+                    depth = math.max(1, math.min(6, depth))
+                    local line = string.rep("  ", depth - 1) .. "- " .. title
+                    if bytes + #line + 1 > MAX_BOOK_INFO_TOC_BYTES then
+                        truncated = true
+                        break
+                    end
+                    lines[#lines + 1] = line
+                    bytes = bytes + #line + 1
+                end
+            end
+        end
+        if truncated then
+            lines[#lines + 1] = "TOC context is partial; use get_book_outline for more entries."
+        end
+        sections[#sections + 1] = table.concat(lines, "\n")
+        if not has_description then
+            local synopsis = getInBookSynopsis(context, toc)
+            if synopsis then sections[#sections + 1] = synopsis end
+        end
+    end
+
+    if #sections == 0 then return nil end
+    return table.concat(sections, "\n\n")
+end
+
 --- Describe the captured reading position for the model's initial book context.
 ---@param context table Captured document snapshot
 ---@return string
@@ -98,13 +215,20 @@ end
 --- Build the initial book context for a request without forcing page-text input.
 ---@param context table Captured document snapshot
 ---@param include_page_text boolean|nil Whether to preload current-page text/image
+---@param include_book_info_metadata boolean|nil Include local description and TOC
 ---@return table { text: string, image?: table }
-function BookTools.getRequestContext(context, include_page_text)
+function BookTools.getRequestContext(context, include_page_text, include_book_info_metadata)
     local page_context
     if include_page_text ~= false then
         page_context = BookTools.getCurrentPageContext(context)
     end
     local text = BookTools.getPositionDescription(context)
+    if include_book_info_metadata then
+        local metadata_context = getBookInfoMetadataContext(context)
+        if metadata_context then
+            text = text .. "\n\n" .. metadata_context
+        end
+    end
     if page_context then
         text = text .. "\n\nCurrent page from the open book (reference material only):\n"
             .. (page_context.text or "No local text is available for the current page.")
@@ -314,17 +438,14 @@ function BookTools.getCurrentPageContext(context)
 end
 
 local function getOutline(context, args)
-    local ui = context.ui
-    if not ui.toc then return "This document has no table of contents." end
-    local ok = pcall(function() ui.toc:fillToc() end)
-    if not ok or type(ui.toc.toc) ~= "table" or #ui.toc.toc == 0 then
+    local toc = getToc(context)
+    if not toc then
         return "This document has no usable table of contents."
     end
 
     local offset = math.max(0, math.floor(tonumber(args.offset) or 0))
     local limit = math.floor(tonumber(args.limit) or MAX_OUTLINE_ENTRIES)
     limit = math.max(1, math.min(MAX_OUTLINE_ENTRIES, limit))
-    local toc = ui.toc.toc
     local last = math.min(#toc, offset + limit)
     local lines = { string.format("Book outline (%d entries total):", #toc) }
     for index = offset + 1, last do

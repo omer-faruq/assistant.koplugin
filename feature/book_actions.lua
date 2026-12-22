@@ -88,16 +88,14 @@ function M.getDocumentInfo(ui)
   }
 end
 
--- FileManager-side metadata for book_info: no open document exists, and
--- book_info only needs title/author/language, so this never opens the
--- document (no body/toc/cover needed).
+-- FileManager-side metadata for book_info: no open document exists, so only
+-- metadata already available without opening the document is used.
 -- Priority: long-press book_props -> bookinfo:getDocProps(file, nil, true)
 -- (metadata only, no open) -> sidecar DocSettings doc_props -> filename.
 -- Reading progress comes from the sidecar percent_finished, or 0.
 function M.getDocumentInfoForFile(assistant, file, book_props)
   -- @doc FileManager-side metadata for book_info: no open document exists,
-  -- and book_info only needs title/author/language, so this never opens the
-  -- document (no body/toc/cover needed).
+  -- so only metadata already available without opening the document is used.
   -- Returns title/authors exactly as resolved (nil when unknown) plus
   -- display_title (filename stem is factual as a display label, never a title).
   -- Priority: long-press book_props -> DocUtils.getBookMeta chain (which
@@ -132,6 +130,9 @@ function M.getDocumentInfoForFile(assistant, file, book_props)
   if not authors then
     authors = meta.authors
   end
+  local raw_description = koutil.tableGetValue(book_props, "description")
+  local description = (type(raw_description) == "string" and raw_description ~= "")
+    and raw_description or meta.description
   local display_title = meta.display_title
 
   local percent_finished = 0
@@ -165,6 +166,7 @@ function M.getDocumentInfoForFile(assistant, file, book_props)
   return {
     title = title,
     authors = authors,
+    description = description,
     percent_finished = percent_finished,
     display_title = display_title,
   }
@@ -535,7 +537,8 @@ function M.onAskAIBookInfoForFile(assistant, file, book_props)
       end
       local showFeatureDialog = require("dialogs/feature")
       Trapper:wrap(function()
-        showFeatureDialog(assistant, "book_info", book.title, book.authors, book.percent_finished, nil, notebook_path)
+        showFeatureDialog(assistant, "book_info", book.title, book.authors,
+          book.percent_finished, nil, notebook_path, book.description)
       end)
     end)
   end

@@ -484,6 +484,7 @@ function Querier:query(message_history, title, opts)
         use_stream_mode = opts.use_stream_mode or self.settings:readSetting("use_stream_mode", true),
         use_websearch   = user_setting_ws ~= "none" and user_setting_ws or "none",
         use_book_tools  = opts.use_book_tools == true,
+        include_book_info_context = opts.include_book_info_context == true,
     }
     local include_book_page_context = opts.include_book_page_context ~= false
 
@@ -492,7 +493,8 @@ function Querier:query(message_history, title, opts)
     local query_history = message_history
     if book_context then
         local request_context = BookTools.getRequestContext(
-            book_context, include_book_page_context)
+            book_context, include_book_page_context,
+            query_option.include_book_info_context)
         local context_message = {
             role = "user",
             content = request_context.text,

@@ -695,7 +695,7 @@ end
 --[[
   Resolve book metadata through one unified chain that honors user-edited
   (custom) metadata. Missing fields stay nil (no fabrication).
-  Returns { title, authors, display_title, file }.
+  Returns { title, authors, description, display_title, file }.
 --]]
 --- @param ui table|nil KOReader ui object
 --- @param file string|nil document file path
@@ -704,7 +704,13 @@ function M.getBookMeta(ui, file)
     if (not file or file == "") and ui and ui.document and ui.document.file then
         file = ui.document.file
     end
-    local meta = { title = nil, authors = nil, display_title = nil, file = file }
+    local meta = {
+        title = nil,
+        authors = nil,
+        description = nil,
+        display_title = nil,
+        file = file,
+    }
 
     local function norm_authors(value)
         if type(value) == "table" then
@@ -745,13 +751,16 @@ function M.getBookMeta(ui, file)
         end
         local a = norm_authors(props.authors)
         if a then meta.authors = a end
+        if type(props.description) == "string" and props.description ~= "" then
+            meta.description = props.description
+        end
         if type(props.display_title) == "string" and props.display_title ~= "" then
             meta.display_title = props.display_title
         end
     end
 
     -- Sidecar fallback.
-    if (not meta.title or not meta.authors) and file then
+    if (not meta.title or not meta.authors or not meta.description) and file then
         local ok, doc_settings = pcall(function()
             return require("docsettings"):open(file)
         end)
@@ -771,6 +780,12 @@ function M.getBookMeta(ui, file)
                     if ok_a then
                         local na = norm_authors(v)
                         if na then meta.authors = na end
+                    end
+                end
+                if not meta.description then
+                    local ok_d, v = pcall(function() return doc_props:readSetting("description") end)
+                    if ok_d and type(v) == "string" and v ~= "" then
+                        meta.description = v
                     end
                 end
             end

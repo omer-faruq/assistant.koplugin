@@ -285,10 +285,11 @@ end
 -- Feature dialog invocations.
 local feature_runs = {}
 package.loaded["dialogs/feature"] = setmetatable({}, {
-    __call = function(_, assistant, feature, title, authors, percent, extra, notebook_path)
+    __call = function(_, assistant, feature, title, authors, percent, extra, notebook_path, description)
         table.insert(feature_runs, {
             feature = feature, title = title, authors = authors,
             percent = percent, extra = extra, notebook_path = notebook_path,
+            description = description,
         })
     end,
 })
@@ -376,9 +377,15 @@ local tests = {
             getDocProps = function() error("must not be consulted when props are complete") end,
         }
         local info = BookActions.getDocumentInfoForFile(instance, "book.epub",
-            { title = "From Dialog", authors = "Dialog Author" })
+            {
+                title = "From Dialog",
+                authors = "Dialog Author",
+                description = "Book-supplied description",
+            })
         assert.equal(info.title, "From Dialog", "long-press title must win")
         assert.equal(info.authors, "Dialog Author", "long-press author must win")
+        assert.equal(info.description, "Book-supplied description",
+            "the available local description must be retained")
     end),
 
     test("book info props fill the gaps left by long-press", function()
@@ -387,12 +394,18 @@ local tests = {
         instance.ui.bookinfo = {
             getDocProps = function(_, file, doc, no_open)
                 props_args = { file = file, doc = doc, no_open = no_open }
-                return { title = "File Title", authors = { "Ann", "Bo" } }
+                return {
+                    title = "File Title",
+                    authors = { "Ann", "Bo" },
+                    description = "Description from KOReader book props",
+                }
             end,
         }
         local info = BookActions.getDocumentInfoForFile(instance, "book.epub", { title = "From Dialog" })
         assert.equal(info.title, "From Dialog", "the supplied title stays")
         assert.equal(info.authors, "Ann, Bo", "missing authors come from the file props")
+        assert.equal(info.description, "Description from KOReader book props",
+            "book props should supply a local description without opening the document")
         assert.notNil(props_args, "book info must be consulted for the missing field")
         assert.equal(props_args.file, "book.epub", "book info must see the file")
         assert.equal(props_args.doc, nil, "book info must not be given a document")
@@ -646,7 +659,12 @@ end))
 table.insert(tests, test("book info for a file runs the feature dialog with the file metadata", function()
     reset_state()
     BookActions.getDocumentInfoForFile = function()
-        return { title = "Resolved Title", authors = "Resolved Author", percent_finished = 0.42 }
+        return {
+            title = "Resolved Title",
+            authors = "Resolved Author",
+            description = "Book metadata description",
+            percent_finished = 0.42,
+        }
     end
     local returned = instance:onAskAIBookInfoForFile("/books/Resolved.epub", nil)
     assert.isTrue(returned == true, "the action must report that it handled the event")
@@ -654,6 +672,8 @@ table.insert(tests, test("book info for a file runs the feature dialog with the 
     assert.equal(feature_runs[1].feature, "book_info", "the book_info feature must run")
     assert.equal(feature_runs[1].title, "Resolved Title", "the resolved title must reach the dialog")
     assert.equal(feature_runs[1].authors, "Resolved Author", "the resolved author must reach the dialog")
+    assert.equal(feature_runs[1].description, "Book metadata description",
+        "the local description must reach the dialog")
     assert.equal(feature_runs[1].percent, 0.42, "the resolved progress must reach the dialog")
     assert.isTrue(feature_runs[1].notebook_path == nil,
         "without multi-notebook there is no per-book path")

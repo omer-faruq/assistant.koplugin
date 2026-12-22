@@ -11,10 +11,18 @@ end
 local tests = {
 
     test("ui.doc_props wins (custom metadata honored)", function()
-        local ui = { doc_props = { title = "Custom Title", authors = "Custom Author", display_title = "Custom Display" } }
+        local ui = {
+            doc_props = {
+                title = "Custom Title",
+                authors = "Custom Author",
+                description = "<p>Custom description</p>",
+                display_title = "Custom Display",
+            },
+        }
         local meta = DocUtils.getBookMeta(ui, "book.epub")
         assert.equal(meta.title, "Custom Title")
         assert.equal(meta.authors, "Custom Author")
+        assert.equal(meta.description, "<p>Custom description</p>")
         assert.equal(meta.display_title, "Custom Display")
     end),
 
@@ -43,6 +51,7 @@ local tests = {
                             readSetting = function(self, key)
                                 if key == "title" then return "Sidecar Title" end
                                 if key == "authors" then return "Sidecar Author" end
+                                if key == "description" then return "Sidecar description" end
                                 return nil
                             end,
                         }
@@ -57,6 +66,7 @@ local tests = {
         local meta = DocUtils.getBookMeta(nil, "book.epub")
         assert.equal(meta.title, "Sidecar Title")
         assert.equal(meta.authors, "Sidecar Author")
+        assert.equal(meta.description, "Sidecar description")
         package.loaded["docsettings"] = saved_docsettings
         package.loaded["apps/filemanager/filemanagerutil"] = saved_util
     end),

@@ -44,6 +44,70 @@ local tests = {
         assert.equal(0, render_calls)
     end),
 
+    test("Book Info context uses the book description and TOC without reading a page", function()
+        local page_text_calls = 0
+        local toc = {
+            toc = {
+                { title = "Synopsis", depth = 1 },
+                { title = "The Journey", depth = 1 },
+                { title = "First Encounter", depth = 2 },
+            },
+            fillToc = function(self) self.filled = true end,
+        }
+        local doc = {
+            file = "book.epub",
+            info = { has_pages = false },
+            getPageCount = function() return 20 end,
+            getXPointer = function() return "current" end,
+            getPageFromXPointer = function() return 4 end,
+            getPageText = function()
+                page_text_calls = page_text_calls + 1
+                return "Narrative page text"
+            end,
+        }
+        local ui = makePagedUI(doc, 4, toc)
+        ui.doc_props = {
+            title = "A book",
+            authors = "An author",
+            description = "<p>A short local synopsis.</p>",
+        }
+        local context = BookTools.capture({ ui = ui })
+        local generic = BookTools.getRequestContext(context, false)
+        local book_info = BookTools.getRequestContext(context, false, true)
+
+        assert.notMatches(generic.text, "local synopsis")
+        assert.matches(book_info.text, "Description from the local book metadata")
+        assert.matches(book_info.text, "A short local synopsis")
+        assert.matches(book_info.text, "Local table of contents")
+        assert.matches(book_info.text, "Synopsis")
+        assert.matches(book_info.text, "First Encounter")
+        assert.isTrue(toc.filled, "the KOReader TOC should be populated before reading it")
+        assert.equal(0, page_text_calls, "metadata context must not read page text")
+    end),
+
+    test("Book Info falls back to a clearly labeled local synopsis section", function()
+        local toc = {
+            toc = {
+                { title = "Synopsis", depth = 1, page = 1 },
+                { title = "Chapter One", depth = 1, page = 3 },
+            },
+            fillToc = function() end,
+        }
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 4 end,
+            getPageText = function(_, page)
+                return page == 1 and "A synopsis printed inside the book." or "Continuation."
+            end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 1, toc) })
+        local request = BookTools.getRequestContext(context, false, true)
+
+        assert.matches(request.text, 'In%-book synopsis excerpt from the TOC section "Synopsis"')
+        assert.matches(request.text, "A synopsis printed inside the book")
+        assert.notMatches(request.text, "Description from the local book metadata")
+    end),
+
     test("current page reads local text before considering a PDF image", function()
         local render_calls = 0
         local doc = {
