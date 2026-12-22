@@ -29,7 +29,7 @@ local tests = {
     end),
 
     test("tool activity records web and local book actions", function()
-        assert.equal("🌐 old maps",
+        assert.equal("🌐 web search: old maps",
             ToolExecutor.getToolActivity("assistant_web_search", { keywords = "old maps" }))
         assert.equal("⌕ Searching the book for: river ...",
             ToolExecutor.getToolActivity("search_book", { query = "river" }))

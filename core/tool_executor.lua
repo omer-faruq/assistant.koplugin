@@ -227,7 +227,8 @@ function ToolExecutor.getToolActivity(name, args, book_context)
     if name == "assistant_web_search" then
         local keywords = args.keywords or args.query
         if type(keywords) ~= "string" or keywords == "" then return nil end
-        return icon .. " " .. statusValue(keywords)
+        -- @translators Label shown after the web-search icon in the result viewer.
+        return icon .. " " .. T(_("web search: %1"), statusValue(keywords))
     end
 
     -- Result history only needs the page being read; keep the book's total
