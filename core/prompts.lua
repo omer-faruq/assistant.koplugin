@@ -717,15 +717,13 @@ Wrap this entire section inside a `<suggestions>` tag, with each question on a n
 ]],
     maximum_tool_use_prompt = [[
 
-## Force Final Answer After Max Web Search Limit
+## Web Search Limit Reached
 
-You have already used the assistant_web_search tool the maximum allowed times. You must now STOP making any further assistant_web_search calls or any other tool calls that would require additional external searches.
+You have already used the assistant_web_search tool the maximum allowed times. Do not make any further assistant_web_search calls.
 
-Synthesize a complete, helpful, and well-structured final answer using ONLY the information you have already gathered from previous searches and your internal knowledge. 
+You may continue using other available tools if they are needed to answer the user's question. Then provide a complete, helpful, and well-structured response using the information you have gathered and your internal knowledge.
 
 Do not mention tool limits, search counts, or the fact that you stopped searching. Present the response naturally as a confident, comprehensive answer to the user's original question. If some aspects remain uncertain due to limited search results, briefly acknowledge that and provide the best possible response based on available data.
-
-Begin writing the final answer now.
 
 ]]
 }
