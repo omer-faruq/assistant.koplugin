@@ -1,0 +1,121 @@
+local helper = require("test.helper")
+local assert = helper.assert
+local Querier = require("core/querier")
+local ToolExecutor = require("core/tool_executor")
+
+local function test(name, fn)
+    return { name = name, fn = fn }
+end
+
+local function toolCall(id, name, args)
+    return { id = id, name = name, args = args }
+end
+
+local function newHandler(responses, queries)
+    return {
+        name = "openai",
+        model = "test-model",
+        CODE_CANCELLED = "cancelled",
+        SyncOptions = function() end,
+        setTrapWidget = function() end,
+        resetTrapWidget = function() return nil end,
+        query = function(_, history)
+            queries[#queries + 1] = history
+            return table.remove(responses, 1)
+        end,
+    }
+end
+
+local function newQuerier(handler, ui)
+    return setmetatable({
+        settings = {
+            readSetting = function(_, key, default)
+                if key == "use_stream_mode" then return false end
+                if key == "use_websearch" then return "none" end
+                return default
+            end,
+        },
+        assistant = {
+            config = { getProvider = function() return nil end },
+            ui = ui,
+        },
+        handler = handler,
+        handler_name = "openai",
+        provider_name = "test-provider",
+        provider_setting = { model = "test-model", display_name = "Test" },
+    }, { __index = Querier })
+end
+
+local tests = {
+    test("local book tools stay unlimited after the web-search quota is spent", function()
+        local search_calls = 0
+        local original_executeWebSearch = ToolExecutor.executeWebSearch
+        ToolExecutor.executeWebSearch = function(keywords, _, _, call_number)
+            search_calls = search_calls + 1
+            return true, "web result " .. keywords .. " #" .. tostring(call_number)
+        end
+
+        local ok, failure = pcall(function()
+            local queries = {}
+            local responses = {
+                {
+                    __is_tool_call = true,
+                    raw_assistant = { role = "assistant", content = "" },
+                    tool_calls = {
+                        toolCall("w1", "assistant_web_search", { keywords = "one" }),
+                        toolCall("w2", "assistant_web_search", { keywords = "two" }),
+                        toolCall("w3", "assistant_web_search", { keywords = "three" }),
+                        toolCall("w4", "assistant_web_search", { keywords = "four" }),
+                    },
+                },
+                {
+                    __is_tool_call = true,
+                    raw_assistant = { role = "assistant", content = "" },
+                    tool_calls = {
+                        toolCall("l1", "get_reading_position", {}),
+                        toolCall("l2", "get_reading_position", {}),
+                        toolCall("l3", "get_reading_position", {}),
+                        toolCall("l4", "get_reading_position", {}),
+                    },
+                },
+                "Answer",
+            }
+            local ui = {
+                paging = true,
+                view = { state = { page = 2 } },
+                document = {
+                    info = { has_pages = true },
+                    getPageCount = function() return 5 end,
+                },
+            }
+            local querier = newQuerier(newHandler(responses, queries), ui)
+
+            local answer, err = querier:query(
+                { { role = "user", content = "Question" } },
+                nil,
+                { use_websearch = "tavilyapi", use_stream_mode = false, use_book_tools = true })
+
+            assert.equal(nil, err)
+            assert.equal("Answer", answer)
+            assert.equal(3, search_calls)
+
+            local final_history = queries[3]
+            local local_results = 0
+            for _, message in ipairs(final_history) do
+                if message.role == "tool"
+                    and type(message.content) == "string"
+                    and message.content:find("Current book position: page 2 of 5", 1, true) then
+                    local_results = local_results + 1
+                end
+            end
+            assert.equal(4, local_results)
+        end)
+
+        ToolExecutor.executeWebSearch = original_executeWebSearch
+        if not ok then
+            error(failure, 0)
+        end
+    end),
+}
+
+return helper.runTests("querier tool limits", tests)

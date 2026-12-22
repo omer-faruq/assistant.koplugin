@@ -24,7 +24,7 @@ local BookTools = require("core/book_tools")
 local Screen = Device.screen
 local Prompts = require("core/prompts").assistant_prompts
 local API_HANDLERS = {}
-local MAX_TOOL_ROUNDS = 3
+local MAX_WEB_SEARCH_CALLS = 3
 
 --- Build a merged view of canonical history + pending wire messages.
 --- Used to pass tool loop intermediate state to handler:query without
@@ -76,8 +76,8 @@ end
 
 function Querier:setToolStatus(label)
     local dialog = self.tool_status_dialog
-    if not dialog or dialog.status_label == label then return end
-    dialog:setStatus(label)
+    if not dialog then return end
+    dialog:appendLine(label, self.settings:readSetting("stream_mode_auto_scroll", true))
     if UIManager.forceRePaint then
         UIManager:forceRePaint()
     end
@@ -376,13 +376,13 @@ function Querier:query(message_history, title, opts)
     -- credentials instead of mutating module-level ExtTools state.
     local search_config = ToolExecutor.getSearchConfig(self.assistant)
 
-    local is_added_maximum_prompt = false
-
     -- Shared dispatcher for web search and read-only book tools.
-    local function executeTools(tool_calls_array, tool_rounds)
+    -- Only web-search calls consume the request limit; local book tools are
+    -- always executed and never count toward it.
+    local function executeTools(tool_calls_array, web_search_count)
         local err
         local tool_results = {}
-        for i, tool_call in ipairs(tool_calls_array) do
+        for _, tool_call in ipairs(tool_calls_array) do
             local tool_call_id, tool_name, args, extract_err =
                 ToolExecutor.extractToolCall(tool_call)
             if not tool_call_id or not tool_name then
@@ -400,22 +400,23 @@ function Querier:query(message_history, title, opts)
             local images
             local search_keywords
             local tool_activity
-            if tool_rounds+i <= MAX_TOOL_ROUNDS then
-                if extract_err then
-                    result_text = "Tool arguments are invalid: " .. tostring(extract_err)
-                elseif tool_name == "assistant_web_search" then
-                    if not ToolExecutor.IsExtSearch(query_option.use_websearch) then
-                        result_text = "Web search is not enabled for this request."
+            if extract_err then
+                result_text = "Tool arguments are invalid: " .. tostring(extract_err)
+            elseif tool_name == "assistant_web_search" then
+                if not ToolExecutor.IsExtSearch(query_option.use_websearch) then
+                    result_text = "Web search is not enabled for this request."
+                else
+                    search_keywords = args.keywords or args.query
+                    if type(search_keywords) ~= "string" or search_keywords == "" then
+                        result_text = "Search keywords are empty."
                     else
-                        search_keywords = args.keywords or args.query
-                        if type(search_keywords) ~= "string" or search_keywords == "" then
-                            result_text = "Search keywords are empty."
-                        else
+                        web_search_count = web_search_count + 1
+                        if web_search_count <= MAX_WEB_SEARCH_CALLS then
                             tool_activity = ToolExecutor.getToolActivity(
                                 tool_name, args, book_context)
                             local search_ok, search_result = ToolExecutor.executeWebSearch(
                                 search_keywords, query_option.use_websearch, self.handler,
-                                tool_rounds+i, search_config)
+                                web_search_count, search_config)
                             if not search_ok then
                                 err = search_result or "Web search failed."
                                 if err ~= self.handler.CODE_CANCELLED then
@@ -424,23 +425,25 @@ function Querier:query(message_history, title, opts)
                                 break
                             end
                             result_text = search_result
+                            if web_search_count >= MAX_WEB_SEARCH_CALLS then
+                                result_text = result_text .. Prompts.maximum_tool_use_prompt
+                            end
+                        else
+                            result_text = Prompts.maximum_tool_use_prompt
                         end
                     end
-                elseif BookTools.isTool(tool_name) and query_option.use_book_tools then
-                    tool_activity = ToolExecutor.getToolActivity(
-                        tool_name, args, book_context)
-                    local book_result = BookTools.execute(tool_name, args, book_context)
-                    result_text = book_result.text
-                    images = book_result.images
-                    if not images and book_result.image then
-                        images = { book_result.image }
-                    end
-                else
-                    result_text = "This tool is not available in the current request."
+                end
+            elseif BookTools.isTool(tool_name) and query_option.use_book_tools then
+                tool_activity = ToolExecutor.getToolActivity(
+                    tool_name, args, book_context)
+                local book_result = BookTools.execute(tool_name, args, book_context)
+                result_text = book_result.text
+                images = book_result.images
+                if not images and book_result.image then
+                    images = { book_result.image }
                 end
             else
-                is_added_maximum_prompt = true
-                result_text = Prompts.maximum_tool_use_prompt
+                result_text = "This tool is not available in the current request."
             end
 
             table.insert(tool_results, {
@@ -452,39 +455,33 @@ function Querier:query(message_history, title, opts)
             })
         end
 
-        if not is_added_maximum_prompt and #tool_results > 0
-            and tool_rounds + #tool_results >= MAX_TOOL_ROUNDS then
-            local last_result = tool_results[#tool_results]
-            last_result.result = last_result.result .. Prompts.maximum_tool_use_prompt
-        end
-
         if err then
-            return false, err
+            return false, err, web_search_count
         end
-        return true, tool_results
+        return true, tool_results, web_search_count
     end
 
     -- Shared staging for one tool-call round: build the raw assistant payload
     -- (stream path only; non-stream already has res.raw_assistant), run the
     -- search, build tool-result messages, and stage them in QueryRun.
-    -- Returns ok, err, new_tool_rounds.
-    local function stageToolRound(tool_calls_array, raw_assistant, content, tool_rounds, format, query_run)
+    -- Returns ok, err, new_web_search_count.
+    local function stageToolRound(tool_calls_array, raw_assistant, content, web_search_count, format, query_run)
         if raw_assistant == nil then
             local build_ok, built = ToolExecutor.buildRawAssistantForToolCall(tool_calls_array, format, content)
             if not build_ok then
-                return false, built, tool_rounds
+                return false, built, web_search_count
             end
             raw_assistant = built
         end
 
-        local tools_ok, tool_results = executeTools(tool_calls_array, tool_rounds)
+        local tools_ok, tool_results, new_web_search_count = executeTools(tool_calls_array, web_search_count)
         if query_option.use_stream_mode and self.user_interrupted then
-            return false, self.handler.CODE_CANCELLED, tool_rounds
+            return false, self.handler.CODE_CANCELLED, web_search_count
         end
         if not tools_ok then
-            return false, tool_results, tool_rounds
+            return false, tool_results, web_search_count
         end
-        tool_rounds = tool_rounds + #tool_results
+        web_search_count = new_web_search_count
 
         local tool_msgs, build_err = ToolExecutor.buildToolResultMessages({
             raw_assistant  = raw_assistant,
@@ -492,11 +489,11 @@ function Querier:query(message_history, title, opts)
             tool_results   = tool_results,
         })
         if not tool_msgs then
-            return false, build_err, tool_rounds
+            return false, build_err, web_search_count
         end
 
         query_run:add_wire_messages(tool_msgs)
-        return true, nil, tool_rounds
+        return true, nil, web_search_count
     end
 
     local res, err
@@ -513,7 +510,7 @@ function Querier:query(message_history, title, opts)
         -- (on the error path the 3rd value is the structured error, on the
         --  tool-call path it is the tool_calls array — disambiguate by ok)
         -- ---------------------------------------------------------------
-        local tool_rounds = 0
+        local web_search_count = 0
         local max_retries = self.handler:getMaxRetries()
         local retry_attempt = 0
         local query_run = Conversation.QueryRun:new()
@@ -529,7 +526,7 @@ function Querier:query(message_history, title, opts)
                 logger.warn("bg_fn is not func", bg_fn, err)
                 break
             end
-            if tool_rounds > MAX_TOOL_ROUNDS*2 then
+            if web_search_count > MAX_WEB_SEARCH_CALLS*2 then
                 res = nil
                 err = _("Too many tool-call rounds; aborting.")
                 break
@@ -600,7 +597,7 @@ function Querier:query(message_history, title, opts)
 
                 -- Build tool result and append to history
                 local format = ToolExecutor.getHandlerFormat(self.handler_name)
-                local stage_ok, stage_err, new_tool_rounds = stageToolRound(tool_calls_array, nil, content, tool_rounds, format, query_run)
+                local stage_ok, stage_err, new_web_search_count = stageToolRound(tool_calls_array, nil, content, web_search_count, format, query_run)
                 if not stage_ok then
                     res = nil
                     err = stage_err
@@ -610,7 +607,7 @@ function Querier:query(message_history, title, opts)
                     query_run:rollback()
                     break
                 end
-                tool_rounds = new_tool_rounds
+                web_search_count = new_web_search_count
 
                 -- query_option stays unchanged; loop will call handler:query again with augmented history
                 res = nil
@@ -652,11 +649,12 @@ function Querier:query(message_history, title, opts)
         self.handler:setTrapWidget(infomsg)
 
         -- Tool-call loop: keep calling the LLM until it returns a string answer.
-        -- Bounded to a small iteration count to prevent runaway loops.
+        -- Only repeated over-limit web-search attempts hit the hard stop; local
+        -- book tools remain unlimited.
         -- Tool messages are staged in a QueryRun and committed only when the
         -- final answer arrives; on failure they are rolled back so the
         -- canonical history is not polluted with half-complete tool exchanges.
-        local tool_rounds = 0
+        local web_search_count = 0
         local query_run = Conversation.QueryRun:new()
 
         repeat
@@ -664,8 +662,8 @@ function Querier:query(message_history, title, opts)
             res, err = self.handler:query(history_view, query_option)
 
             if type(res) == "table" and res.__is_tool_call then
-                -- The LLM requested a tool call (web_search).
-                if tool_rounds >= MAX_TOOL_ROUNDS*2 then -- the hard stop for MAX_TOOL_ROUNDS
+                -- The LLM requested tool calls (web_search and/or local book tools).
+                if web_search_count > MAX_WEB_SEARCH_CALLS*2 then -- the hard stop for MAX_WEB_SEARCH_CALLS
                     res = nil
                     err = _("Too many tool-call rounds; aborting.")
                     break
@@ -673,12 +671,8 @@ function Querier:query(message_history, title, opts)
 
                 -- Build tool result and stage in QueryRun
                 local format = ToolExecutor.getHandlerFormat(self.handler_name)
-                local stage_ok, stage_err, new_tool_rounds
-                if tool_rounds < MAX_TOOL_ROUNDS then
-                    stage_ok, stage_err, new_tool_rounds = stageToolRound(res.tool_calls, res.raw_assistant, nil, tool_rounds, format, query_run)
-                else
-                    stage_ok, stage_err, new_tool_rounds = false, _("Too many tool-call rounds; aborting."), tool_rounds
-                end
+                local stage_ok, stage_err, new_web_search_count = stageToolRound(
+                    res.tool_calls, res.raw_assistant, nil, web_search_count, format, query_run)
                 if not stage_ok then
                     res = nil
                     err = stage_err
@@ -688,7 +682,7 @@ function Querier:query(message_history, title, opts)
                     query_run:rollback()
                     break
                 end
-                tool_rounds = new_tool_rounds
+                web_search_count = new_web_search_count
 
                 -- Refresh the loading indicator for the follow-up request
                 UIManager:close(self.handler:resetTrapWidget())
