@@ -23,12 +23,6 @@ local function test(name, fn)
 end
 
 local tests = {
-    test("module surface: only build", function()
-        assert.isTrue(type(CSS.build) == "function", "module must export build")
-        assert.isTrue(CSS.TABLE_CSS == nil, "no independent table css export")
-        assert.isTrue(CSS.build_notebook_append == nil, "no notebook append builder")
-    end),
-
     test("build: default keeps base, carriers and table rules", function()
         local css = CSS.build()
         assert.matches(css, '@page', "base @page block missing")

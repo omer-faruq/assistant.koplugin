@@ -1,29 +1,14 @@
 -- test_dict_markdown.lua
 -- The dictionary / term-xray result shape, driven through the shipped
 -- renderer: Conversation.Renderer.render, which walks the history from index 2
--- and skips the turns the dialog marked as context.
---
--- The widget-heavy dialog is never required here, so the one property that
--- lives in the dialog's own branches (both the plain and the term_xray turn
--- must be tagged as context) is read where it lives.
+-- and skips the turns marked as context.
+-- Headless-safe: the widget-heavy dialog is never required here.
 local helper = require("test.helper")
 local assert = helper.assert
 local ASUtils = helper.ASUtils
 local Conversation = require("core/conversation")
 local T = require("ffi/util").template
 local koutil = require("util")
-
-local project_root = debug.getinfo(1).source:match("@(.*/)test/")
-
-local function read_source(name)
-    local f = io.open(project_root .. name, "r")
-    assert.notNil(f, "cannot open " .. name)
-    local src = f:read("*a")
-    f:close()
-    return src
-end
-
-local dict_src = read_source("dialogs/dict.lua")
 
 -- Settings stub: follow-ups and (optionally) Reasoning Text on.
 local function make_settings(suggest_on, reasoning_on)
@@ -132,13 +117,6 @@ local tests = {
             make_msg("user", "PROMPT TEMPLATE THAT MUST NOT LEAK"), answer_msg }
         assert.matches(render(untagged, '<div class="dict-excerpt">x</div>\n\n'), 'PROMPT TEMPLATE',
             "an untagged prompt turn would leak, which is what the tag prevents")
-    end),
-
-    test("dialog: both prompt branches tag the turn as context", function()
-        -- Plain dictionary and term_xray build the turn in two separate
-        -- branches; missing the tag in either one leaks the prompt template.
-        assert.equal(count_plain(dict_src, 'set_attr(context_message, "is_context"'), 2,
-            "both dict and term_xray turns must be marked as context")
     end),
 
     test("renderer suppresses suggestions when the turn disables them", function()

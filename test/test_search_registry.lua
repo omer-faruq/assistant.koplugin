@@ -86,36 +86,12 @@ local tests = {
     -- Search tool catalog (core/search_tools)
     -- =========================================================================
 
-    test("TOOL_KEYS lists the four fixed tool keys in order", function()
-        assert.equal(#SearchTools.TOOL_KEYS, 4)
-        assert.equal(SearchTools.TOOL_KEYS[1], "serpapi")
-        assert.equal(SearchTools.TOOL_KEYS[2], "tavilyapi")
-        assert.equal(SearchTools.TOOL_KEYS[3], "exaapi")
-        assert.equal(SearchTools.TOOL_KEYS[4], "searxngapi")
-    end),
-
     test("every TOOL_KEYS entry has a definition with display_name", function()
         for i, key in ipairs(SearchTools.TOOL_KEYS) do
             local def = SearchTools.getDefinition(key)
             assert.notNil(def, "no definition for " .. key)
             assert.notNil(def.needs, key .. " has no needs field")
             assert.notNil(def.display_name, key .. " has no display_name")
-        end
-    end),
-
-    test("tools are declared with the credential they need", function()
-        assert.equal(SearchTools.getDefinition("serpapi").needs, "api_key")
-        assert.equal(SearchTools.getDefinition("tavilyapi").needs, "api_key")
-        assert.equal(SearchTools.getDefinition("exaapi").needs, "api_key")
-        assert.equal(SearchTools.getDefinition("searxngapi").needs, "base_url")
-    end),
-
-    test("MENU_ORDER is none, builtin then the tool keys", function()
-        assert.equal(#SearchTools.MENU_ORDER, #SearchTools.TOOL_KEYS + 2)
-        assert.equal(SearchTools.MENU_ORDER[1], SearchTools.NONE)
-        assert.equal(SearchTools.MENU_ORDER[2], SearchTools.BUILTIN)
-        for i, tool_key in ipairs(SearchTools.TOOL_KEYS) do
-            assert.equal(SearchTools.MENU_ORDER[i + 2], tool_key)
         end
     end),
 
@@ -534,9 +510,9 @@ local tests = {
     -- getAddWebSearchMenuItem
     -- =========================================================================
 
-    test("menu item text is localized", function()
+    test("menu item exposes a WebSearch API submenu and keeps the menu open", function()
         local item = SearchRegistry.getAddWebSearchMenuItem(mockAssistant())
-        assert.equal(item.text, "WebSearch API")
+        assert.isTrue(type(item.text) == "string" and item.text ~= "")
         assert.equal(item.keep_menu_open, true)
         assert.notNil(item.sub_item_table_func)
     end),

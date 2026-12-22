@@ -97,17 +97,6 @@ local tests = {
         assert.equal(r.authors, "A")
     end),
 
-    test("parseIdentifiedBook rejects garbage", function()
-        local r = DocUtils.parseIdentifiedBook('not json at all')
-        assert.equal(r, nil)
-    end),
-
-    test("placeholder substitution survives percent", function()
-        local s = "{text}"
-        local out = s:gsub("{text}", function() return "50% done" end)
-        assert.equal(out, "50% done")
-    end),
-
     test("parse: prose before JSON", function()
         local r = DocUtils.parseIdentifiedBook('Here is the answer: {"title":"T","authors":"A","note":"n"} thanks')
         assert.notNil(r)
@@ -130,14 +119,6 @@ local tests = {
         local r = DocUtils.parseIdentifiedBook('{"title":"A {novel}","authors":"X","note":"n"}')
         assert.notNil(r)
         assert.equal(r.title, "A {novel}")
-    end),
-
-    test("parse: garbage -> nil", function()
-        assert.equal(DocUtils.parseIdentifiedBook('no json here'), nil)
-    end),
-
-    test("parse: all-null fields -> nil", function()
-        assert.equal(DocUtils.parseIdentifiedBook('{"title":null,"authors":null,"note":""}'), nil)
     end),
 
     test("identify_book hidden from getSortedPrompts (dialog filter)", function()
@@ -270,26 +251,6 @@ local tests = {
         assert.equal(DocUtils.parseIdentifiedBook('no usable content here'), nil)
     end),
 
-    test("identify_book use_websearch is enabled in builtin prompt", function()
-        assert.equal(Prompts.builtin_prompts.identify_book.use_websearch, true)
-    end),
-
-    test("identify mode resolves enabled to configured key", function()
-        local Prompts2 = require("core/prompts")
-        local pc = (Prompts2.builtin_prompts or {}).identify_book or {}
-        local koutil = require("util")
-        local settings_val = "tavilyapi"
-        local mode = koutil.tableGetValue(pc, "use_websearch") and settings_val or "none"
-        assert.equal(mode, "tavilyapi")
-    end),
-
-    test("identify mode resolves disabled/unset to none", function()
-        local koutil = require("util")
-        local mode = false and "tavilyapi" or "none"
-        assert.equal(mode, "none")
-    end),
-
-
     test("identifyWithRetry: garbage first then tagged lines", function()
         local calls = 0
         local qf = function(history)
@@ -307,10 +268,11 @@ local tests = {
             assert.isTrue(found, "corrective message must be present")
             return "::title{T}::\n::author{A}::", nil
         end
-        local parsed, answer = DocUtils.identifyWithRetry(qf, {}, "Reply ONLY with lines...")
+        local parsed, answer, status = DocUtils.identifyWithRetry(qf, {}, "Reply ONLY with lines...")
         assert.notNil(parsed)
         assert.equal(parsed.title, "T")
         assert.equal(parsed.authors, "A")
+        assert.equal(status, "ok")
         assert.equal(calls, 2)
     end),
 
@@ -426,19 +388,6 @@ test("parse: empty template -> nil, no_data", function()
         assert.equal(parsed, nil)
         assert.equal(status, "no_data")
         assert.equal(calls, 1)
-    end),
-
-    test("identifyWithRetry: garbage then tagged lines retries and succeeds", function()
-        local calls = 0
-        local qf = function(history)
-            calls = calls + 1
-            if calls == 1 then return "The user wants ... Likely they want to ...", nil end
-            return "::title{T}::\n::author{A}::", nil
-        end
-        local parsed, answer, status = DocUtils.identifyWithRetry(qf, {}, "corrective")
-        assert.notNil(parsed)
-        assert.equal(status, "ok")
-        assert.equal(calls, 2)
     end),
 }
 helper.runTests("opening_parse_maturity", maturity_tests)

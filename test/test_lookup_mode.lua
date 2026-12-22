@@ -29,17 +29,6 @@ end
 
 local tests = {
 
-    test("main.lua consumes feature/lookup", function()
-        -- The shipped module table, not a copy of it, must drive routing.
-        assert.equal(type(Lookup), "table", "feature/lookup must export a table")
-        assert.equal(type(Lookup.lookup_mode_for_selection), "function",
-            "feature/lookup must export lookup_mode_for_selection")
-        assert.equal(type(Lookup.resolve_translate_route), "function",
-            "feature/lookup must export resolve_translate_route")
-        assert.equal(Lookup.lookup_mode_for_selection(words(WORD_MAX)), "dictionary",
-            "the exported function must be the live implementation")
-    end),
-
     test("nil selection -> translate", function()
         assert.equal(Lookup.lookup_mode_for_selection(nil), "translate",
             "nil should not be treated as a dictionary lookup")

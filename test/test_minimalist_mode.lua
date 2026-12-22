@@ -5,9 +5,8 @@
 --     carrier, no prompt name, and nothing to cut because the querier already
 --     drops reasoning and the follow-up switch keeps suggestions out
 --   * the standard shape is untouched when the switch is off
--- The result window's own Minimalist Mode behavior (nav row, chrome actions,
--- page-button feedback, greyed-out sub-switches) is not reachable headlessly
--- and is owned by test/test_viewer_menu.lua.
+-- The result window's own Minimalist Mode behavior is owned by the
+-- headless UI tests.
 -- Headless-safe: the pure formatter is exercised directly; the widget-heavy
 -- viewer/dialog sources are not required here.
 local helper = require("test.helper")

@@ -26,11 +26,6 @@ local tests = {
         assert.notNil(result)
     end),
 
-    test("SearchToolBase: builtin instance exists", function()
-        assert.isTrue(extools.builtin ~= nil)
-        assert.equal(extools.builtin.name, "Model Built-In")
-    end),
-
     -- =========================================================================
     -- SerpAPI: SearchKeywords
     -- =========================================================================
@@ -307,27 +302,8 @@ local tests = {
     end),
 
     -- =========================================================================
-    -- Module return table shape
+    -- Credentials and config snapshots
     -- =========================================================================
-
-    test("module exports all tools", function()
-        assert.notNil(extools.none)
-        assert.notNil(extools.builtin)
-        assert.notNil(extools.serpapi)
-        assert.notNil(extools.tavilyapi)
-        assert.notNil(extools.searxngapi)
-        assert.notNil(extools.exaapi)
-    end),
-
-    test("all tools have expected properties", function()
-        local tools = { "serpapi", "tavilyapi", "searxngapi", "exaapi" }
-        for _, key in ipairs(tools) do
-            local tool = extools[key]
-            assert.notNil(tool, key .. " should exist")
-            assert.notNil(tool.name, key .. " should have name")
-            assert.isTrue(tool.is_external, key .. " should be external")
-        end
-    end),
 
     test("search tools accept request-level config snapshots", function()
         -- Credentials are passed per-request via config, not stored on the

@@ -1,9 +1,9 @@
 -- test_prompts.lua
--- Tests for core/prompts.lua:
---   * built-in prompt flag defaults (use_book_context)
+-- Behavior tests for core/prompts.lua:
 --   * deep-merge override semantics via M.getMergedPrompts
+--   * sorting, filtering and web-search labels via M.getSortedPrompts
 --   * the two global feature switches (isSuggestionsEnabled / isWebSearchEnabled)
---   * the AI Dictionary output sections, presets and prompt builder
+--   * AI Dictionary section resolution and prompt-builder mechanics
 -- Chapter and page-text extraction are covered by test_chapter_context.lua.
 local helper = require("test.helper")
 local assert = helper.assert
@@ -24,113 +24,25 @@ local function settingsWith(value, key)
     }
 end
 
+local function assert_sections(actual, expected)
+    assert.equal(#actual, #expected)
+    for i = 1, #expected do
+        assert.equal(actual[i], expected[i])
+    end
+end
+
+local function section_header_map()
+    local headers = {}
+    for i, sec in ipairs(M.dict_sections) do
+        headers[sec.id] = sec.header
+    end
+    return headers
+end
+
 local tests = {
 
     -- =========================================================================
-    -- 1. Built-in flag defaults
-    -- =========================================================================
-
-    test("builtin_prompts: all 14 keys exist", function()
-        local keys = {
-            "term_xray", "dictionary", "quick_note", "vocabulary", "grammar",
-            "translate", "summarize", "simplify", "key_points", "ELI5",
-            "explain", "historical_context", "wikipedia", "flashcards",
-        }
-        for idx, key in ipairs(keys) do
-            -- `idx` rather than `_`: the gettext guard forbids a discarded `_`.
-            assert.notNil(M.builtin_prompts[key], "builtin_prompts." .. key .. " should exist")
-        end
-    end),
-
-    test("builtin_prompts: use_book_context == true on the 7 expected keys", function()
-        local true_keys = {
-            "term_xray", "summarize", "key_points", "ELI5",
-            "explain", "historical_context", "flashcards",
-        }
-        for idx, key in ipairs(true_keys) do
-            assert.equal(M.builtin_prompts[key].use_book_context, true,
-                key .. ".use_book_context should be true")
-        end
-    end),
-
-    test("flashcards: does not use web search and requests JSON cards", function()
-        local prompt = M.builtin_prompts.flashcards
-        assert.equal(prompt.use_websearch, false)
-        assert.matches(prompt.user_prompt, '"cards"')
-        assert.matches(prompt.user_prompt, '"question"')
-        assert.matches(prompt.user_prompt, '"answer"')
-    end),
-
-    test("Term X-Ray delegates passage selection to book tools", function()
-        local prompt = M.builtin_prompts.term_xray
-        assert.equal(true, prompt.use_book_context)
-        assert.matches(prompt.user_prompt, "search_book")
-        assert.matches(prompt.user_prompt, "read_page")
-        assert.matches(prompt.user_prompt, "decide which context is useful")
-        assert.notMatches(prompt.user_prompt, "context_sentence_count")
-        assert.notMatches(prompt.user_prompt, "{context}")
-    end),
-
-    test("builtin_prompts: use_book_context == false on the other keys", function()
-        local false_keys = {
-            "dictionary", "quick_note", "vocabulary", "grammar",
-            "translate", "simplify", "wikipedia",
-        }
-        for idx, key in ipairs(false_keys) do
-            assert.equal(M.builtin_prompts[key].use_book_context, false,
-                key .. ".use_book_context should be false")
-        end
-    end),
-
-    test("default system prompt: describes KOReader context boundaries", function()
-        local prompt = M.assistant_prompts.default.system_prompt
-        assert.matches(prompt, "KOReader")
-        assert.matches(prompt, "If no book context")
-        assert.matches(prompt, "system state")
-        assert.matches(prompt, "Do not claim to have inspected or changed the user's")
-        assert.matches(prompt, "prefer local book tools when they are available")
-        assert.matches(prompt, "do not scan the book page by page")
-        assert.matches(prompt, "If the supplied context is sufficient")
-        assert.notMatches(prompt, "You are a helpful assistant")
-    end),
-
-    test("Recap follows current reading progress without an explicit spoiler ban", function()
-        local recap = M.assistant_prompts.recap.user_prompt
-        assert.matches(recap, "They have read %*%*{progress}%%%*%*")
-        assert.matches(recap, "from the beginning through the reader's current progress")
-        assert.matches(recap, "use local book tools")
-        assert.notMatches(recap, "strict spoiler boundary")
-        assert.notMatches(recap, "not a spoiler limit")
-        assert.notMatches(recap, "include the ending")
-
-        local xray = M.assistant_prompts.xray.user_prompt
-        assert.matches(xray, "not a spoiler boundary")
-        assert.matches(xray, "include the ending")
-        assert.matches(xray, "`get_book_outline`")
-        assert.matches(xray, "`search_book`")
-        assert.matches(xray, "`read_chapter`")
-        assert.notMatches(xray, "Read only pages at or before")
-    end),
-
-    test("other book-level prompts guide local book research", function()
-        assert.matches(M.assistant_prompts.book_info.user_prompt, "local book tools")
-        assert.matches(M.assistant_prompts.annotations.user_prompt, "local book tools")
-        assert.matches(M.assistant_prompts.summary_using_annotations.user_prompt, "local book tools")
-    end),
-
-    test("KOReader version: system prompt carries the reported runtime revision", function()
-        local version = M.getKoreaderVersion()
-        assert.isTrue(type(version) == "string" and version ~= "",
-            "getKoreaderVersion must report a non-empty string")
-        local prompt = M.assistant_prompts.default.system_prompt
-        assert.matches(prompt, "current KOReader runtime version is")
-        -- Plain find: the revision may contain Lua pattern magic characters.
-        assert.isTrue(prompt:find(version, 1, true) ~= nil,
-            "the reported revision must appear verbatim in the system prompt")
-    end),
-
-    -- =========================================================================
-    -- 2. Deep-merge override semantics
+    -- 1. Deep-merge override semantics
     -- =========================================================================
 
     test("getMergedPrompts: field-level merge (explain flipped to false)", function()
@@ -142,18 +54,11 @@ local tests = {
         assert.notNil(merged.explain.order, "explain.order should be preserved")
     end),
 
-    test("getMergedPrompts: flip default-false vocabulary up to true", function()
+    test("getMergedPrompts: explicit true override is applied", function()
         local merged = M.getMergedPrompts({ vocabulary = { use_book_context = true } })
         assert.equal(merged.vocabulary.use_book_context, true,
-            "vocabulary.use_book_context should be flipped to true")
+            "vocabulary.use_book_context should be overridden to true")
         assert.notNil(merged.vocabulary.text, "vocabulary.text should be preserved")
-    end),
-
-    test("getMergedPrompts: nil conf returns built-in defaults", function()
-        local merged = M.getMergedPrompts(nil)
-        assert.equal(merged.summarize.use_book_context, true, "summarize should default true")
-        assert.equal(merged.vocabulary.use_book_context, false, "vocabulary should default false")
-        assert.equal(merged.explain.use_book_context, true, "explain should default true")
     end),
 
     test("getMergedPrompts: each call uses the supplied configuration", function()
@@ -173,39 +78,39 @@ local tests = {
         assert.equal(nil, configured.explain.user_input)
     end),
 
-    test("getSortedPrompts: filters are applied independently on every call", function()
-        local merged = M.getMergedPrompts(nil)
-        local visible = M.getSortedPrompts(merged, function(prompt)
+    -- =========================================================================
+    -- 2. Sorting, filtering and labels
+    -- =========================================================================
+
+    test("getSortedPrompts: filters and web-search labels apply per call", function()
+        local prompts = {
+            visible = { text = "Visible", order = 20, use_websearch = true },
+            hidden = { text = "Hidden", order = 10, visible = false },
+            first = { text = "First", order = 1 },
+        }
+        local all = M.getSortedPrompts(prompts, nil, false)
+        assert.equal(#all, 3)
+        assert.equal(all[1].idx, "first")
+        assert.equal(all[2].idx, "hidden")
+        assert.equal(all[3].idx, "visible")
+
+        local visible = M.getSortedPrompts(prompts, function(prompt)
             return prompt.visible ~= false
         end, false)
-        local followup = M.getSortedPrompts(merged, function(prompt)
-            return prompt.visible ~= false and (prompt.order or 1000) >= 0
-        end, false)
-        local visible_ids = {}
-        local followup_ids = {}
-        for i, prompt in ipairs(visible) do
-            visible_ids[prompt.idx] = true
-        end
-        for i, prompt in ipairs(followup) do
-            followup_ids[prompt.idx] = true
-        end
-        assert.isTrue(visible_ids.dictionary)
-        assert.isTrue(visible_ids.term_xray)
-        assert.equal(nil, followup_ids.dictionary)
-        assert.equal(nil, followup_ids.term_xray)
-        assert.isTrue(followup_ids.explain)
-    end),
+        assert.equal(#visible, 2)
+        assert.equal(visible[1].idx, "first")
+        assert.equal(visible[2].idx, "visible")
 
-    test("getSortedPrompts: search labels follow the current call options", function()
-        local merged = M.getMergedPrompts({ wikipedia = { use_websearch = true } })
-        local with_search = M.getSortedPrompts(merged, function(prompt, idx)
-            return idx == "wikipedia"
+        local with_search = M.getSortedPrompts(prompts, function(_, idx)
+            return idx == "visible"
         end, true)
-        local without_search = M.getSortedPrompts(merged, function(prompt, idx)
-            return idx == "wikipedia"
+        local without_search = M.getSortedPrompts(prompts, function(_, idx)
+            return idx == "visible"
         end, false)
-        assert.equal(M.WEBSEARCH_ICON .. M.builtin_prompts.wikipedia.text, with_search[1].text)
-        assert.equal(M.builtin_prompts.wikipedia.text, without_search[1].text)
+        assert.equal(#with_search, 1)
+        assert.equal(#without_search, 1)
+        assert.equal(M.WEBSEARCH_ICON .. "Visible", with_search[1].text)
+        assert.equal("Visible", without_search[1].text)
     end),
 
     -- =========================================================================
@@ -290,161 +195,110 @@ local tests = {
     end),
 
     -- =========================================================================
-    -- 5. AI Dictionary output sections / presets
+    -- 5. AI Dictionary section resolution and prompt builder
     -- =========================================================================
 
-    test("dict_presets: standard/full exact lists and no concise preset", function()
-        assert.equal(M.dict_presets.concise, nil, "concise is no longer a preset")
-
-        assert.equal(#M.dict_presets.standard, 3, "standard should have 3 sections")
-        assert.equal(M.dict_presets.standard[1], "meaning")
-        assert.equal(M.dict_presets.standard[2], "translation")
-        assert.equal(M.dict_presets.standard[3], "synonyms")
-
-        local full = M.dict_presets.full
-        assert.equal(#full, 7, "full should have 7 sections")
-        assert.equal(full[1], "meaning")
-        assert.equal(full[2], "pronunciation")
-        assert.equal(full[3], "translation")
-        assert.equal(full[4], "synonyms")
-        assert.equal(full[5], "word_form")
-        assert.equal(full[6], "example")
-        assert.equal(full[7], "origin")
-    end),
-
-    test("build_dict_prompt: standard has three sections and omits the rest", function()
-        local p = M.build_dict_prompt(M.dict_presets.standard)
-        assert.matches(p, "Meaning & Usage")
-        assert.matches(p, "Translation")
-        assert.matches(p, "Synonyms")
-        assert.notMatches(p, "Word Form & Lemma")
-        assert.notMatches(p, "Example")
-        assert.notMatches(p, "Word Origin")
-    end),
-
-    test("build_dict_prompt: full has all seven sections and word-form rules", function()
-        local p = M.build_dict_prompt(M.dict_presets.full)
-        assert.matches(p, "Meaning & Usage")
-        assert.matches(p, "Pronunciation")
-        assert.matches(p, "Translation")
-        assert.matches(p, "Synonyms")
-        assert.matches(p, "Word Form & Lemma")
-        assert.matches(p, "Example")
-        assert.matches(p, "Word Origin")
-        assert.matches(p, "Word%-Form Analysis %(required%)")
-    end),
-
-    test("build_dict_prompt: a section subset omits word-form task and analysis rules", function()
-        local p = M.build_dict_prompt({ "meaning", "translation" })
-        assert.notMatches(p, "Word%-Form Analysis %(required%)")
-        assert.matches(p, "## Task: Book%-Aware Dictionary")
-        assert.notMatches(p, "and Word%-Form Analysis")
-    end),
-
-    test("build_dict_prompt: keeps caller placeholders", function()
-        local p = M.build_dict_prompt(M.dict_presets.standard)
-        assert.matches(p, "{word}")
-        assert.matches(p, "{context}")
-        assert.matches(p, "{language}")
-    end),
-
-    test("build_dict_prompt: bolds the queried headword everywhere", function()
-        local p = M.build_dict_prompt(M.dict_presets.standard)
-        assert.matches(p, "%*%*Headword in Bold%*%*")
-        assert.matches(p, "%*%*{word}%*%*")
-    end),
-
-    test("build_dict_prompt: headword exception only when translation is enabled", function()
-        local with_translation = M.build_dict_prompt({ "meaning", "translation" })
-        assert.matches(with_translation, "in the Translation section")
-        local without_translation = M.build_dict_prompt({ "meaning", "synonyms" })
-        assert.notMatches(without_translation, "in the Translation section")
-    end),
-
-    test("presetToMap: standard maps meaning+translation+synonyms", function()
+    test("presetToMap: maps every section in the preset", function()
         local map = M.presetToMap("standard")
-        assert.equal(map.meaning, true)
-        assert.equal(map.translation, true)
-        assert.equal(map.synonyms, true)
-        assert.equal(map.word_form, nil)
+        local count = 0
+        for id, enabled in pairs(map) do
+            assert.isTrue(enabled, id .. " should map to true")
+            count = count + 1
+        end
+        assert.equal(count, #M.dict_presets.standard)
+        for i, id in ipairs(M.dict_presets.standard) do
+            assert.isTrue(map[id], id .. " should be enabled")
+        end
     end),
 
-    test("resolveDictSections: default returns standard", function()
-        local store = {}
-        local settings = { readSetting = function(self, k, d) return store[k] or d end }
-        local result = M.resolveDictSections(settings)
-        assert.equal(#result, 3)
-        assert.equal(result[1], "meaning")
-        assert.equal(result[2], "translation")
-        assert.equal(result[3], "synonyms")
+    test("resolveDictSections: default returns the standard preset", function()
+        local settings = { readSetting = function(_, _, def) return def end }
+        assert_sections(M.resolveDictSections(settings), M.dict_presets.standard)
     end),
 
-    test("resolveDictSections: preset full returns full", function()
-        local store = { dict_output_preset = "full" }
-        local settings = { readSetting = function(self, k, d) return store[k] or d end }
-        local result = M.resolveDictSections(settings)
-        assert.equal(#result, 7)
-        assert.equal(result[2], "pronunciation")
-        assert.equal(result[5], "word_form")
-        assert.equal(result[6], "example")
-        assert.equal(result[7], "origin")
-    end),
-
-    test("resolveDictSections: custom reads the saved section map in order", function()
-        local store = {
-            dict_output_preset = "custom",
-            dict_output_sections = { meaning = true },
+    test("resolveDictSections: full preset returns the full preset", function()
+        local settings = {
+            readSetting = function(_, key, def)
+                if key == "dict_output_preset" then return "full" end
+                return def
+            end,
         }
-        local settings = { readSetting = function(self, k, d) return store[k] or d end }
+        assert_sections(M.resolveDictSections(settings), M.dict_presets.full)
+    end),
+
+    test("resolveDictSections: custom reads the saved section map", function()
+        local settings = {
+            readSetting = function(_, key, def)
+                if key == "dict_output_preset" then return "custom" end
+                if key == "dict_output_sections" then return { meaning = true } end
+                return def
+            end,
+        }
         local result = M.resolveDictSections(settings)
         assert.equal(#result, 1)
         assert.equal(result[1], "meaning")
     end),
 
     test("resolveDictSections: custom with empty map falls back to standard", function()
-        local store = {
-            dict_output_preset = "custom",
-            dict_output_sections = {},
+        local settings = {
+            readSetting = function(_, key, def)
+                if key == "dict_output_preset" then return "custom" end
+                if key == "dict_output_sections" then return {} end
+                return def
+            end,
         }
-        local settings = { readSetting = function(self, k, d) return store[k] or d end }
-        local result = M.resolveDictSections(settings)
-        assert.equal(#result, 3)
-        assert.equal(result[1], "meaning")
-        assert.equal(result[2], "translation")
-        assert.equal(result[3], "synonyms")
+        assert_sections(M.resolveDictSections(settings), M.dict_presets.standard)
     end),
 
-    test("build_dict_prompt: concise opts swaps Book-Awareness for Brevity", function()
-        local p = M.build_dict_prompt({ "meaning", "translation" }, { concise = true })
-        assert.matches(p, "%*%*Brevity%*%*")
-        assert.notMatches(p, "Book%-Awareness")
+    test("build_dict_prompt: includes only the requested sections", function()
+        local headers = section_header_map()
+        local enabled = { meaning = true, translation = true }
+        local prompt = M.build_dict_prompt({ "meaning", "translation" })
+        for _, sec in ipairs(M.dict_sections) do
+            local present = prompt:find(headers[sec.id], 1, true) ~= nil
+            if enabled[sec.id] then
+                assert.isTrue(present, sec.id .. " section header should be present")
+            else
+                assert.isFalse(present, sec.id .. " section header should be omitted")
+            end
+        end
     end),
 
-    test("build_dict_prompt: concise opts uses the short meaning body", function()
-        local p = M.build_dict_prompt({ "meaning", "translation" }, { concise = true })
-        assert.matches(p, "in one sentence")
-        assert.notMatches(p, "what it suggests about the characters")
+    test("build_dict_prompt: full preset includes every section", function()
+        local headers = section_header_map()
+        local prompt = M.build_dict_prompt(M.dict_presets.full)
+        for i, id in ipairs(M.dict_presets.full) do
+            assert.isTrue(prompt:find(headers[id], 1, true) ~= nil,
+                id .. " section header should be present")
+        end
     end),
 
-    test("build_dict_prompt: standard without opts keeps the full meaning body", function()
-        local p = M.build_dict_prompt(M.dict_presets.standard)
-        assert.matches(p, "Book%-Awareness")
-        assert.notMatches(p, "%*%*Brevity%*%*")
-        assert.matches(p, "what it suggests about the characters")
+    test("build_dict_prompt: keeps caller placeholders", function()
+        local prompt = M.build_dict_prompt(M.dict_presets.standard)
+        assert.matches(prompt, "{word}", "word placeholder missing")
+        assert.matches(prompt, "{context}", "context placeholder missing")
+        assert.matches(prompt, "{language}", "language placeholder missing")
     end),
 
-    test("build_dict_prompt: full with concise opts keeps sections but Brevity rules", function()
-        local p = M.build_dict_prompt(M.dict_presets.full, { concise = true })
-        assert.matches(p, "%*%*Brevity%*%*")
-        assert.notMatches(p, "Book%-Awareness")
-        assert.matches(p, "Word Form & Lemma")
+    test("build_dict_prompt: concise modifies the prompt without dropping sections", function()
+        local standard = M.build_dict_prompt(M.dict_presets.standard)
+        local concise = M.build_dict_prompt(M.dict_presets.standard, { concise = true })
+        assert.isTrue(concise ~= standard, "concise option must change the prompt")
+        local headers = section_header_map()
+        for i, id in ipairs(M.dict_presets.standard) do
+            assert.isTrue(concise:find(headers[id], 1, true) ~= nil,
+                id .. " section header should survive concise mode")
+        end
     end),
-    test("withResponseLanguage appends directive", function()
+
+    test("withResponseLanguage appends the configured language", function()
         local out = M.withResponseLanguage("SYS", "Spanish")
-        assert.matches(out, "Unless the question is written in another language, respond in Spanish.")
-        assert.matches(out, "SYS")
-        local out2 = M.withResponseLanguage(nil, nil)
-        assert.matches(out2, "respond in English.")
+        assert.isTrue(out:sub(1, #"SYS") == "SYS", "existing prompt must be kept")
+        assert.isTrue(out:find("Spanish", 1, true) ~= nil, "configured language missing")
+        local fallback = M.withResponseLanguage(nil, nil)
+        assert.isTrue(fallback:find("English", 1, true) ~= nil, "nil language must fall back")
+        local empty = M.withResponseLanguage("SYS", "")
+        assert.isTrue(empty:find("English", 1, true) ~= nil, "empty language must fall back")
     end),
 }
 

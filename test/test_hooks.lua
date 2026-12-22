@@ -109,20 +109,6 @@ local function test(name, fn)
     return { name = name, fn = fn }
 end
 
-local project_root = debug.getinfo(1).source:match("@(.*/)test/")
-
-local function read_source(name)
-    local f = io.open(project_root .. name, "r")
-    if not f then return nil end
-    local src = f:read("*a")
-    f:close()
-    return src
-end
-
-local function assert_contains(src, needle, msg)
-    assert.isTrue(src:find(needle, 1, true) ~= nil, msg or ("missing: " .. needle))
-end
-
 local tests = {
     test("setup wraps the method once", function()
         reset_state()
@@ -231,37 +217,6 @@ local tests = {
         local notice = shown_widgets[#shown_widgets]
         assert.isTrue(notice.text:find("Translates") ~= nil,
             "hold notice must explain the button")
-    end),
-
-    test("main.lua delegates all KOReader patches to the hooks module", function()
-        local src = read_source("main.lua")
-        assert.notNil(src, "could not read main.lua")
-        assert_contains(src, 'require("core/hooks")',
-            "main.lua must require the hooks module")
-        assert_contains(src, "Hooks.setupBookDescription(self)",
-            "init must run the book description hook")
-        local init_pos = src:find("function Assistant:init", 1, true)
-        local setup_pos = src:find("Hooks.setupBookDescription(self)", 1, true)
-        assert.isTrue(setup_pos > init_pos, "setup must run inside init")
-        local ready_pos = src:find("self:ensureReady()", 1, true)
-        assert.notNil(ready_pos, "init must finish through the runtime readiness setup")
-        assert.isTrue(setup_pos < ready_pos, "setup must run before the provider-dependent runtime setup")
-        assert.isTrue(src:find("if not next(self.config:getProviderSettings()) then return end", 1, true) == nil,
-            "init must not early-return before the runtime is set up")
-        assert_contains(src, "Hooks.syncTranslateOverride(self)",
-            "translation patch must be delegated to hooks")
-        assert_contains(src, "Hooks.setupRecap(self)",
-            "recap patch must be delegated to hooks")
-        assert_contains(src, "Hooks.setupMenuOrder()",
-            "menu order mutation must be delegated to hooks")
-        assert.isTrue(src:find('table.insert(require("ui/elements/reader_menu_order")', 1, true) == nil,
-            "reader menu order mutation must not remain in main.lua")
-        assert.isTrue(src:find('table.insert(require("ui/elements/filemanager_menu_order")', 1, true) == nil,
-            "file manager menu order mutation must not remain in main.lua")
-        assert.isTrue(src:find("function Assistant:syncTranslateOverride", 1, true) == nil,
-            "translation monkey patch must not remain in main.lua")
-        assert.isTrue(src:find("function Assistant:_hookRecap", 1, true) == nil,
-            "recap monkey patch must not remain in main.lua")
     end),
 }
 

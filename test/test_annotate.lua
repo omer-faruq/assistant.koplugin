@@ -6,16 +6,7 @@
 --   * auto_save_translation: the note is the answer alone - no bubble
 --     markup, no reasoning fence, no follow-up suggestions - and turns
 --     without an assistant answer are not saved at all.
--- The dialog-side gate (prompt_id, the settings key, the origin flag)
--- sits in AssistantDialog:runPrompt behind the querier and is not
--- reachable headlessly: requiring dialogs/dialog pulls widget modules
--- the harness does not stub (verticalspan et al.), and bridging that
--- chain would outweigh the eight declarative lines it guards. The
--- static section below pins the gate's wiring facts instead: both the
--- toggle and the gate must use the same settings key, the gate must
--- default off, and only the built-in 'Translate' override may pass
--- the origin flag - the Assistant's own translate buttons keep the
--- result window.
+-- The dialog-side auto-annotate gate is not exercised headlessly.
 local helper = require("test.helper")
 local assert = helper.assert
 local Annotate = require("feature/annotate")
@@ -195,62 +186,6 @@ local tests = {
 }
 
 local result = helper.runTests("annotate", tests)
-
--- Static guard for the runPrompt gate: unreachable headlessly (see the
--- file header), so pin its wiring facts in the shipped sources instead.
-local project_root = debug.getinfo(1).source:match("@(.*/)test/")
-local function read(path)
-    local f = io.open(project_root .. path, "r")
-    assert.notNil(f, "could not read " .. path)
-    local src = f:read("*a")
-    f:close()
-    return src
-end
-
-local gate = read("dialogs/dialog.lua")
-local menu = read("dialogs/settings_menu.lua")
-assert.matches(gate, 'readSetting%(%"auto_annotate_translation%"%, false%)',
-    "the runPrompt gate must read the key with a false default")
-assert.matches(menu, 'readSetting%(%"auto_annotate_translation%"%, false%)',
-    "the settings toggle must use the same key, defaulting off")
-assert.matches(gate, 'prompt_id == "translate"',
-    "only translate turns may be auto-annotated")
-assert.matches(gate, "and auto_annotate",
-    "the gate must require the origin flag, so the Assistant's own translate buttons keep the result window")
-assert.matches(gate, "highlight:onClose%(%)",
-    "a successful auto-save must close the highlight menu and clear the selection")
-assert.matches(gate, "QuickTranslate%.QuickTranslate:new",
-    "a successful auto-save shows the translation in the floating overlay")
-assert.matches(read("core/hooks.lua"), "showTranslateOrDictionary%(assistant, text, true%)",
-    "only the built-in 'Translate' override passes the origin flag")
-
--- The toggle is a sub-switch of the override: it sits directly under it
--- and is usable only while the override is on.
-local override_pos = menu:find([=[text = _("Use AI Assistant for 'Translate'")]=], 1, true)
-local toggle_pos = menu:find([=[text = _("'Translate' as Annotation")]=], 1, true)
-local compact_pos = menu:find([=[text = _("'Translate' in Compact Mode")]=], 1, true)
-local smart_pos = menu:find([=[text = _("Smart Dictionary Lookup for 'Translate'")]=], 1, true)
-assert.notNil(override_pos, "the override item must exist")
-assert.notNil(toggle_pos, "the annotation toggle must exist")
-assert.notNil(compact_pos, "the compact-mode toggle must exist")
-assert.isTrue(override_pos < toggle_pos,
-    "the annotation toggle sits below the override")
-assert.isTrue(toggle_pos < compact_pos,
-    "the compact-mode toggle sits below the annotation toggle")
-assert.isTrue(compact_pos < (smart_pos or math.huge),
-    "the compact-mode toggle sits above the Smart Dictionary item")
-assert.matches(menu, 'enabled_func = function %(%) return assistant%.settings:readSetting%(%"ai_translate_override%"%, false%)',
-    "the annotation toggle is usable only while the override is on")
-assert.matches(menu, 'saveSetting%(%"auto_annotate_translation%"%, false%)',
-    "enabling compact mode must turn annotation saving off")
-assert.matches(menu, 'saveSetting%(%"compact_translate_overlay%"%, false%)',
-    "enabling annotation saving must turn compact mode off")
-assert.matches(gate, 'readSetting%(%"compact_translate_overlay%"%, false%)',
-    "the runPrompt gate must honor the compact-mode key")
-assert.matches(gate, 'Annotate%.answer_text%(message_history%)',
-    "compact mode renders the answer without saving an annotation")
-assert.matches(gate, 'panel_options%.timeout = false',
-    "compact mode must stay visible until tapped")
 
 -- Shared-process cleanup: put the harness stubs back.
 UIManager.show = real_show

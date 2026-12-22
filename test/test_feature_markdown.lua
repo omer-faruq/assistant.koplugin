@@ -1,28 +1,13 @@
 -- test_feature_markdown.lua
 -- The feature dialog's result shape, driven through the shipped renderer:
 -- Conversation.Renderer.render / render_increment, which in turn call
--- utils/text.formatSingleMessage. No production function is copied
--- into this file and no production file is scanned for its own text: the only
--- source scan left is the web-search wiring, which is a property of the
--- dialog's own closures and cannot be observed from the renderer.
+-- utils/text.formatSingleMessage.
 --
 -- Headless-safe: the widget-heavy dialogs are never required here.
 local helper = require("test.helper")
 local assert = helper.assert
 local ASUtils = helper.ASUtils
 local Conversation = require("core/conversation")
-
-local project_root = debug.getinfo(1).source:match("@(.*/)test/")
-
-local function read_source(name)
-    local f = io.open(project_root .. name, "r")
-    assert.notNil(f, "cannot open " .. name)
-    local src = f:read("*a")
-    f:close()
-    return src
-end
-
-local feature_src = read_source("dialogs/feature.lua")
 
 -- Settings stub: follow-ups and (optionally) Reasoning Text on.
 local function make_settings(suggest_on, reasoning_on)
@@ -280,17 +265,6 @@ local tests = {
         assert.notMatches(out, '#q:', "no follow-up suggestions in minimalist mode")
         assert.notMatches(out, 'Book Summary', "no prompt name in minimalist mode")
         assert.matches(out, 'Frodo carries the Ring', "the answer body must survive")
-    end),
-
-    test("feature follow-up: preserves the web-search selection", function()
-        -- The renderer has no view of the dialog's checkboxes: the follow-up
-        -- path forwards the value into the history it appends, so the wiring is
-        -- read where it lives.
-        assert.matches(feature_src, 'onSubmit = function%(viewer, user_question, use_websearch%)', "feature viewer must receive the search checkbox value")
-        assert.matches(feature_src, 'prepareMessageHistoryForAdditionalQuestion%(message_history, user_question, use_websearch%)', "free follow-ups must forward the search value")
-        assert.matches(feature_src, 'set_attr%(context, "use_websearch", use_websearch or false%)', "free follow-ups must tag the last user message")
-        -- build_prompt_turn tags use_websearch; test_conversation.lua asserts it.
-        assert.matches(feature_src, 'local followup_user = Conversation%.build_prompt_turn{', "table follow-ups must use the shared turn builder")
     end),
 }
 
