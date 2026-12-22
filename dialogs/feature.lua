@@ -216,7 +216,9 @@ local function showFeatureDialog(assistant, feature_type, title, author, progres
     
     local book_text_prompt = ""
     if book_text then
-        book_text_prompt = string.format("\n\n[! IMPORTANT !] Here is the book text up to my current position, only consider this text for your response:\n [BOOK TEXT BEGIN]\n%s\n[BOOK TEXT END]", book_text)
+        book_text_prompt = string.format(
+            "\n\n[BOOK TEXT EXCERPT: locally extracted text through the reader's current position; it may be partial or truncated. It is not the complete book or a limit on the feature's scope. Use local book tools to retrieve other relevant passages when needed.]\n[BOOK TEXT BEGIN]\n%s\n[BOOK TEXT END]",
+            book_text)
     end
 
     local highlights_notes_prompt = ""
@@ -282,6 +284,7 @@ local function showFeatureDialog(assistant, feature_type, title, author, progres
         options = {
             use_websearch = user_prompt_use_websearch and ws_enabled and Prompts.isWebSearchEnabled(assistant.settings)
                               and assistant.settings:readSetting("use_websearch", "none") or "none",
+            include_book_page_context = false,
         },
         show_suggestions = Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config),
     })
@@ -336,6 +339,7 @@ local function showFeatureDialog(assistant, feature_type, title, author, progres
               options = {
                 use_websearch = use_websearch and Prompts.isWebSearchEnabled(assistant.settings)
                                 and assistant.settings:readSetting("use_websearch", "none") or "none",
+                include_book_page_context = false,
               },
               show_suggestions = Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config),
             })

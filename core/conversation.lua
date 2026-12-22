@@ -386,7 +386,19 @@ end
 ---@return string|nil answer
 ---@return string|table|nil err
 function Conversation.query_and_append(querier, request)
-    local answer, err = querier:query(request.message_history, request.title, request.options)
+    local options = {}
+    for key, value in pairs(request.options or {}) do
+        options[key] = value
+    end
+    -- Local book tools are available to every feature request. Querier disables
+    -- them automatically when there is no open document to capture. Let the
+    -- model fetch only relevant passages instead of preloading the current page.
+    options.use_book_tools = true
+    if options.include_book_page_context == nil then
+        options.include_book_page_context = false
+    end
+
+    local answer, err = querier:query(request.message_history, request.title, options)
     if err then
         querier:showError(err, request.message_history)
         return nil, err

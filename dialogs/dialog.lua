@@ -436,8 +436,6 @@ function AssistantDialog:_showResultViewer(highlightedText, message_history, tit
               options = {
                 use_websearch = user_question.use_websearch
                     and self.assistant.settings:readSetting("use_websearch", "none") or "none",
-                use_book_tools = include_book_context_for_followup
-                    and user_question.use_book_context == true,
               },
               show_suggestions = show_suggestions,
             }
@@ -622,7 +620,6 @@ function AssistantDialog:_runFreeQuestion(opts)
         options = {
           use_websearch = opts.web_search
               and self.assistant.settings:readSetting("use_websearch", "none") or "none",
-          use_book_tools = opts.include_book_context ~= false,
         },
         show_suggestions = ASUtils.get_attr(user_message, "show_suggestions"),
       }
@@ -1076,7 +1073,6 @@ function AssistantDialog:runPrompt(highlightedText, prompt_id, user_input, auto_
     options = {
       use_websearch = prompt_config.use_websearch
           and self.assistant.settings:readSetting("use_websearch", "none") or "none",
-      use_book_tools = prompt_config.use_book_context == true,
     },
     show_suggestions = show_suggestions,
     append_answer = "if_present",

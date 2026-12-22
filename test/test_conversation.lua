@@ -235,10 +235,11 @@ local tests = {
     test("query_and_append: appends the answer with the suggestion switch", function()
         local querier = make_querier("Answer")
         local history = { { role = "user", content = "Question" } }
+        local options = { use_websearch = "builtin", use_book_tools = false }
         local answer, err = Conversation.query_and_append(querier, {
             message_history = history,
             title = "Explain",
-            options = { use_websearch = "builtin" },
+            options = options,
             show_suggestions = true,
         })
         assert.equal("Answer", answer)
@@ -249,6 +250,9 @@ local tests = {
         assert.isTrue(ASUtils.get_attr(history[2], "show_suggestions"))
         assert.equal("Explain", querier.calls[1].title)
         assert.equal("builtin", querier.calls[1].options.use_websearch)
+        assert.isTrue(querier.calls[1].options.use_book_tools)
+        assert.isFalse(querier.calls[1].options.include_book_page_context)
+        assert.isFalse(options.use_book_tools, "request options should not be mutated")
     end),
 
     test("query_and_append: reports the error and leaves the history unchanged", function()

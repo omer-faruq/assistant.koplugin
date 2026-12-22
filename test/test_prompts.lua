@@ -89,7 +89,34 @@ local tests = {
         assert.matches(prompt, "If no book context")
         assert.matches(prompt, "system state")
         assert.matches(prompt, "Do not claim to have inspected or changed the user's")
+        assert.matches(prompt, "prefer local book tools when they are available")
+        assert.matches(prompt, "do not scan the book page by page")
+        assert.matches(prompt, "If the supplied context is sufficient")
         assert.notMatches(prompt, "You are a helpful assistant")
+    end),
+
+    test("Recap follows current reading progress without an explicit spoiler ban", function()
+        local recap = M.assistant_prompts.recap.user_prompt
+        assert.matches(recap, "They have read %*%*{progress}%%%*%*")
+        assert.matches(recap, "from the beginning through the reader's current progress")
+        assert.matches(recap, "use local book tools")
+        assert.notMatches(recap, "strict spoiler boundary")
+        assert.notMatches(recap, "not a spoiler limit")
+        assert.notMatches(recap, "include the ending")
+
+        local xray = M.assistant_prompts.xray.user_prompt
+        assert.matches(xray, "not a spoiler boundary")
+        assert.matches(xray, "include the ending")
+        assert.matches(xray, "`get_book_outline`")
+        assert.matches(xray, "`search_book`")
+        assert.matches(xray, "`read_chapter`")
+        assert.notMatches(xray, "Read only pages at or before")
+    end),
+
+    test("other book-level prompts guide local book research", function()
+        assert.matches(M.assistant_prompts.book_info.user_prompt, "local book tools")
+        assert.matches(M.assistant_prompts.annotations.user_prompt, "local book tools")
+        assert.matches(M.assistant_prompts.summary_using_annotations.user_prompt, "local book tools")
     end),
 
     test("KOReader version: system prompt carries the reported runtime revision", function()

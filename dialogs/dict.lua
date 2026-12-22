@@ -204,13 +204,10 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
     -- Query the AI with the message history
     -- Dictionary does not set use_websearch on messages; the querier falls
     -- back to the global setting when no explicit override is given.
-    local query_options
-    if prompt_type == "term_xray" then
-        query_options = {
-            use_book_tools = true,
-            include_book_page_context = false,
-        }
-    end
+    local query_options = {
+        use_book_tools = true,
+        include_book_page_context = false,
+    }
     local ret, err = Querier:query(message_history, title, query_options)
     if err ~= nil then
         assistant.querier:showError(err, message_history)
