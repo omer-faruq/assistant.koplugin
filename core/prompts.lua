@@ -574,7 +574,7 @@ Render the *entire* response (including headers) completely in {language}.
     },
     annotations = {
         use_websearch = false,
-        show_suggestions = false,
+        show_suggestions = true,
         system_prompt = common_system_prompt,
         user_prompt = T([[
 You are given my notes and highlights.
@@ -615,7 +615,7 @@ Render the *entire* response (including headers) completely in {language}.
     },
     summary_using_annotations = {
         use_websearch = true,
-        show_suggestions = false,
+        show_suggestions = true,
         system_prompt = common_system_prompt,
         user_prompt = T([[
 You are a meticulous book summarizer and analyst.

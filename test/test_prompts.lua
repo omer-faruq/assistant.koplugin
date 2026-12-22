@@ -119,6 +119,11 @@ local tests = {
         assert.matches(M.assistant_prompts.summary_using_annotations.user_prompt, "local book tools")
     end),
 
+    test("annotation analysis features enable follow-up suggestions", function()
+        assert.isTrue(M.assistant_prompts.annotations.show_suggestions)
+        assert.isTrue(M.assistant_prompts.summary_using_annotations.show_suggestions)
+    end),
+
     test("KOReader version: system prompt carries the reported runtime revision", function()
         local version = M.getKoreaderVersion()
         assert.isTrue(type(version) == "string" and version ~= "",
