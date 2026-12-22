@@ -172,7 +172,7 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
         title = Prompts.getDisplayText(_("Term X-Ray"),
             term_xray_prompts.use_websearch or false,
             Prompts.isWebSearchEnabled(assistant.settings))
-        local context_message = {
+        local user_message = {
             role = "user",
             content = string.gsub(user_prompt, "{([%w_]+)}", {
                 language = dict_language,
@@ -184,9 +184,18 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
                 koreader_version = Prompts.getKoreaderVersion(),
             }),
         }
-        -- is_context: the user did not type this prompt, so no user bubble is drawn.
-        ASUtils.set_attr(context_message, "is_context", true)
-        table.insert(message_history, context_message)
+        if is_term_xray then
+            -- Match preset turns in the main dialog: render the prompt title
+            -- and selection in a user bubble, while keeping the full prompt
+            -- content in history for the model.
+            ASUtils.set_attr(user_message, "prompt_title", title)
+            ASUtils.set_attr(user_message, "user_input", "")
+            ASUtils.set_attr(user_message, "highlight_text", highlightedText)
+        else
+            -- Dictionary uses its excerpt header to represent the selection.
+            ASUtils.set_attr(user_message, "is_context", true)
+        end
+        table.insert(message_history, user_message)
     else
         user_prompt = Prompts.build_dict_prompt(
             Prompts.resolveDictSections(assistant.settings),
@@ -225,10 +234,7 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
 
     local function createResultText(highlightedText)
         local header
-        if is_term_xray then
-            header = T('<div class="dict-excerpt"><b>%1</b></div>\n\n',
-                koutil.htmlEscape(koutil.cleanupSelectedText(highlightedText)))
-        else
+        if not is_term_xray then
             -- Bound the inline excerpt so it cannot dominate the result panel.
             -- Escape raw book text because this is an HTML block.
             local prev_context_limited = TextUtils.clip_excerpt(prev_context, 100, "tail")

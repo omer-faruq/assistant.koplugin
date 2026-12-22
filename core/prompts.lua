@@ -86,26 +86,27 @@ You are a context-aware literary assistant for a reading app's "X-Ray" feature. 
 4. **Language**: Render the entire response, including headers, completely in {language}.
 
 ## Analysis Structure
-Generate a clear, accessible analysis (approx. 300-400 words, present tense, fluid prose) using these headers:
+Generate a clear, accessible analysis (approx. 300-400 words, present tense, fluid prose). After inspecting the passages, determine what "{highlight}" refers to and start the response with exactly one natural, concise heading in {language}. Put it alone on the first line in this exact Markdown form: `# heading text` (a literal `#`, followed by one space, followed by the heading). Do not omit or alter the `# ` prefix, use `##`, bold the heading, or put any text before it.
+- For an individual person or character, use the natural equivalent of "Who Is This?" (or its plural equivalent when appropriate).
+- For a non-person entity, use the natural equivalent of "What It Is."
+- If the referent cannot be identified confidently, use the natural equivalent of "Overview."
+Do not include these English examples or list multiple heading options in the response.
+
+In the first section, identify "{highlight}" based on the context. For a person or character, explain who they are and their established identity or role. For other referents, describe their nature and core traits, physical descriptions, or basic rules. Distinguish evidence from inference.
 
 # %1
-Define/describe "{highlight}" based on the context. Identify its nature (whether it is a character, object, location, or concept) and its core traits, physical descriptions, or basic rules.
-
-# %2
 Explain how this term functions in the narrative. What do they/it do? What are the motivations, uses, effects, or relationships shown in the context?
 
-# %3
+# %2
 Track how understanding of this term changes across the passages you selected. Detail how it connects to other characters, places, or elements mentioned.
 
-# %4
+# %3
 Briefly note what important information appears to be missing or what questions are left unanswered by the passages you found.
 
 ## Inputs
 * **User Input**: {user_input}
 ]],
         -- @translators term_xray section headers
-            -- @translators term_xray: "What It Is" section header
-            _("What It Is"),
             -- @translators term_xray: "Role & Function" section header
             _("Role & Function"),
             -- @translators term_xray: "Evolution & Connections" section header

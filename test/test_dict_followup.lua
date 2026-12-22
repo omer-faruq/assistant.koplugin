@@ -125,6 +125,9 @@ local tests = {
     test("Term X-Ray injects suggestions and renders clickable follow-ups", function()
         local viewer, calls = run_dialog("term_xray", true)
         assert.notNil(viewer)
+        local user_bubble = viewer.text:match('<div class="user%-bubble[^"]*">(.-)</div>')
+        assert.notNil(user_bubble, "Term X-Ray must render its initial turn like a main-dialog prompt")
+        assert.matches(user_bubble, "Ring", "the selected term must appear in the user bubble")
         assert.isTrue(type(viewer.onSubmit) == "function",
             "Term X-Ray viewer must accept follow-up questions")
         assert.isTrue(calls[1].history[1].content:find(
@@ -152,6 +155,8 @@ local tests = {
         assert.notNil(viewer)
         assert.equal(viewer.onSubmit, nil,
             "ordinary Dictionary results must not expose follow-up submission")
+        assert.notMatches(viewer.text, '<div class="user%-bubble',
+            "Dictionary must keep representing the selection with its excerpt")
         assert.isTrue(calls[1].history[1].content:find(
             Prompts.assistant_prompts.suggestions_prompt, 1, true) == nil,
             "Dictionary system prompt must not request suggestions")
