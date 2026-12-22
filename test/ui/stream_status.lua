@@ -4,14 +4,13 @@
 -- there, that it sits in the gap between the title bar and the composing
 -- window, and that each phase paints its own label.
 --
--- The phase -> label table (STREAM_STATUS_LABELS) is a file-local in
--- core/querier.lua and is only ever read from inside the updateStatusRow
--- closure, so it cannot be called as a function from anywhere. This script
--- therefore drives the shipped entry point instead: it hands showStremDialog a
--- stub processStream that records one phase and pushes one chunk, which is
+-- The phase -> label mapping lives in dialogs/stream_dialog.lua and is applied
+-- through StreamDialog:setPhase from the querier's updateStatusRow closure.
+-- This script drives the shipped entry point instead: it hands showStremDialog
+-- a stub processStream that records one phase and pushes one chunk, which is
 -- exactly the seam the real processChunk uses. Everything below the entry
 -- point is the shipped code -- StreamDialog:init's _added_widgets height
--- budget, the move to vgroup[2], the updateStatusRow closure and setStatus.
+-- budget, the move to vgroup[2], updateStatusRow, setPhase and setStatus.
 --
 -- Everything is checked differentially: the phase shots carry the same answer
 -- text and differ only in self.stream_phase, so the rows whose ink changes

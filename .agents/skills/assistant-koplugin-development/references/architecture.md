@@ -72,6 +72,7 @@ Dictionary result display.
 - `dialogs/settings_menu.lua` — settings menu builders (`genMenuSettings`/`genWebSearchSubMenuItem`/`genDictionaryOutputMenu`) plus main menu, provider dialog and help/about dialogs.
 - `dialogs/model_picker.lua` — `showPickerDialog`/`fetchModels`; call inside `Trapper:wrap`.
 - `dialogs/viewer.lua` (`ResultViewer`) — scrollable result viewer.
+- `dialogs/stream_dialog.lua` (`StreamDialog`) — streaming response composing window with a live status row.
 - `dialogs/quicknote.lua` — quick-note capture; `core/updater.lua` — GitHub release check; `dialogs/mdparser.lua` — hoedown → markdown.lua fallback.
 
 ## Config
