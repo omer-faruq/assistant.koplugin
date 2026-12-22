@@ -22,7 +22,7 @@ Interact with AI language models while reading. Ask questions, get translations,
 - **Notebook & Quick Notes**: Save AI conversations and quick notes as Markdown, either to the book's notebook or to a general notebook — with optional auto-save and multiple general notebooks to organize your logs.
 - **Highlight Menu Presets**: Pin built-in prompts to the highlight popup for one-tap access (configurable).
 - **Book Insights** (whole-book features, no highlight needed):
-  - **Book Summary & Recs**: Summary, author biography, historical context, and similar book recommendations.
+  - **Book Profile**: Summary, author biography, historical context, and similar book recommendations.
   - **X-Ray**: A spoiler-free guide to characters, places, themes, and timeline up to your progress.
   - **Recap**: Catch up on a book you haven't opened for a while. (thanks to [jbhul](https://github.com/jbhul))
   - **Highlight & Note Analysis**: Analysis of your highlights and notes from the book.

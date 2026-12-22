@@ -80,7 +80,7 @@ function Assistant:onDispatcherRegisterActions()
   Dispatcher:registerAction("ai_book_info", {
     category = "none",
     event = "AskAIBookInfo",
-    title = _("Book Summary & Recs"),
+    title = _("Book Profile"),
     general = true
   })
   Dispatcher:registerAction("ai_annotations", {

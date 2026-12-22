@@ -1089,7 +1089,7 @@ local function addToMainMenu(assistant, menu_items)
                 sub_item_table = {
                   {
                     text_func = function()
-                      return Prompts.getDisplayText(_("Book Summary & Recs"),
+                      return Prompts.getDisplayText(_("Book Profile"),
                         koutil.tableGetValue(Prompts.assistant_prompts, "book_info", "use_websearch") or false,
                         Prompts.isWebSearchEnabled(assistant.settings))
                     end,
