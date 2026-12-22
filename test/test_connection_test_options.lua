@@ -158,6 +158,27 @@ local tests = {
         assert.equal(nil, off.thinkingConfig)
     end),
 
+    test("gemini level-only models ignore thinkingBudget", function()
+        local function generationConfigFor(model, additional_parameters)
+            local handler = GeminiHandler:new{
+                model = model, api_key = "sk-test",
+                base_url = "https://generativelanguage.googleapis.com/v1beta/models",
+                additional_parameters = additional_parameters,
+            }
+            return captureTest(handler, GEMINI_OK).body.generationConfig or {}
+        end
+
+        local helium = generationConfigFor("gemini-helium", {
+            thinking_budget = 1024,
+            thinkingConfig = { thinkingLevel = "low" },
+        })
+        assert.equal("low", helium.thinkingConfig.thinkingLevel)
+        assert.equal(nil, helium.thinkingConfig.thinkingBudget)
+
+        local budgetOnly = generationConfigFor("gemini-helium", { thinking_budget = 1024 })
+        assert.equal(nil, budgetOnly.thinkingConfig)
+    end),
+
     test("responses test request carries options and keeps the reasoning text", function()
         local handler = ResponsesHandler:new{
             model = "test-model", api_key = "sk-test",

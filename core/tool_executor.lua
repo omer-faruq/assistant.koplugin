@@ -355,7 +355,12 @@ function ToolExecutor.buildRawAssistantForToolCall(tool_calls, format, contents)
         end
         return true, ret
     elseif format == "gemini" then
-        -- Gemini expects a model turn (role="model")
+        -- Gemini expects a model turn (role="model"). When the streaming
+        -- parser preserved the raw parts (thought signatures, server-side
+        -- toolCall/toolResponse parts), replay them unchanged.
+        if contents and type(contents.raw_parts) == "table" and #contents.raw_parts > 0 then
+            return true, { role = "model", parts = contents.raw_parts }
+        end
         local parts = {}
         for _, tc in ipairs(tool_calls) do
             local id, name, args, err = ToolExecutor.extractToolCall(tc)
@@ -369,9 +374,11 @@ function ToolExecutor.buildRawAssistantForToolCall(tool_calls, format, contents)
                     args = args,
                 },
             })
-            if contents and contents.signature then
-                parts[#parts].thoughtSignature = contents.signature
-            end
+        end
+        -- For parallel function calls only the first part carries the
+        -- thoughtSignature; duplicating it across parts is invalid.
+        if contents and contents.signature and #parts > 0 then
+            parts[1].thoughtSignature = contents.signature
         end
         return true, { role  = "model", parts = parts, }
     else  -- "openai" (and compatible: groq, openrouter, deepseek, mistral, etc.)

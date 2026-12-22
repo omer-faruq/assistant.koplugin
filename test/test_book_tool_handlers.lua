@@ -37,9 +37,9 @@ local function captureQuery(handler, response)
         captured = { url = url, headers = headers, body = body }
         return response, nil
     end
-    return function(history, use_book_tools)
+    return function(history, use_book_tools, ws_mode)
         local answer, err = handler:query(history, {
-            use_websearch = "none",
+            use_websearch = ws_mode or "none",
             use_book_tools = use_book_tools,
             use_stream_mode = false,
         })
@@ -85,10 +85,51 @@ local tests = {
         })
         local captured = query(makeMessage(), true)
         assert.equal("image/png", captured.body.contents[1].parts[2].inlineData.mimeType)
-        assert.equal(8, #captured.body.tools[1].function_declarations)
+        local declarations = captured.body.tools[1].function_declarations
+        assert.equal(8, #declarations)
+        assert.equal(nil, declarations[1].parameters,
+            "Gemini rejects OBJECT schemas with empty properties")
+        assert.equal(nil, declarations[4].parameters,
+            "parameterless tools must omit parameters")
+        assert.notNil(declarations[2].parameters)
 
         captured = query({ { role = "user", content = "Question" } }, false)
         assert.equal(nil, captured.body.tools)
+        assert.equal(nil, captured.body.toolConfig)
+    end),
+
+    test("Gemini combines built-in search with function tools via toolConfig", function()
+        local handler = makeHandler(GeminiHandler, "gemini")
+        local query = captureQuery(handler, {
+            candidates = {
+                { content = { role = "model", parts = { { text = "Answer" } } } },
+            },
+        })
+
+        local captured = query({ { role = "user", content = "Question" } }, true, "builtin")
+        assert.notNil(captured.body.tools[1].google_search)
+        assert.equal(8, #captured.body.tools[2].function_declarations)
+        assert.equal(true, captured.body.toolConfig.includeServerSideToolInvocations)
+
+        captured = query({ { role = "user", content = "Question" } }, false, "builtin")
+        assert.notNil(captured.body.tools[1].google_search)
+        assert.equal(1, #captured.body.tools)
+        assert.equal(nil, captured.body.toolConfig)
+    end),
+
+    test("Gemini level-only models do not receive thinkingBudget", function()
+        local handler = makeHandler(GeminiHandler, "gemini")
+        handler.model = "gemini-helium"
+        handler.additional_parameters = { thinking_budget = 1024 }
+        local query = captureQuery(handler, {
+            candidates = {
+                { content = { role = "model", parts = { { text = "Answer" } } } },
+            },
+        })
+
+        local captured = query({ { role = "user", content = "Question" } }, false)
+        assert.equal(nil, captured.body.generationConfig,
+            "Helium rejects thinkingBudget with HTTP 400")
     end),
 
     test("Responses API serializes book images and only adds authorized tools", function()

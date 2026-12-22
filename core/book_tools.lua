@@ -806,11 +806,17 @@ function BookTools.buildDefinitions(format)
                 input_schema = schema,
             }
         elseif format == "gemini" then
-            definitions[#definitions + 1] = {
+            -- Gemini rejects OBJECT schemas with an empty properties map
+            -- ("should be non-empty for OBJECT type"), so omit parameters
+            -- entirely for tools that take no arguments.
+            local declaration = {
                 name = tool.name,
                 description = tool.description,
-                parameters = schema,
             }
+            if next(tool.properties) ~= nil then
+                declaration.parameters = schema
+            end
+            definitions[#definitions + 1] = declaration
         elseif format == "responses" then
             definitions[#definitions + 1] = {
                 type = "function",

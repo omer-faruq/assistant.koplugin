@@ -1159,7 +1159,8 @@ function Querier:processStream(bgQuery, trunk_callback)
     if tool_calls then
         local tc_content = {
             reasoning_key = tool_call_acc.reasoning_key, -- openai dialets
-            signature = tool_call_acc.signature,         -- anthropic signatures
+            signature = tool_call_acc.signature,         -- anthropic/gemini signatures
+            raw_parts = tool_call_acc.gemini_raw_parts,  -- gemini raw model parts
         }
         if #reasoning_content_buffer > 0 then
             tc_content.reasoning_content = reasoning_content_buffer:get()
@@ -1270,6 +1271,16 @@ function Querier:processChunk(event, trunk_callback, result_buffer, reasoning_co
     elseif candidates then
         stop_reason = ASUtils.json_default(candidates[1].finishReason)
         local parts = koutil.tableGetValue(candidates, 1, "content", "parts") or {}
+        -- Keep every returned part verbatim so a streaming tool-call round
+        -- can replay thought signatures and server-side tool parts unchanged.
+        if type(parts) == "table" and #parts > 0 then
+            tool_call_acc.gemini_raw_parts = tool_call_acc.gemini_raw_parts or {}
+            for _, part in ipairs(parts) do
+                if type(part) == "table" then
+                    table.insert(tool_call_acc.gemini_raw_parts, part)
+                end
+            end
+        end
         for _, part in ipairs(parts) do
             -- Gemini delivers a complete functionCall object in a single part
             local fc = ASUtils.json_default(part.functionCall)

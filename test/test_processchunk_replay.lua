@@ -57,6 +57,31 @@ local tests = {
         assert.equal("answer", self.stream_phase)
     end),
 
+    test("gemini tool call keeps raw model parts for replay", function()
+        local self = make_self()
+        local result_buffer = strbuf.new()
+        local reasoning_buffer = strbuf.new()
+        local tool_call_acc = { current = {}, tools = {}, responses_pending = {}, responses_index = 0 }
+        local trunk = function(delta) end
+        Querier.processChunk(self, {
+            candidates = { { content = { role = "model", parts = {
+                { text = "thinking", thoughtSignature = "sig-1" },
+            } } } },
+        }, trunk, result_buffer, reasoning_buffer, tool_call_acc)
+        local signal = Querier.processChunk(self, {
+            candidates = { { content = { role = "model", parts = {
+                { functionCall = { name = "read_page", id = "fc-1", args = { page = 2 } },
+                  thoughtSignature = "sig-2" },
+            } } } },
+        }, trunk, result_buffer, reasoning_buffer, tool_call_acc)
+
+        assert.equal("TOOLCALLS", signal)
+        assert.equal(2, #tool_call_acc.gemini_raw_parts)
+        assert.equal("sig-1", tool_call_acc.gemini_raw_parts[1].thoughtSignature)
+        assert.equal("fc-1", tool_call_acc.gemini_raw_parts[2].functionCall.id)
+        assert.equal("sig-2", tool_call_acc.gemini_raw_parts[2].thoughtSignature)
+    end),
+
     test("responses text and tool call are handled", function()
         local self = make_self()
         local result_buffer = strbuf.new()

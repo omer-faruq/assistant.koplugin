@@ -104,8 +104,22 @@ local function toGeminiContents(messages)
     return contents, system_content
 end
 
+--- Gemini 3+ and Gemini 4-family models (Helium, Hydrogen, Carbon, Neon,
+--- Argon) use thinkingLevel; sending thinkingBudget returns HTTP 400.
+local function modelRejectsThinkingBudget(model)
+    if type(model) ~= "string" then return false end
+    local lower = model:lower()
+    return lower:find("gemini%-3", 1) ~= nil
+        or lower:find("gemini%-4", 1) ~= nil
+        or lower:find("gemini%-helium", 1) ~= nil
+        or lower:find("gemini%-hydrogen", 1) ~= nil
+        or lower:find("gemini%-carbon", 1) ~= nil
+        or lower:find("gemini%-neon", 1) ~= nil
+        or lower:find("gemini%-argon", 1) ~= nil
+end
+
 --- Collect Gemini generationConfig from provider settings.
-local function buildGenerationConfig(additional_parameters)
+local function buildGenerationConfig(additional_parameters, model)
     local gc = nil
     if additional_parameters and type(additional_parameters) == "table" and next(additional_parameters) then
         for o, v in pairs(additional_parameters) do
@@ -144,11 +158,20 @@ local function buildGenerationConfig(additional_parameters)
             if gc.thinkingConfig.thinkingBudget == 0 then
                 gc.thinkingConfig.thinkingBudget = nil
             end
+            -- thinkingLevel and thinkingBudget are mutually exclusive, and
+            -- Gemini 3+/4-family models reject thinkingBudget outright.
+            if gc.thinkingConfig.thinkingBudget ~= nil
+                and (gc.thinkingConfig.thinkingLevel ~= nil or modelRejectsThinkingBudget(model)) then
+                logger.warn("Gemini model " .. tostring(model)
+                    .. " does not accept thinkingBudget; ignoring it. Use thinkingConfig.thinkingLevel instead.")
+                gc.thinkingConfig.thinkingBudget = nil
+            end
             if not next(gc.thinkingConfig) then
                 gc.thinkingConfig = nil
             end
         end
     end
+    if gc and not next(gc) then gc = nil end
     return gc
 end
 
@@ -156,7 +179,7 @@ end
 --- @param messages  table       message history
 --- @param tool_def  table|nil   Gemini-format tool object (or nil)
 --- @return table    body
-function GeminiHandler:buildRequestBody(messages, tool_def)
+function GeminiHandler:buildRequestBody(messages, tool_def, tool_config)
     local contents, system_content = toGeminiContents(messages)
 
     local system_instruction = { parts = {}}
@@ -165,7 +188,7 @@ function GeminiHandler:buildRequestBody(messages, tool_def)
     end
 
     local tools = tool_def
-    local gc = buildGenerationConfig(self.additional_parameters)
+    local gc = buildGenerationConfig(self.additional_parameters, self.model)
 
     local body = {
         contents           = contents,
@@ -178,6 +201,7 @@ function GeminiHandler:buildRequestBody(messages, tool_def)
         },
         generationConfig   = gc,
         tools              = tools,
+        toolConfig         = tool_config,
     }
     return body
 end
@@ -195,7 +219,7 @@ function GeminiHandler:Test()
         ["Content-Type"]   = "application/json",
         ["x-goog-api-key"] = self.api_key,
     }
-    local gc = buildGenerationConfig(self.additional_parameters) or {}
+    local gc = buildGenerationConfig(self.additional_parameters, self.model) or {}
     gc.maxOutputTokens = gc.maxOutputTokens or self.TEST_MAX_OUTPUT_TOKENS
     local body = {
         contents = { { role = "user", parts = { { text = self.TEST_PROMPT } } } },
@@ -227,11 +251,18 @@ function GeminiHandler:query(message_history, query_option)
     -- Apply built-in Google Search grounding if requested
     local tools = ToolExecutor.buildToolDefinitions(
         "gemini", ws_mode, query_option.use_book_tools == true) or {}
+    local has_function_tools = #tools > 0
     if ws_mode == "builtin" then
         table.insert(tools, 1, { google_search = {} })
     end
     if #tools == 0 then tools = nil end
-    local requestBody = self:buildRequestBody(message_history, tools)
+    -- Gemini 3+/4-family models reject mixing built-in tools with function
+    -- declarations unless server-side tool context circulation is enabled.
+    local tool_config
+    if ws_mode == "builtin" and has_function_tools then
+        tool_config = { includeServerSideToolInvocations = true }
+    end
+    local requestBody = self:buildRequestBody(message_history, tools, tool_config)
 
     -- -----------------------------------------------------------------------
     -- STREAM path: return background function immediately.

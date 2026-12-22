@@ -292,9 +292,25 @@ local tests = {
 
         ok, raw = ToolExecutor.buildRawAssistantForToolCall({
             { id = "fc-1", name = "read_page", args = { page = 2 } },
-        }, "gemini")
+            { id = "fc-2", name = "get_reading_position", args = {} },
+        }, "gemini", { signature = "sig" })
         assert.isTrue(ok)
         assert.equal("read_page", raw.parts[1].functionCall.name)
+        assert.equal("sig", raw.parts[1].thoughtSignature)
+        assert.equal(nil, raw.parts[2].thoughtSignature,
+            "only the first parallel function call carries the signature")
+
+        local raw_parts = {
+            { text = "thought", thoughtSignature = "sig-1" },
+            { toolCall = { id = "t1", toolType = "GOOGLE_SEARCH_WEB" } },
+            { functionCall = { id = "fc-1", name = "read_page", args = { page = 2 } },
+              thoughtSignature = "sig-2" },
+        }
+        ok, raw = ToolExecutor.buildRawAssistantForToolCall({
+            { id = "fc-1", name = "read_page", args = { page = 2 } },
+        }, "gemini", { raw_parts = raw_parts })
+        assert.isTrue(ok)
+        assert.equal(raw_parts, raw.parts)
     end),
 
     test("book image messages serialize to each provider's image block", function()
