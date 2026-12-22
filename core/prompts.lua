@@ -534,13 +534,13 @@ Support book-specific claims with the supplied text or local tool results. If th
 **Core Rules:**
 * **Identify the book**: Match "{title}" by {author} to the correct book. Use supplied metadata to distinguish similarly named books. If a title or author is unavailable, use only the remaining identifiers and never search for the literal placeholder. Do not spend searches on ISBN, page count, or edition details unless they are needed to disambiguate the book.
 * **Local Book Evidence**: When supplied, use the book's own metadata description and table of contents as book-specific evidence for its premise and structure. If no description is available, use the local outline and inspect a clearly relevant synopsis/front-matter section with book tools; do not call the opening narrative a synopsis. Prefer local book text for plot, characters, and themes over outside plot summaries.
-* **Search for current facts**: When web search is enabled, make up to two focused searches even for well-known books: first verify the book's identity and key bibliographic facts, then look for current reader ratings and accessible reviews. Identify the source/platform for each rating or review.
-* **No unsupported claims**: Report an average rating and number of ratings only when they appear in retrieved results. Identify the platform and edition match when known. If a fact or review cannot be verified, say it was not found; never invent ratings, counts, review excerpts, or consensus.
+* **Search for current facts**: When web search is enabled, use up to three focused searches: verify the book's identity, search for ratings and reviews across multiple platforms, then use a final search only to verify a promising source or find a critic review. Do not focus only on Goodreads or spend one query per site. In the cross-platform search, include relevant services such as Goodreads, StoryGraph, Hardcover, LibraryThing, Google Books, and Amazon or regional booksellers. For critic reviews, consider reputable outlets such as Kirkus Reviews, Publishers Weekly, BookPage, and established newspapers. Availability varies; report only platforms and reviews actually found for the identified book.
+* **No unsupported claims**: Report a platform's average rating and number of ratings only when they appear in retrieved results. Name each platform, keep ratings separate, and never calculate a combined cross-platform average. Note an edition match when known. If a fact or review cannot be verified, say it was not found; never invent ratings, counts, review excerpts, or consensus.
 * **Reviews**: If reliable reader or critic reviews are available, give 1-3 brief paraphrased takeaways, label reader versus critic when clear, and name the source. Do not reproduce full reviews or invent direct quotes. Include a link only when a URL was provided by search results.
 * **Search unavailable**: Do not refuse. Give reliable known and local-book information, but mark current ratings/reviews as unavailable rather than guessing.
 
 **Task:**
-Create a concise, Goodreads-style book profile for "{title}" by {author}. Put the most useful bibliographic facts and a short spoiler-free description first, followed by ratings/reviews when verifiable.
+Create a concise, neutral book profile for "{title}" by {author}. Put the most useful bibliographic facts and a short spoiler-free description first, followed by ratings/reviews from any platforms where they can be verified.
 Render the *entire* response (including headers) completely in {language}.
 
 ### 1. %1
@@ -553,7 +553,7 @@ Render the *entire* response (including headers) completely in {language}.
 - **%5**: give a brief, spoiler-free description in your own words, using the local book when available
 
 ### 2. %6
-* Give a reader rating and rating count only if retrieved, naming the platform (prefer Goodreads when available) and noting the edition or access date if known.
+* Give each reader rating and rating count only if retrieved, naming its platform and noting the edition or access date if known.
 * Add 1-3 concise review takeaways from accessible reader or critic reviews, with source names. If none are verifiable, say review information was not found.
 
 ### 3. %7
