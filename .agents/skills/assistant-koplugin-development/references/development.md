@@ -67,6 +67,9 @@
 - Never use `_` as a discarded loop variable in a body that calls `_()`; it
   shadows the gettext function. The ASCII and loop-shadow rules are guarded by
   `test/test_gettext_ascii_msgids.lua` and `test/test_gettext_loop_shadow.lua`.
+- Those two source-text mechanics are intentional literal source guards; do
+  not treat them as a precedent for adding general code guards. See
+  `references/testing.md` for the behavior-first testing rules.
 
 ## UI and notifications
 

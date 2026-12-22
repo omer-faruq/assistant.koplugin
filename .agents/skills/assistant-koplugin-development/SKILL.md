@@ -121,6 +121,17 @@ relevant reference before changing that area.
 - Follow `references/development.md` for the complete invariant list,
   refactoring policy, naming style, and comment conventions.
 
+## Testing
+
+- Prefer behavior/function tests against shipped code: call it with concrete
+  inputs and assert the observable result/state/effect. Keep one reason to fail
+  per test, use narrow assertions, and keep the suite small and high-signal.
+- Do not add source-text scans, code guards, constant/catalog snapshots, or
+  prompt/UI copy assertions. They fail on behavior-preserving edits and miss
+  real regressions. Only the documented mechanical footgun guards (gettext `_`
+  shadowing and ASCII msgids, cre wrapper bindings) may scan source. Read
+  `references/testing.md` before adding or cleaning up tests.
+
 ## Verification
 
 - Syntax: `<KOReader root>/luajit -e "assert(loadfile('main.lua'))"` after
