@@ -215,6 +215,23 @@ local tests = {
         assert.equal("none", req.tool_mode)
     end),
 
+    test("QueryRun: drops transport-only image turns and clears retained image bytes", function()
+        local history = { { role = "user", content = "Question" } }
+        local image_only = { role = "user", content = {} }
+        ASUtils.set_attr(image_only, "book_images", { { data = "bytes" } })
+        ASUtils.set_attr(image_only, "book_images_only", true)
+        local function_response = { role = "user", content = { { type = "tool_result" } } }
+        ASUtils.set_attr(function_response, "book_images", { { data = "bytes" } })
+
+        local run = Conversation.QueryRun:new()
+        run:add_wire_messages({ image_only, function_response })
+        run:commit(history)
+
+        assert.equal(2, #history)
+        assert.equal(function_response, history[2])
+        assert.equal(nil, ASUtils.get_attr(history[2], "book_images"))
+    end),
+
     test("query_and_append: appends the answer with the suggestion switch", function()
         local querier = make_querier("Answer")
         local history = { { role = "user", content = "Question" } }

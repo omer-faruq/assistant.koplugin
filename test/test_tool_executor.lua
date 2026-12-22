@@ -6,6 +6,7 @@
 local helper = require("test.helper")
 local assert = helper.assert
 local ToolExecutor = require("core/tool_executor")
+local ASUtils = require("utils/base")
 
 local function test(name, fn)
     return { name = name, fn = fn }
@@ -135,6 +136,163 @@ local tests = {
         assert.notMatches(cleaned, "https://")
         assert.notMatches(cleaned, "%%E9")
         assert.notMatches(cleaned, "%%E4")
+    end),
+
+    test("book tools: provider definitions use each wire format", function()
+        local openai = ToolExecutor.buildToolDefinitions("openai", "none", true)
+        local anthropic = ToolExecutor.buildToolDefinitions("anthropic", "none", true)
+        local gemini = ToolExecutor.buildToolDefinitions("gemini", "none", true)
+        local responses = ToolExecutor.buildToolDefinitions("responses", "none", true)
+
+        assert.equal(4, #openai)
+        assert.equal("get_book_outline", openai[1]["function"].name)
+        assert.equal("search_book", openai[2]["function"].name)
+        assert.equal("read_page", openai[3]["function"].name)
+        assert.equal(5, openai[3]["function"].parameters.properties.pages.maximum)
+        assert.equal("read_chapter", openai[4]["function"].name)
+        assert.equal("get_book_outline", anthropic[1].name)
+        assert.equal("get_book_outline", gemini[1].function_declarations[1].name)
+        assert.equal("read_page", responses[3].name)
+        assert.equal(nil, ToolExecutor.buildToolDefinitions("openai", "none", false))
+
+        local both = ToolExecutor.buildToolDefinitions("openai", "tavilyapi", true)
+        assert.equal(5, #both)
+        assert.equal("assistant_web_search", both[1]["function"].name)
+        assert.equal("get_book_outline", both[2]["function"].name)
+    end),
+
+    test("tool call normalization keeps name and decoded arguments", function()
+        local id, name, args = ToolExecutor.extractToolCall({
+            tool_call_id = "call-1",
+            name = "read_page",
+            arguments = '{"page":7}',
+        })
+        assert.equal("call-1", id)
+        assert.equal("read_page", name)
+        assert.equal(7, args.page)
+
+        id, name, args = ToolExecutor.extractToolCall({
+            id = "tool-2",
+            name = "search_book",
+            input = { query = "word" },
+        })
+        assert.equal("tool-2", id)
+        assert.equal("search_book", name)
+        assert.equal("word", args.query)
+
+        id, name, args = ToolExecutor.extractToolCall({
+            id = "fc-3",
+            name = "read_page",
+            args = { page = 3 },
+        })
+        assert.equal("fc-3", id)
+        assert.equal("read_page", name)
+        assert.equal(3, args.page)
+    end),
+
+    test("stream raw tool calls preserve the model-requested name", function()
+        local ok, raw = ToolExecutor.buildRawAssistantForToolCall({
+            { id = "call-1", name = "read_page", arguments = '{"page":2}' },
+        }, "openai")
+        assert.isTrue(ok)
+        assert.equal("read_page", raw.tool_calls[1]["function"].name)
+        assert.equal('{"page":2}', raw.tool_calls[1]["function"].arguments)
+
+        ok, raw = ToolExecutor.buildRawAssistantForToolCall({
+            { id = "tool-1", name = "read_page", input = { page = 2 } },
+        }, "anthropic")
+        assert.isTrue(ok)
+        assert.equal("read_page", raw[1].name)
+        assert.equal(2, raw[1].input.page)
+
+        ok, raw = ToolExecutor.buildRawAssistantForToolCall({
+            { id = "fc-1", name = "read_page", args = { page = 2 } },
+        }, "gemini")
+        assert.isTrue(ok)
+        assert.equal("read_page", raw.parts[1].functionCall.name)
+    end),
+
+    test("book image messages serialize to each provider's image block", function()
+        local message = { role = "user", content = "Page image attached." }
+        ASUtils.set_attr(message, "book_images", {
+            { media_type = "image/png", data = "cG5n", label = "Page 3 of 10" },
+        })
+
+        local openai = ToolExecutor.toOpenAIMessage(message)
+        assert.matches(openai.content[2].text, "Page image: Page 3 of 10")
+        assert.equal("image_url", openai.content[3].type)
+        assert.matches(openai.content[3].image_url.url, "^data:image/png;base64,")
+
+        local anthropic = ToolExecutor.toAnthropicContent(message)
+        assert.matches(anthropic[2].text, "Page image: Page 3 of 10")
+        assert.equal("image", anthropic[3].type)
+        assert.equal("base64", anthropic[3].source.type)
+        assert.equal("cG5n", anthropic[3].source.data)
+
+        local gemini = ToolExecutor.toGeminiParts(message)
+        assert.matches(gemini[2].text, "Page image: Page 3 of 10")
+        assert.equal("image/png", gemini[3].inlineData.mimeType)
+        assert.equal("cG5n", gemini[3].inlineData.data)
+
+        local responses = ToolExecutor.toResponsesContent(message)
+        assert.matches(responses[2].text, "Page image: Page 3 of 10")
+        assert.equal("input_image", responses[3].type)
+        assert.matches(responses[3].image_url, "^data:image/png;base64,")
+    end),
+
+    test("tool results keep images request-scoped and preserve the tool id", function()
+        local messages = ToolExecutor.buildToolResultMessages{
+            format = "openai",
+            raw_assistant = { role = "assistant", tool_calls = {} },
+            tool_results = {
+                {
+                    tool_name = "read_page",
+                    tool_call_id = "call-1",
+                    result = "Page 3 has no text layer.",
+                    images = {
+                        { media_type = "image/png", data = "cG5n" },
+                        { media_type = "image/png", data = "cG5nMg==" },
+                    },
+                },
+            },
+        }
+        assert.equal("tool", messages[2].role)
+        assert.equal("call-1", messages[2].tool_call_id)
+        assert.equal("Page 3 has no text layer.", messages[2].content)
+        assert.equal(true, ASUtils.get_attr(messages[3], "book_images_only"))
+        assert.equal("cG5n", ASUtils.get_attr(messages[3], "book_images")[1].data)
+        assert.equal(2, #ASUtils.get_attr(messages[3], "book_images"))
+
+        messages = ToolExecutor.buildToolResultMessages{
+            format = "anthropic",
+            raw_assistant = { { type = "tool_use", id = "tool-2", name = "read_page", input = { page = 3 } } },
+            tool_results = {
+                {
+                    tool_name = "read_page",
+                    tool_call_id = "tool-2",
+                    result = "Page image attached.",
+                    image = { media_type = "image/png", data = "cG5n" },
+                },
+            },
+        }
+        assert.equal("tool-2", messages[2].content[1].tool_use_id)
+        assert.equal("cG5n", ASUtils.get_attr(messages[2], "book_images")[1].data)
+
+        messages = ToolExecutor.buildToolResultMessages{
+            format = "gemini",
+            raw_assistant = { role = "model", parts = {} },
+            tool_results = {
+                {
+                    tool_name = "read_page",
+                    tool_call_id = "fc-3",
+                    result = "Page image attached.",
+                    image = { media_type = "image/png", data = "cG5n" },
+                },
+            },
+        }
+        assert.equal("read_page", messages[2].parts[1].functionResponse.name)
+        assert.equal("fc-3", messages[2].parts[1].functionResponse.id)
+        assert.equal("cG5n", ASUtils.get_attr(messages[2], "book_images")[1].data)
     end),
 }
 

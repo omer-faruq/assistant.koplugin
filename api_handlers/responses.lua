@@ -114,7 +114,7 @@ local function convertMessagesToInput(messages)
         elseif msg.role == "user" then
             table.insert(input_items, {
                 role    = "user",
-                content = msg.content,
+                content = ToolExecutor.toResponsesContent(msg) or msg.content,
             })
         elseif msg.role == "assistant" then
             if msg.tool_calls and #msg.tool_calls > 0 then
@@ -223,16 +223,13 @@ function ResponsesHandler:query(message_history, query_option)
     }
 
     local ws_mode = query_option.use_websearch or "none"
-    local tools
-
-    -- Build tool definitions based on web search mode
+    local tools = ToolExecutor.buildToolDefinitions(
+        "responses", ws_mode, query_option.use_book_tools == true) or {}
     if ws_mode == "builtin" then
-        -- Responses API native web_search tool — no external search needed
-        tools = { { type = "web_search" } }
-    elseif ToolExecutor.IsExtSearch(ws_mode) then
-        -- External search via function calling — Responses API flattened format
-        tools = { self:buildExternalSearchToolDef("responses") }
+        -- Responses API native web_search tool — no external search needed.
+        table.insert(tools, 1, { type = "web_search" })
     end
+    if #tools == 0 then tools = nil end
 
     local body = self:buildRequestBody(message_history, query_option, tools)
 

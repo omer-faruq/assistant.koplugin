@@ -1,0 +1,605 @@
+local koutil = require("util")
+local TextUtils = require("utils/text")
+local DocUtils = require("utils/doc")
+
+local BookTools = {}
+
+local MAX_OUTLINE_ENTRIES = 50
+local MAX_SEARCH_HITS = 10
+local MAX_SEARCH_CONTEXT_WORDS = 8
+local MAX_SCOPED_SEARCH_CONTEXT_BYTES = 120
+local MAX_PAGE_TEXT_BYTES = 8000
+local MAX_PAGE_RANGE_PAGES = 5
+local MAX_PAGE_RANGE_TEXT_BYTES = 12000
+local MAX_CHAPTER_PAGES = 5
+local MAX_CHAPTER_TEXT_BYTES = 12000
+local MAX_IMAGES_PER_QUERY = 2
+local MAX_IMAGE_EDGE = 2000
+local MAX_IMAGE_BYTES = 4 * 1024 * 1024
+
+local function trim(text)
+    if type(text) ~= "string" then return "" end
+    return koutil.trim(text)
+end
+
+local function getChapterTitle(ui, page)
+    if not ui or not ui.toc or not page then return nil end
+    local ok, title = pcall(function() return ui.toc:getTocTitleByPage(page) end)
+    if ok and type(title) == "string" and title ~= "" then
+        return title
+    end
+end
+
+local function pageLabel(context, page)
+    local total = context.page_count and (" of " .. context.page_count) or ""
+    local title = getChapterTitle(context.ui, page)
+    if title then
+        return string.format("Page %d%s - %s", page, total, title)
+    end
+    return string.format("Page %d%s", page, total)
+end
+
+--- Capture the document and reading location for one request.
+---@param assistant table The plugin instance
+---@return table|nil context Frozen document snapshot
+function BookTools.capture(assistant)
+    local ui = assistant and assistant.ui
+    local doc = ui and ui.document
+    if not doc or not doc.info then return nil end
+
+    local ok_count, page_count = pcall(function() return doc:getPageCount() end)
+    if not ok_count or type(page_count) ~= "number" then page_count = nil end
+
+    local page
+    if doc.info.has_pages then
+        page = koutil.tableGetValue(ui, "view", "state", "page")
+    else
+        local ok_xp, xp = pcall(function() return doc:getXPointer() end)
+        if ok_xp and xp then
+            local ok_page, current_page = pcall(function() return doc:getPageFromXPointer(xp) end)
+            if ok_page then page = current_page end
+        end
+    end
+    if type(page) ~= "number" or page % 1 ~= 0 or page < 1 then
+        page = nil
+    elseif page_count and page > page_count then
+        page = page_count
+    end
+
+    return {
+        ui = ui,
+        document = doc,
+        page = page,
+        page_count = page_count,
+        images_used = 0,
+        images_seen = {},
+    }
+end
+
+--- Describe the captured reading position for the model's initial book context.
+---@param context table Captured document snapshot
+---@return string
+function BookTools.getPositionDescription(context)
+    if context.page and context.page_count then
+        return string.format("Current book position: page %d of %d.",
+            context.page, context.page_count)
+    elseif context.page then
+        return string.format(
+            "Current book position: page %d; total page count is unavailable.",
+            context.page)
+    elseif context.page_count then
+        return string.format(
+            "Current page number is unavailable; the book has %d pages.",
+            context.page_count)
+    end
+    return "The current page number and total page count are unavailable."
+end
+
+local function supportsPdfImageFallback(context)
+    local doc = context and context.document
+    return doc and doc.is_pdf == true and doc.info and doc.info.has_pages
+        and doc.is_reflowable ~= true
+        and (not context.ui or context.ui.paging ~= false)
+        and koutil.tableGetValue(doc, "configurable", "text_wrap") ~= 1
+end
+
+local function renderPdfPageImage(context, page)
+    if not supportsPdfImageFallback(context) then
+        return nil, "Page images are available only for scanned PDF pages."
+    end
+    local doc = context.document
+    if type(page) ~= "number" or page % 1 ~= 0
+        or page < 1 or (context.page_count and page > context.page_count) then
+        return nil, "Page number is outside this document."
+    end
+    if context.images_used >= MAX_IMAGES_PER_QUERY then
+        return nil, "The per-request page image limit has been reached."
+    end
+
+    local path
+    local ok, image_or_err = pcall(function()
+        local dimensions = doc:getPageDimensions(page, 1, 0)
+        if not dimensions or not dimensions.w or not dimensions.h
+            or dimensions.w <= 0 or dimensions.h <= 0 then
+            error("Page dimensions are unavailable.")
+        end
+        local zoom = MAX_IMAGE_EDGE / math.max(dimensions.w, dimensions.h)
+        local tile = doc:renderPage(page, nil, zoom, 0, 1.0, 1.0, false)
+        if not tile or not tile.bb or type(tile.bb.writePNG) ~= "function" then
+            error("The PDF page could not be rendered.")
+        end
+
+        path = os.tmpname()
+        if type(path) ~= "string" or path == "" then
+            error("A temporary image path could not be created.")
+        end
+        tile.bb:writePNG(path)
+
+        local file, open_err = io.open(path, "rb")
+        if not file then
+            error(open_err or "The rendered image could not be read.")
+        end
+        local png = file:read(MAX_IMAGE_BYTES + 1)
+        file:close()
+        if type(png) ~= "string" or #png == 0 then
+            error("The rendered page image is empty.")
+        end
+        if #png > MAX_IMAGE_BYTES then
+            error("The rendered page image exceeds the safe request size.")
+        end
+
+        local escape = require("turbo/escape")
+        return {
+            media_type = "image/png",
+            data = escape.base64_encode(png, #png, true),
+        }
+    end)
+    if path and path ~= "" then
+        pcall(os.remove, path)
+    end
+    if not ok then
+        return nil, tostring(image_or_err)
+    end
+    context.images_used = context.images_used + 1
+    context.images_seen[page] = true
+    return image_or_err
+end
+
+local function readPage(context, page, allow_image)
+    local text, err = DocUtils.getPageText(context.ui, page)
+    if text == nil then
+        return nil, err
+    end
+    text = trim(text)
+    if text ~= "" then
+        local truncated = #text > MAX_PAGE_TEXT_BYTES
+        return {
+            text = pageLabel(context, page) .. "\n\n"
+                .. TextUtils.truncateToHeadUtf8Safe(text, MAX_PAGE_TEXT_BYTES)
+                .. (truncated and "\n[Page text truncated.]" or ""),
+            label = pageLabel(context, page),
+        }
+    end
+    if allow_image and supportsPdfImageFallback(context) then
+        if context.images_seen[page] then
+            return {
+                text = pageLabel(context, page)
+                    .. "\nThe page image is already attached earlier in this request.",
+                label = pageLabel(context, page),
+            }
+        end
+        local image, image_err = renderPdfPageImage(context, page)
+        if image then
+            image.label = pageLabel(context, page)
+            return {
+                text = pageLabel(context, page)
+                    .. "\nNo local text layer is available. The rendered page image is attached.",
+                label = pageLabel(context, page),
+                image = image,
+            }
+        end
+        return {
+            text = pageLabel(context, page)
+                .. "\nNo local text layer is available; page image fallback failed: "
+                .. tostring(image_err),
+            label = pageLabel(context, page),
+        }
+    end
+    return {
+        text = pageLabel(context, page)
+            .. "\nNo local text is available for this page. Image fallback is limited to scanned PDFs.",
+        label = pageLabel(context, page),
+    }
+end
+
+local function readPages(context, args)
+    local start_page = tonumber(args.page)
+    if not start_page or start_page ~= start_page or start_page == math.huge
+        or start_page == -math.huge or start_page % 1 ~= 0 then
+        return { text = "page must be a one-based integer." }
+    end
+    local requested_pages = tonumber(args.pages) or 1
+    if requested_pages ~= requested_pages or requested_pages == math.huge
+        or requested_pages < 1 then
+        requested_pages = 1
+    end
+    requested_pages = math.floor(requested_pages)
+    local page_count = math.min(requested_pages, MAX_PAGE_RANGE_PAGES)
+    local end_page = start_page + page_count - 1
+    local requested_end = start_page + requested_pages - 1
+    if context.page_count and end_page > context.page_count then
+        end_page = context.page_count
+    end
+    if start_page < 1 or (context.page_count and start_page > context.page_count) then
+        return { text = "Page number is outside this document." }
+    end
+
+    local lines = {}
+    local images = {}
+    local bytes = 0
+    local next_page = start_page
+    for page = start_page, end_page do
+        local result, err = readPage(context, page, true)
+        local section = result and result.text
+            or string.format("Page %d could not be read: %s", page, tostring(err))
+        local separator = #lines > 0 and "\n\n" or ""
+        if bytes + #separator + #section > MAX_PAGE_RANGE_TEXT_BYTES then
+            break
+        end
+        lines[#lines + 1] = section
+        bytes = bytes + #separator + #section
+        if result then
+            if result.image then
+                images[#images + 1] = result.image
+            elseif type(result.images) == "table" then
+                for _, image in ipairs(result.images) do
+                    images[#images + 1] = image
+                end
+            end
+        end
+        next_page = page + 1
+    end
+
+    if requested_pages > MAX_PAGE_RANGE_PAGES then
+        lines[#lines + 1] = string.format(
+            "This call is limited to %d consecutive pages.", MAX_PAGE_RANGE_PAGES)
+    end
+    if next_page <= math.min(requested_end, context.page_count or requested_end) then
+        lines[#lines + 1] = string.format(
+            "Continue with read_page(page=%d, pages=%d).",
+            next_page, math.min(MAX_PAGE_RANGE_PAGES, requested_end - next_page + 1))
+    end
+    if context.page_count and requested_end > context.page_count then
+        lines[#lines + 1] = string.format(
+            "The requested range extends beyond the document; stopped at page %d.",
+            context.page_count)
+    end
+
+    local result = { text = table.concat(lines, "\n\n") }
+    if #images > 0 then
+        result.images = images
+        if #images == 1 then result.image = images[1] end
+    end
+    return result
+end
+
+--- Read the current page as initial, text-first book context.
+---@param context table Frozen document snapshot
+---@return table|nil { text, image? }
+function BookTools.getCurrentPageContext(context)
+    if not context or not context.page then return nil end
+    return readPage(context, context.page, true)
+end
+
+local function getOutline(context, args)
+    local ui = context.ui
+    if not ui.toc then return "This document has no table of contents." end
+    local ok = pcall(function() ui.toc:fillToc() end)
+    if not ok or type(ui.toc.toc) ~= "table" or #ui.toc.toc == 0 then
+        return "This document has no usable table of contents."
+    end
+
+    local offset = math.max(0, math.floor(tonumber(args.offset) or 0))
+    local limit = math.floor(tonumber(args.limit) or MAX_OUTLINE_ENTRIES)
+    limit = math.max(1, math.min(MAX_OUTLINE_ENTRIES, limit))
+    local toc = ui.toc.toc
+    local last = math.min(#toc, offset + limit)
+    local lines = { string.format("Book outline (%d entries total):", #toc) }
+    for index = offset + 1, last do
+        local entry = toc[index]
+        if type(entry) == "table" then
+            local indent = string.rep("  ", math.max(0, (tonumber(entry.depth) or 1) - 1))
+            local title = type(entry.title) == "string" and entry.title or "Untitled"
+            table.insert(lines, string.format(
+                "%s- chapter_id=%d, page=%s, title=%s",
+                indent, index, tostring(entry.page or "?"), title))
+        end
+    end
+    if last < #toc then
+        table.insert(lines, string.format("More entries are available; call get_book_outline(offset=%d).", last))
+    end
+    return table.concat(lines, "\n")
+end
+
+local function searchBook(context, args)
+    local query = trim(args.query)
+    if query == "" then return "Search query is empty." end
+    if #query > 160 then query = TextUtils.truncateToHeadUtf8Safe(query, 160) end
+    local limit = math.floor(tonumber(args.limit) or MAX_SEARCH_HITS)
+    limit = math.max(1, math.min(MAX_SEARCH_HITS, limit))
+
+    local scope = args.scope or "book"
+    local results
+    if scope == "current_chapter" then
+        local range = DocUtils.getCurrentChapterRange(context.ui)
+        if not range then
+            return "The current chapter cannot be resolved from this book's outline."
+        end
+        results = {}
+        local lower_query = query:lower()
+        for page = range.start_page, range.end_page do
+            local page_text, page_err = DocUtils.getPageText(context.ui, page)
+            if page_text == nil then
+                return "Local chapter search failed on page " .. page .. ": " .. tostring(page_err)
+            end
+            if page_text ~= "" then
+                local lower_text = page_text:lower()
+                local position = 1
+                while true do
+                    local match_start = lower_text:find(lower_query, position, true)
+                    if not match_start then break end
+                    local match_end = match_start + #query - 1
+                    local before_text = page_text:sub(1, match_start - 1)
+                    local after_text = page_text:sub(match_end + 1)
+                    local before = TextUtils.truncateToTailUtf8Safe(
+                        before_text, MAX_SCOPED_SEARCH_CONTEXT_BYTES)
+                    local after = TextUtils.truncateToHeadUtf8Safe(
+                        after_text, MAX_SCOPED_SEARCH_CONTEXT_BYTES)
+                    if #before_text > #before then before = "..." .. before end
+                    if #after_text > #after then after = after .. "..." end
+                    results[#results + 1] = {
+                        start = page,
+                        matched_text = page_text:sub(match_start, match_end),
+                        prev_text = before,
+                        next_text = after,
+                    }
+                    if #results >= limit + 1 then break end
+                    position = match_end + 1
+                end
+            end
+            if #results >= limit + 1 then break end
+        end
+    elseif scope == "book" then
+        if type(context.document.findAllText) ~= "function" then
+            return "This document engine does not support local text search."
+        end
+        local ok, found = pcall(function()
+            return context.document:findAllText(query, true, MAX_SEARCH_CONTEXT_WORDS, limit + 1)
+        end)
+        if not ok then return "Local text search failed: " .. tostring(found) end
+        results = found
+    else
+        return "scope must be either book or current_chapter."
+    end
+
+    if type(results) ~= "table" or #results == 0 then
+        return "No searchable local text matched this query. Scanned-only pages are not searched; use read_page for a specific page."
+    end
+
+    local lines = { string.format("Local book search results for %q:", query) }
+    local count = math.min(limit, #results)
+    for index = 1, count do
+        local hit = results[index]
+        if type(hit) == "table" then
+            local page = tonumber(hit.start or hit.page)
+            if not page and type(hit.start) == "string"
+                and type(context.document.getPageFromXPointer) == "function" then
+                local ok_page, resolved_page = pcall(function()
+                    return context.document:getPageFromXPointer(hit.start)
+                end)
+                if ok_page then page = tonumber(resolved_page) end
+            end
+            local matched = hit.matched_text or hit.matched_word or ""
+            local before = hit.prev_text or ""
+            local after = hit.next_text or ""
+            local excerpt = trim(before .. " **" .. tostring(matched) .. "** " .. after)
+            table.insert(lines, string.format(
+                "- %s: %s", page and pageLabel(context, page) or "Page unknown", excerpt))
+        end
+    end
+    if #results > limit then
+        table.insert(lines, string.format("Results were limited to %d matches.", limit))
+    end
+    return table.concat(lines, "\n")
+end
+
+local function readChapter(context, args)
+    local chapter_id = tonumber(args.chapter_id)
+    if not chapter_id or chapter_id % 1 ~= 0 then
+        return "chapter_id must be an integer from get_book_outline."
+    end
+    local range = DocUtils.getChapterRangeByIndex(context.ui, chapter_id)
+    if not range then
+        return "The requested chapter_id is not present in this document's outline."
+    end
+
+    local start_page = tonumber(args.start_page) or range.start_page
+    start_page = math.floor(start_page)
+    if start_page < range.start_page or start_page > range.end_page then
+        return "start_page must be inside the requested chapter."
+    end
+    local page_limit = math.floor(tonumber(args.pages) or MAX_CHAPTER_PAGES)
+    page_limit = math.max(1, math.min(MAX_CHAPTER_PAGES, page_limit))
+    local end_page = math.min(range.end_page, start_page + page_limit - 1)
+    local lines = {
+        string.format("Chapter %d: %s (pages %d-%d).",
+            chapter_id, range.title or "Untitled", range.start_page, range.end_page),
+    }
+    local bytes = #lines[1]
+    local next_page = start_page
+    for page = start_page, end_page do
+        local text, err = DocUtils.getPageText(context.ui, page)
+        if text == nil then
+            table.insert(lines, string.format("Page %d could not be read: %s", page, tostring(err)))
+        elseif trim(text) == "" then
+            table.insert(lines, string.format(
+                "Page %d has no local text layer. Use read_page(page=%d) to inspect a scanned PDF page image if applicable.",
+                page, page))
+        else
+            text = trim(text)
+            local truncated = #text > MAX_PAGE_TEXT_BYTES
+            local section = string.format("\n[Page %d]\n%s", page,
+                TextUtils.truncateToHeadUtf8Safe(text, MAX_PAGE_TEXT_BYTES)
+                    .. (truncated and "\n[Page text truncated.]" or ""))
+            if bytes + #section > MAX_CHAPTER_TEXT_BYTES then
+                break
+            end
+            table.insert(lines, section)
+            bytes = bytes + #section
+        end
+        next_page = page + 1
+    end
+    if next_page <= range.end_page then
+        table.insert(lines, string.format("Continue with read_chapter(chapter_id=%d, start_page=%d).",
+            chapter_id, next_page))
+    end
+    return table.concat(lines, "\n")
+end
+
+local TOOL_DEFINITIONS = {
+    {
+        name = "get_book_outline",
+        description = "List the current book's table of contents. Use chapter_id values from this result with read_chapter.",
+        properties = {
+            offset = { type = "integer", minimum = 0, description = "Zero-based outline offset, for pagination." },
+            limit = { type = "integer", minimum = 1, maximum = MAX_OUTLINE_ENTRIES, description = "Maximum entries to return." },
+        },
+        required = {},
+    },
+    {
+        name = "search_book",
+        description = "Search text available locally in the current book. Scanned pages without a text layer are not searchable.",
+        properties = {
+            query = { type = "string", description = "Text or phrase to find in the book." },
+            scope = {
+                type = "string",
+                enum = { "book", "current_chapter" },
+                description = "Search the whole book (default) or only the current outline chapter.",
+            },
+            limit = { type = "integer", minimum = 1, maximum = MAX_SEARCH_HITS, description = "Maximum matches to return." },
+        },
+        required = { "query" },
+    },
+    {
+        name = "read_page",
+        description = "Read one or several consecutive pages from the current book. page is the first page; pages defaults to 1 and is limited to 5. Returns local text first; only paged scanned PDF pages without a text layer may return rendered page images.",
+        properties = {
+            page = { type = "integer", minimum = 1, description = "One-based first page to read." },
+            pages = {
+                type = "integer",
+                minimum = 1,
+                maximum = MAX_PAGE_RANGE_PAGES,
+                description = "Number of consecutive pages to read, starting at page. Defaults to 1.",
+            },
+        },
+        required = { "page" },
+    },
+    {
+        name = "read_chapter",
+        description = "Read a bounded page chunk from one outline chapter. Continue with the returned start_page; use read_page for a scanned PDF page that has no text layer.",
+        properties = {
+            chapter_id = { type = "integer", minimum = 1, description = "One-based chapter_id from get_book_outline." },
+            start_page = { type = "integer", minimum = 1, description = "Optional page within the chapter to continue from." },
+            pages = { type = "integer", minimum = 1, maximum = MAX_CHAPTER_PAGES, description = "Maximum pages in this chunk." },
+        },
+        required = { "chapter_id" },
+    },
+}
+
+local TOOL_NAMES = {
+    get_book_outline = true,
+    search_book = true,
+    read_page = true,
+    read_chapter = true,
+}
+
+--- Return whether name is one of the local read-only book tools.
+---@param name string Tool name
+---@return boolean
+function BookTools.isTool(name)
+    return TOOL_NAMES[name] == true
+end
+
+--- Build provider-specific definitions for the read-only book tools.
+---@param format string Provider wire format
+---@return table[] definitions
+function BookTools.buildDefinitions(format)
+    local definitions = {}
+    for _, tool in ipairs(TOOL_DEFINITIONS) do
+        local schema = {
+            type = "object",
+            properties = tool.properties,
+            required = tool.required,
+        }
+        if format == "anthropic" then
+            definitions[#definitions + 1] = {
+                name = tool.name,
+                description = tool.description,
+                input_schema = schema,
+            }
+        elseif format == "gemini" then
+            definitions[#definitions + 1] = {
+                name = tool.name,
+                description = tool.description,
+                parameters = schema,
+            }
+        elseif format == "responses" then
+            definitions[#definitions + 1] = {
+                type = "function",
+                name = tool.name,
+                description = tool.description,
+                parameters = schema,
+            }
+        else
+            definitions[#definitions + 1] = {
+                type = "function",
+                ["function"] = {
+                    name = tool.name,
+                    description = tool.description,
+                    parameters = schema,
+                },
+            }
+        end
+    end
+    return definitions
+end
+
+--- Execute one read-only book tool against the request snapshot.
+---@param name string Tool name
+---@param args table Decoded tool arguments
+---@param context table Frozen document snapshot
+---@return table result { text, image? }
+function BookTools.execute(name, args, context)
+    args = type(args) == "table" and args or {}
+    if not context or not context.document then
+        return { text = "No book is available for this request." }
+    end
+    if name == "get_book_outline" then
+        return { text = getOutline(context, args) }
+    elseif name == "search_book" then
+        return { text = searchBook(context, args) }
+    elseif name == "read_page" then
+        return readPages(context, args)
+    elseif name == "read_chapter" then
+        return { text = readChapter(context, args) }
+    end
+    return { text = "Unknown book tool." }
+end
+
+BookTools.MAX_IMAGES_PER_QUERY = MAX_IMAGES_PER_QUERY
+BookTools.MAX_PAGE_RANGE_PAGES = MAX_PAGE_RANGE_PAGES
+BookTools.MAX_OUTLINE_ENTRIES = MAX_OUTLINE_ENTRIES
+BookTools.MAX_SEARCH_HITS = MAX_SEARCH_HITS
+BookTools.MAX_CHAPTER_PAGES = MAX_CHAPTER_PAGES
+
+return BookTools

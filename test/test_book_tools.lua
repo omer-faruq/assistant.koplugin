@@ -1,0 +1,271 @@
+local helper = require("test.helper")
+local assert = helper.assert
+local BookTools = require("core/book_tools")
+
+local function test(name, fn)
+    return { name = name, fn = fn }
+end
+
+local function makePagedUI(doc, page, toc)
+    return {
+        document = doc,
+        paging = true,
+        view = { state = { page = page } },
+        toc = toc,
+    }
+end
+
+local tests = {
+    test("current page reads local text before considering a PDF image", function()
+        local render_calls = 0
+        local doc = {
+            info = { has_pages = true },
+            is_pdf = true,
+            configurable = { text_wrap = 0 },
+            getPageCount = function() return 5 end,
+            getPageText = function(_, page) return page == 2 and "  searchable text  " or "" end,
+            getPageDimensions = function() return { w = 612, h = 792 } end,
+            renderPage = function()
+                render_calls = render_calls + 1
+                return nil
+            end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 2) })
+        local result = BookTools.getCurrentPageContext(context)
+
+        assert.equal("Current book position: page 2 of 5.",
+            BookTools.getPositionDescription(context))
+        assert.matches(result.text, "searchable text")
+        assert.equal("Page 2 of 5", result.label)
+        assert.equal(nil, result.image)
+        assert.equal(0, render_calls)
+    end),
+
+    test("an empty paged PDF page uses bounded offscreen image rendering", function()
+        local render_zoom
+        local rendered_path
+        local render_calls = 0
+        local doc = {
+            info = { has_pages = true },
+            is_pdf = true,
+            configurable = { text_wrap = 0 },
+            getPageCount = function() return 5 end,
+            getPageText = function() return "" end,
+            getPageDimensions = function() return { w = 612, h = 792 } end,
+            renderPage = function(_, page, rect, zoom)
+                render_calls = render_calls + 1
+                assert.equal(3, page)
+                render_zoom = zoom
+                return {
+                    bb = {
+                        writePNG = function(_, path)
+                            rendered_path = path
+                            local file = io.open(path, "wb")
+                            assert.notNil(file)
+                            file:write("fake-png")
+                            file:close()
+                        end,
+                    },
+                }
+            end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 2) })
+        local result = BookTools.execute("read_page", { page = 3 }, context)
+
+        assert.matches(result.text, "No local text layer")
+        assert.equal("image/png", result.image.media_type)
+        assert.notNil(result.image.data)
+        assert.equal(2000 / 792, render_zoom)
+        assert.notNil(rendered_path)
+        assert.equal(nil, io.open(rendered_path, "rb"))
+        assert.equal(1, context.images_used)
+        local duplicate = BookTools.execute("read_page", { page = 3 }, context)
+        assert.matches(duplicate.text, "already attached earlier")
+        assert.equal(nil, duplicate.image)
+        assert.equal(1, render_calls)
+    end),
+
+    test("read_page returns a bounded range of consecutive local-text pages", function()
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 8 end,
+            getPageText = function(_, page) return "Text for page " .. page end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 2) })
+        local result = BookTools.execute("read_page", {
+            page = 3,
+            pages = 3,
+        }, context)
+
+        assert.matches(result.text, "Page 3 of 8")
+        assert.matches(result.text, "Text for page 3")
+        assert.matches(result.text, "Page 4 of 8")
+        assert.matches(result.text, "Text for page 5")
+        assert.notMatches(result.text, "Page 2 of 8")
+        assert.notMatches(result.text, "Page 6 of 8")
+        assert.equal(nil, result.images)
+    end),
+
+    test("multi-page scanned PDF reads obey the per-request image cap", function()
+        local render_calls = 0
+        local doc = {
+            info = { has_pages = true },
+            is_pdf = true,
+            configurable = { text_wrap = 0 },
+            getPageCount = function() return 5 end,
+            getPageText = function() return "" end,
+            getPageDimensions = function() return { w = 612, h = 792 } end,
+            renderPage = function()
+                render_calls = render_calls + 1
+                return {
+                    bb = {
+                        writePNG = function(_, path)
+                            local file = io.open(path, "wb")
+                            assert.notNil(file)
+                            file:write("fake-png")
+                            file:close()
+                        end,
+                    },
+                }
+            end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 1) })
+        local result = BookTools.execute("read_page", {
+            page = 1,
+            pages = 4,
+        }, context)
+
+        assert.equal(2, #result.images)
+        assert.equal("Page 1 of 5", result.images[1].label)
+        assert.equal(2, context.images_used)
+        assert.equal(2, render_calls)
+        assert.matches(result.text, "per%-request page image limit")
+    end),
+
+    test("reflowable and non-PDF pages never fall back to an image", function()
+        local render_calls = 0
+        local doc = {
+            info = { has_pages = false },
+            getPageCount = function() return 3 end,
+            getXPointer = function() return "current" end,
+            getPageFromXPointer = function() return 1 end,
+            getPageXPointer = function(_, page) return "page-" .. page end,
+            getTextFromXPointers = function() return "" end,
+            gotoXPointer = function() end,
+            renderPage = function()
+                render_calls = render_calls + 1
+                return nil
+            end,
+        }
+        local context = BookTools.capture({
+            ui = { document = doc, paging = false },
+        })
+        local result = BookTools.execute("read_page", { page = 1 }, context)
+
+        assert.matches(result.text, "Image fallback is limited to scanned PDFs")
+        assert.equal(nil, result.image)
+        assert.equal(0, render_calls)
+    end),
+
+    test("outline ids resolve to bounded chapter text chunks", function()
+        local toc = {
+            toc = {
+                { page = 1, title = "Opening", depth = 1 },
+                { page = 4, title = "Middle", depth = 1 },
+            },
+            fillToc = function() end,
+            getTocTitleByPage = function() return nil end,
+        }
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 10 end,
+            getPageText = function(_, page) return "Text on page " .. page end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 2, toc) })
+        local outline = BookTools.execute("get_book_outline", {}, context)
+        local chapter = BookTools.execute("read_chapter", {
+            chapter_id = 1,
+            pages = 2,
+        }, context)
+
+        assert.matches(outline.text, "chapter_id=1, page=1, title=Opening")
+        assert.matches(outline.text, "chapter_id=2, page=4, title=Middle")
+        assert.matches(chapter.text, "Chapter 1: Opening %(pages 1%-3%)%.")
+        assert.matches(chapter.text, "%[Page 1%]")
+        assert.matches(chapter.text, "%[Page 2%]")
+        assert.matches(chapter.text, "start_page=3")
+        assert.notMatches(chapter.text, "%[Page 4%]")
+    end),
+
+    test("book search resolves reflowable xpointer results to pages", function()
+        local search_args
+        local doc = {
+            info = { has_pages = false },
+            getPageCount = function() return 12 end,
+            getXPointer = function() return "current" end,
+            getPageFromXPointer = function(_, xp) return xp == "hit-xp" and 7 or 2 end,
+            findAllText = function(_, query, case_insensitive, context_words, max_hits)
+                search_args = { query, case_insensitive, context_words, max_hits }
+                return {
+                    {
+                        start = "hit-xp",
+                        matched_text = "needle",
+                        prev_text = "before",
+                        next_text = "after",
+                    },
+                }
+            end,
+        }
+        local context = BookTools.capture({
+            ui = { document = doc, paging = false },
+        })
+        local result = BookTools.execute("search_book", {
+            query = " needle ",
+            limit = 3,
+        }, context)
+
+        assert.equal("needle", search_args[1])
+        assert.equal(true, search_args[2])
+        assert.equal(8, search_args[3])
+        assert.equal(4, search_args[4])
+        assert.matches(result.text, "Page 7 of 12")
+        assert.matches(result.text, "before %*%*needle%*%* after")
+    end),
+
+    test("book search can limit results to the current chapter", function()
+        local searched_all = false
+        local toc = {
+            toc = {
+                { page = 1, title = "Opening", depth = 1 },
+                { page = 4, title = "Middle", depth = 1 },
+            },
+            fillToc = function() end,
+            getTocIndexByPage = function(_, page) return page < 4 and 1 or 2 end,
+        }
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 5 end,
+            getPageText = function(_, page)
+                return page == 4 and "needle outside scope" or "needle in scope"
+            end,
+            findAllText = function()
+                searched_all = true
+                return {}
+            end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 2, toc) })
+        local result = BookTools.execute("search_book", {
+            query = "needle",
+            scope = "current_chapter",
+            limit = 2,
+        }, context)
+
+        assert.isFalse(searched_all)
+        assert.matches(result.text, "Page 1 of 5")
+        assert.matches(result.text, "Page 2 of 5")
+        assert.notMatches(result.text, "Page 4 of 5")
+        assert.matches(result.text, "Results were limited to 2 matches")
+    end),
+}
+
+return helper.runTests("core/book_tools", tests)

@@ -5,6 +5,7 @@ local json = require("rapidjson")
 local koutil = require("util")
 local logger = require("logger")
 local ToolExecutor = require("core/tool_executor")
+local ASUtils = require("utils/base")
 local UIManager = require("ui/uimanager")
 local _ = require("core/gettext")
 local InfoMessage = require("ui/widget/infomessage")
@@ -80,9 +81,12 @@ local function toGeminiContents(messages)
         if msg.role == "system" then
             table.insert(system_parts, msg.content)
         elseif msg.role == "user" then
-            if msg.parts then
+            if msg.parts or ASUtils.get_attr(msg, "book_images") then
                 -- Already a Gemini-native turn (e.g. functionResponse from augmented history)
-                table.insert(contents, msg)
+                table.insert(contents, {
+                    role = "user",
+                    parts = ToolExecutor.toGeminiParts(msg),
+                })
             else
                 table.insert(contents, { role = "user", parts = {{ text = msg.content }} })
             end
@@ -160,7 +164,7 @@ function GeminiHandler:buildRequestBody(messages, tool_def)
         table.insert(system_instruction.parts, { text = system_content:gsub("\n$", "") })
     end
 
-    local tools = tool_def and { tool_def } or nil
+    local tools = tool_def
     local gc = buildGenerationConfig(self.additional_parameters)
 
     local body = {
@@ -221,12 +225,12 @@ function GeminiHandler:query(message_history, query_option)
     local ws_mode = query_option.use_websearch or "none"
 
     -- Apply built-in Google Search grounding if requested
-    local tools = nil
+    local tools = ToolExecutor.buildToolDefinitions(
+        "gemini", ws_mode, query_option.use_book_tools == true) or {}
     if ws_mode == "builtin" then
-        tools = { google_search = {} }
-    elseif ToolExecutor.IsExtSearch(ws_mode) then
-        tools = self:buildExternalSearchToolDef("gemini")
+        table.insert(tools, 1, { google_search = {} })
     end
+    if #tools == 0 then tools = nil end
     local requestBody = self:buildRequestBody(message_history, tools)
 
     -- -----------------------------------------------------------------------

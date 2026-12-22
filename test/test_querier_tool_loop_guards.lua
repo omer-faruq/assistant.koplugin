@@ -32,8 +32,8 @@ local tests = {
         assert.isTrue(n >= 3, "expected stageToolRound definition and calls in both loops")
     end),
 
-    test("shared helper still runs the search", function()
-        assert.matches(querier_src, "local search_ok, search_results = executeSearch%(tool_calls_array, tool_rounds%)")
+    test("shared helper dispatches the requested tools", function()
+        assert.matches(querier_src, "local tools_ok, tool_results = executeTools%(tool_calls_array, tool_rounds%)")
     end),
 
     test("shared helper still stages wire messages", function()

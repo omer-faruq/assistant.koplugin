@@ -411,6 +411,44 @@ function M.getCurrentChapterRange(ui)
   }
 end
 
+--- Resolve a flat TOC entry by its one-based index.
+--- @param ui table KOReader ui object (ui.document, ui.toc, ...)
+--- @param chapter_index number one-based index from the book outline
+--- @return table|nil chapter range
+function M.getChapterRangeByIndex(ui, chapter_index)
+  if not ui or not ui.document or not ui.toc
+      or type(chapter_index) ~= "number"
+      or chapter_index < 1 or chapter_index % 1 ~= 0 then
+    return nil
+  end
+  local ok = pcall(function() ui.toc:fillToc() end)
+  if not ok or type(ui.toc.toc) ~= "table" then
+    return nil
+  end
+  local toc = ui.toc.toc
+  local entry = toc[chapter_index]
+  if not entry or type(entry.page) ~= "number" then
+    return nil
+  end
+
+  local next_entry = toc[chapter_index + 1]
+  local ok_total, total_pages = pcall(function() return ui.document:getPageCount() end)
+  if not ok_total or type(total_pages) ~= "number" or total_pages < 1 then
+    total_pages = entry.page
+  end
+  local end_page = next_entry and type(next_entry.page) == "number"
+      and math.max(entry.page, next_entry.page - 1) or total_pages
+
+  return {
+    start_page = entry.page,
+    end_page = end_page,
+    next_page = next_entry and next_entry.page or nil,
+    title = entry.title,
+    start_xp = entry.xpointer,
+    end_xp = next_entry and next_entry.xpointer or nil,
+  }
+end
+
 --[[
   Best-effort end-of-document xpointer for reflowable documents, so the last
   TOC chapter extracts to the true end (a page xpointer only reaches the
@@ -489,6 +527,72 @@ local function getDocumentEndXPointer(ui)
   end
   local ok_last, last_xp = pcall(function() return ui.document:getPageXPointer(page_count) end)
   return ok_last and last_xp or nil
+end
+
+--- Read one numbered page without changing the reader position or selection.
+--- @param ui table KOReader ui object
+--- @param page number one-based page number
+--- @return string|nil page text
+--- @return string|nil error
+function M.getPageText(ui, page)
+  local doc = ui and ui.document
+  if not doc or not doc.info or type(page) ~= "number" or page % 1 ~= 0 then
+    return nil, "Invalid document or page number."
+  end
+  local ok_count, page_count = pcall(function() return doc:getPageCount() end)
+  if not ok_count or type(page_count) ~= "number" or page < 1 or page > page_count then
+    return nil, "Page number is outside this document."
+  end
+
+  if doc.info.has_pages then
+    local ok_text, page_text = pcall(function()
+      return TextUtils.pageTextToString(doc:getPageText(page))
+    end)
+    if not ok_text then
+      return nil, tostring(page_text)
+    end
+    return page_text or ""
+  end
+
+  local saved_xp
+  local ok_xp, xp = pcall(function() return doc:getXPointer() end)
+  if ok_xp then saved_xp = xp end
+  local saved_selection
+  if ui.highlight and ui.highlight.selected_text
+      and ui.highlight.selected_text.pos0 and ui.highlight.selected_text.pos1 then
+    saved_selection = koutil.tableDeepCopy(ui.highlight.selected_text)
+  end
+
+  local ok_text, page_text = pcall(function()
+    local start_xp = doc:getPageXPointer(page)
+    local end_xp
+    if page < page_count then
+      end_xp = doc:getPageXPointer(page + 1)
+    else
+      end_xp = getDocumentEndXPointer(ui)
+    end
+    if not start_xp or not end_xp then
+      error("Page text range is unavailable.")
+    end
+    return doc:getTextFromXPointers(start_xp, end_xp) or ""
+  end)
+
+  pcall(function()
+    if saved_xp then doc:gotoXPointer(saved_xp) end
+  end)
+  if saved_selection then
+    pcall(function()
+      ui.highlight.selected_text = saved_selection
+      local pos0, pos1 = saved_selection.pos0, saved_selection.pos1
+      if type(pos0) == "string" and type(pos1) == "string" then
+        doc:getTextFromXPointers(pos0, pos1, true)
+      end
+    end)
+  end
+  if not ok_text then
+    return nil, tostring(page_text)
+  end
+  return TextUtils.pageTextToString(page_text)
 end
 
 --[[

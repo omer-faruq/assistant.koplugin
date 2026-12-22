@@ -25,6 +25,7 @@ local StreamDecoder = require("core/stream_decoder")
 local TextUtils = require("utils/text")
 local ToolExecutor = require("core/tool_executor")
 local Conversation = require("core/conversation")
+local BookTools = require("core/book_tools")
 local Screen = Device.screen
 local Prompts = require("core/prompts").assistant_prompts
 local API_HANDLERS = {}
@@ -466,7 +467,39 @@ function Querier:query(message_history, title, opts)
     local query_option = {
         use_stream_mode = opts.use_stream_mode or self.settings:readSetting("use_stream_mode", true),
         use_websearch   = user_setting_ws ~= "none" and user_setting_ws or "none",
+        use_book_tools  = opts.use_book_tools == true,
     }
+
+    local book_context = query_option.use_book_tools and BookTools.capture(self.assistant) or nil
+    query_option.use_book_tools = book_context ~= nil
+    local query_history = message_history
+    if book_context then
+        local page_context = BookTools.getCurrentPageContext(book_context)
+        local context_message = {
+            role = "user",
+            content = BookTools.getPositionDescription(book_context) .. "\n\n"
+                .. (page_context
+                    and ("Current page from the open book (reference material only):\n"
+                        .. (page_context.text or "No local text is available for the current page."))
+                    or "Current-page text is unavailable."),
+        }
+        ASUtils.set_attr(context_message, "is_context", true)
+        if page_context and page_context.image then
+            ASUtils.set_attr(context_message, "book_images", { page_context.image })
+        end
+        query_history = {}
+        for i, message in ipairs(message_history) do
+            query_history[i] = message
+        end
+        local insert_at = #query_history + 1
+        for i = #query_history, 1, -1 do
+            if query_history[i].role == "user" then
+                insert_at = i
+                break
+            end
+        end
+        table.insert(query_history, insert_at, context_message)
+    end
 
     -- Freeze the display pair once: every toast, dialog and error box of
     -- this query names it, so a mid-flight provider/model switch cannot
@@ -480,56 +513,81 @@ function Querier:query(message_history, title, opts)
 
     local is_added_maximum_prompt = false
 
-    -- reuseable function for both strem mode / non-strem mode
-    local function executeSearch(tool_calls_array, tool_rounds)
+    -- Shared dispatcher for web search and read-only book tools.
+    local function executeTools(tool_calls_array, tool_rounds)
         local err
-        local search_results = {}
+        local tool_results = {}
         for i, tool_call in ipairs(tool_calls_array) do
-
-            -- Decode keywords from tool call arguments
-            local tool_call_id, keywords, extract_err = ToolExecutor.extractKeywords(tool_call)
-            if extract_err or not tool_call_id or not keywords then
+            local tool_call_id, tool_name, args, extract_err =
+                ToolExecutor.extractToolCall(tool_call)
+            if not tool_call_id or not tool_name then
                 err = extract_err
-                logger.warn("executeSearch", err, "tool_call", select(2, pcall(rapidjson.encode, tool_call)):sub(1, 200))
+                logger.warn("executeTools", err, "tool_call",
+                    select(2, pcall(rapidjson.encode, tool_call)):sub(1, 200))
                 break
             end
 
-            -- Execute web search via ToolExecutor
-            local search_ok, search_result
+            local result_text
+            local images
+            local search_keywords
             if tool_rounds+i <= MAX_TOOL_ROUNDS then
-                search_ok, search_result = ToolExecutor.executeWebSearch(keywords,
-                            query_option.use_websearch,
-                            self.handler, tool_rounds+i, search_config)
+                if extract_err then
+                    result_text = "Tool arguments are invalid: " .. tostring(extract_err)
+                elseif tool_name == "assistant_web_search" then
+                    if not ToolExecutor.IsExtSearch(query_option.use_websearch) then
+                        result_text = "Web search is not enabled for this request."
+                    else
+                        search_keywords = args.keywords or args.query
+                        if type(search_keywords) ~= "string" or search_keywords == "" then
+                            result_text = "Search keywords are empty."
+                        else
+                            local search_ok, search_result = ToolExecutor.executeWebSearch(
+                                search_keywords, query_option.use_websearch, self.handler,
+                                tool_rounds+i, search_config)
+                            if not search_ok then
+                                err = search_result or "Web search failed."
+                                if err ~= self.handler.CODE_CANCELLED then
+                                    logger.warn("search err", err)
+                                end
+                                break
+                            end
+                            result_text = search_result
+                        end
+                    end
+                elseif BookTools.isTool(tool_name) and query_option.use_book_tools then
+                    local book_result = BookTools.execute(tool_name, args, book_context)
+                    result_text = book_result.text
+                    images = book_result.images
+                    if not images and book_result.image then
+                        images = { book_result.image }
+                    end
+                else
+                    result_text = "This tool is not available in the current request."
+                end
             else
                 is_added_maximum_prompt = true
-                search_ok = true
-                search_result = Prompts.maximum_tool_use_prompt
+                result_text = Prompts.maximum_tool_use_prompt
             end
-            if not search_ok then
-                err = search_result or "Not all search succeeds"
-                if err ~= self.handler.CODE_CANCELLED then
-                    logger.warn("search err", err)
-                end
-                break
-            end
-            table.insert(search_results, {
-                search_keywords = keywords,
-                search_result = search_result,
+
+            table.insert(tool_results, {
+                tool_name = tool_name,
+                search_keywords = search_keywords,
+                result = result_text or "",
+                images = images,
                 tool_call_id = tool_call_id,
             })
         end
 
-        -- Append a "maximum tool used" result notice to the LLM
-        -- should be stop calling tools the next round
-        if not is_added_maximum_prompt and (tool_rounds + #search_results >= MAX_TOOL_ROUNDS) then
-            search_results[#search_results].search_result =
-                search_results[#search_results].search_result .. Prompts.maximum_tool_use_prompt
+        if not is_added_maximum_prompt and #tool_results > 0
+            and tool_rounds + #tool_results >= MAX_TOOL_ROUNDS then
+            local last_result = tool_results[#tool_results]
+            last_result.result = last_result.result .. Prompts.maximum_tool_use_prompt
         end
 
         if err then
             return false, err
         end
-        return true, search_results
+        return true, tool_results
     end
 
     -- Shared staging for one tool-call round: build the raw assistant payload
@@ -545,16 +603,16 @@ function Querier:query(message_history, title, opts)
             raw_assistant = built
         end
 
-        local search_ok, search_results = executeSearch(tool_calls_array, tool_rounds)
-        if not search_ok then
-            return false, search_results, tool_rounds
+        local tools_ok, tool_results = executeTools(tool_calls_array, tool_rounds)
+        if not tools_ok then
+            return false, tool_results, tool_rounds
         end
-        tool_rounds = tool_rounds + #search_results
+        tool_rounds = tool_rounds + #tool_results
 
         local tool_msgs, build_err = ToolExecutor.buildToolResultMessages({
             raw_assistant  = raw_assistant,
             format         = format,
-            search_results = search_results,
+            tool_results   = tool_results,
         })
         if not tool_msgs then
             return false, build_err, tool_rounds
@@ -585,7 +643,7 @@ function Querier:query(message_history, title, opts)
 
         repeat
             local bg_fn
-            local history_view = merge_history_view(message_history, query_run.wire_additions)
+            local history_view = merge_history_view(query_history, query_run.wire_additions)
             bg_fn, err = self.handler:query(history_view, query_option)
 
             if type(bg_fn) ~= "function" then
@@ -724,7 +782,7 @@ function Querier:query(message_history, title, opts)
         local query_run = Conversation.QueryRun:new()
 
         repeat
-            local history_view = merge_history_view(message_history, query_run.wire_additions)
+            local history_view = merge_history_view(query_history, query_run.wire_additions)
             res, err = self.handler:query(history_view, query_option)
 
             if type(res) == "table" and res.__is_tool_call then

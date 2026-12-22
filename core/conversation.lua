@@ -309,7 +309,14 @@ end
 ---@param message_history table[] The canonical history to extend
 function Conversation.QueryRun:commit(message_history)
     for _, msg in ipairs(self.wire_additions) do
-        table.insert(message_history, msg)
+        if not ASUtils.get_attr(msg, "book_images_only") then
+            if ASUtils.get_attr(msg, "book_images") then
+                -- Image payloads are request-scoped: future turns can request
+                -- the page again, but must not retain its Base64 bytes.
+                ASUtils.set_attr(msg, "book_images", nil)
+            end
+            table.insert(message_history, msg)
+        end
     end
     self.wire_additions = {}
     self.state = "committed"

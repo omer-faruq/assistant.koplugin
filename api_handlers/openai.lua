@@ -163,9 +163,13 @@ end
 --- @param tools     table|nil  tool definitions (nil → no tool_calls)
 --- @return table    requestBody 
 function OpenAIHandler:buildRequestBody(messages, query_option, tools)
+    local request_messages = {}
+    for _, message in ipairs(messages) do
+        request_messages[#request_messages + 1] = ToolExecutor.toOpenAIMessage(message)
+    end
     local body = {
         model      = self.model,
-        messages   = messages,
+        messages   = request_messages,
     }
     self:mergeSupportedOptions(body)
     if tools then
@@ -183,10 +187,8 @@ function OpenAIHandler:query(message_history, query_option)
     local headers = self:buildHeaders()
 
     local ws_mode = query_option.use_websearch or "none"
-    local tools
-    if ToolExecutor.IsExtSearch(ws_mode) then
-        tools = { self:buildExternalSearchToolDef("openai") }
-    end
+    local tools = ToolExecutor.buildToolDefinitions(
+        "openai", ws_mode, query_option.use_book_tools == true)
     local body = self:buildRequestBody(message_history, query_option, tools)
 
     -- -----------------------------------------------------------------------

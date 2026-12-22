@@ -90,7 +90,10 @@ local function prepareAnthropicMessages(message_history)
 
     for _, msg in ipairs(message_history) do
         if msg.role ~= "system" then
-            table.insert(anthropic_messages, { role = msg.role, content = msg.content })
+            table.insert(anthropic_messages, {
+                role = msg.role,
+                content = ToolExecutor.toAnthropicContent(msg),
+            })
         end
     end
 
@@ -184,12 +187,16 @@ function AnthropicHandler:query(message_history, query_option)
     -- Built-in server-side search vs external function-call search.
     -- Shared by the stream and non-stream paths; nil keeps the legacy
     -- behavior (additional_parameters.tools passthrough in buildRequestBody).
-    local tools = nil
+    local tools = ToolExecutor.buildToolDefinitions(
+        "anthropic", ws_mode, query_option.use_book_tools == true) or {}
     if ws_mode == "builtin" then
-        tools = { { type = "web_search_20250305", name = "web_search", max_uses = 5 } }
-    elseif ToolExecutor.IsExtSearch(ws_mode) then
-        tools = { self:buildExternalSearchToolDef("anthropic") }
+        table.insert(tools, 1, {
+            type = "web_search_20250305",
+            name = "web_search",
+            max_uses = 5,
+        })
     end
+    if #tools == 0 then tools = nil end
 
     -- -----------------------------------------------------------------------
     -- STREAM path

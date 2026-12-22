@@ -16,19 +16,30 @@ local ExtTools = require("core/exttools")
 local ASUtils = require("utils/base")
 local TextUtils = require("utils/text")
 local SearchTools = require("core/search_tools")
+local BookTools = require("core/book_tools")
 local json_default = ASUtils.json_default
+
+local function appendBookImages(images, result)
+    if type(result.images) == "table" and #result.images > 0 then
+        for _, image in ipairs(result.images) do
+            images[#images + 1] = image
+        end
+    elseif result.image then
+        images[#images + 1] = result.image
+    end
+end
 
 ---- Build the messages_to_append list once a search result is available.
 ---- Called by Querier after it has executed the search API.
 ----
 ---- @param tool_call_result  table   the table returned by parseToolCalls (with __is_tool_call)
----- @param search_result     string  markdown text from the search API
+---- @param search_result     table[] results from all dispatched tools
 ---- @return table  list of messages to append to message_history
 local function buildToolResultMessages(tool_call_result)
 
     local raw_assistant = tool_call_result.raw_assistant
     local format = tool_call_result.format
-    local results = tool_call_result.search_results
+    local results = tool_call_result.tool_results or tool_call_result.search_results or {}
 
     local keywords = strbuf.new()
     local msgs = {}
@@ -38,49 +49,87 @@ local function buildToolResultMessages(tool_call_result)
             content = raw_assistant,
         })
         local contents = {}
+        local images = {}
         for _, result in ipairs(results) do
             table.insert(contents, {
-                    type        = "tool_result",
-                    tool_use_id = result.tool_call_id,
-                    content     = result.search_result,
-                })
-            keywords:putf("###### 🌐 %s\n\n", result.search_keywords)
+                type        = "tool_result",
+                tool_use_id = result.tool_call_id,
+                content     = result.result,
+            })
+            if result.search_keywords then
+                keywords:putf("###### 🌐 %s\n\n", result.search_keywords)
+            end
+            appendBookImages(images, result)
         end
 
-        ASUtils.set_attr(msgs[#msgs], "search_keywords", keywords:get())
-        table.insert(msgs, {
+        local keyword_text = keywords:get()
+        if keyword_text ~= "" then
+            ASUtils.set_attr(msgs[#msgs], "search_keywords", keyword_text)
+        end
+        local user_msg = {
             role    = "user",
             content = contents,
-        })
+        }
+        if #images > 0 then
+            ASUtils.set_attr(user_msg, "book_images", images)
+        end
+        table.insert(msgs, user_msg)
     elseif format == "gemini" then
         table.insert(msgs, raw_assistant)   -- model turn (role="model", parts=[functionCall…])
 
         local parts = {}
+        local images = {}
         for _, result in ipairs(results) do
             table.insert(parts, {
                     functionResponse = {
-                        name     = "assistant_web_search",
+                        name     = result.tool_name,
                         id       = result.tool_call_id,
-                        response = { result = result.search_result },
+                        response = { result = result.result },
                     },
                 })
-            keywords:putf("###### 🌐 %s\n\n", result.search_keywords)
+            if result.search_keywords then
+                keywords:putf("###### 🌐 %s\n\n", result.search_keywords)
+            end
+            appendBookImages(images, result)
         end
-        ASUtils.set_attr(msgs[#msgs], "search_keywords", keywords:get())
-        table.insert(msgs, { role  = "user", parts = parts, })
+        local keyword_text = keywords:get()
+        if keyword_text ~= "" then
+            ASUtils.set_attr(msgs[#msgs], "search_keywords", keyword_text)
+        end
+        local user_msg = { role = "user", parts = parts }
+        if #images > 0 then
+            ASUtils.set_attr(user_msg, "book_images", images)
+        end
+        table.insert(msgs, user_msg)
 
     else  -- "openai"
         table.insert(msgs, raw_assistant)
         local pos = #msgs
+        local images = {}
         for _, result in ipairs(results) do
             table.insert(msgs, {
                 role         = "tool",
                 tool_call_id = result.tool_call_id,
-                content      = result.search_result,
+                content      = result.result,
             })
-            keywords:putf("###### 🌐 %s\n\n", result.search_keywords)
+            if result.search_keywords then
+                keywords:putf("###### 🌐 %s\n\n", result.search_keywords)
+            end
+            appendBookImages(images, result)
         end
-        ASUtils.set_attr(msgs[pos], "search_keywords", keywords:get())
+        local keyword_text = keywords:get()
+        if keyword_text ~= "" then
+            ASUtils.set_attr(msgs[pos], "search_keywords", keyword_text)
+        end
+        if #images > 0 then
+            local user_msg = {
+                role = "user",
+                content = {},
+            }
+            ASUtils.set_attr(user_msg, "book_images", images)
+            ASUtils.set_attr(user_msg, "book_images_only", true)
+            table.insert(msgs, user_msg)
+        end
     end
     return msgs
 end
@@ -113,7 +162,7 @@ function ToolExecutor.getSearchConfig(assistant)
 end
 
 function ToolExecutor.IsExtSearch(key)
-    return ExtTools[key].is_external
+    return ExtTools[key] ~= nil and ExtTools[key].is_external == true
 end
 
 function ToolExecutor.ToolToText(key)
@@ -212,15 +261,15 @@ function ToolExecutor.buildRawAssistantForToolCall(tool_calls, format, contents)
             table.insert(ret, tc)
         end
         for _, tc in ipairs(tool_calls) do
-            local id, kw, err = ToolExecutor.extractKeywords(tc)
+            local id, name, args, err = ToolExecutor.extractToolCall(tc)
             if err then
                 return false, err
             end
             table.insert(ret, {
-                    type  = "tool_use",
-                    id    = id,
-                    name  = "assistant_web_search",
-                    input = { keywords = kw },
+                type  = "tool_use",
+                id    = id,
+                name  = name,
+                input = args,
             })
         end
         return true, ret
@@ -228,13 +277,17 @@ function ToolExecutor.buildRawAssistantForToolCall(tool_calls, format, contents)
         -- Gemini expects a model turn (role="model")
         local parts = {}
         for _, tc in ipairs(tool_calls) do
+            local id, name, args, err = ToolExecutor.extractToolCall(tc)
+            if err then
+                return false, err
+            end
             table.insert(parts, {
-                    functionCall = {
-                        name = "assistant_web_search",
-                        id   = tc.tool_call_id,
-                        args = { keywords = tc.keywords },
-                    },
-                })
+                functionCall = {
+                    name = name,
+                    id = id,
+                    args = args,
+                },
+            })
             if contents and contents.signature then
                 parts[#parts].thoughtSignature = contents.signature
             end
@@ -243,14 +296,21 @@ function ToolExecutor.buildRawAssistantForToolCall(tool_calls, format, contents)
     else  -- "openai" (and compatible: groq, openrouter, deepseek, mistral, etc.)
         local raw_tool_calls = {}
         for _, tc in ipairs(tool_calls) do
+            local id, name, args, err = ToolExecutor.extractToolCall(tc)
+            if err then
+                return false, err
+            end
+            local raw_arguments = tc.arguments
+                or (type(tc["function"]) == "table" and tc["function"].arguments)
             table.insert(raw_tool_calls, {
-                    id        = tc.id,
-                    type     = "function",
-                    ["function"] = {
-                        name      = tc.name,
-                        arguments = tc.arguments,
-                    },
-                })
+                id = id,
+                type = "function",
+                ["function"] = {
+                    name = name,
+                    arguments = type(raw_arguments) == "string"
+                        and raw_arguments or json.encode(args),
+                },
+            })
         end
         local raw = {
             role       = "assistant",
@@ -285,47 +345,69 @@ function ToolExecutor.buildToolResultMessages(tool_call_result)
     return tool_msgs, nil
 end
 
---- Extract keywords from tool call arguments (handles multiple formats).
----
---- Supports:
---- - Gemini: args is already a table
---- - OpenAI/Anthropic: arguments is a JSON string
----
---- @param tool_call       table   single tool call object
---- @return string|nil id
---- @return string|nil keywords
---- @return string|nil error
+--- Normalize one tool call from OpenAI, Anthropic, or Gemini.
+---@param tool_call table Provider-specific tool call
+---@return string|nil id Tool call id
+---@return string|nil name Tool name
+---@return table|nil args Decoded arguments
+---@return string|nil error
+function ToolExecutor.extractToolCall(tool_call)
+    if type(tool_call) ~= "table" then
+        return nil, nil, nil, _("Tool call is not an object.")
+    end
+    local id = tool_call.tool_call_id or tool_call.id
+    local name = tool_call.name
+    local args
+
+    if type(tool_call.args) == "table" then
+        args = tool_call.args
+    elseif type(tool_call.input) == "table" then
+        args = tool_call.input
+    elseif type(tool_call.arguments) == "string" then
+        local ok, decoded = pcall(json.decode, tool_call.arguments)
+        if ok and type(decoded) == "table" then
+            args = decoded
+        end
+    elseif type(tool_call["function"]) == "table" then
+        local fn = tool_call["function"]
+        name = name or fn.name
+        if type(fn.arguments) == "table" then
+            args = fn.arguments
+        elseif type(fn.arguments) == "string" then
+            local ok, decoded = pcall(json.decode, fn.arguments)
+            if ok and type(decoded) == "table" then
+                args = decoded
+            end
+        end
+    end
+
+    if type(id) ~= "string" or id == "" then
+        return nil, name, nil, _("Tool call did not include id.")
+    end
+    if type(name) ~= "string" or name == "" then
+        return id, nil, nil, _("Tool call did not include a name.")
+    end
+    if type(args) ~= "table" then
+        return id, name, nil, _("Tool call arguments are invalid.")
+    end
+    return id, name, args, nil
+end
+
+--- Extract keywords from the legacy web-search tool arguments.
+---@param tool_call table Provider-specific tool call
+---@return string|nil id Tool call id
+---@return string|nil keywords Search keywords
+---@return string|nil error
 function ToolExecutor.extractKeywords(tool_call)
-    local keywords = nil
-    local id = nil
-
-    if tool_call.args then
-        -- Gemini: args is already a table
-        id = tool_call.tool_call_id or tool_call.id
-        keywords = tool_call.args.keywords
-        if type(keywords) == "table" and #keywords > 0 then
-            keywords = keywords[1] -- needs to be a string
-        end
-    elseif tool_call.arguments then
-        -- OpenAI: arguments is a JSON string
-        local ok_j, args = pcall(json.decode, tool_call.arguments)
-        if ok_j and type(args) == "table" then
-            keywords = json_default(args.keywords) or json_default(args.query)
-        end
-        id = tool_call.tool_call_id or tool_call.id
-    elseif tool_call.input then
-        -- Anthropic
-        id = tool_call.id
-        keywords = tool_call.input.keywords
+    local id, name, args, err = ToolExecutor.extractToolCall(tool_call)
+    if err then return nil, nil, err end
+    local keywords = args.keywords or args.query
+    if type(keywords) == "table" and #keywords > 0 then
+        keywords = keywords[1]
     end
-
-    if not id then
-        return nil, nil, _("Tool call did not include id.")
-    end
-    if not keywords or #keywords == 0 then
+    if type(keywords) ~= "string" or keywords == "" then
         return nil, nil, _("Tool call did not include search keywords.")
     end
-
     return id, keywords, nil
 end
 
@@ -383,7 +465,7 @@ function ToolExecutor.parseToolCallsResponse(responseData, format)
                         table.insert(reasoning_parts, text)
                     end
                 end
-                if block.type == "tool_use" and block.input and block.input.keywords then
+                if block.type == "tool_use" and type(block.input) == "table" then
                     table.insert(toolcall_blocks, block)
                 end
             end
@@ -413,6 +495,7 @@ function ToolExecutor.parseToolCallsResponse(responseData, format)
                     local fn_call   = part.functionCall 
                     table.insert(tool_calls, {
                         tool_call_id = fn_call.id or fn_call.name,
+                        name = fn_call.name,
                         args = fn_call.args
                     })
                 end
@@ -645,6 +728,177 @@ Return exactly one concise search query string.]]
             },
         }
     end
+end
+
+--- Build all function tools enabled for one request.
+---@param format string Provider wire format
+---@param ws_mode string|nil Selected web-search mode
+---@param include_book_tools boolean Whether this request authorized book access
+---@return table[]|nil tool definitions
+function ToolExecutor.buildToolDefinitions(format, ws_mode, include_book_tools)
+    local definitions = {}
+    if ToolExecutor.IsExtSearch(ws_mode) then
+        local external = ToolExecutor.buildExternalSearchToolDef(format)
+        if format == "gemini" then
+            for _, declaration in ipairs(external.function_declarations or {}) do
+                definitions[#definitions + 1] = declaration
+            end
+        else
+            definitions[#definitions + 1] = external
+        end
+    end
+    if include_book_tools then
+        local book_definitions = BookTools.buildDefinitions(format)
+        for _, definition in ipairs(book_definitions) do
+            definitions[#definitions + 1] = definition
+        end
+    end
+    if #definitions == 0 then return nil end
+    if format == "gemini" then
+        return { { function_declarations = definitions } }
+    end
+    return definitions
+end
+
+local function copyMessage(message)
+    local copy = {}
+    for key, value in pairs(message) do
+        copy[key] = value
+    end
+    return copy
+end
+
+local function openAIImagePart(image)
+    return {
+        type = "image_url",
+        image_url = {
+            url = "data:" .. image.media_type .. ";base64," .. image.data,
+        },
+    }
+end
+
+--- Convert an internal book-image message to OpenAI chat content.
+---@param message table Internal message
+---@return table message Provider-ready message
+function ToolExecutor.toOpenAIMessage(message)
+    local images = ASUtils.get_attr(message, "book_images")
+    if type(images) ~= "table" or #images == 0 then
+        return message
+    end
+    local converted = copyMessage(message)
+    local content = {}
+    if type(message.content) == "string" and message.content ~= "" then
+        content[#content + 1] = { type = "text", text = message.content }
+    end
+    for _, image in ipairs(images) do
+        if type(image) == "table" and image.media_type and image.data then
+            if image.label then
+                content[#content + 1] = {
+                    type = "text",
+                    text = "Page image: " .. image.label,
+                }
+            end
+            content[#content + 1] = openAIImagePart(image)
+        end
+    end
+    converted.content = content
+    return converted
+end
+
+--- Convert an internal book-image message to Anthropic content blocks.
+---@param message table Internal message
+---@return table content Anthropic content blocks
+function ToolExecutor.toAnthropicContent(message)
+    local content = message.content
+    local images = ASUtils.get_attr(message, "book_images")
+    if type(images) ~= "table" or #images == 0 then
+        return content
+    end
+    local blocks = {}
+    if type(content) == "string" and content ~= "" then
+        blocks[#blocks + 1] = { type = "text", text = content }
+    elseif type(content) == "table" then
+        for _, block in ipairs(content) do
+            blocks[#blocks + 1] = block
+        end
+    end
+    for _, image in ipairs(images) do
+        if type(image) == "table" and image.media_type and image.data then
+            if image.label then
+                blocks[#blocks + 1] = {
+                    type = "text",
+                    text = "Page image: " .. image.label,
+                }
+            end
+            blocks[#blocks + 1] = {
+                type = "image",
+                source = {
+                    type = "base64",
+                    media_type = image.media_type,
+                    data = image.data,
+                },
+            }
+        end
+    end
+    return blocks
+end
+
+--- Convert an internal book-image message to Gemini inline image parts.
+---@param message table Internal message
+---@return table[] parts Gemini content parts
+function ToolExecutor.toGeminiParts(message)
+    local parts = {}
+    if type(message.parts) == "table" then
+        for _, part in ipairs(message.parts) do
+            parts[#parts + 1] = part
+        end
+    elseif type(message.content) == "string" and message.content ~= "" then
+        parts[#parts + 1] = { text = message.content }
+    end
+    local images = ASUtils.get_attr(message, "book_images")
+    if type(images) == "table" then
+        for _, image in ipairs(images) do
+            if type(image) == "table" and image.media_type and image.data then
+                if image.label then
+                    parts[#parts + 1] = { text = "Page image: " .. image.label }
+                end
+                parts[#parts + 1] = {
+                    inlineData = {
+                        mimeType = image.media_type,
+                        data = image.data,
+                    },
+                }
+            end
+        end
+    end
+    return parts
+end
+
+--- Convert an internal book-image message to Responses API input content.
+---@param message table Internal message
+---@return table|nil content Responses content blocks, nil when no image is present
+function ToolExecutor.toResponsesContent(message)
+    local images = ASUtils.get_attr(message, "book_images")
+    if type(images) ~= "table" or #images == 0 then return nil end
+    local content = {}
+    if type(message.content) == "string" and message.content ~= "" then
+        content[#content + 1] = { type = "input_text", text = message.content }
+    end
+    for _, image in ipairs(images) do
+        if type(image) == "table" and image.media_type and image.data then
+            if image.label then
+                content[#content + 1] = {
+                    type = "input_text",
+                    text = "Page image: " .. image.label,
+                }
+            end
+            content[#content + 1] = {
+                type = "input_image",
+                image_url = "data:" .. image.media_type .. ";base64," .. image.data,
+            }
+        end
+    end
+    return content
 end
 
 return ToolExecutor
