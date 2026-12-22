@@ -95,7 +95,8 @@ local tests = {
         ASUtils.set_attr(ctx, "is_context", true) -- as the dict dialog marks it
         table.insert(history, ctx)
         local search_msg = make_msg("assistant", "raw assistant turn")
-        ASUtils.set_attr(search_msg, "search_keywords", "\u{1F310} xray term context\n\n")
+        ASUtils.set_attr(search_msg, "tool_activity",
+            "⌕ Searching the book for: xray term context ...\n")
         table.insert(history, search_msg)
         local answer_msg = make_msg("assistant", "The term names a ship.")
         ASUtils.set_attr(answer_msg, "show_suggestions", false)
@@ -103,7 +104,8 @@ local tests = {
         local out = render(history, '<div class="dict-excerpt">... prev <b>word</b> next ...</div>\n\n', settings)
         assert.matches(out, '^<div class="dict%-excerpt">%.%.%. prev <b>word</b> next %.%.%.</div>',
             "the excerpt header must lead once, as a styled div")
-        assert.matches(out, '\u{1F310} xray term context', "search keywords must render")
+        assert.matches(out, "Searching the book for: xray term context",
+            "book-tool activity must render")
         assert.matches(out, 'The term names a ship', "answer body must survive")
         assert.notMatches(out, '<div class="user%-bubble', "dict must not draw a user bubble")
         assert.notMatches(out, '### ⮞', "no old container headings may appear")

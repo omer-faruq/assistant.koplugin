@@ -33,6 +33,8 @@ local CenterContainer = require("ui/widget/container/centercontainer")
 local Geom = require("ui/geometry")
 local ResultViewer = require("dialogs/viewer")
 local MD = require("dialogs/mdparser")
+local ASUtils = require("utils/base")
+local TextUtils = require("utils/text")
 
 local W, H = Screen:getWidth(), Screen:getHeight()
 local RIGHT_EDGE = 0.9
@@ -52,6 +54,14 @@ local mock_assistant = {
 
 local BUBBLE = '<div class="user-bubble">What is the One Ring, and who carries it all the way to Mordor?</div>\n\n'
 local ANSWER = "Frodo Baggins carries the Ring to Mordor with Samwise Gamgee beside him."
+local function tool_activity_text()
+    local message = { role = "assistant", content = "raw tool-call turn" }
+    ASUtils.set_attr(message, "tool_activity",
+        "🌐 Searching the web for: old map scans ...\n"
+            .. "⌕ Searching the book for: old map scans ...\n"
+            .. "▤ Reading pages 14-16 ...\n")
+    return TextUtils.formatSingleMessage({}, message, {}) .. ANSWER .. "\n\n"
+end
 
 local function page(html_body, css)
     local widget = ScrollHtmlWidget:new{
@@ -77,6 +87,10 @@ shot.run({
             -- The same document through the viewer's own transform.
             { name = "unwrapped", build = function()
                 local viewer = ResultViewer:new{ text = BUBBLE .. ANSWER .. "\n\n", assistant = mock_assistant }
+                return page(viewer:_renderMarkdown(), viewer:_buildCSS())
+            end },
+            { name = "activity", build = function()
+                local viewer = ResultViewer:new{ text = tool_activity_text(), assistant = mock_assistant }
                 return page(viewer:_renderMarkdown(), viewer:_buildCSS())
             end },
         },
@@ -105,6 +119,23 @@ shot.run({
             ctx.check("the unwrapped bubble is the one at the CSS margin",
                 math.abs(list[1].x0 - math.floor(0.38 * W)) <= 12,
                 "bubble x0 " .. list[1].x0 .. ", 38% of " .. W .. " is " .. math.floor(0.38 * W))
+            local activity_source = tool_activity_text()
+            local activity_parser_html = MD(activity_source)
+            ctx.check("the pure-Lua parser wraps the tool activity carrier",
+                activity_parser_html:find("<p>%s*<div class=\"tool%-activity\"") ~= nil,
+                "parser output: " .. activity_parser_html:sub(1, 120))
+            local activity_viewer = ResultViewer:new{
+                text = activity_source,
+                assistant = mock_assistant,
+            }
+            local activity_html = activity_viewer:_renderMarkdown()
+            ctx.check("the viewer unwraps the tool activity carrier",
+                activity_html:find("<div class=\"tool%-activity\">", 1) ~= nil
+                    and activity_html:find("<p>%s*<div class=\"tool%-activity\"") == nil,
+                "viewer output: " .. activity_html:sub(1, 160))
+            ctx.check("the compact activity example paints",
+                ctx.shots.activity.ink_ratio > 0.001,
+                string.format("ink ratio %.5f", ctx.shots.activity.ink_ratio))
         end,
     },
 })

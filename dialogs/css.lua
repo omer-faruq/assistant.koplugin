@@ -65,6 +65,14 @@ h2 {
     font-size: 1.2em;
 }
 
+.tool-activity {
+    margin: 0 0 0.4em;
+    padding: 0;
+    font-size: 0.8em;
+    line-height: 1.15;
+    color: #666;
+}
+
 /* Lists */
 ol, ul, menu {
     margin: 0;

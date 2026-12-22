@@ -52,7 +52,11 @@ local Annotate = require("feature/annotate")
 -- viewer strips from around them. The class is captured and checked against
 -- CONTAINER_CLASSES so one pass handles every container while leaving any
 -- other div (e.g. hoedown's footnotes block) wrapped as the parser emitted it.
-local CONTAINER_CLASSES = { ["user-bubble"] = true, ["thought-block"] = true }
+local CONTAINER_CLASSES = {
+  ["user-bubble"] = true,
+  ["thought-block"] = true,
+  ["tool-activity"] = true,
+}
 local UNWRAP_CONTAINERS = '<p>%s*<div class="([^"]+)">(.-)</div>%s*</p>'
 
 -- Builds the Add Note button for a viewer instance. Placed in the action row
@@ -1019,7 +1023,8 @@ function ResultViewer:_renderMarkdown()
     -- Gated on a plain scan: a reply usually carries no container at all, and
     -- plain find costs far less than a pattern match over the whole body.
     if html_body:find('<div class="user-bubble">', 1, true)
-        or html_body:find('<div class="thought-block">', 1, true) then
+        or html_body:find('<div class="thought-block">', 1, true)
+        or html_body:find('<div class="tool-activity">', 1, true) then
       html_body = html_body:gsub(UNWRAP_CONTAINERS, function(class, inner)
         if CONTAINER_CLASSES[class] then
           return T('<div class="%1">%2</div>', class, inner)

@@ -11,6 +11,7 @@
 local helper = require("test.helper")
 local assert = helper.assert
 local TextUtils = helper.TextUtils
+local ASUtils = helper.ASUtils
 
 -- dialogs/mdparser probes Device:isDesktop/isEmulator/isAndroid at load;
 -- the headless stub only carries screen metrics, so add the predicates.
@@ -65,13 +66,36 @@ local tests = {
         assert.matches(html, 'Why It Corrupts', "LLM h2 text must survive")
     end),
 
-    test("parse: the search keyword line is the smallest heading", function()
+    test("parse: h6 is the smallest heading", function()
         -- h6 is the smallest heading, and the base CSS zeroes the indent on
-        -- every heading, so the keyword line sits flush left where a paragraph
-        -- would carry the 1em indent.
-        local html = MD("###### \u{1F310} frodo mordor\n\n")
-        assert.matches(html, '<h6[^>]*>', "the keyword line must render as a heading")
-        assert.notMatches(html, '<p>\u{1F310}', "it must not stay a paragraph")
+        -- every heading, so it sits flush left where a paragraph would carry
+        -- the 1em indent.
+        local html = MD("###### marker\n\n")
+        assert.matches(html, '<h6[^>]*>', "the heading must render as h6")
+        assert.notMatches(html, '<p>marker', "it must not stay a paragraph")
+    end),
+
+    test("tool activity rows share a compact result block", function()
+        local message = { role = "assistant", content = "raw tool call" }
+        ASUtils.set_attr(message, "tool_activity",
+            "🌐 old maps\n⌕ Searching <river> & old maps ...\n")
+        local markdown = TextUtils.formatSingleMessage({}, message, {})
+        assert.matches(markdown, '<div class="tool%-activity">')
+        assert.matches(markdown, "old maps<br/>%s*⌕ Searching")
+        assert.matches(markdown, "&lt;river&gt; &amp; old maps",
+            "tool arguments must be escaped inside the HTML activity block")
+        assert.notMatches(markdown, "<river>", "tool arguments must not become markup")
+
+        local html = MD(markdown)
+        assert.matches(html, '<div class="tool%-activity">',
+            "the activity block must survive markdown parsing")
+        assert.matches(html, "🌐 old maps<br")
+
+        local css = CSS.build()
+        assert.isTrue(css:find(".tool-activity {", 1, true) ~= nil,
+            "the activity block must have dedicated spacing rules")
+        assert.isTrue(css:find("line-height: 1.15;", 1, true) ~= nil,
+            "activity lines must use a compact line height")
     end),
 
     test("parse: container divs stay top-level, never p-wrapped", function()

@@ -548,6 +548,7 @@ function Querier:query(message_history, title, opts)
             local result_text
             local images
             local search_keywords
+            local tool_activity
             if tool_rounds+i <= MAX_TOOL_ROUNDS then
                 if extract_err then
                     result_text = "Tool arguments are invalid: " .. tostring(extract_err)
@@ -559,6 +560,8 @@ function Querier:query(message_history, title, opts)
                         if type(search_keywords) ~= "string" or search_keywords == "" then
                             result_text = "Search keywords are empty."
                         else
+                            tool_activity = ToolExecutor.getToolActivity(
+                                tool_name, args, book_context)
                             local search_ok, search_result = ToolExecutor.executeWebSearch(
                                 search_keywords, query_option.use_websearch, self.handler,
                                 tool_rounds+i, search_config)
@@ -573,6 +576,8 @@ function Querier:query(message_history, title, opts)
                         end
                     end
                 elseif BookTools.isTool(tool_name) and query_option.use_book_tools then
+                    tool_activity = ToolExecutor.getToolActivity(
+                        tool_name, args, book_context)
                     local book_result = BookTools.execute(tool_name, args, book_context)
                     result_text = book_result.text
                     images = book_result.images
@@ -589,7 +594,7 @@ function Querier:query(message_history, title, opts)
 
             table.insert(tool_results, {
                 tool_name = tool_name,
-                search_keywords = search_keywords,
+                tool_activity = tool_activity,
                 result = result_text or "",
                 images = images,
                 tool_call_id = tool_call_id,

@@ -28,6 +28,56 @@ local tests = {
             ToolExecutor.getToolStatus("get_book_outline", {}))
     end),
 
+    test("tool activity records web and local book actions", function()
+        assert.equal("🌐 old maps",
+            ToolExecutor.getToolActivity("assistant_web_search", { keywords = "old maps" }))
+        assert.equal("⌕ Searching the book for: river ...",
+            ToolExecutor.getToolActivity("search_book", { query = "river" }))
+        assert.equal("▤ Reading pages 7-9 ...",
+            ToolExecutor.getToolActivity("read_page", { page = 7, pages = 3 }))
+        assert.equal("▤ Reading page 7 of 80 ...",
+            ToolExecutor.getToolActivity("read_page", { page = 7 }, { page_count = 80 }))
+        assert.equal("▤ Reading chapter 4 from page 22 ...",
+            ToolExecutor.getToolActivity("read_chapter", { chapter_id = 4, start_page = 22 }))
+        assert.equal("☰ Reading the book outline ...",
+            ToolExecutor.getToolActivity("get_book_outline", {}))
+        assert.equal(nil, ToolExecutor.getToolActivity("unknown_tool", {}))
+    end),
+
+    test("tool activity is attached to each provider's tool-call turn", function()
+        local messages = ToolExecutor.buildToolResultMessages{
+            format = "openai",
+            raw_assistant = { role = "assistant", tool_calls = {} },
+            tool_results = {
+                { tool_name = "assistant_web_search", tool_activity = "🌐 old maps" },
+                { tool_name = "search_book", tool_activity = "⌕ Searching the book for: river ..." },
+            },
+        }
+        local activity = ASUtils.get_attr(messages[1], "tool_activity")
+        assert.matches(activity, "🌐 old maps")
+        assert.matches(activity, "⌕ Searching the book for: river")
+
+        messages = ToolExecutor.buildToolResultMessages{
+            format = "anthropic",
+            raw_assistant = { { type = "tool_use", id = "tool-2", name = "read_page", input = { page = 3 } } },
+            tool_results = {
+                { tool_name = "read_page", tool_activity = "▤ Reading page 3 ..." },
+            },
+        }
+        assert.equal(ASUtils.get_attr(messages[1], "tool_activity"),
+            "▤ Reading page 3 ...\n")
+
+        messages = ToolExecutor.buildToolResultMessages{
+            format = "gemini",
+            raw_assistant = { role = "model", parts = {} },
+            tool_results = {
+                { tool_name = "get_book_outline", tool_activity = "☰ Reading the book outline ..." },
+            },
+        }
+        assert.equal(ASUtils.get_attr(messages[1], "tool_activity"),
+            "☰ Reading the book outline ...\n")
+    end),
+
     test("responses: reasoning content block populates reasoning", function()
         local result = ToolExecutor.parseToolCallsResponse({
             output = {

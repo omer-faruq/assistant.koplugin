@@ -41,7 +41,13 @@ local function buildToolResultMessages(tool_call_result)
     local format = tool_call_result.format
     local results = tool_call_result.tool_results or tool_call_result.search_results or {}
 
-    local keywords = strbuf.new()
+    local activities = strbuf.new()
+    for _, result in ipairs(results) do
+        if type(result.tool_activity) == "string" and result.tool_activity ~= "" then
+            activities:putf("%s\n", result.tool_activity)
+        end
+    end
+    local activity_text = activities:get()
     local msgs = {}
     if format == "anthropic" then
         table.insert(msgs, {
@@ -56,15 +62,11 @@ local function buildToolResultMessages(tool_call_result)
                 tool_use_id = result.tool_call_id,
                 content     = result.result,
             })
-            if result.search_keywords then
-                keywords:putf("###### 🌐 %s\n\n", result.search_keywords)
-            end
             appendBookImages(images, result)
         end
 
-        local keyword_text = keywords:get()
-        if keyword_text ~= "" then
-            ASUtils.set_attr(msgs[#msgs], "search_keywords", keyword_text)
+        if activity_text ~= "" then
+            ASUtils.set_attr(msgs[#msgs], "tool_activity", activity_text)
         end
         local user_msg = {
             role    = "user",
@@ -87,14 +89,10 @@ local function buildToolResultMessages(tool_call_result)
                         response = { result = result.result },
                     },
                 })
-            if result.search_keywords then
-                keywords:putf("###### 🌐 %s\n\n", result.search_keywords)
-            end
             appendBookImages(images, result)
         end
-        local keyword_text = keywords:get()
-        if keyword_text ~= "" then
-            ASUtils.set_attr(msgs[#msgs], "search_keywords", keyword_text)
+        if activity_text ~= "" then
+            ASUtils.set_attr(msgs[#msgs], "tool_activity", activity_text)
         end
         local user_msg = { role = "user", parts = parts }
         if #images > 0 then
@@ -112,14 +110,10 @@ local function buildToolResultMessages(tool_call_result)
                 tool_call_id = result.tool_call_id,
                 content      = result.result,
             })
-            if result.search_keywords then
-                keywords:putf("###### 🌐 %s\n\n", result.search_keywords)
-            end
             appendBookImages(images, result)
         end
-        local keyword_text = keywords:get()
-        if keyword_text ~= "" then
-            ASUtils.set_attr(msgs[pos], "search_keywords", keyword_text)
+        if activity_text ~= "" then
+            ASUtils.set_attr(msgs[pos], "tool_activity", activity_text)
         end
         if #images > 0 then
             local user_msg = {
@@ -210,6 +204,33 @@ function ToolExecutor.getToolStatus(name, args, book_context)
         return _("Reading the book outline ...")
     end
     return T(_("Running tool: %1 ..."), statusValue(name))
+end
+
+local TOOL_ACTIVITY_ICONS = {
+    assistant_web_search = "🌐",
+    search_book = "⌕",
+    read_page = "▤",
+    read_chapter = "▤",
+    get_book_outline = "☰",
+}
+
+--- Describe a completed tool call for the displayed result history.
+---@param name string Tool name
+---@param args table|nil Decoded arguments
+---@param book_context table|nil Captured document snapshot
+---@return string|nil
+function ToolExecutor.getToolActivity(name, args, book_context)
+    args = type(args) == "table" and args or {}
+    local icon = TOOL_ACTIVITY_ICONS[name]
+    if not icon then return nil end
+
+    if name == "assistant_web_search" then
+        local keywords = args.keywords or args.query
+        if type(keywords) ~= "string" or keywords == "" then return nil end
+        return icon .. " " .. statusValue(keywords)
+    end
+
+    return icon .. " " .. ToolExecutor.getToolStatus(name, args, book_context)
 end
 
 

@@ -149,13 +149,13 @@ local tests = {
         assert.notMatches(out, 'user%-bubble%-meta', "no meta block without the attr")
     end),
 
-    test("render: the search keyword line and the answer share one turn", function()
-        -- The querier appends its Search div in place in the history, so walking
-        -- the history is what makes it render at all.
+    test("render: tool activity and the answer share one turn", function()
+        -- Tool activity is attached to the raw tool-call message in the history.
         local settings = make_settings(true)
         local history = make_history()
         local search_msg = make_msg("assistant", "raw assistant turn")
-        ASUtils.set_attr(search_msg, "search_keywords", "\u{1F310} Frodo Baggins\n\n")
+        ASUtils.set_attr(search_msg, "tool_activity",
+            "🌐 Frodo Baggins\n⌕ Searching the book for: Ring ...\n")
         table.insert(history, search_msg)
         local answer_msg = make_msg("assistant", "Frodo carries the Ring.")
         ASUtils.set_attr(answer_msg, "show_suggestions", false)
@@ -163,11 +163,15 @@ local tests = {
         local out = render(history, { header = "HEADER\n\n", settings = settings })
         assert.matches(out, '^HEADER', "the header must lead once")
         assert.matches(out, '<div class="user%-bubble[^"]*">', "the user turn must render a bubble")
-        assert.matches(out, '\u{1F310} Frodo Baggins', "the search keywords must render")
+        assert.matches(out, '<div class="tool%-activity">', "activity rows share a compact block")
+        assert.matches(out, 'Frodo Baggins<br/>%s*⌕ Searching the book',
+            "the activity rows each keep their own line")
+        assert.matches(out, '\u{1F310} Frodo Baggins', "web-search activity must render")
+        assert.matches(out, "Searching the book for: Ring", "book-search activity must render")
         assert.matches(out, 'Frodo carries the Ring', "the answer body must survive")
-        assert.notMatches(out, '### ', "no h3 container headings may appear")
+        assert.notMatches(out, '### ⮞', "no legacy container headings may appear")
         assert.isTrue(out:find("Frodo Baggins") < out:find("Frodo carries the Ring"),
-            "the search line must come before the answer it belongs to")
+            "the activity lines must come before the answer they belong to")
     end),
 
     test("render_increment: --- separator, then the two new turns", function()

@@ -71,6 +71,10 @@ relevant reference before changing that area.
 - MuPDF's HTML/CSS renderer is not a browser. Use only its supported properties
   and verify RTL or glyph changes with the UI tests described in
   `references/ui-dialogs.md`.
+- Choose UI icons from the measured safe-symbol list in
+  `references/ui-dialogs.md`; don't assume a Unicode emoji will render in
+  KOReader. For a new glyph, verify it in the actual UI/result-rendering path
+  with a KOReader screenshot before adopting it.
 
 ## Networking and async work
 

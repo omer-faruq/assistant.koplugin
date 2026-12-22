@@ -108,13 +108,14 @@ System-level capture is unavailable under WSL2 — WSLg's weston never paints th
 
 Check the public API first, then read the widget source under `<KOReader root>/frontend/ui/widget/` to trace the `widget[1]`/`[2]` tree; swap a sub-widget and nil `_size`/`_offsets`/`dimen` up the tree to re-layout. Always comment the widget-tree path.
 
-## Safe symbols in model output
+## Safe Unicode symbols and icons
 
-Viewer HTML falls back through `Noto Sans CJK TC → … → FreeSans → Noto Sans`. Glyph coverage of the bundled fonts (checked with fontTools cmap over `noto/`, `freefont/`, `droid/`) decides what prompts may emit:
+Viewer HTML falls back through `Noto Sans CJK TC → … → FreeSans → Noto Sans`. For text emitted into the viewer, bundled-font glyph coverage (checked with fontTools cmap over `noto/`, `freefont/`, `droid/`) is a prerequisite:
 
-- Safe: `★ ◆ ● ○ ❖ ✓ ▪ ‣ ⚠ → ⇧ ⏎ ✦ ⮞ ‹ ›` (all covered by FreeSans and/or Noto CJK).
+- Safe: `★ ◆ ● ○ ❖ ✓ ▪ ‣ ⚠ → ⇧ ⏎ ✦ ⮞ ‹ › ⌕ ▤ ☰` (covered by bundled fonts; the last three were also visually checked in the result viewer).
 - `🌐` `U+1F310` renders too, and is the plugin's web-search icon (`Prompts.WEBSEARCH_ICON`, and the search-keyword marker in `core/tool_executor.lua`). It comes out monochrome from a text font rather than as color emoji, so it reads as a small text glyph — do not assume other `U+1F300`+ code points behave the same way.
 - Tofu: anything forcing **color emoji** presentation, which the bundled fonts lack. The usual culprit is `VS16` (a variation selector forces the emoji, color form): use bare `⚠`, never `⚠️`.
 - Magnifier glyphs, as measured: `U+1F50D`/`U+1F50E` are tofu, `U+2B58` draws as a bare circle with no handle, `U+26B2` as a gender symbol, and `U+2317` `⌗` renders but as a `#`, so it reads as a hash. `U+2315` `⌕` is the only candidate that draws a real lens and handle. When the meaning is a web search, prefer `🌐` `U+1F310` over any magnifier, since that is the icon the plugin already ships.
+- For local-book tool activity, the result-viewer screenshot confirmed `⌕` `U+2315` for search, `▤` `U+25A4` for a page/read action, and `☰` `U+2630` for an outline/list. `▤` and `☰` were rendered through `ResultViewer`/MuPDF, not just checked in a system or terminal font.
 - Noto Sans/Serif base cover almost none of the above; never rely on them alone.
-- Coverage is necessary but not sufficient — visually confirm with `./test/runui.sh unicode_icons`. Exploratory one-off probes are not kept: record the measured rule here and delete the probe.
+- Use `./test/runui.sh unicode_icons` to inspect candidates, but treat font coverage as necessary, not sufficient. Choose a semantically suitable symbol and confirm it in the actual rendering path (for result text, use a screenshot UI test). Exploratory one-off probes are not kept: record confirmed results here and delete the probe.

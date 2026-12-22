@@ -35,6 +35,25 @@ local function flatten_whitespace(text)
     return (text:gsub("%s+", " ")):match("^%s*(.-)%s*$")
 end
 
+local function getToolActivity(message)
+    return ASUtils.get_attr(message, "tool_activity")
+        or ASUtils.get_attr(message, "search_keywords")
+end
+
+local function formatToolActivity(activity)
+    if type(activity) ~= "string" then return nil end
+    local rows = {}
+    for line in (activity .. "\n"):gmatch("(.-)\n") do
+        line = line:gsub("^%s*######%s+", "")
+        line = flatten_whitespace(line)
+        if line ~= "" then
+            rows[#rows + 1] = util.htmlEscape(line)
+        end
+    end
+    if #rows == 0 then return nil end
+    return '<div class="tool-activity">' .. table.concat(rows, "<br/>\n") .. "</div>"
+end
+
 --- Convert a getPageText() result (string or table-of-blocks) into a plain string.
 --- Mirrors the table handling used in extractBookTextForAnalysis.
 --- @param t string|table|nil getPageText() result
@@ -408,9 +427,9 @@ function M.formatAnswerOnly(message, opts)
         if type(text) ~= "string" or text == "" then return "" end
         return M.compact_context_blocks(text) .. "\n\n"
     elseif message.role == "assistant" then
-        local kw = ASUtils.get_attr(message, "search_keywords")
-        if kw then
-            return string.format("%s\n\n", kw)
+        local activity = formatToolActivity(getToolActivity(message))
+        if activity then
+            return string.format("%s\n\n", activity)
         end
         -- Answer only, and that includes what a turn picked up before the mode
         -- was switched on: a reasoning fence and a raw <suggestions> block.
@@ -800,9 +819,9 @@ function M.formatSingleMessage(message_history, message, opts)
             source, bubble_class, caption, meta, body or "")
     elseif message.role == "assistant" then
         local assistant_content, reasoning_section
-        local kw = ASUtils.get_attr(message, "search_keywords")
-        if kw then
-            assistant_content = string.format("%s\n\n", kw)
+        local activity = formatToolActivity(getToolActivity(message))
+        if activity then
+            assistant_content = string.format("%s\n\n", activity)
         else
             assistant_content = message.content or _("(No response)")
             local show_for_this = ASUtils.get_attr(message, "show_suggestions")

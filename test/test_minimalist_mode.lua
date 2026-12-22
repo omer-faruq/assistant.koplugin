@@ -74,12 +74,13 @@ local tests = {
         assert.equal(out, "The answer.\n\n", "the answer must pass through unchanged")
     end),
 
-    test("minimal: search turn keeps the keyword line, loses the label", function()
+    test("minimal: tool activity keeps its record, loses the label", function()
         local search = make_msg("assistant", "raw")
-        ASUtils.set_attr(search, "search_keywords", "🌐 Frodo Baggins\n\n")
+        local activity = "▤ Reading pages 3-4 ...\n"
+        ASUtils.set_attr(search, "tool_activity", activity)
         local out = fmt(search, { minimal = true })
-        assert.equal(out, string.format("%s\n\n", "🌐 Frodo Baggins\n\n"),
-            "keyword line must survive as content")
+        assert.equal(out, '<div class="tool-activity">▤ Reading pages 3-4 ...</div>\n\n',
+            "tool activity must survive as a compact result block")
         assert.notMatches(out, "user%-bubble", "minimalist mode must not wrap the answer")
     end),
 
