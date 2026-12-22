@@ -42,8 +42,11 @@ local tests = {
         end
     end),
 
-    test("builtin_prompts: use_book_context == true on the 6 expected keys", function()
-        local true_keys = { "summarize", "key_points", "ELI5", "explain", "historical_context", "flashcards" }
+    test("builtin_prompts: use_book_context == true on the 7 expected keys", function()
+        local true_keys = {
+            "term_xray", "summarize", "key_points", "ELI5",
+            "explain", "historical_context", "flashcards",
+        }
         for idx, key in ipairs(true_keys) do
             assert.equal(M.builtin_prompts[key].use_book_context, true,
                 key .. ".use_book_context should be true")
@@ -59,9 +62,19 @@ local tests = {
         assert.matches(prompt.user_prompt, '"answer"')
     end),
 
-    test("builtin_prompts: use_book_context == false on the other 8 keys", function()
+    test("Term X-Ray delegates passage selection to book tools", function()
+        local prompt = M.builtin_prompts.term_xray
+        assert.equal(true, prompt.use_book_context)
+        assert.matches(prompt.user_prompt, "search_book")
+        assert.matches(prompt.user_prompt, "read_page")
+        assert.matches(prompt.user_prompt, "decide which context is useful")
+        assert.notMatches(prompt.user_prompt, "context_sentence_count")
+        assert.notMatches(prompt.user_prompt, "{context}")
+    end),
+
+    test("builtin_prompts: use_book_context == false on the other keys", function()
         local false_keys = {
-            "term_xray", "dictionary", "quick_note", "vocabulary", "grammar",
+            "dictionary", "quick_note", "vocabulary", "grammar",
             "translate", "simplify", "wikipedia",
         }
         for idx, key in ipairs(false_keys) do

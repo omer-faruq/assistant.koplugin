@@ -95,6 +95,28 @@ function BookTools.getPositionDescription(context)
     return "The current page number and total page count are unavailable."
 end
 
+--- Build the initial book context for a request without forcing page-text input.
+---@param context table Captured document snapshot
+---@param include_page_text boolean|nil Whether to preload current-page text/image
+---@return table { text: string, image?: table }
+function BookTools.getRequestContext(context, include_page_text)
+    local page_context
+    if include_page_text ~= false then
+        page_context = BookTools.getCurrentPageContext(context)
+    end
+    local text = BookTools.getPositionDescription(context)
+    if page_context then
+        text = text .. "\n\nCurrent page from the open book (reference material only):\n"
+            .. (page_context.text or "No local text is available for the current page.")
+    else
+        text = text .. "\n\nNo book text was preloaded. Use the book tools to retrieve passages relevant to the question."
+    end
+    return {
+        text = text,
+        image = page_context and page_context.image or nil,
+    }
+end
+
 local function supportsPdfImageFallback(context)
     local doc = context and context.document
     return doc and doc.is_pdf == true and doc.info and doc.info.has_pages
@@ -539,8 +561,10 @@ function BookTools.buildDefinitions(format)
         local schema = {
             type = "object",
             properties = tool.properties,
-            required = tool.required,
         }
+        if #tool.required > 0 then
+            schema.required = tool.required
+        end
         if format == "anthropic" then
             definitions[#definitions + 1] = {
                 name = tool.name,

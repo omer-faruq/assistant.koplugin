@@ -1,4 +1,3 @@
-local logger = require("logger")
 local InputDialog = require("ui/widget/inputdialog")
 local ResultViewer = require("dialogs/viewer")
 local UIManager = require("ui/uimanager")
@@ -16,9 +15,8 @@ local Prompts = require("core/prompts")
 local dict_prompts = Prompts.assistant_prompts.dict
 local term_xray_prompts = Prompts.builtin_prompts.term_xray
 
--- Original book text immediately before/after the selected word. Shared by the
--- Dictionary excerpt and Term X-Ray so both can show and send the term's own
--- sentence. Returns "", "" when the selection API is unavailable.
+-- Original book text immediately before/after the selected word for the
+-- Dictionary excerpt. Returns "", "" when the selection API is unavailable.
 local function extractSelectedWordContext(ui, highlightedText)
     local prev_context, next_context = "", ""
     if not (ui.highlight and ui.highlight.getSelectedWordContext) then
@@ -145,64 +143,12 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
         })
     end
 
-    -- Get context for the selected word
-    local context_text = ""
-    local context_sentence_count = 0
+    -- Dictionary gets a local excerpt; Term X-Ray lets the model choose book
+    -- passages through the authorized book tools.
     local dict_language = assistant.settings:readSetting("dict_language") or assistant.ui_language
-
-    -- Original text around the selected word, shared by both prompt types: the
-    -- Dictionary builds its excerpt from it and Term X-Ray feeds it to the
-    -- model so the term's own sentence is always present.
-    local prev_context, next_context = extractSelectedWordContext(ui, highlightedText)
-
-    if prompt_type == "term_xray" then
-        -- Show the loading dialog immediately to avoid the app appearing frozen during the anchor scan
-        local context_loading_msg = InfoMessage:new{
-            icon = "book.opened",
-            text = TextUtils.bold_format(_("<b>Analyzing book context for Term X-Ray...</b>")),
-        }
-
-        -- The whole blocking analysis runs under pcall so a malformed book
-        -- never leaves the loading dialog on screen.
-        local analysis_ok, analysis_err = pcall(function()
-            UIManager:show(context_loading_msg)
-            UIManager:forceRePaint()  -- Force immediate display before blocking the anchor scan
-
-            -- Include the page the reader is on (and a couple ahead): the
-            -- extraction otherwise stops at the top of the current view, which
-            -- would exclude the selected term's own occurrence.
-            local book_text = DocUtils.extractBookTextForAnalysis(assistant, 2)
-
-            if book_text and #book_text > 100 then
-                local all_sentences = TermXray.split_sentences(book_text)
-                local term = TextUtils.strip_selection_punctuation(highlightedText)
-                local term_indices = TermXray.find_term_indices(all_sentences, term)
-                local max_characters = assistant.config:getFeature("term_xray_max_characters", 60000)
-                local built = TermXray.build_anchor_context(all_sentences, term_indices, {
-                    sentences_before = assistant.config:getFeature("term_xray_context_sentences_before", 5),
-                    sentences_after = assistant.config:getFeature("term_xray_context_sentences_after", 5),
-                    max_occurrences = assistant.config:getFeature("term_xray_max_occurrences", 40),
-                    max_characters = max_characters,
-                })
-                context_text = built.text
-                context_sentence_count = built.sentence_count
-            else
-                -- Fallback to standard context if book text is too short
-                context_text = prev_context .. highlightedText .. next_context
-            end
-        end)
-
-        -- Always dismiss the loading dialog, even if analysis failed.
-        UIManager:close(context_loading_msg)
-
-        if not analysis_ok then
-            logger.warn("Term X-Ray context analysis failed: " .. tostring(analysis_err))
-            context_text = prev_context .. highlightedText .. next_context
-            context_sentence_count = 0
-        end
-    else
-        -- Standard dictionary context extraction
-        context_text = prev_context .. highlightedText .. next_context
+    local prev_context, next_context = "", ""
+    if prompt_type ~= "term_xray" then
+        prev_context, next_context = extractSelectedWordContext(ui, highlightedText)
     end
 
     -- Get book information (shared by both branches)
@@ -215,16 +161,7 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
     local user_prompt, context_content, title
     if prompt_type == "term_xray" then
         user_prompt = term_xray_prompts.user_prompt
-        -- Prepend the term's immediate surroundings to the anchor-selected
-        -- context so the model always sees its own sentence.
-        local context_parts = {}
-        if prev_context ~= "" or next_context ~= "" then
-            table.insert(context_parts, prev_context .. highlightedText .. next_context)
-        end
-        if context_text and context_text ~= "" then
-            table.insert(context_parts, context_text)
-        end
-        context_content = table.concat(context_parts, "\n\n")
+        context_content = ""
         title = Prompts.getDisplayText(_("Term X-Ray"),
             term_xray_prompts.use_websearch or false,
             Prompts.isWebSearchEnabled(assistant.settings))
@@ -233,7 +170,6 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
             content = string.gsub(user_prompt, "{([%w_]+)}", {
                 language = dict_language,
                 context = context_content,
-                context_sentence_count = context_sentence_count,
                 highlight = highlightedText,
                 title = book_title,
                 author = book_author,
@@ -241,8 +177,7 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
                 koreader_version = Prompts.getKoreaderVersion(),
             }),
         }
-        -- is_context: the user never typed this, and the excerpt header above
-        -- already shows the word in its sentence, so no user bubble is drawn.
+        -- is_context: the user did not type this prompt, so no user bubble is drawn.
         ASUtils.set_attr(context_message, "is_context", true)
         table.insert(message_history, context_message)
     else
@@ -269,7 +204,14 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
     -- Query the AI with the message history
     -- Dictionary does not set use_websearch on messages; the querier falls
     -- back to the global setting when no explicit override is given.
-    local ret, err = Querier:query(message_history, title)
+    local query_options
+    if prompt_type == "term_xray" then
+        query_options = {
+            use_book_tools = true,
+            include_book_page_context = false,
+        }
+    end
+    local ret, err = Querier:query(message_history, title, query_options)
     if err ~= nil then
         assistant.querier:showError(err, message_history)
         return
@@ -283,19 +225,20 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
         Prompts.isSuggestionsEnabled(assistant.settings, prompt_config))
 
     local function createResultText(highlightedText)
-        -- Limit prev_context to last 100 bytes and next_context to first 100 bytes,
-        -- backing off to UTF-8 character boundaries and snapping to word
-        -- boundaries so no partial word is shown
-        local prev_context_limited = TermXray.clip_excerpt(prev_context, 100, "tail")
-        local next_context_limited = TermXray.clip_excerpt(next_context, 100, "head")
-        -- Raw book text, so escape it: a markdown paragraph would be escaped by
-        -- the renderer, but a raw HTML block is passed through verbatim and a
-        -- "<" in the text would be eaten as a tag.
-        -- The formatted history is appended by the shared Renderer.
-        local header = T('<div class="dict-excerpt">... %1 <b>%2</b> %3 ...</div>\n\n',
-            koutil.htmlEscape(prev_context_limited),
-            koutil.htmlEscape(koutil.cleanupSelectedText(highlightedText)),
-            koutil.htmlEscape(next_context_limited))
+        local header
+        if prompt_type == "term_xray" then
+            header = T('<div class="dict-excerpt"><b>%1</b></div>\n\n',
+                koutil.htmlEscape(koutil.cleanupSelectedText(highlightedText)))
+        else
+            -- Bound the inline excerpt so it cannot dominate the result panel.
+            -- Escape raw book text because this is an HTML block.
+            local prev_context_limited = TermXray.clip_excerpt(prev_context, 100, "tail")
+            local next_context_limited = TermXray.clip_excerpt(next_context, 100, "head")
+            header = T('<div class="dict-excerpt">... %1 <b>%2</b> %3 ...</div>\n\n',
+                koutil.htmlEscape(prev_context_limited),
+                koutil.htmlEscape(koutil.cleanupSelectedText(highlightedText)),
+                koutil.htmlEscape(next_context_limited))
+        end
         return Conversation.Renderer.render(message_history, {
             header = header,
             title = nil,

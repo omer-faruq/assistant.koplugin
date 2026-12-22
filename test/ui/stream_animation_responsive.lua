@@ -25,6 +25,7 @@ end
 local wb = require("test/wbuilder")
 local UIManager = wb.UIManager
 local Querier = require("core/querier")
+local ToolExecutor = require("core/tool_executor")
 local Device = require("device")
 local time = require("ui/time")
 local Input = Device.input
@@ -59,27 +60,30 @@ local function check(name, ok, detail)
 end
 
 --- Build the shipped stream dialog and keep it on screen for inspection.
---- showStremDialog closes the dialog on every path, so close() is muted for
---- the duration of the call and the caller closes the widget itself.
-local function build_dialog()
-    local captured
+local function build_dialog(process_stream)
+    local captured, closed
     local saved_show, saved_close = UIManager.show, UIManager.close
+    local saved_process_stream = Querier.processStream
     UIManager.show = function(self, widget, ...)
         captured = widget
         return saved_show(self, widget, ...)
     end
     UIManager.close = function(self, widget, ...)
-        if widget == captured then return end
+        if widget == captured then
+            closed = true
+            return
+        end
         return saved_close(self, widget, ...)
     end
-    Querier.processStream = function() return nil end
+    Querier.processStream = process_stream or function() return nil end
     local ok, err = pcall(function()
         Querier:showStremDialog(function() return nil end, "Responsive probe", IDENTITY)
     end)
     UIManager.show, UIManager.close = saved_show, saved_close
+    Querier.processStream = saved_process_stream
     if not ok then error(err) end
     if not captured then error("showStremDialog never showed a dialog") end
-    return captured
+    return captured, closed
 end
 
 -- 1. A status update repaints the status row, not the whole dialog.
@@ -119,7 +123,26 @@ do
     UIManager:close(dialog)
 end
 
--- 2. A slow repaint must not lock UIManager out of polling input while the
+-- 2. A tool-call response keeps its stream window open while the local tool
+--    runs, and the call details are rendered in the existing status row.
+do
+    local dialog, closed = build_dialog(function()
+        return { content = "" }, {
+            { id = "call-1", name = "read_page", args = { page = 7 } },
+        }
+    end)
+    UIManager:forceRePaint()
+    Querier:setToolStatus(ToolExecutor.getToolStatus(
+        "read_page", { page = 7 }, { page_count = 80 }))
+    local status_matches = dialog.status_label == "Reading page 7 of 80 ..."
+    Querier.tool_status_dialog = nil
+    UIManager:close(dialog)
+
+    check("tool-call stream window remains open for status", not closed)
+    check("tool-call details appear in the status row", status_matches)
+end
+
+-- 3. A slow repaint must not lock UIManager out of polling input while the
 --    waiting animation keeps rescheduling itself.
 do
     local real_now = time.now

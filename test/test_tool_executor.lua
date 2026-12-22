@@ -13,6 +13,21 @@ local function test(name, fn)
 end
 
 local tests = {
+    test("tool status describes search terms and page ranges", function()
+        assert.equal("Searching the book for: river ...",
+            ToolExecutor.getToolStatus("search_book", { query = "river" }))
+        assert.equal("Searching the web for: old maps ...",
+            ToolExecutor.getToolStatus("assistant_web_search", { keywords = "old maps" }))
+        assert.equal("Reading pages 7-9 ...",
+            ToolExecutor.getToolStatus("read_page", { page = 7, pages = 3 }))
+        assert.equal("Reading page 7 of 80 ...",
+            ToolExecutor.getToolStatus("read_page", { page = 7 }, { page_count = 80 }))
+        assert.equal("Reading chapter 4 from page 22 ...",
+            ToolExecutor.getToolStatus("read_chapter", { chapter_id = 4, start_page = 22 }))
+        assert.equal("Reading the book outline ...",
+            ToolExecutor.getToolStatus("get_book_outline", {}))
+    end),
+
     test("responses: reasoning content block populates reasoning", function()
         local result = ToolExecutor.parseToolCallsResponse({
             output = {
@@ -146,7 +161,9 @@ local tests = {
 
         assert.equal(4, #openai)
         assert.equal("get_book_outline", openai[1]["function"].name)
+        assert.equal(nil, openai[1]["function"].parameters.required)
         assert.equal("search_book", openai[2]["function"].name)
+        assert.equal("query", openai[2]["function"].parameters.required[1])
         assert.equal("read_page", openai[3]["function"].name)
         assert.equal(5, openai[3]["function"].parameters.properties.pages.maximum)
         assert.equal("read_chapter", openai[4]["function"].name)

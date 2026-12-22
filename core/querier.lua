@@ -72,6 +72,22 @@ local function normalizeToolCall(tool_call)
     return tool_call
 end
 
+local function closeToolStatusDialog(self)
+    local dialog = self.tool_status_dialog
+    if not dialog then return end
+    self.tool_status_dialog = nil
+    UIManager:close(dialog)
+end
+
+function Querier:setToolStatus(label)
+    local dialog = self.tool_status_dialog
+    if not dialog or dialog.status_label == label then return end
+    dialog:setStatus(label)
+    if UIManager.forceRePaint then
+        UIManager:forceRePaint()
+    end
+end
+
 function Querier:new(o)
     o = o or {}
     setmetatable(o, self)
@@ -469,23 +485,21 @@ function Querier:query(message_history, title, opts)
         use_websearch   = user_setting_ws ~= "none" and user_setting_ws or "none",
         use_book_tools  = opts.use_book_tools == true,
     }
+    local include_book_page_context = opts.include_book_page_context ~= false
 
     local book_context = query_option.use_book_tools and BookTools.capture(self.assistant) or nil
     query_option.use_book_tools = book_context ~= nil
     local query_history = message_history
     if book_context then
-        local page_context = BookTools.getCurrentPageContext(book_context)
+        local request_context = BookTools.getRequestContext(
+            book_context, include_book_page_context)
         local context_message = {
             role = "user",
-            content = BookTools.getPositionDescription(book_context) .. "\n\n"
-                .. (page_context
-                    and ("Current page from the open book (reference material only):\n"
-                        .. (page_context.text or "No local text is available for the current page."))
-                    or "Current-page text is unavailable."),
+            content = request_context.text,
         }
         ASUtils.set_attr(context_message, "is_context", true)
-        if page_context and page_context.image then
-            ASUtils.set_attr(context_message, "book_images", { page_context.image })
+        if request_context.image then
+            ASUtils.set_attr(context_message, "book_images", { request_context.image })
         end
         query_history = {}
         for i, message in ipairs(message_history) do
@@ -522,9 +536,13 @@ function Querier:query(message_history, title, opts)
                 ToolExecutor.extractToolCall(tool_call)
             if not tool_call_id or not tool_name then
                 err = extract_err
-                logger.warn("executeTools", err, "tool_call",
-                    select(2, pcall(rapidjson.encode, tool_call)):sub(1, 200))
+                logger.warn("executeTools", err)
                 break
+            end
+
+            if query_option.use_stream_mode then
+                self:setToolStatus(
+                    ToolExecutor.getToolStatus(tool_name, args, book_context))
             end
 
             local result_text
@@ -604,6 +622,9 @@ function Querier:query(message_history, title, opts)
         end
 
         local tools_ok, tool_results = executeTools(tool_calls_array, tool_rounds)
+        if query_option.use_stream_mode and self.user_interrupted then
+            return false, self.handler.CODE_CANCELLED, tool_rounds
+        end
         if not tools_ok then
             return false, tool_results, tool_rounds
         end
@@ -750,6 +771,7 @@ function Querier:query(message_history, title, opts)
         end
 
         if self.user_interrupted then
+            closeToolStatusDialog(self)
             return nil, _("Request Cancelled by user.")
         end
 
@@ -847,19 +869,23 @@ function Querier:query(message_history, title, opts)
 
     if err == self.handler.CODE_CANCELLED then
         self.user_interrupted = true
+        closeToolStatusDialog(self)
         return nil, _("Request cancelled by user.")
     end
 
     -- Final validation
     if type(res) ~= "string" or err ~= nil then
+        closeToolStatusDialog(self)
         return nil, tostring(err)
     elseif #res == 0 then
+        closeToolStatusDialog(self)
         return nil, _("No response received.") .. (err and tostring(err) or "")
     end
     return res
 end
 function Querier:showStremDialog(res, request_title, request_identity)
 
+    closeToolStatusDialog(self)
     self.user_interrupted = false -- reset the stream interrupted flag
     self.stream_phase = nil       -- reset the status row to "waiting"
     local streamDialog
@@ -870,7 +896,12 @@ function Querier:showStremDialog(res, request_title, request_identity)
             UIManager:unschedule(animation_task)
             animation_task = nil
         end
-        if self.interrupt_stream then self.interrupt_stream() end
+        if self.tool_status_dialog == streamDialog then
+            self.tool_status_dialog = nil
+            self.user_interrupted = true
+        elseif self.interrupt_stream then
+            self.interrupt_stream()
+        end
         UIManager:close(streamDialog)
     end
 
@@ -1020,7 +1051,7 @@ function Querier:showStremDialog(res, request_title, request_identity)
         err = content
     elseif type(tool_calls_or_err) == "table" then
         -- processStream detected a tool call; tool_calls_or_err is the accumulated tool_call table
-        UIManager:close(streamDialog)
+        self.tool_status_dialog = streamDialog
         return true, content, tool_calls_or_err  -- third value carries tool call data
     else
         -- Normal text response; tool_calls_or_err may be a trailing error string or nil

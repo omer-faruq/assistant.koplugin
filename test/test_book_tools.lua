@@ -16,6 +16,34 @@ local function makePagedUI(doc, page, toc)
 end
 
 local tests = {
+    test("request context can omit current-page text and image preloading", function()
+        local page_text_calls = 0
+        local render_calls = 0
+        local doc = {
+            info = { has_pages = true },
+            is_pdf = true,
+            configurable = { text_wrap = 0 },
+            getPageCount = function() return 5 end,
+            getPageText = function()
+                page_text_calls = page_text_calls + 1
+                return "Private page text"
+            end,
+            getPageDimensions = function() return { w = 612, h = 792 } end,
+            renderPage = function()
+                render_calls = render_calls + 1
+            end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 2) })
+        local request = BookTools.getRequestContext(context, false)
+
+        assert.matches(request.text, "Current book position: page 2 of 5")
+        assert.matches(request.text, "No book text was preloaded")
+        assert.notMatches(request.text, "Private page text")
+        assert.equal(nil, request.image)
+        assert.equal(0, page_text_calls)
+        assert.equal(0, render_calls)
+    end),
+
     test("current page reads local text before considering a PDF image", function()
         local render_calls = 0
         local doc = {

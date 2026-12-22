@@ -1,6 +1,6 @@
 # Architecture
 
-KOReader plugin adding AI assistant features: 10+ providers, OpenAI Responses API, translations, summaries, X-Ray/Recap, Term X-Ray (anchor-based), web-search tools, quick notes, custom prompts.
+KOReader plugin adding AI assistant features: 10+ providers, OpenAI Responses API, translations, summaries, X-Ray/Recap, tool-assisted Term X-Ray, web-search tools, quick notes, custom prompts.
 
 ## Request flow
 
@@ -10,7 +10,7 @@ KOReader plugin adding AI assistant features: 10+ providers, OpenAI Responses AP
 
 - `main.lua` — slim plugin entry: init, dispatcher actions, on*/onClose/onFlushSettings entry points and config guard. Keeps only KOReader entry points; all other logic lives in owning modules and is invoked directly; no thin Assistant delegates. Where a top-level require would cycle (settings_menu<->provider/search/provider dialogs) or break headless loads (hooks/settings_menu), use function-local inline require following existing precedent. `feature/book_actions.lua` owns book features, identification and the FileManager long-press row; `core/hooks.lua` owns all KOReader monkey patches; `dialogs/settings_menu.lua` owns the main menu, provider dialog and help/about dialogs. Providers and web-search tools are added through `Registry.showProviderDialog` / `SearchRegistry.showWebSearchDialog`.
 - `_meta.lua` — development version (`X.Y.Z-dev`), manually bumped on `main` after a release tag; CI rewrites the packaged value from the release tag.
-- `core/querier.lua` (`Querier`) — loads handlers, drives stream/non-stream paths, runs the web-search tool loop (max 3 rounds feeding results back), and parses SSE into one unified format.
+- `core/querier.lua` (`Querier`) — loads handlers, drives stream/non-stream paths, runs bounded web-search and book-tool loops, and parses SSE into one unified format.
 - `core/tool_executor.lua` (`ToolExecutor`) — normalizes tool-calling across the `openai`/`anthropic`/`gemini` wire formats; loads enabled search tools from `SearchRegistry` at query time.
 - `core/exttools.lua` — search API clients (SerpAPI, Tavily, SearXNG, Exa).
 
@@ -18,7 +18,7 @@ KOReader plugin adding AI assistant features: 10+ providers, OpenAI Responses AP
 
 - `feature/book_actions.lua` owns book actions, identification, and the
   FileManager long-press row. `feature/lookup.lua` routes selection lookups;
-  `feature/term_xray.lua` builds term context; `feature/notebook.lua` displays
+  `feature/term_xray.lua` clips dictionary excerpts; `feature/notebook.lua` displays
   notebook entries.
 - `core/hooks.lua` owns KOReader monkey patches. `core/config.lua` owns the
   effective configuration.
@@ -55,9 +55,13 @@ require rules.
 
 `core/provider_registry.lua` (`Registry`) and `core/search_registry.lua` (`SearchRegistry`) manage UI-configured providers and web-search tools stored as JSON in settings. Lifecycle, storage keys, validation and config rules: **`registries.md`**.
 
-## Term X-Ray (anchor-based)
+## Term X-Ray
 
-`feature/term_xray.lua` splits book text into sentences (`split_sentences`) with a single delimiter set (ASCII `. ! ? ;` plus the full-width `。！？；` and the ellipsis `…`), each sentence keeping its trailing delimiter. There is no ranking. `feature/term_xray.lua` finds every occurrence of a term with `find_term_indices` (case- and whitespace-insensitive, one retry with edge punctuation stripped) and assembles the bounded context with `build_anchor_context`: ±before/after sentence windows around each anchor, up to `max_occurrences` anchors sampled evenly across the whole book (first and last mention always included), assembled in document order under a character budget that skips oversized sentences. `dialogs/dict.lua` wires the two together.
+`dialogs/dict.lua` sends the highlighted term and book metadata without
+precomputing surrounding passages or preloading current-page text. It authorizes
+the bounded book tools and lets the model choose search terms and relevant
+pages. `feature/term_xray.lua` contains only excerpt clipping used by the
+Dictionary result display.
 
 ## UI / Dialogs
 

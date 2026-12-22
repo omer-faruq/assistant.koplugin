@@ -165,28 +165,6 @@ local CONFIGURATION = {
         max_page_size_for_analysis = 250,      -- maximum page size to be used on xray-recap-book analyzes (for page-based documents, ex: PDF)
         max_page_context_chars = 6000,         -- max characters of nearby-page text sent as context when "Add Nearby Page Text as Context" is enabled
 
-        -- Term X-Ray is occurrence-anchored (keyword-in-context): every mention of
-        -- the searched term is a sentence-level anchor and the context is the
-        -- sentences immediately around those anchors. There is no ranking.
-        term_xray_context_sentences_before = 5, -- Number of sentences to include BEFORE each term anchor (captures descriptions, setup)
-        term_xray_context_sentences_after = 5,  -- Number of sentences to include AFTER each term anchor (captures effects, consequences)
-        -- This captures pronouns (he/she/it/that) and narrative context the LLM needs.
-        -- Increase for complex magic systems or concepts; decrease to 1 for quick summaries
-        -- Example: for "the Ring", the before context captures "The Dark Lord had created..." and the after captures "...His mind began to cloud"
-
-        -- Maximum number of occurrence windows kept. When a term occurs more often,
-        -- occurrences are sampled evenly across the whole book, always including the
-        -- first and last mention. Lower it to cap context for very common terms.
-        term_xray_max_occurrences = 40,
-
-        -- Hard character limit for the total context sent to the LLM. Controls token usage.
-        -- A sentence that would cross the limit is skipped (not a hard stop), so coverage
-        -- later in the book still survives an oversized sentence.
-        -- 30000 chars: Recommended for CJK text (each character carries more meaning)
-        -- 60000 chars: Balanced context for rich analysis (recommended)
-        -- 120000 chars: Comprehensive context, uses more of the context window
-        term_xray_max_characters = 60000,
-
         -- These are prompts defined in `core/prompts.lua`, can be overriden here.
         -- each prompt shown as a button in the main dialog.
         -- The `order` determines the position in the main popup.
@@ -202,8 +180,8 @@ local CONFIGURATION = {
         -- context levels (e.g. surrounding page text) would reuse it behind their own separate switches.
         -- Enabling "Add Nearby Page Text as Context" in the settings menu additionally appends ±1 page of
         -- surrounding book text (default off; requires the prompt's use_book_context).
-        -- Built-in defaults: use_book_context = true only for explain, historical_context, summarize, key_points, ELI5;
-        -- false for translate, vocabulary, grammar, wikipedia, simplify, term_xray, dictionary, quick_note and others.
+        -- Built-in defaults: use_book_context = true for term_xray, explain, historical_context, summarize, key_points, ELI5;
+        -- false for translate, vocabulary, grammar, wikipedia, simplify, dictionary, quick_note and others.
         -- Per-prompt override `show_suggestions = true/false` -- whether to append follow-up questions after this prompt (requires global Show Follow-up Questions enabled).
         -- Built-in defaults: show_suggestions = true only for key_points, ELI5, explain, historical_context, wikipedia;
         -- false for vocabulary, grammar, translate, summarize, simplify, dictionary, quick_note, term_xray.

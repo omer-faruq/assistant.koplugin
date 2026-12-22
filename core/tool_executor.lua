@@ -171,6 +171,47 @@ function ToolExecutor.ToolToText(key)
     return tool.name
 end
 
+local function statusValue(value)
+    if type(value) ~= "string" then
+        value = tostring(value or "?")
+    end
+    return (value:gsub("[%c]+", " "):gsub("%s+", " "))
+end
+
+--- Describe a tool call briefly for the streaming response status row.
+---@param name string Tool name
+---@param args table|nil Decoded arguments
+---@param book_context table|nil Captured document snapshot
+---@return string
+function ToolExecutor.getToolStatus(name, args, book_context)
+    args = type(args) == "table" and args or {}
+    if name == "assistant_web_search" then
+        return T(_("Searching the web for: %1 ..."),
+            statusValue(args.keywords or args.query))
+    elseif name == "search_book" then
+        return T(_("Searching the book for: %1 ..."), statusValue(args.query))
+    elseif name == "read_page" then
+        local page = tonumber(args.page)
+        local pages = math.max(1, math.floor(tonumber(args.pages) or 1))
+        if page and pages > 1 then
+            return T(_("Reading pages %1-%2 ..."), page, page + pages - 1)
+        elseif page and book_context and book_context.page_count then
+            return T(_("Reading page %1 of %2 ..."), page, book_context.page_count)
+        end
+        return T(_("Reading page %1 ..."), statusValue(args.page))
+    elseif name == "read_chapter" then
+        local chapter_id = statusValue(args.chapter_id)
+        if args.start_page then
+            return T(_("Reading chapter %1 from page %2 ..."),
+                chapter_id, statusValue(args.start_page))
+        end
+        return T(_("Reading chapter %1 ..."), chapter_id)
+    elseif name == "get_book_outline" then
+        return _("Reading the book outline ...")
+    end
+    return T(_("Running tool: %1 ..."), statusValue(name))
+end
+
 
 --- Strip inline HTTP(S) URLs from search results while keeping markdown link labels.
 --- @param text string

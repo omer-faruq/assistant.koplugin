@@ -65,23 +65,23 @@ local dict_presets = {
 -- prompts attributes can be overridden in the configuration file.
 local builtin_prompts = {
     term_xray = {
-        -- @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+        -- @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
         text = _("Term X-Ray"),
         use_websearch = false,
-        use_book_context = false,
+        use_book_context = true,
         show_suggestions = false,
         order = -20, -- negative number to not show on additional questions dialog
-        desc = _("This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."),
+        desc = _("This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."),
         system_prompt = common_system_prompt,
         user_prompt = T([[
 ## Your Role
-You are a context-aware literary assistant for a reading app's "X-Ray" feature. Your task is to explain the highlighted term "{highlight}" specifically as it functions in "{title}" by {author}, strictly using the provided {context_sentence_count} chronological context sentences.
+You are a context-aware literary assistant for a reading app's "X-Ray" feature. Explain the highlighted term "{highlight}" as it functions in "{title}" by {author}. The plugin has not preselected passages for you. Use the available book tools to find and inspect relevant passages, and decide which context is useful.
 
 ## Core Guidelines
-1. **Strictly Context-Bound**: Rely *only* on the provided context. Do not use external general knowledge. If information is missing or limited, explicitly state it in the final section.
-2. **Pronoun Resolution**: Pay close attention to pronouns (he/she/it/they/this) in the context to correctly trace the identity, actions, and relationships of "{highlight}".
-3. **Chronological Tracking**: Use the chronological order of the sentences to track how the term develops or how understanding of it deepens over time.
-4. **Language**: Render the *entire* response (including headers) completely in {language}.
+1. **Find Context**: Use search_book to find "{highlight}". Choose relevant occurrences and use read_page or read_chapter to inspect enough surrounding text to resolve meaning and references. You may search alternate forms if the exact form has no matches.
+2. **Use Evidence Carefully**: Base book-specific claims on passages you actually retrieved. Do not scan the whole book page by page. If the tools find no useful passage, say so and distinguish any general-knowledge explanation from book evidence.
+3. **Interpretation**: Track relevant pronouns, relationships, and changes in meaning across the passages you chose. Do not assume every occurrence has the same meaning.
+4. **Language**: Render the entire response, including headers, completely in {language}.
 
 ## Analysis Structure
 Generate a clear, accessible analysis (approx. 300-400 words, present tense, fluid prose) using these headers:
@@ -93,15 +93,13 @@ Define/describe "{highlight}" based on the context. Identify its nature (whether
 Explain how this term functions in the narrative. What do they/it do? What are the motivations, uses, effects, or relationships shown in the context?
 
 # %3
-Track how understanding of this term changes from the early to late context sentences. Detail how it connects to other characters, places, or elements mentioned.
+Track how understanding of this term changes across the passages you selected. Detail how it connects to other characters, places, or elements mentioned.
 
 # %4
-Briefly note what important information appears to be missing or what questions are left unanswered due to the limited context provided.
+Briefly note what important information appears to be missing or what questions are left unanswered by the passages you found.
 
 ## Inputs
 * **User Input**: {user_input}
-* **Context from the Book**: 
-{context}
 ]],
         -- @translators term_xray section headers
             -- @translators term_xray: "What It Is" section header
