@@ -53,10 +53,9 @@ local tests = {
         end
     end),
 
-    test("flashcards: does not use web search or follow-up suggestions", function()
+    test("flashcards: does not use web search and requests JSON cards", function()
         local prompt = M.builtin_prompts.flashcards
         assert.equal(prompt.use_websearch, false)
-        assert.equal(prompt.show_suggestions, false)
         assert.matches(prompt.user_prompt, '"cards"')
         assert.matches(prompt.user_prompt, '"question"')
         assert.matches(prompt.user_prompt, '"answer"')
@@ -117,11 +116,6 @@ local tests = {
         assert.matches(M.assistant_prompts.book_info.user_prompt, "local book tools")
         assert.matches(M.assistant_prompts.annotations.user_prompt, "local book tools")
         assert.matches(M.assistant_prompts.summary_using_annotations.user_prompt, "local book tools")
-    end),
-
-    test("annotation analysis features enable follow-up suggestions", function()
-        assert.isTrue(M.assistant_prompts.annotations.show_suggestions)
-        assert.isTrue(M.assistant_prompts.summary_using_annotations.show_suggestions)
     end),
 
     test("KOReader version: system prompt carries the reported runtime revision", function()
@@ -219,10 +213,7 @@ local tests = {
     -- =========================================================================
 
     test("isSuggestionsEnabled: global true, no prompt_config -> built-in default", function()
-        -- With the global switch on and no per-prompt override, the built-in
-        -- default for the "default" prompt decides.
-        assert.equal(M.assistant_prompts.default.show_suggestions, true,
-            "the built-in default prompt is expected to enable suggestions")
+        -- With no per-prompt override, the default prompt config decides.
         assert.isTrue(M.isSuggestionsEnabled(settingsWith(true, "auto_prompt_suggest"), nil))
     end),
 

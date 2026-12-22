@@ -40,7 +40,8 @@ local function make_msg(role, content)
     return { role = role, content = content }
 end
 
--- Dict/term_xray prompt configs both keep suggestions off.
+-- A disabled turn config lets these cases exercise suggestion filtering without
+-- asserting any prompt's source-level default.
 local NO_SUGGEST = { show_suggestions = false }
 
 local function render(history, header, settings)
@@ -140,7 +141,7 @@ local tests = {
             "both dict and term_xray turns must be marked as context")
     end),
 
-    test("suggestions stay off under dict/term_xray configs", function()
+    test("renderer suppresses suggestions when the turn disables them", function()
         local history = {
             make_msg("system", "system prompt"),
             make_msg("user", "Define the word."),
