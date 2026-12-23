@@ -294,6 +294,22 @@ local tests = {
             "web_search_exa,web_fetch_exa,tavily_search,tavily_extract")
     end),
 
+    test("selectMcpTools treats a null readOnlyHint as unset, not as a rejection", function()
+        local json = require("rapidjson")
+        local raw = json.decode(
+            '[{"name":"web_search_exa","annotations":{"readOnlyHint":null,"destructiveHint":null}},'
+            .. '{"name":"web_search_nulldest","annotations":{"destructiveHint":null}},'
+            .. '{"name":"web_search_writer","annotations":{"readOnlyHint":false}}]').tools or
+            json.decode(
+            '[{"name":"web_search_exa","annotations":{"readOnlyHint":null,"destructiveHint":null}},'
+            .. '{"name":"web_search_nulldest","annotations":{"destructiveHint":null}},'
+            .. '{"name":"web_search_writer","annotations":{"readOnlyHint":false}}]')
+        local selected = ToolExecutor.selectMcpTools(raw)
+        local names = {}
+        for i = 1, #selected do names[#names + 1] = selected[i].original_name end
+        assert.equal(table.concat(names, ","), "web_search_exa,web_search_nulldest")
+    end),
+
     test("selectMcpTools allowlist overrides the default filter", function()
         local raw = {
             { name = "tavily_search" },

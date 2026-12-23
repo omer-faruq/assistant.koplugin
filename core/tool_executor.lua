@@ -877,8 +877,8 @@ function ToolExecutor.selectMcpTools(tools, allowlist)
                 include = allow[tool.name] == true
             else
                 local lname = tool.name:lower()
-                include = annotations.destructiveHint ~= true
-                    and (annotations.readOnlyHint == nil or annotations.readOnlyHint == true)
+                include = json_default(annotations.destructiveHint, false) ~= true
+                    and json_default(annotations.readOnlyHint, true) == true
                     and nameContainsAny(lname, MCP_SELECT_INCLUDE)
                     and not nameContainsAny(lname, MCP_SELECT_EXCLUDE)
             end

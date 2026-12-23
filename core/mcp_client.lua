@@ -80,7 +80,7 @@ end
 local function messageMatches(decoded, expected_id)
     if type(decoded) ~= "table" then return nil end
     if type(decoded.id) == "number" and decoded.id == expected_id then
-        if decoded.result ~= nil or decoded.error ~= nil then
+        if decoded.result ~= nil or ASUtils.json_default(decoded.error) ~= nil then
             return decoded
         end
     end
@@ -205,7 +205,7 @@ function McpClient:_rpc(method, params, trap_widget)
     local message = McpClient.decodeJsonRpc(response.body, content_type, id)
 
     if status < 200 or status >= 300 then
-        if message and message.error ~= nil then
+        if message and ASUtils.json_default(message.error) ~= nil then
             return nil, mcpErrorMessage(message.error), status
         end
         local body = type(response.body) == "string" and response.body or ""
@@ -219,10 +219,17 @@ function McpClient:_rpc(method, params, trap_widget)
     if not message then
         return nil, _("MCP server returned no matching response."), status
     end
-    if message.error ~= nil then
+    if ASUtils.json_default(message.error) ~= nil then
         return nil, mcpErrorMessage(message.error), status
     end
     return message.result, nil, status
+end
+
+--- Drop all session state so the next request starts a fresh handshake.
+function McpClient:_resetSession()
+    self._initialized = false
+    self.session_id = nil
+    self.protocol_version = nil
 end
 
 --- Run the MCP initialize handshake once and send notifications/initialized.
@@ -237,8 +244,12 @@ function McpClient:initialize(trap_widget)
         clientInfo = { name = CLIENT_NAME, version = CLIENT_VERSION },
     }
     local result, err = self:_rpc("initialize", params, trap_widget)
-    if not result then return nil, err end
+    if result == nil then
+        self:_resetSession()
+        return nil, err
+    end
     if type(result) ~= "table" then
+        self:_resetSession()
         return nil, _("MCP server returned an invalid initialize result.")
     end
     self.protocol_version = type(result.protocolVersion) == "string"
@@ -248,8 +259,12 @@ function McpClient:initialize(trap_widget)
 
     local notification = json.encode({ jsonrpc = "2.0", method = "notifications/initialized" })
     local response, nerr = self:_post(notification, trap_widget)
-    if not response then return nil, nerr end
+    if not response then
+        self:_resetSession()
+        return nil, nerr
+    end
     if response.status < 200 or response.status >= 300 then
+        self:_resetSession()
         return nil, T(_("MCP initialization failed (HTTP %1)."), response.status)
     end
     self._initialized = true
@@ -261,36 +276,50 @@ end
 --- @return table|nil tools raw MCP tool tables
 --- @return string|nil err
 function McpClient:listTools(trap_widget)
-    if not self._initialized then
-        local ok, err = self:initialize(trap_widget)
-        if not ok then return nil, err end
-    end
-    local tools = {}
-    local cursor
-    local seen = {}
-    repeat
-        local params = {}
-        if cursor then params.cursor = cursor end
-        local result, err = self:_rpc("tools/list", params, trap_widget)
-        if not result then return nil, err end
-        local page = type(result) == "table" and result.tools or nil
-        if type(page) ~= "table" then
-            return nil, _("MCP server returned an invalid tool list.")
+    local function attempt()
+        if not self._initialized then
+            local ok, err = self:initialize(trap_widget)
+            if not ok then return nil, err end
         end
-        for i = 1, #page do
-            local tool = page[i]
-            if type(tool) == "table" and type(tool.name) == "string" and tool.name ~= "" then
-                tools[#tools + 1] = tool
+        local tools = {}
+        local cursor
+        local seen = {}
+        repeat
+            local params = {}
+            if cursor then params.cursor = cursor end
+            local result, err, status = self:_rpc("tools/list", params, trap_widget)
+            if result == nil then return nil, err, status end
+            local page = type(result) == "table" and result.tools or nil
+            if type(page) ~= "table" then
+                return nil, _("MCP server returned an invalid tool list.")
             end
+            for i = 1, #page do
+                local tool = page[i]
+                if type(tool) == "table" and type(tool.name) == "string" and tool.name ~= "" then
+                    tools[#tools + 1] = tool
+                end
+            end
+            cursor = ASUtils.json_default(type(result) == "table" and result.nextCursor or nil)
+            if type(cursor) ~= "string" or cursor == "" or seen[cursor] then
+                cursor = nil
+            else
+                seen[cursor] = true
+            end
+        until cursor == nil
+        return tools
+    end
+
+    local tools, err, status = attempt()
+    if not tools and status == 404 then
+        logger.info("MCP session expired during tools/list, re-initializing")
+        self:_resetSession()
+        local ok, init_err = self:initialize(trap_widget)
+        if not ok then
+            return nil, init_err or err
         end
-        cursor = ASUtils.json_default(type(result) == "table" and result.nextCursor or nil)
-        if type(cursor) ~= "string" or cursor == "" or seen[cursor] then
-            cursor = nil
-        else
-            seen[cursor] = true
-        end
-    until cursor == nil
-    return tools
+        tools, err = attempt()
+    end
+    return tools, err
 end
 
 --- Call one remote MCP tool. A 404 response (expired session) triggers one
@@ -312,18 +341,16 @@ function McpClient:callTool(name, args, trap_widget)
         }, trap_widget)
     end
     local result, err, status = invoke()
-    if not result and status == 404 then
+    if result == nil and status == 404 then
         logger.info("MCP session expired, re-initializing")
-        self._initialized = false
-        self.session_id = nil
-        self.protocol_version = nil
+        self:_resetSession()
         local ok, init_err = self:initialize(trap_widget)
         if not ok then
             return nil, init_err or err
         end
         result, err = invoke()
     end
-    if not result then return nil, err end
+    if result == nil then return nil, err end
     return result
 end
 
