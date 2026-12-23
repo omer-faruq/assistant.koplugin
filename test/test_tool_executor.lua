@@ -265,6 +265,8 @@ local tests = {
         assert.equal(nil, openai[2]["function"].parameters.required)
         assert.equal("search_book", openai[5]["function"].name)
         assert.equal("query", openai[5]["function"].parameters.required[1])
+        assert.equal("boolean",
+            openai[5]["function"].parameters.properties.include_page_text.type)
         assert.equal("read_page", openai[6]["function"].name)
         assert.equal(5, openai[6]["function"].parameters.properties.pages.maximum)
         assert.equal("read_chapter", openai[7]["function"].name)

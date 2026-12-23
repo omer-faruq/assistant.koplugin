@@ -481,6 +481,62 @@ local tests = {
         assert.matches(result.text, "before %*%*needle%*%* after")
     end),
 
+    test("book search can include each matched page's text once", function()
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 5 end,
+            findAllText = function()
+                return {
+                    searchHit(2, "needle"),
+                    searchHit(2, "needle"),
+                    searchHit(4, "needle"),
+                }
+            end,
+            getPageText = function(_, page)
+                return "Full text for page " .. page
+            end,
+        }
+        local result = bookSearch(doc, {
+            query = "needle",
+            include_page_text = true,
+        })
+
+        local page_two_text_count = 0
+        for _match in result.text:gmatch("Full text for page 2") do
+            page_two_text_count = page_two_text_count + 1
+        end
+        assert.equal(1, page_two_text_count)
+        assert.matches(result.text, "Full text for page 4")
+    end),
+
+    test("book search bounds included page text and points to omitted pages", function()
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 4 end,
+            findAllText = function()
+                return {
+                    searchHit(1, "needle"),
+                    searchHit(2, "needle"),
+                    searchHit(3, "needle"),
+                }
+            end,
+            getPageText = function(_, page)
+                if page == 1 then return string.rep("a", 8000) end
+                if page == 2 then return string.rep("b", 8000) end
+                return "THIRD_PAGE_BODY"
+            end,
+        }
+        local result = bookSearch(doc, {
+            query = "needle",
+            include_page_text = true,
+        })
+
+        assert.matches(result.text, "Page text truncated by the search%-result budget")
+        assert.matches(result.text, "read_page%(page=2%)")
+        assert.notMatches(result.text, "THIRD_PAGE_BODY")
+        assert.isTrue(#result.text < 14000, "matched page text must stay bounded")
+    end),
+
     test("book search can limit results to the current chapter", function()
         local searched_all = false
         local toc = {

@@ -9,6 +9,7 @@ local MAX_SEARCH_HITS = 10
 local MAX_SEARCH_TERMS = 4
 local MAX_SEARCH_CONTEXT_WORDS = 8
 local MAX_SCOPED_SEARCH_CONTEXT_BYTES = 120
+local MAX_SEARCH_PAGE_TEXT_BYTES = 12000
 local MAX_PAGE_TEXT_BYTES = 8000
 local MAX_PAGE_RANGE_PAGES = 5
 local MAX_PAGE_RANGE_TEXT_BYTES = 12000
@@ -611,7 +612,77 @@ local function normalizeHit(context, hit)
     }
 end
 
-local function formatHits(context, header, records, limit, truncated)
+local function appendMatchedPageText(context, lines, records, count)
+    local sections = {}
+    local seen_pages = {}
+    local included_bytes = 0
+    local first_omitted_page
+    local unresolved_page = false
+
+    for index = 1, count do
+        local page = records[index].page
+        if not page then
+            unresolved_page = true
+        elseif not seen_pages[page] then
+            seen_pages[page] = true
+            local remaining = MAX_SEARCH_PAGE_TEXT_BYTES - included_bytes
+            if remaining <= 0 then
+                first_omitted_page = first_omitted_page or page
+            else
+                local label = pageLabel(context, page)
+                local text, err = DocUtils.getPageText(context.ui, page)
+                if text == nil then
+                    local detail = TextUtils.truncateToHeadUtf8Safe(
+                        tostring(err or "Unknown error."), 200)
+                    sections[#sections + 1] = string.format(
+                        "[Matched page text unavailable: %s]\n%s", label, detail)
+                else
+                    text = trim(text)
+                    if text == "" then
+                        sections[#sections + 1] = string.format(
+                            "[%s]\nNo local text layer. Use read_page(page=%d) to inspect a scanned PDF page.",
+                            label, page)
+                    else
+                        local page_limit = math.min(MAX_PAGE_TEXT_BYTES, remaining)
+                        local page_text = TextUtils.truncateToHeadUtf8Safe(text, page_limit)
+                        local truncated = #page_text < #text
+                        local section = string.format(
+                            "[Matched page text: %s]\n%s", label, page_text)
+                        if truncated then
+                            if page_limit < MAX_PAGE_TEXT_BYTES then
+                                section = section .. "\n[Page text truncated by the search-result budget.]"
+                                first_omitted_page = first_omitted_page or page
+                            else
+                                section = section .. "\n[Page text truncated at the per-page limit.]"
+                            end
+                        end
+                        sections[#sections + 1] = section
+                        included_bytes = included_bytes + #page_text
+                    end
+                end
+            end
+        end
+    end
+
+    if #sections > 0 then
+        lines[#lines + 1] = string.format(
+            "Matched page text (unique pages; up to %d bytes total):",
+            MAX_SEARCH_PAGE_TEXT_BYTES)
+        for _, section in ipairs(sections) do
+            lines[#lines + 1] = section
+        end
+    end
+    if first_omitted_page then
+        lines[#lines + 1] = string.format(
+            "Additional page text was omitted or truncated after the search-result budget; use read_page(page=%d) to inspect that page and continue.",
+            first_omitted_page)
+    end
+    if unresolved_page then
+        lines[#lines + 1] = "Full page text is unavailable for matches whose page could not be resolved."
+    end
+end
+
+local function formatHits(context, header, records, limit, truncated, include_page_text)
     local lines = { header }
     local count = math.min(limit, #records)
     for index = 1, count do
@@ -625,6 +696,9 @@ local function formatHits(context, header, records, limit, truncated)
     end
     if truncated then
         table.insert(lines, string.format("Results were limited to %d matches.", limit))
+    end
+    if include_page_text then
+        appendMatchedPageText(context, lines, records, count)
     end
     return table.concat(lines, "\n")
 end
@@ -689,7 +763,7 @@ local function searchBook(context, args)
         if #records > 0 then
             return formatHits(context, string.format(
                 "Local book search results for %q:", query),
-                records, limit, #phrase_hits > limit)
+                records, limit, #phrase_hits > limit, args.include_page_text == true)
         end
     end
 
@@ -771,7 +845,7 @@ local function searchBook(context, args)
     return formatHits(context, string.format(
         "Local book search results for %q (exact phrase: no match; keyword search: %s):",
         query, table.concat(counts, ", ")),
-        merged, limit, term_hits_total > limit)
+        merged, limit, term_hits_total > limit, args.include_page_text == true)
 end
 
 local function readChapter(context, args)
@@ -869,7 +943,7 @@ local TOOL_DEFINITIONS = {
     },
     {
         name = "search_book",
-        description = "Search text available locally in the current book. Scanned pages without a text layer are not searchable. Pass an exact phrase, or a few space-separated keywords in one call: when the exact phrase has no match, the keywords are searched individually and merged locally, so prefer one concise query over repeated one-word calls.",
+        description = "Search text available locally in the current book. Scanned pages without a text layer are not searchable. Pass an exact phrase, or a few space-separated keywords in one call: when the exact phrase has no match, the keywords are searched individually and merged locally, so prefer one concise query over repeated one-word calls. Set include_page_text=true to include text from unique matched pages (up to 12000 bytes total); use read_page for scanned PDF images, omitted text, or more context.",
         properties = {
             query = { type = "string", description = "Exact phrase, or at most 4 space-separated keywords; \"quoted\" segments are searched as exact phrases." },
             scope = {
@@ -878,6 +952,10 @@ local TOOL_DEFINITIONS = {
                 description = "Search the whole book (default) or only the current outline chapter.",
             },
             limit = { type = "integer", minimum = 1, maximum = MAX_SEARCH_HITS, description = "Maximum matches to return." },
+            include_page_text = {
+                type = "boolean",
+                description = "Include text from each unique matched page, up to 12000 bytes total. Defaults to false.",
+            },
         },
         required = { "query" },
     },
