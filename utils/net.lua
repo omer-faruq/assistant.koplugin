@@ -308,20 +308,17 @@ end
 --- @return table|nil parsed JSON on success
 --- @return string|nil error code or message
 function M.fetchJSON(url, header, string_or_widget, timeout, maxtime, post_body)
-  -- fetchRaw owns the subprocess/cancellation handling; unlike fetchRaw,
-  -- fetchJSON closes a caller-supplied widget and collapses transport
-  -- failures to CODE_NETWORK_ERROR.
+  -- fetchRaw owns the subprocess/cancellation handling and returns the
+  -- specific transport error code; unlike fetchRaw, fetchJSON closes a
+  -- caller-supplied widget.
   local response, err = M.fetchRaw(url, header, post_body, string_or_widget, timeout, maxtime)
 
   if type(string_or_widget) == "table" then
     UIManager:close(string_or_widget)
   end
 
-  if err == BaseHandler.CODE_CANCELLED then
-    return nil, BaseHandler.CODE_CANCELLED
-  end
   if err ~= nil then
-    return nil, BaseHandler.CODE_NETWORK_ERROR
+    return nil, err
   end
 
   local code, body = response.status, response.body

@@ -84,12 +84,12 @@ local tests = {
         end)
     end),
 
-    test("fetchJSON collapses transport failures to CODE_NETWORK_ERROR", function()
+    test("fetchJSON preserves transport error codes from fetchRaw", function()
         helper.mockFetchJSON({})
         withFakeHttp({ false, NetUtils.HANDLERCODE.CODE_TIMEOUT, "timed out" }, function()
             local parsed, err = NetUtils.fetchJSON("https://mcp.example/mcp", {}, nil, 5, 5)
             assert.equal(parsed, nil)
-            assert.equal(err, NetUtils.HANDLERCODE.CODE_NETWORK_ERROR)
+            assert.equal(err, NetUtils.HANDLERCODE.CODE_TIMEOUT)
         end)
     end),
 
