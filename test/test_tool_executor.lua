@@ -30,7 +30,7 @@ local tests = {
             ToolExecutor.getToolStatus("get_chapter_info", {}))
         assert.equal("Checking the reading position ...",
             ToolExecutor.getToolStatus("get_reading_position", {}))
-        assert.equal("Reading the opening pages ...",
+        assert.equal("Reading the opening pages of the book ...",
             ToolExecutor.getToolStatus("read_book_opening", {}))
     end),
 
@@ -60,17 +60,17 @@ local tests = {
             ToolExecutor.getToolActivity("read_page", { page = 7, pages = 3 }))
         assert.equal("▤ Reading page 7 ...",
             ToolExecutor.getToolActivity("read_page", { page = 7 }, { page_count = 80 }))
-        assert.equal("▤ Reading chapter 4 from page 22 ...",
+        assert.equal("§ Reading chapter 4 from page 22 ...",
             ToolExecutor.getToolActivity("read_chapter", { chapter_id = 4, start_page = 22 }))
         assert.equal("☰ Reading the book outline ...",
             ToolExecutor.getToolActivity("get_book_outline", {}))
-        assert.equal("☰ Reading local book metadata ...",
+        assert.equal("⚙ Reading local book metadata ...",
             ToolExecutor.getToolActivity("get_book_metadata", {}))
-        assert.equal("▤ Checking chapter information ...",
+        assert.equal("¶ Checking chapter information ...",
             ToolExecutor.getToolActivity("get_chapter_info", {}))
-        assert.equal("▤ Checking the reading position ...",
+        assert.equal("◎ Checking the reading position ...",
             ToolExecutor.getToolActivity("get_reading_position", {}))
-        assert.equal("▤ Reading the opening pages ...",
+        assert.equal("▥ Reading the opening pages of the book ...",
             ToolExecutor.getToolActivity("read_book_opening", {}))
         assert.equal(nil, ToolExecutor.getToolActivity("unknown_tool", {}))
     end),

@@ -81,7 +81,7 @@ local tests = {
             "🌐 old maps\n⌕ Searching <river> & old maps ...\n")
         local markdown = TextUtils.formatSingleMessage({}, message, {})
         assert.matches(markdown, '<div class="tool%-activity">')
-        assert.matches(markdown, "old maps<br/>%s*⌕ Searching")
+        assert.matches(markdown, 'old maps</td></tr>%s*<tr><td class="tool%-icon">⌕</td><td>Searching')
         assert.matches(markdown, "&lt;river&gt; &amp; old maps",
             "tool arguments must be escaped inside the HTML activity block")
         assert.notMatches(markdown, "<river>", "tool arguments must not become markup")
@@ -89,11 +89,13 @@ local tests = {
         local html = MD(markdown)
         assert.matches(html, '<div class="tool%-activity">',
             "the activity block must survive markdown parsing")
-        assert.matches(html, "🌐 old maps<br")
+        assert.matches(html, 'class="tool%-icon">🌐</td><td>old maps')
 
         local css = CSS.build()
         assert.isTrue(css:find(".tool-activity {", 1, true) ~= nil,
             "the activity block must have dedicated spacing rules")
+        assert.isTrue(css:find(".tool-icon {", 1, true) ~= nil,
+            "the activity icon must have a fixed-width slot")
         assert.isTrue(css:find("line-height: 1.15;", 1, true) ~= nil,
             "activity lines must use a compact line height")
     end),

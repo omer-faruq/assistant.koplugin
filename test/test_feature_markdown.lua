@@ -149,9 +149,9 @@ local tests = {
         assert.matches(out, '^HEADER', "the header must lead once")
         assert.matches(out, '<div class="user%-bubble[^"]*">', "the user turn must render a bubble")
         assert.matches(out, '<div class="tool%-activity">', "activity rows share a compact block")
-        assert.matches(out, 'Frodo Baggins<br/>%s*⌕ Searching the book',
+        assert.matches(out, 'Frodo Baggins</td></tr>%s*<tr><td class="tool%-icon">⌕</td><td>Searching the book',
             "the activity rows each keep their own line")
-        assert.matches(out, '\u{1F310} Frodo Baggins', "web-search activity must render")
+        assert.matches(out, '\u{1F310}</td><td>Frodo Baggins', "web-search activity must render")
         assert.matches(out, "Searching the book for: Ring", "book-search activity must render")
         assert.matches(out, 'Frodo carries the Ring', "the answer body must survive")
         assert.notMatches(out, '### ⮞', "no legacy container headings may appear")

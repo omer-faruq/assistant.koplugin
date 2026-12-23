@@ -73,6 +73,18 @@ h2 {
     color: #666;
 }
 
+/* Fixed-width icon cell leading each activity row: the glyphs fall back
+   across fonts with different advances, so a bare icon+space would leave
+   the following text starting at a different column on every row. */
+.tool-activity-table td {
+    border: none;
+}
+
+.tool-icon {
+    width: 1.3em;
+    text-align: center;
+}
+
 /* Lists */
 ol, ul, menu {
     margin: 0;

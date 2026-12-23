@@ -242,7 +242,7 @@ function ToolExecutor.getToolStatus(name, args, book_context, mcp_tool)
     elseif name == "get_reading_position" then
         return _("Checking the reading position ...")
     elseif name == "read_book_opening" then
-        return _("Reading the opening pages ...")
+        return _("Reading the opening pages of the book ...")
     end
     return T(_("Running tool: %1 ..."), statusValue(name))
 end
@@ -250,12 +250,12 @@ end
 local TOOL_ACTIVITY_ICONS = {
     search_book = "⌕",
     read_page = "▤",
-    read_chapter = "▤",
+    read_chapter = "§",
     get_book_outline = "☰",
-    get_book_metadata = "☰",
-    get_chapter_info = "▤",
-    get_reading_position = "▤",
-    read_book_opening = "▤",
+    get_book_metadata = "⚙",
+    get_chapter_info = "¶",
+    get_reading_position = "◎",
+    read_book_opening = "▥",
 }
 
 --- Describe a completed tool call for the displayed result history.
