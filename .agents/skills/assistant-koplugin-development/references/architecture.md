@@ -70,7 +70,7 @@ Dictionary result display.
 - `dialogs/feature.lua` — book features: Recap/X-Ray/annotations.
 - `dialogs/dict.lua` — AI Dictionary + Term X-Ray.
 - `dialogs/provider.lua` — provider/model settings (`ProviderDialog`, via `Assistant:showProviderDialog`).
-- `dialogs/settings_menu.lua` — settings menu builders (`genMenuSettings`/`genWebSearchSubMenuItem`/`genDictionaryOutputMenu`) plus main menu, provider dialog and help/about dialogs.
+- `dialogs/settings_menu.lua` — settings menu builders (`genMenuSettings`/`genDictionaryOutputMenu`); MCP server rows for the main menu come from `SearchRegistry.getMcpServerMenuItems`/`getAddMcpServerMenuItem` plus main menu, provider dialog and help/about dialogs.
 - `dialogs/model_picker.lua` — `showPickerDialog`/`fetchModels`; call inside `Trapper:wrap`.
 - `dialogs/viewer.lua` (`ResultViewer`) — scrollable result viewer.
 - `dialogs/stream_dialog.lua` (`StreamDialog`) — streaming response composing window with a live status row.

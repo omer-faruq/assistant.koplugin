@@ -442,44 +442,58 @@ local tests = {
     -- Menu
     -- =========================================================================
 
-    test("menu lists None, Model Built-In, servers, and the preset picker", function()
+    test("server menu items list only configured servers; Add item carries the presets", function()
         local assistant = mockAssistant()
         SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
-        local items = SearchRegistry.getAddWebSearchMenuItem(assistant).sub_item_table_func()
-        -- None, Built-In, Exa, Add MCP Server
-        assert.equal(4, #items)
-        assert.matches(items[1].text_func(), "None")
-        assert.matches(items[2].text_func(), "Model Built%-In")
-        assert.matches(items[3].text_func(), "Exa")
-        assert.equal("Add MCP Server", items[4].text)
+        local items = SearchRegistry.getMcpServerMenuItems(assistant)
+        assert.equal(1, #items)
+        assert.matches(items[1].text_func(), "Exa")
+        assert.notMatches(items[1].text_func(), "Model Built%-In")
 
-        local presets = items[4].sub_item_table_func()
+        local add_item = SearchRegistry.getAddMcpServerMenuItem(assistant)
+        assert.equal("Add MCP Server", add_item.text)
+        local presets = add_item.sub_item_table_func()
         assert.equal("Exa", presets[1].text)
         assert.equal("Tavily", presets[2].text)
         assert.equal("Firecrawl", presets[3].text)
         assert.notNil(presets[#presets].callback)
     end),
 
-    test("menu marks the selected mode and selecting updates the setting", function()
+    test("Add preset entries open the dialog for their own preset", function()
+        local assistant = mockAssistant()
+        local calls = {}
+        local orig = SearchRegistry.showWebSearchDialog
+        SearchRegistry.showWebSearchDialog = function(_, server_id, preset)
+            calls[#calls + 1] = { server_id = server_id, preset = preset }
+        end
+        local presets = SearchRegistry.getAddMcpServerMenuItem(assistant).sub_item_table_func()
+        for i = 1, #presets do presets[i].callback() end
+        SearchRegistry.showWebSearchDialog = orig
+        assert.equal(#calls, 4)
+        assert.equal("Exa", calls[1].preset.name)
+        assert.equal(nil, calls[1].server_id)
+        assert.equal(nil, calls[4].preset, "Custom URL opens a blank dialog")
+    end),
+
+    test("server row marks the selected server; tapping selects, re-tapping turns search off", function()
         local assistant = mockAssistant()
         SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
-        local items = SearchRegistry.getAddWebSearchMenuItem(assistant).sub_item_table_func()
-        assert.matches(items[1].text_func(), "^☑")
-        assert.matches(items[3].text_func(), "^☐")
-
-        items[3].callback()
-        assert.equal("mcp:1", assistant.settings:readSetting("use_websearch"))
-        assert.matches(items[3].text_func(), "^☑")
+        local items = SearchRegistry.getMcpServerMenuItems(assistant)
         assert.matches(items[1].text_func(), "^☐")
 
-        items[2].callback()
-        assert.equal("builtin", assistant.settings:readSetting("use_websearch"))
+        items[1].callback()
+        assert.equal("mcp:1", assistant.settings:readSetting("use_websearch"))
+        assert.matches(items[1].text_func(), "^☑")
+
+        items[1].callback()
+        assert.equal("none", assistant.settings:readSetting("use_websearch"))
+        assert.matches(items[1].text_func(), "^☐")
     end),
 
     test("long-press on a UI server offers Edit/Delete and delete removes it", function()
         local assistant = mockAssistant()
         SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
-        local items = SearchRegistry.getAddWebSearchMenuItem(assistant).sub_item_table_func()
+        local items = SearchRegistry.getMcpServerMenuItems(assistant)
         local server_item = findServerItem(items, "Exa")
         assert.notNil(server_item.hold_callback)
 
@@ -497,7 +511,7 @@ local tests = {
             source = "file",
             immutable = true,
         }
-        local items = SearchRegistry.getAddWebSearchMenuItem(assistant).sub_item_table_func()
+        local items = SearchRegistry.getMcpServerMenuItems(assistant)
         local server_item = findServerItem(items, "Exa")
         assert.notNil(server_item.hold_callback)
 

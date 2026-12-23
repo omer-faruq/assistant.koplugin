@@ -582,118 +582,104 @@ end
 -- Menu
 ----------------------------------------------------------------------
 
---- Build the "WebSearch API" menu item for the Settings submenu.
---- Lists None, Model Built-In, every configured MCP server (☑ marks the
---- selected mode; long-press edits/deletes UI servers) and an "Add MCP Server"
---- preset picker.
+--- Menu rows for the configured MCP servers, shown directly in the main
+--- AI Assistant menu where the old "Web Search" entry used to be. Only the
+--- currently configured servers are listed (no None/Builtin rows); tapping
+--- a row selects that server, tapping the selected row again turns web
+--- search off. Long-press edits/deletes UI servers.
+---@param assistant table The Assistant instance
+---@return table[] items menu item specs, one per configured server
+function SearchRegistry.getMcpServerMenuItems(assistant)
+    local items = {}
+    local servers = SearchRegistry.listServers(assistant)
+    for idx = 1, #servers do
+        local server = servers[idx]
+        table.insert(items, {
+            text_func = function()
+                local cur = assistant.settings:readSetting("use_websearch", "none")
+                return (cur == server.id and "☑ " or "☐ ") .. server.display_name
+            end,
+            keep_menu_open = true,
+            callback = function()
+                local cur = assistant.settings:readSetting("use_websearch", "none")
+                selectWebSearchMode(assistant,
+                    cur == server.id and SearchTools.NONE or server.id)
+            end,
+            hold_callback = function()
+                if not server.deletable then
+                    UIManager:show(InfoMessage:new{
+                        face = Font:getFace("smallinfofont"),
+                        text = T(_("Configured in configuration.lua:\n%1"),
+                            SearchTools.maskUrl(server.record.url or "")),
+                    })
+                    return
+                end
+                local dialog
+                dialog = ButtonDialog:new{
+                    title = T(_("%1 - choose an action"), server.display_name),
+                    buttons = {{
+                        {
+                            text = _("Cancel"),
+                            callback = function()
+                                UIManager:close(dialog)
+                            end,
+                        },
+                        {
+                            text = _("Edit"),
+                            callback = function()
+                                UIManager:close(dialog)
+                                SearchRegistry.showWebSearchDialog(assistant, server.id)
+                            end,
+                        },
+                        {
+                            text = _("Delete"),
+                            callback = function()
+                                SearchRegistry.deleteSearchTool(assistant, server.id)
+                                UIManager:close(dialog)
+                            end,
+                        },
+                    }},
+                }
+                UIManager:show(dialog)
+            end,
+        })
+    end
+    return items
+end
+
+--- The single "Add MCP Server" menu line shown next to the server rows in
+--- the main menu; opens the endpoint preset picker.
 ---@param assistant table The Assistant instance
 ---@return table menu item spec
-function SearchRegistry.getAddWebSearchMenuItem(assistant)
+function SearchRegistry.getAddMcpServerMenuItem(assistant)
     return {
-        text = _("WebSearch API"),
+        text = _("Add MCP Server"),
         keep_menu_open = true,
+        hold_callback = function()
+            UIManager:show(InfoMessage:new{
+                text = _("Improves response accuracy with real-time web results. \nNote: Higher token usage and additional API charges apply."),
+            })
+        end,
         sub_item_table_func = function()
-            local items = {}
-            local selected = assistant.settings:readSetting("use_websearch", "none")
-            table.insert(items, {
-                text_func = function()
-                    local cur = assistant.settings:readSetting("use_websearch", "none")
-                    return (cur == SearchTools.NONE and "☑ " or "☐ ") .. _("None")
-                end,
-                keep_menu_open = true,
-                callback = function()
-                    selectWebSearchMode(assistant, SearchTools.NONE)
-                end,
-            })
-            table.insert(items, {
-                text_func = function()
-                    local cur = assistant.settings:readSetting("use_websearch", "none")
-                    return (cur == SearchTools.BUILTIN and "☑ " or "☐ ") .. _("Model Built-In")
-                end,
-                keep_menu_open = true,
-                callback = function()
-                    selectWebSearchMode(assistant, SearchTools.BUILTIN)
-                end,
-            })
-
-            local servers = SearchRegistry.listServers(assistant)
-            for idx = 1, #servers do
-                local server = servers[idx]
-                table.insert(items, {
-                    text_func = function()
-                        local cur = assistant.settings:readSetting("use_websearch", "none")
-                        return (cur == server.id and "☑ " or "☐ ") .. server.display_name
-                    end,
+            local presets = {}
+            for i = 1, #MCP_PRESETS do
+                local preset = MCP_PRESETS[i]
+                table.insert(presets, {
+                    text = preset.name,
                     keep_menu_open = true,
                     callback = function()
-                        selectWebSearchMode(assistant, server.id)
-                    end,
-                    hold_callback = function()
-                        if not server.deletable then
-                            UIManager:show(InfoMessage:new{
-                                face = Font:getFace("smallinfofont"),
-                                text = T(_("Configured in configuration.lua:\n%1"),
-                                    SearchTools.maskUrl(server.record.url or "")),
-                            })
-                            return
-                        end
-                        local dialog
-                        dialog = ButtonDialog:new{
-                            title = T(_("%1 - choose an action"), server.display_name),
-                            buttons = {{
-                                {
-                                    text = _("Cancel"),
-                                    callback = function()
-                                        UIManager:close(dialog)
-                                    end,
-                                },
-                                {
-                                    text = _("Edit"),
-                                    callback = function()
-                                        UIManager:close(dialog)
-                                        SearchRegistry.showWebSearchDialog(assistant, server.id)
-                                    end,
-                                },
-                                {
-                                    text = _("Delete"),
-                                    callback = function()
-                                        SearchRegistry.deleteSearchTool(assistant, server.id)
-                                        UIManager:close(dialog)
-                                    end,
-                                },
-                            }},
-                        }
-                        UIManager:show(dialog)
+                        SearchRegistry.showWebSearchDialog(assistant, nil, preset)
                     end,
                 })
             end
-
-            table.insert(items, {
-                text = _("Add MCP Server"),
+            table.insert(presets, {
+                text = _("Custom URL"),
                 keep_menu_open = true,
-                sub_item_table_func = function()
-                    local presets = {}
-                    for i = 1, #MCP_PRESETS do
-                        local preset = MCP_PRESETS[i]
-                        table.insert(presets, {
-                            text = preset.name,
-                            keep_menu_open = true,
-                            callback = function()
-                                SearchRegistry.showWebSearchDialog(assistant, nil, preset)
-                            end,
-                        })
-                    end
-                    table.insert(presets, {
-                        text = _("Custom URL"),
-                        keep_menu_open = true,
-                        callback = function()
-                            SearchRegistry.showWebSearchDialog(assistant, nil, nil)
-                        end,
-                    })
-                    return presets
+                callback = function()
+                    SearchRegistry.showWebSearchDialog(assistant, nil, nil)
                 end,
             })
-            return items
+            return presets
         end,
     }
 end

@@ -24,9 +24,6 @@ local _ = require("core/gettext")
 local T = require("ffi/util").template
 local Screen = require("device").screen
 local meta = require("_meta")
-local logger = require("logger")
-local ToolExecutor = require("core/tool_executor")
-local SearchTools = require("core/search_tools")
 local Updater = require("core/updater")
 local Registry = require("core/provider_registry")
 local SearchRegistry = require("core/search_registry")
@@ -150,55 +147,6 @@ local function LanguageSetting(assistant, close_callback)
     end
     UIManager:show(langsetting)
     return langsetting
-end
-
-local function genWebSearchSubMenuItem(assistant, key)
-    return {
-        text = ToolExecutor.ToolToText(key, assistant),
-        radio = true,
-        checked_func = function ()
-            return assistant.settings:readSetting("use_websearch", "none") == key
-        end,
-        callback = function ()
-            local old_key = assistant.settings:readSetting("use_websearch", "none")
-            assistant.settings:saveSetting("use_websearch", key)
-            assistant.updated = true
-            -- Only rebuild highlight-menu buttons when crossing the None/Non-None
-            -- boundary: the 🌐 icon visibility depends solely on whether web
-            -- search is enabled at all, not on which specific tool is selected.
-            if (old_key == "none") ~= (key == "none") then
-                require("core/hooks").rebuildShowOnMainButtons(assistant)
-            end
-        end,
-        enabled_func = function ()
-            if key == "none" then
-                return true
-            elseif key == "builtin" then
-                return koutil.tableGetValue(assistant, "querier", "handler", "has_builtin_websearch")
-            elseif SearchTools.isMcpId(key) then
-                local ps = assistant.config:getProvider(key)
-                return type(ps) == "table" and type(ps.url) == "string" and ps.url ~= ""
-            end
-            return false --
-        end,
-        hold_callback = function ()
-            if key == "builtin" then
-                local info = _("Builtin search uses the provider native search tool:\n- Gemini\n- Anthropic\n- Responses (OpenAI Responses API)\n")
-                UIManager:show(InfoMessage:new{ face = Font:getFace("smallinfofont"),
-                    text = info
-                })
-            elseif SearchTools.isMcpId(key) then
-                local ps = assistant.config:getProvider(key)
-                if type(ps) == "table" then
-                    UIManager:show(InfoMessage:new{ face = Font:getFace("smallinfofont"),
-                        text = T(_("%1\n%2"),
-                            SearchTools.displayNameFor(ps, key),
-                            SearchTools.maskUrl(ps.url or "")),
-                    })
-                end
-            end
-        end
-    }
 end
 
 local function genDictionaryOutputMenu(assistant)
@@ -838,7 +786,6 @@ File configuration.lua will be preserved.]]),
     }
 
     table.insert(sub_item_table, 1, Registry.getAddProviderMenuItem(assistant))
-    table.insert(sub_item_table, 2, SearchRegistry.getAddWebSearchMenuItem(assistant))
 
     return sub_item_table
 end
@@ -1051,19 +998,6 @@ local function addToMainMenu(assistant, menu_items)
                 end,
               },
               {
-                  text_func = function ()
-                    local key = assistant.settings:readSetting("use_websearch", "none")
-                    local text = ToolExecutor.ToolToText(key, assistant)
-                      return T(_("Web Search %1 %2"), "▸", text)
-                  end,
-                  hold_callback = function ()
-                      UIManager:show(InfoMessage:new{
-                          text = _("Improves response accuracy with real-time web results. \nNote: Higher token usage and additional API charges apply.")
-                      })
-                  end,
-                  sub_item_table = {},
-              },
-              {
                 text = _("Settings"),
                 sub_item_table_func = function ()
                   return genMenuSettings(assistant)
@@ -1074,9 +1008,13 @@ local function addToMainMenu(assistant, menu_items)
               }
             }
 
-  for _, n in ipairs(ToolExecutor.getWebSearchModes(assistant)) do
-    table.insert(common_items_table[5].sub_item_table,
-      genWebSearchSubMenuItem(assistant, n))
+  -- Configured MCP servers sit directly in the main menu where the old
+  -- "Web Search" entry was, followed by the single Add MCP Server line.
+  -- common_items_table[5] is the Settings entry; insert before it.
+  local websearch_items = SearchRegistry.getMcpServerMenuItems(assistant)
+  table.insert(websearch_items, SearchRegistry.getAddMcpServerMenuItem(assistant))
+  for i = #websearch_items, 1, -1 do
+    table.insert(common_items_table, 5, websearch_items[i])
   end
 
   local book_level_items = {
@@ -1319,7 +1257,6 @@ end
 
 
 return {
-    genWebSearchSubMenuItem = genWebSearchSubMenuItem,
     genDictionaryOutputMenu = genDictionaryOutputMenu,
     genMenuSettings = genMenuSettings,
     addToMainMenu = addToMainMenu,

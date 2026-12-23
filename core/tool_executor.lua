@@ -176,36 +176,6 @@ function ToolExecutor.ToolToText(key, assistant)
     return ""
 end
 
-local function mcpNumericId(id)
-    return tonumber(tostring(id):match("^mcp:(%d+)$"))
-end
-
---- Ordered selectable web-search modes: none, builtin, then each MCP server.
---- @param assistant table|nil
---- @return string[]
-function ToolExecutor.getWebSearchModes(assistant)
-    local modes = { SearchTools.NONE, SearchTools.BUILTIN }
-    local ps = assistant and assistant.config and assistant.config:getProviderSettings() or {}
-    local file_ids, ui_ids = {}, {}
-    for id, record in pairs(ps) do
-        if SearchTools.isMcpId(id) and type(record) == "table"
-            and type(record.url) == "string" and record.url ~= "" then
-            if id:match("^mcp:file:") then
-                file_ids[#file_ids + 1] = id
-            else
-                ui_ids[#ui_ids + 1] = id
-            end
-        end
-    end
-    table.sort(file_ids)
-    table.sort(ui_ids, function(a, b)
-        return (mcpNumericId(a) or 0) < (mcpNumericId(b) or 0)
-    end)
-    for i = 1, #file_ids do modes[#modes + 1] = file_ids[i] end
-    for i = 1, #ui_ids do modes[#modes + 1] = ui_ids[i] end
-    return modes
-end
-
 local function statusValue(value)
     if type(value) ~= "string" then
         value = tostring(value or "?")
