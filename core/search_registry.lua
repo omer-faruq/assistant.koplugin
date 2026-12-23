@@ -706,6 +706,22 @@ end
 function SearchRegistry.getMcpServerMenuItems(assistant)
     local items = {}
 
+    -- None sits at the top: selecting it means no network tools are offered.
+    table.insert(items, {
+        text_func = function()
+            local cur = assistant.settings:readSetting("use_websearch", "none")
+            return (cur == SearchTools.NONE and "☑ " or "☐ ") .. _("None")
+        end,
+        keep_menu_open = true,
+        callback = function(touchmenu_instance)
+            rememberMenu(assistant, touchmenu_instance)
+            selectWebSearchMode(assistant, SearchTools.NONE)
+            if touchmenu_instance and touchmenu_instance.updateItems then
+                touchmenu_instance:updateItems()
+            end
+        end,
+    })
+
     local function makeServerRow(server, label)
         return {
             text_func = function()
