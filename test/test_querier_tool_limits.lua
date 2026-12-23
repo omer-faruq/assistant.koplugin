@@ -289,6 +289,101 @@ local tests = {
         end
     end),
 
+    test("an MCP transport failure degrades to a tool result instead of aborting the query", function()
+        local search_calls = 0
+        local restore_mcp = patchMcp(function()
+            search_calls = search_calls + 1
+            if search_calls == 1 then
+                return false, "NETWORK_ERROR"
+            end
+            return true, "web result"
+        end)
+
+        local ok, failure = pcall(function()
+            local queries = {}
+            local responses = {
+                {
+                    __is_tool_call = true,
+                    raw_assistant = { role = "assistant", content = "" },
+                    tool_calls = {
+                        toolCall("w1", "mcp_search", { query = "one" }),
+                        toolCall("w2", "mcp_search", { query = "two" }),
+                    },
+                },
+                "Answer",
+            }
+            local querier = newQuerier(newHandler(responses, queries), nil)
+
+            local answer, err = querier:query(
+                { { role = "user", content = "Question" } },
+                nil,
+                { use_websearch = "mcp:1", use_stream_mode = false, use_book_tools = false })
+
+            assert.equal(nil, err)
+            assert.equal("Answer", answer)
+            assert.equal(2, search_calls)
+            local saw_failure, saw_result = false, false
+            for _, message in ipairs(queries[2]) do
+                if message.role == "tool" and type(message.content) == "string" then
+                    if message.content:find("Web search tool failed: NETWORK_ERROR", 1, true) then
+                        saw_failure = true
+                    end
+                    if message.content == "web result" then
+                        saw_result = true
+                    end
+                end
+            end
+            assert.isTrue(saw_failure, "the failed call must be reported back to the model")
+            assert.isTrue(saw_result, "the successful call in the same batch must survive")
+        end)
+
+        restore_mcp()
+        if not ok then
+            error(failure, 0)
+        end
+    end),
+
+    test("malformed and unknown tool calls count toward the web-search quota", function()
+        local search_calls = 0
+        local restore_mcp = patchMcp(function()
+            search_calls = search_calls + 1
+            return true, "web result"
+        end)
+
+        local ok, failure = pcall(function()
+            local function bad_round(prefix)
+                return {
+                    __is_tool_call = true,
+                    raw_assistant = { role = "assistant", content = "" },
+                    tool_calls = {
+                        { id = prefix .. "a", name = "mcp_search", arguments = "{not json" },
+                        toolCall(prefix .. "b", "hallucinated_tool", { query = "x" }),
+                        { id = prefix .. "c", name = "mcp_search", arguments = "{also bad" },
+                        toolCall(prefix .. "d", "hallucinated_tool", { query = "y" }),
+                    },
+                }
+            end
+            local queries = {}
+            local responses = { bad_round("r1"), bad_round("r2"), bad_round("r3"), "Answer" }
+            local querier = newQuerier(newHandler(responses, queries), nil)
+
+            local answer, err = querier:query(
+                { { role = "user", content = "Question" } },
+                nil,
+                { use_websearch = "mcp:1", use_stream_mode = false, use_book_tools = false })
+
+            assert.equal(nil, answer)
+            assert.isTrue(tostring(err):find("Too many tool-call rounds", 1, true) ~= nil,
+                "repeated bad calls must hit the hard stop, got: " .. tostring(err))
+            assert.equal(0, search_calls, "malformed calls must never reach the MCP tool")
+        end)
+
+        restore_mcp()
+        if not ok then
+            error(failure, 0)
+        end
+    end),
+
     test("non-stream tool calls each show a fresh cumulative log box", function()
         local UIManager = require("ui/uimanager")
         local saved_show, saved_close = UIManager.show, UIManager.close

@@ -483,10 +483,29 @@ function Querier:query(message_history, title, opts)
             local result_text
             local images
             local tool_activity
-            if extract_err then
-                result_text = "Tool arguments are invalid: " .. tostring(extract_err)
-            elseif mcp_tool then
+            -- Every web-search attempt counts toward the quota, including
+            -- malformed arguments and unknown tool names while an MCP session
+            -- is active; authorized book tools never count.
+            local is_book_tool = BookTools.isTool(tool_name) and query_option.use_book_tools
+            local counts_toward_quota = mcp_tool ~= nil
+                or (mcp_session ~= nil and not is_book_tool)
+            if counts_toward_quota then
                 web_search_count = web_search_count + 1
+            end
+            if extract_err then
+                if mcp_tool then
+                    tool_activity = ToolExecutor.getToolActivity(
+                        tool_name, args, book_context, query_option.use_websearch, mcp_tool)
+                end
+                if counts_toward_quota and web_search_count > MAX_WEB_SEARCH_CALLS then
+                    result_text = Prompts.maximum_tool_use_prompt
+                else
+                    result_text = "Tool arguments are invalid: " .. tostring(extract_err)
+                    if counts_toward_quota and web_search_count >= MAX_WEB_SEARCH_CALLS then
+                        result_text = result_text .. Prompts.maximum_tool_use_prompt
+                    end
+                end
+            elseif mcp_tool then
                 if web_search_count <= MAX_WEB_SEARCH_CALLS then
                     tool_activity = ToolExecutor.getToolActivity(
                         tool_name, args, book_context, query_option.use_websearch, mcp_tool)
@@ -495,13 +514,19 @@ function Querier:query(message_history, title, opts)
                         { show_progress = not query_option.use_stream_mode,
                           trap_widget = tool_log_widget })
                     if not search_ok then
-                        err = search_result or "Web search failed."
-                        if err ~= self.handler.CODE_CANCELLED then
-                            logger.warn("search err", err)
+                        local call_err = search_result or "Web search failed."
+                        if call_err == self.handler.CODE_CANCELLED then
+                            err = call_err
+                            break
                         end
-                        break
+                        -- Transport/protocol failures degrade to a tool result
+                        -- the model can react to, like tool-level isError
+                        -- results; only user cancellation aborts the query.
+                        logger.warn("search err", call_err)
+                        result_text = "Web search tool failed: " .. tostring(call_err)
+                    else
+                        result_text = search_result
                     end
-                    result_text = search_result
                     -- The tool call ran behind the log box shown for its own
                     -- call; put up a fresh one with the same cumulative buffer.
                     if tool_log_widget then
@@ -513,7 +538,7 @@ function Querier:query(message_history, title, opts)
                 else
                     result_text = Prompts.maximum_tool_use_prompt
                 end
-            elseif BookTools.isTool(tool_name) and query_option.use_book_tools then
+            elseif is_book_tool then
                 tool_activity = ToolExecutor.getToolActivity(
                     tool_name, args, book_context, query_option.use_websearch)
                 local book_result = BookTools.execute(tool_name, args, book_context)
@@ -523,7 +548,14 @@ function Querier:query(message_history, title, opts)
                     images = { book_result.image }
                 end
             else
-                result_text = "This tool is not available in the current request."
+                if counts_toward_quota and web_search_count > MAX_WEB_SEARCH_CALLS then
+                    result_text = Prompts.maximum_tool_use_prompt
+                else
+                    result_text = "This tool is not available in the current request."
+                    if counts_toward_quota and web_search_count >= MAX_WEB_SEARCH_CALLS then
+                        result_text = result_text .. Prompts.maximum_tool_use_prompt
+                    end
+                end
             end
 
             table.insert(tool_results, {
