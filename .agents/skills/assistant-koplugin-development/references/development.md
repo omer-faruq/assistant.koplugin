@@ -117,7 +117,12 @@ parallel UI paths are safe.
 
 ## Lua style and comments
 
-- Target Lua 5.1 / LuaJIT 2.1. Use `string.buffer` in hot loops.
+- Target Lua 5.1 / LuaJIT 2.1. Accumulate text in a `string.buffer`
+  (`strbuf.new()` + `put()`) wherever possible — logs, transcripts, streamed
+  chunks, multi-part bodies — instead of a line table joined with
+  `table.concat` or repeated `..` concatenation; it avoids quadratic copying
+  in hot loops. Peek at a live buffer with `tostring(buf)`; use `get()` only
+  when consuming it for good, since it empties the buffer.
 - Use four spaces, never tabs (vendored `lib/` retains upstream formatting).
 - Name modules and functions in `snake_case`, classes in `PascalCase`, methods
   in `camelCase`, and constants in `UPPER_CASE`.
