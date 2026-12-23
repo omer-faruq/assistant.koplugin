@@ -393,6 +393,34 @@ function Querier:query(message_history, title, opts)
     -- always executed and never count toward it. All tool calls count toward
     -- the per-turn tool_call_count shown in the stream status row.
     local tool_call_count = 0
+    -- Non-stream tool-call log: one line per call in a string.buffer, kept
+    -- for the whole turn (stream mode appends the same lines to its
+    -- persistent dialog instead). Every tool call closes the previous
+    -- InfoMessage and shows a fresh one rendering the full buffer, so
+    -- earlier calls stay visible. Rendering peeks via tostring(buf) --
+    -- get() would consume the buffer on the first show.
+    local tool_call_log = strbuf.new()
+    local function showToolCallLog()
+        UIManager:close(self.handler:resetTrapWidget())
+        local msg = InfoMessage:new{
+            icon = "book.opened",
+            face = Font:getFace("smallinfofont"),
+            text = TextUtils.bold_format(
+                T("<b>%1</b>\n✦ %2/<b>%3</b>\n%4", _("Composing answer ..."),
+                    request_identity.label, request_identity.model,
+                    tostring(tool_call_log):gsub("\n$", ""))),
+        }
+        UIManager:show(msg)
+        self.handler:setTrapWidget(msg)
+        return msg
+    end
+    local function appendToolCallLog(label)
+        if not label or label == "" then return nil end
+        tool_call_log:put(label, "\n")
+        if query_option.use_stream_mode then return nil end
+        return showToolCallLog()
+    end
+
     local function executeTools(tool_calls_array, web_search_count)
         local err
         local tool_results = {}
@@ -410,11 +438,15 @@ function Querier:query(message_history, title, opts)
                 break
             end
 
+            local tool_label =
+                ToolExecutor.getToolActivity(tool_name, args, book_context,
+                    query_option.use_websearch)
+                or ToolExecutor.getToolStatus(tool_name, args, book_context)
+            local tool_log_widget
             if query_option.use_stream_mode then
-                self:setToolStatus(
-                    ToolExecutor.getToolActivity(tool_name, args, book_context,
-                        query_option.use_websearch)
-                    or ToolExecutor.getToolStatus(tool_name, args, book_context))
+                self:setToolStatus(tool_label)
+            else
+                tool_log_widget = appendToolCallLog(tool_label)
             end
 
             local result_text
@@ -438,7 +470,8 @@ function Querier:query(message_history, title, opts)
                             local search_ok, search_result = ToolExecutor.executeWebSearch(
                                 search_keywords, query_option.use_websearch, self.handler,
                                 web_search_count, search_config,
-                                { show_progress = not query_option.use_stream_mode })
+                                { show_progress = not query_option.use_stream_mode,
+                                  trap_widget = tool_log_widget })
                             if not search_ok then
                                 err = search_result or "Web search failed."
                                 if err ~= self.handler.CODE_CANCELLED then
@@ -447,6 +480,11 @@ function Querier:query(message_history, title, opts)
                                 break
                             end
                             result_text = search_result
+                            -- fetchJSON closed the log box it used as its trap
+                            -- widget; put up a fresh one with the same buffer.
+                            if tool_log_widget then
+                                showToolCallLog()
+                            end
                             if web_search_count >= MAX_WEB_SEARCH_CALLS then
                                 result_text = result_text .. Prompts.maximum_tool_use_prompt
                             end
@@ -708,17 +746,9 @@ function Querier:query(message_history, title, opts)
                 end
                 web_search_count = new_web_search_count
 
-                -- Refresh the loading indicator for the follow-up request
-                UIManager:close(self.handler:resetTrapWidget())
-                local follow_msg = InfoMessage:new{
-                    icon = "book.opened",
-                    face = Font:getFace("smallinfofont"),
-                    text = TextUtils.bold_format(
-                        T("<b>%1</b>\n✦ %2/<b>%3</b>", _("Composing answer ..."), request_identity.label, request_identity.model)
-                    ),
-                }
-                UIManager:show(follow_msg)
-                self.handler:setTrapWidget(follow_msg)
+                -- Refresh the loading indicator for the follow-up request,
+                -- keeping the cumulative tool-call log in view.
+                showToolCallLog()
 
                 res = nil  -- ensure loop continues
             end

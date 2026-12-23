@@ -287,7 +287,10 @@ end
 --- @param handler            table   BaseHandler instance with search methods
 --- @param tool_round         integer  Notice for the number of rounds the tool called
 --- @param config             table|nil  Request-level credential snapshot from getSearchConfig
---- @param opts               table|nil  { show_progress = boolean } (default true)
+--- @param opts               table|nil  { show_progress = boolean, trap_widget = widget|nil }
+---        trap_widget (e.g. the querier's tool-call log box) is handed to the
+---        search request as its cancellable widget instead of a fresh popup;
+---        fetchJSON closes it, so the caller re-shows as needed
 --- @return boolean success
 --- @return string|nil result
 function ToolExecutor.executeWebSearch(keywords, ws_mode, handler, tool_round, config, opts)
@@ -295,10 +298,14 @@ function ToolExecutor.executeWebSearch(keywords, ws_mode, handler, tool_round, c
         return false, _("Search keywords are empty.")
     end
 
-    -- The streaming dialog already logs tool activity lines; only the
-    -- non-stream path needs this popup as its search progress indicator.
+    -- A caller-supplied trap widget (stream dialog has none; the non-stream
+    -- tool-call log box) already shows the search line. Without one, the
+    -- non-stream path gets its own keyword popup as progress indicator.
     local keywordmsg
-    if not (type(opts) == "table" and opts.show_progress == false) then
+    local own_keywordmsg = false
+    if type(opts) == "table" and type(opts.trap_widget) == "table" then
+        keywordmsg = opts.trap_widget
+    elseif not (type(opts) == "table" and opts.show_progress == false) then
         UIManager:close(handler:resetTrapWidget())
         keywordmsg = InfoMessage:new({
             face = Font:getFace("smallinfofont"),
@@ -308,13 +315,14 @@ function ToolExecutor.executeWebSearch(keywords, ws_mode, handler, tool_round, c
             ),
         })
         UIManager:show(keywordmsg)
+        own_keywordmsg = true
     end
 
     -- Execute search API based on mode
     local search_ok, search_result
     local API = ExtTools[ws_mode]
     if not API then
-        if keywordmsg then UIManager:close(keywordmsg) end
+        if own_keywordmsg then UIManager:close(keywordmsg) end
         return false, "Unknown web-search mode: " .. tostring(ws_mode)
     end
     search_ok, search_result = API:SearchKeywords(keywords, keywordmsg, config and config[ws_mode])
@@ -322,7 +330,8 @@ function ToolExecutor.executeWebSearch(keywords, ws_mode, handler, tool_round, c
         search_result = ToolExecutor.stripUrls(search_result)
     end
 
-    if keywordmsg then UIManager:close(keywordmsg) end
+    -- A borrowed trap widget is closed by fetchJSON inside SearchKeywords.
+    if own_keywordmsg then UIManager:close(keywordmsg) end
     return search_ok, search_result
 end
 

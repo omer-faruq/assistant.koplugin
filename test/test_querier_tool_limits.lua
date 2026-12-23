@@ -259,6 +259,88 @@ local tests = {
             error(failure, 0)
         end
     end),
+
+    test("non-stream tool calls each show a fresh cumulative log box", function()
+        local original_executeWebSearch = ToolExecutor.executeWebSearch
+        local UIManager = require("ui/uimanager")
+        local saved_show, saved_close = UIManager.show, UIManager.close
+        local shown = {}
+        local search_trap_widget, shown_at_search
+        ToolExecutor.executeWebSearch = function(_, _, _, _, _, opts)
+            search_trap_widget = opts and opts.trap_widget
+            shown_at_search = shown[#shown]
+            return true, "web result"
+        end
+        UIManager.show = function(_, widget) shown[#shown + 1] = widget end
+        UIManager.close = function() end
+
+        local ok, failure = pcall(function()
+            local queries = {}
+            local responses = {
+                {
+                    __is_tool_call = true,
+                    raw_assistant = { role = "assistant", content = "" },
+                    tool_calls = {
+                        toolCall("w1", "assistant_web_search", { keywords = "one" }),
+                        toolCall("l1", "get_reading_position", {}),
+                    },
+                },
+                {
+                    __is_tool_call = true,
+                    raw_assistant = { role = "assistant", content = "" },
+                    tool_calls = {
+                        toolCall("l2", "get_reading_position", {}),
+                    },
+                },
+                "Answer",
+            }
+            local ui = {
+                paging = true,
+                view = { state = { page = 2 } },
+                document = {
+                    info = { has_pages = true },
+                    getPageCount = function() return 5 end,
+                },
+            }
+            local querier = newQuerier(newHandler(responses, queries), ui)
+
+            local answer, err = querier:query(
+                { { role = "user", content = "Question" } },
+                nil,
+                { use_websearch = "tavilyapi", use_stream_mode = false, use_book_tools = true })
+
+            assert.equal(nil, err)
+            assert.equal("Answer", answer)
+            -- The search ran behind the log box shown for its own call.
+            assert.equal(search_trap_widget, shown_at_search)
+            assert.isTrue(search_trap_widget ~= nil
+                and tostring(search_trap_widget.text):find("one", 1, true) ~= nil)
+            -- Last box shown is a fresh widget carrying every tool line.
+            local last_text = tostring(shown[#shown].text)
+            local function occurrences(haystack, needle)
+                local n, pos = 0, 1
+                while true do
+                    local found = haystack:find(needle, pos, true)
+                    if not found then return n end
+                    n, pos = n + 1, found + #needle
+                end
+            end
+            assert.equal(1, occurrences(last_text, "one"))
+            assert.equal(2, occurrences(last_text, "Checking the reading position"))
+            -- Every log show used a new widget (no box is re-shown twice).
+            local seen = {}
+            for _, widget in ipairs(shown) do
+                assert.isTrue(seen[widget] == nil)
+                seen[widget] = true
+            end
+        end)
+
+        UIManager.show, UIManager.close = saved_show, saved_close
+        ToolExecutor.executeWebSearch = original_executeWebSearch
+        if not ok then
+            error(failure, 0)
+        end
+    end),
 }
 
 return helper.runTests("querier tool limits", tests)
