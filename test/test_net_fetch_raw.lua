@@ -56,6 +56,43 @@ local tests = {
         assert.equal(err, NetUtils.HANDLERCODE.CODE_CANCELLED)
     end),
 
+    test("fetchJSON parses a 200 JSON body and closes the supplied widget", function()
+        helper.mockFetchJSON({})
+        local UIManager = require("ui/uimanager")
+        local closed
+        local saved_close = UIManager.close
+        UIManager.close = function(_, widget) closed = widget end
+        local widget = {}
+        local ok, failure = pcall(function()
+            withFakeHttp({ true, 200, '{"a": 1}', {} }, function()
+                local parsed, err = NetUtils.fetchJSON("https://mcp.example/mcp", {}, widget, 5, 5)
+                assert.equal(err, nil)
+                assert.equal(parsed.a, 1)
+            end)
+        end)
+        UIManager.close = saved_close
+        if not ok then error(failure, 0) end
+        assert.equal(closed, widget)
+    end),
+
+    test("fetchJSON extracts the error message from a non-200 body", function()
+        helper.mockFetchJSON({})
+        withFakeHttp({ true, 404, '{"error": {"message": "boom"}}', {} }, function()
+            local parsed, err = NetUtils.fetchJSON("https://mcp.example/mcp", {}, nil, 5, 5)
+            assert.equal(parsed, nil)
+            assert.equal(err, "boom")
+        end)
+    end),
+
+    test("fetchJSON collapses transport failures to CODE_NETWORK_ERROR", function()
+        helper.mockFetchJSON({})
+        withFakeHttp({ false, NetUtils.HANDLERCODE.CODE_TIMEOUT, "timed out" }, function()
+            local parsed, err = NetUtils.fetchJSON("https://mcp.example/mcp", {}, nil, 5, 5)
+            assert.equal(parsed, nil)
+            assert.equal(err, NetUtils.HANDLERCODE.CODE_NETWORK_ERROR)
+        end)
+    end),
+
     test("fetchRaw preserves transport error codes", function()
         withFakeHttp({ false, NetUtils.HANDLERCODE.CODE_TIMEOUT, "timed out" }, function()
             local response, err = NetUtils.fetchRaw("https://mcp.example/mcp", nil, "{}", nil)

@@ -308,23 +308,23 @@ end
 --- @return table|nil parsed JSON on success
 --- @return string|nil error code or message
 function M.fetchJSON(url, header, string_or_widget, timeout, maxtime, post_body)
-
-  local completed, success, code, body = Trapper:dismissableRunInSubprocess(function()
-    return M.httpRequest(url, timeout, maxtime, post_body, "application/json", header or {})
-  end, string_or_widget)
+  -- fetchRaw owns the subprocess/cancellation handling; unlike fetchRaw,
+  -- fetchJSON closes a caller-supplied widget and collapses transport
+  -- failures to CODE_NETWORK_ERROR.
+  local response, err = M.fetchRaw(url, header, post_body, string_or_widget, timeout, maxtime)
 
   if type(string_or_widget) == "table" then
     UIManager:close(string_or_widget)
   end
 
-  if not completed then
+  if err == BaseHandler.CODE_CANCELLED then
     return nil, BaseHandler.CODE_CANCELLED
   end
-
-  if not success then
+  if err ~= nil then
     return nil, BaseHandler.CODE_NETWORK_ERROR
   end
 
+  local code, body = response.status, response.body
   if code ~= 200 then
     if body and #body > 0 then
       local ok_ex, msg = pcall(M.extractErrorMessage, body)
