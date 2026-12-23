@@ -1008,14 +1008,10 @@ local function addToMainMenu(assistant, menu_items)
               }
             }
 
-  -- Configured MCP servers sit directly in the main menu where the old
-  -- "Web Search" entry was, followed by the single Add MCP Server line.
-  -- common_items_table[5] is the Settings entry; insert before it.
-  local websearch_items = SearchRegistry.getMcpServerMenuItems(assistant)
-  table.insert(websearch_items, SearchRegistry.getAddMcpServerMenuItem(assistant))
-  for i = #websearch_items, 1, -1 do
-    table.insert(common_items_table, 5, websearch_items[i])
-  end
+  -- The top-level MCP Server entry (its submenu lists the servers and
+  -- the Add MCP Server line) sits where the old "Web Search" entry was,
+  -- just before Settings at index 5.
+  table.insert(common_items_table, 5, SearchRegistry.getMcpServerMenuItem(assistant))
 
   local book_level_items = {
               {

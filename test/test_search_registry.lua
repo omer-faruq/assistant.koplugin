@@ -442,13 +442,15 @@ local tests = {
     -- Menu
     -- =========================================================================
 
-    test("server menu items list only configured servers; Add item carries the presets", function()
+    test("server menu items list the keyless row plus configured servers; Add item carries presets", function()
         local assistant = mockAssistant()
         SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
         local items = SearchRegistry.getMcpServerMenuItems(assistant)
-        assert.equal(1, #items)
-        assert.matches(items[1].text_func(), "Exa")
-        assert.notMatches(items[1].text_func(), "Model Built%-In")
+        -- Firecrawl (keyless) row first, then the configured Exa server.
+        assert.equal(2, #items)
+        assert.matches(items[1].text_func(), "Firecrawl %(keyless%)")
+        assert.matches(items[2].text_func(), "Exa")
+        assert.notMatches(items[2].text_func(), "Model Built%-In")
 
         local add_item = SearchRegistry.getAddMcpServerMenuItem(assistant)
         assert.equal("Add MCP Server", add_item.text)
@@ -457,6 +459,41 @@ local tests = {
         assert.equal("Tavily", presets[2].text)
         assert.equal("Firecrawl", presets[3].text)
         assert.notNil(presets[#presets].callback)
+    end),
+
+    test("keyless row installs and selects Firecrawl on tap, check icon follows the selection", function()
+        local assistant = mockAssistant()
+        local items = SearchRegistry.getMcpServerMenuItems(assistant)
+        -- Nothing configured: only the keyless row.
+        assert.equal(1, #items)
+        assert.matches(items[1].text_func(), "^☐ Firecrawl %(keyless%)")
+
+        items[1].callback()
+        local record = assistant.config:getProvider("mcp:1")
+        assert.notNil(record)
+        assert.equal(SearchRegistry.KEYLESS_SERVER_URL, record.url)
+        assert.equal("mcp:1", assistant.settings:readSetting("use_websearch"))
+        assert.matches(items[1].text_func(), "^☑ Firecrawl %(keyless%)")
+
+        -- Tapping again turns it off; the row stays single (no duplicate).
+        items[1].callback()
+        assert.equal("none", assistant.settings:readSetting("use_websearch"))
+        assert.matches(items[1].text_func(), "^☐ Firecrawl %(keyless%)")
+        assert.equal(1, #SearchRegistry.getMcpServerMenuItems(assistant))
+    end),
+
+    test("top-level MCP Server item labels the current selection and ends with Add", function()
+        local assistant = mockAssistant()
+        SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
+        local item = SearchRegistry.getMcpServerMenuItem(assistant)
+        assert.matches(item.text_func(), "MCP Server ▸ None")
+
+        local items = SearchRegistry.getMcpServerMenuItems(assistant)
+        findServerItem(items, "Exa").callback()
+        assert.matches(item.text_func(), "MCP Server ▸ Exa")
+
+        local sub_items = item.sub_item_table_func()
+        assert.equal("Add MCP Server", sub_items[#sub_items].text)
     end),
 
     test("Add preset entries open the dialog for their own preset", function()
@@ -479,15 +516,16 @@ local tests = {
         local assistant = mockAssistant()
         SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
         local items = SearchRegistry.getMcpServerMenuItems(assistant)
-        assert.matches(items[1].text_func(), "^☐")
+        local row = findServerItem(items, "Exa")
+        assert.matches(row.text_func(), "^☐")
 
-        items[1].callback()
+        row.callback()
         assert.equal("mcp:1", assistant.settings:readSetting("use_websearch"))
-        assert.matches(items[1].text_func(), "^☑")
+        assert.matches(row.text_func(), "^☑")
 
-        items[1].callback()
+        row.callback()
         assert.equal("none", assistant.settings:readSetting("use_websearch"))
-        assert.matches(items[1].text_func(), "^☐")
+        assert.matches(row.text_func(), "^☐")
     end),
 
     test("long-press on a UI server offers Edit/Delete and delete removes it", function()

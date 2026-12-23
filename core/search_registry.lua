@@ -46,6 +46,15 @@ local MCP_PRESETS = {
 }
 SearchRegistry.MCP_PRESETS = MCP_PRESETS
 
+-- Firecrawl's hosted MCP endpoint serves search/scrape/parse on a free
+-- keyless tier. It gets a permanent first row in the MCP Server menu:
+-- tapping it installs and selects that server when none is configured
+-- yet; once configured it behaves like any other server row (tap to
+-- select, tap again to turn off).
+local KEYLESS_SERVER_URL = "https://mcp.firecrawl.dev/v2/mcp"
+local KEYLESS_SERVER_NAME = "Firecrawl (keyless)"
+SearchRegistry.KEYLESS_SERVER_URL = KEYLESS_SERVER_URL
+
 local function isLocalHost(host)
     if type(host) ~= "string" then return false end
     host = host:lower()
@@ -582,22 +591,73 @@ end
 -- Menu
 ----------------------------------------------------------------------
 
---- Menu rows for the configured MCP servers, shown directly in the main
---- AI Assistant menu where the old "Web Search" entry used to be. Only the
---- currently configured servers are listed (no None/Builtin rows); tapping
---- a row selects that server, tapping the selected row again turns web
---- search off. Long-press edits/deletes UI servers.
+local function normalizeServerUrl(url)
+    return tostring(url or ""):gsub("/+$", "")
+end
+
+local function findServerByUrl(assistant, url)
+    local target = normalizeServerUrl(url)
+    for _, server in ipairs(SearchRegistry.listServers(assistant)) do
+        if normalizeServerUrl(server.record.url) == target then
+            return server
+        end
+    end
+    return nil
+end
+
+local function serverEditDeleteDialog(assistant, server)
+    local dialog
+    dialog = ButtonDialog:new{
+        title = T(_("%1 - choose an action"), server.display_name),
+        buttons = {{
+            {
+                text = _("Cancel"),
+                callback = function()
+                    UIManager:close(dialog)
+                end,
+            },
+            {
+                text = _("Edit"),
+                callback = function()
+                    UIManager:close(dialog)
+                    SearchRegistry.showWebSearchDialog(assistant, server.id)
+                end,
+            },
+            {
+                text = _("Delete"),
+                callback = function()
+                    SearchRegistry.deleteSearchTool(assistant, server.id)
+                    UIManager:close(dialog)
+                end,
+            },
+        }},
+    }
+    UIManager:show(dialog)
+end
+
+local function serverInfoDialog(server)
+    UIManager:show(InfoMessage:new{
+        face = Font:getFace("smallinfofont"),
+        text = T(_("Configured in configuration.lua:\n%1"),
+            SearchTools.maskUrl(server.record.url or "")),
+    })
+end
+
+--- Menu rows for the MCP Server submenu: the Firecrawl (keyless) row first
+--- (check icon shows when its server is the applied one), then every other
+--- configured server. Tapping a row selects that server; tapping the
+--- selected row again turns web search off. Long-press edits/deletes UI
+--- servers.
 ---@param assistant table The Assistant instance
----@return table[] items menu item specs, one per configured server
+---@return table[] items menu item specs
 function SearchRegistry.getMcpServerMenuItems(assistant)
     local items = {}
-    local servers = SearchRegistry.listServers(assistant)
-    for idx = 1, #servers do
-        local server = servers[idx]
-        table.insert(items, {
+
+    local function makeServerRow(server, label)
+        return {
             text_func = function()
                 local cur = assistant.settings:readSetting("use_websearch", "none")
-                return (cur == server.id and "☑ " or "☐ ") .. server.display_name
+                return (cur == server.id and "☑ " or "☐ ") .. (label or server.display_name)
             end,
             keep_menu_open = true,
             callback = function()
@@ -606,60 +666,80 @@ function SearchRegistry.getMcpServerMenuItems(assistant)
                     cur == server.id and SearchTools.NONE or server.id)
             end,
             hold_callback = function()
-                if not server.deletable then
-                    UIManager:show(InfoMessage:new{
-                        face = Font:getFace("smallinfofont"),
-                        text = T(_("Configured in configuration.lua:\n%1"),
-                            SearchTools.maskUrl(server.record.url or "")),
-                    })
-                    return
+                if server.deletable then
+                    serverEditDeleteDialog(assistant, server)
+                else
+                    serverInfoDialog(server)
                 end
-                local dialog
-                dialog = ButtonDialog:new{
-                    title = T(_("%1 - choose an action"), server.display_name),
-                    buttons = {{
-                        {
-                            text = _("Cancel"),
-                            callback = function()
-                                UIManager:close(dialog)
-                            end,
-                        },
-                        {
-                            text = _("Edit"),
-                            callback = function()
-                                UIManager:close(dialog)
-                                SearchRegistry.showWebSearchDialog(assistant, server.id)
-                            end,
-                        },
-                        {
-                            text = _("Delete"),
-                            callback = function()
-                                SearchRegistry.deleteSearchTool(assistant, server.id)
-                                UIManager:close(dialog)
-                            end,
-                        },
-                    }},
-                }
-                UIManager:show(dialog)
             end,
-        })
+        }
+    end
+
+    -- Firecrawl (keyless) row: resolved dynamically on each interaction so
+    -- the same row installs the server first and toggles it afterwards.
+    table.insert(items, {
+        text_func = function()
+            local server = findServerByUrl(assistant, KEYLESS_SERVER_URL)
+            local cur = assistant.settings:readSetting("use_websearch", "none")
+            local applied = server ~= nil and cur == server.id
+            return (applied and "☑ " or "☐ ") .. _("Firecrawl (keyless)")
+        end,
+        keep_menu_open = true,
+        callback = function(touchmenu_instance)
+            local server = findServerByUrl(assistant, KEYLESS_SERVER_URL)
+            local cur = assistant.settings:readSetting("use_websearch", "none")
+            if server then
+                selectWebSearchMode(assistant,
+                    cur == server.id and SearchTools.NONE or server.id)
+                return
+            end
+            local ok, err, id = SearchRegistry.installSearchTool(
+                assistant, nil, KEYLESS_SERVER_URL, KEYLESS_SERVER_NAME)
+            if not ok or not id then
+                UIManager:show(InfoMessage:new{
+                    icon = "notice-warning",
+                    text = err or _("Failed to save search tool."),
+                })
+                return
+            end
+            selectWebSearchMode(assistant, id)
+            if touchmenu_instance and touchmenu_instance.updateItems then
+                touchmenu_instance:updateItems()
+            end
+        end,
+        hold_callback = function()
+            local server = findServerByUrl(assistant, KEYLESS_SERVER_URL)
+            if server and server.deletable then
+                serverEditDeleteDialog(assistant, server)
+            elseif server then
+                serverInfoDialog(server)
+            else
+                UIManager:show(InfoMessage:new{
+                    face = Font:getFace("smallinfofont"),
+                    text = _("Firecrawl hosted MCP on its free keyless tier "
+                        .. "(search, scrape, parse; rate-limited, no API key needed)."),
+                })
+            end
+        end,
+    })
+
+    local keyless_server = findServerByUrl(assistant, KEYLESS_SERVER_URL)
+    for _, server in ipairs(SearchRegistry.listServers(assistant)) do
+        if not keyless_server or server.id ~= keyless_server.id then
+            table.insert(items, makeServerRow(server))
+        end
     end
     return items
 end
 
---- The single "Add MCP Server" menu line shown next to the server rows in
---- the main menu; opens the endpoint preset picker.
+--- The single "Add MCP Server" menu line inside the MCP Server submenu;
+--- opens the endpoint preset picker.
 ---@param assistant table The Assistant instance
 ---@return table menu item spec
 function SearchRegistry.getAddMcpServerMenuItem(assistant)
     return {
         text = _("Add MCP Server"),
         keep_menu_open = true,
-        hold_callback = function()
-            UIManager:show(InfoMessage:new{
-                text = _("Improves response accuracy with real-time web results. \nNote: Higher token usage and additional API charges apply."),
-            })
-        end,
         sub_item_table_func = function()
             local presets = {}
             for i = 1, #MCP_PRESETS do
@@ -680,6 +760,39 @@ function SearchRegistry.getAddMcpServerMenuItem(assistant)
                 end,
             })
             return presets
+        end,
+    }
+end
+
+--- Top-level "MCP Server" menu entry for the main AI Assistant menu; its
+--- submenu lists the server rows and the Add MCP Server line.
+---@param assistant table The Assistant instance
+---@return table menu item spec
+function SearchRegistry.getMcpServerMenuItem(assistant)
+    return {
+        text_func = function()
+            local key = assistant.settings:readSetting("use_websearch", "none")
+            local label = _("None")
+            if SearchTools.isMcpId(key) then
+                local record = assistant.config:getProvider(key)
+                if type(record) == "table" then
+                    label = SearchTools.displayNameFor(record, key)
+                end
+            elseif key == SearchTools.BUILTIN then
+                label = _("Model Built-In")
+            end
+            return T(_("MCP Server %1 %2"), "▸", label)
+        end,
+        keep_menu_open = true,
+        hold_callback = function()
+            UIManager:show(InfoMessage:new{
+                text = _("Improves response accuracy with real-time web results. \nNote: Higher token usage and additional API charges apply."),
+            })
+        end,
+        sub_item_table_func = function()
+            local items = SearchRegistry.getMcpServerMenuItems(assistant)
+            table.insert(items, SearchRegistry.getAddMcpServerMenuItem(assistant))
+            return items
         end,
     }
 end
