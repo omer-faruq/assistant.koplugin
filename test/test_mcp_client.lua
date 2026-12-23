@@ -1,0 +1,314 @@
+-- test_mcp_client.lua
+-- Behavior tests for core/mcp_client.lua: Streamable HTTP JSON-RPC handshake,
+-- SSE/JSON response decoding, session header propagation, pagination, 404
+-- re-initialize retry, error handling, and result flattening.
+local helper = require("test.helper")
+local assert = helper.assert
+local json = require("rapidjson")
+local McpClient = require("core/mcp_client")
+
+local function test(name, fn)
+    return { name = name, fn = fn }
+end
+
+local function sse(...)
+    local parts = {}
+    local count = select("#", ...)
+    for i = 1, count do
+        parts[#parts + 1] = "event: message\ndata: " .. select(i, ...) .. "\n\n"
+    end
+    return table.concat(parts)
+end
+
+local function queuedTransport(responses, calls)
+    return function(url, headers, body, _trap_widget)
+        local call = {
+            url = url,
+            headers = headers,
+            body = json.decode(body),
+        }
+        calls[#calls + 1] = call
+        local response = table.remove(responses, 1)
+        if not response then
+            return nil, "NO_MORE_RESPONSES"
+        end
+        return response
+    end
+end
+
+local tests = {
+    test("initialize and tools/list send JSON-RPC requests and keep the session id", function()
+        local calls = {}
+        local responses = {
+            {
+                status = 200,
+                headers = {
+                    ["Content-Type"] = "text/event-stream",
+                    ["Mcp-Session-Id"] = "sess-1",
+                },
+                body = sse(json.encode({
+                    jsonrpc = "2.0", id = 1,
+                    result = {
+                        protocolVersion = "2025-03-26",
+                        serverInfo = { name = "exa", version = "1.0" },
+                    },
+                })),
+            },
+            { status = 202, headers = {}, body = "" },
+            {
+                status = 200,
+                headers = { ["Content-Type"] = "application/json" },
+                body = json.encode({
+                    jsonrpc = "2.0", id = 2,
+                    result = { tools = { { name = "web_search_exa" } } },
+                }),
+            },
+        }
+        local client = McpClient:new{
+            url = "https://mcp.exa.ai/mcp",
+            transport = queuedTransport(responses, calls),
+        }
+
+        local tools, err = client:listTools()
+        assert.equal(nil, err)
+        assert.equal("web_search_exa", tools[1].name)
+        assert.equal("exa", client.server_info.name)
+        assert.equal(3, #calls)
+
+        -- 1: initialize
+        assert.equal("initialize", calls[1].body.method)
+        assert.equal(calls[1].headers["Accept"], "application/json, text/event-stream")
+        assert.matches(calls[1].headers["User-Agent"], "^assistant%.koplugin/")
+        assert.equal(nil, calls[1].headers["Mcp-Session-Id"])
+
+        -- 2: notifications/initialized (no id), carries the session id
+        assert.equal("notifications/initialized", calls[2].body.method)
+        assert.equal(nil, calls[2].body.id)
+        assert.equal("sess-1", calls[2].headers["Mcp-Session-Id"])
+
+        -- 3: tools/list carries the session id
+        assert.equal("tools/list", calls[3].body.method)
+        assert.equal("sess-1", calls[3].headers["Mcp-Session-Id"])
+    end),
+
+    test("SSE decoding skips notifications and mismatched ids and joins data lines", function()
+        local body = sse(
+            json.encode({ jsonrpc = "2.0", method = "notifications/progress", params = {} }),
+            json.encode({ jsonrpc = "2.0", id = 7, result = { ok = "seven" } }),
+            json.encode({ jsonrpc = "2.0", id = 8, result = { ok = "eight" } })
+        )
+        local matched = McpClient.decodeJsonRpc(body, "text/event-stream", 7)
+        assert.equal("seven", matched.result.ok)
+        assert.equal(nil, McpClient.decodeJsonRpc(body, "text/event-stream", 99))
+
+        local multiline = "event: message\ndata: {\"jsonrpc\":\"2.0\",\ndata: \"id\":5,\"result\":{\"ok\":true}}\n\n"
+        local split = McpClient.decodeJsonRpc(multiline, "text/event-stream", 5)
+        assert.equal(true, split.result.ok)
+    end),
+
+    test("plain JSON response bodies decode without SSE framing", function()
+        local body = json.encode({ jsonrpc = "2.0", id = 3, result = { tools = {} } })
+        local matched = McpClient.decodeJsonRpc(body, "application/json", 3)
+        assert.equal(type(matched.result.tools), "table")
+    end),
+
+    test("stateless servers without an Mcp-Session-Id header still work", function()
+        local calls = {}
+        local responses = {
+            {
+                status = 200,
+                headers = { ["Content-Type"] = "application/json" },
+                body = json.encode({
+                    jsonrpc = "2.0", id = 1,
+                    result = { protocolVersion = "2025-03-26", serverInfo = { name = "tavily" } },
+                }),
+            },
+            { status = 202, headers = {}, body = "" },
+            {
+                status = 200,
+                headers = { ["Content-Type"] = "application/json" },
+                body = json.encode({ jsonrpc = "2.0", id = 2, result = { tools = {} } }),
+            },
+        }
+        local client = McpClient:new{
+            url = "https://mcp.tavily.com/mcp/",
+            transport = queuedTransport(responses, calls),
+        }
+        local tools = client:listTools()
+        assert.equal(type(tools), "table")
+        assert.equal(nil, calls[2].headers["Mcp-Session-Id"])
+        assert.equal(nil, calls[3].headers["Mcp-Session-Id"])
+    end),
+
+    test("tools/list follows nextCursor pages", function()
+        local calls = {}
+        local responses = {
+            {
+                status = 200,
+                headers = { ["Content-Type"] = "application/json" },
+                body = json.encode({
+                    jsonrpc = "2.0", id = 1,
+                    result = { protocolVersion = "2025-03-26", serverInfo = {} },
+                }),
+            },
+            { status = 202, headers = {}, body = "" },
+            {
+                status = 200,
+                headers = { ["Content-Type"] = "application/json" },
+                body = json.encode({
+                    jsonrpc = "2.0", id = 2,
+                    result = { tools = { { name = "a" } }, nextCursor = "page-2" },
+                }),
+            },
+            {
+                status = 200,
+                headers = { ["Content-Type"] = "application/json" },
+                body = json.encode({
+                    jsonrpc = "2.0", id = 3,
+                    result = { tools = { { name = "b" } } },
+                }),
+            },
+        }
+        local client = McpClient:new{
+            url = "https://mcp.example/mcp",
+            transport = queuedTransport(responses, calls),
+        }
+        local tools = client:listTools()
+        assert.equal(2, #tools)
+        assert.equal("a", tools[1].name)
+        assert.equal("b", tools[2].name)
+        assert.equal("page-2", calls[4].body.params.cursor)
+    end),
+
+    test("a 404 on tools/call re-initializes once and retries", function()
+        local calls = {}
+        local responses = {
+            {
+                status = 200,
+                headers = { ["Content-Type"] = "application/json", ["Mcp-Session-Id"] = "old" },
+                body = json.encode({
+                    jsonrpc = "2.0", id = 1,
+                    result = { protocolVersion = "2025-03-26", serverInfo = {} },
+                }),
+            },
+            { status = 202, headers = {}, body = "" },
+            {
+                status = 200,
+                headers = { ["Content-Type"] = "application/json" },
+                body = json.encode({ jsonrpc = "2.0", id = 2, result = { tools = {} } }),
+            },
+            { status = 404, headers = {}, body = "" },
+            {
+                status = 200,
+                headers = { ["Content-Type"] = "application/json", ["Mcp-Session-Id"] = "new" },
+                body = json.encode({
+                    jsonrpc = "2.0", id = 4,
+                    result = { protocolVersion = "2025-03-26", serverInfo = {} },
+                }),
+            },
+            { status = 202, headers = {}, body = "" },
+            {
+                status = 200,
+                headers = { ["Content-Type"] = "application/json" },
+                body = json.encode({
+                    jsonrpc = "2.0", id = 5,
+                    result = { content = { { type = "text", text = "hello" } } },
+                }),
+            },
+        }
+        local client = McpClient:new{
+            url = "https://mcp.example/mcp",
+            transport = queuedTransport(responses, calls),
+        }
+        client:listTools()
+        local result, err = client:callTool("tavily_search", { query = "x" })
+        assert.equal(nil, err)
+        assert.equal("tavily_search", calls[4].body.params.name)
+        -- Retry after re-initialize used the new session id.
+        assert.equal("new", calls[7].headers["Mcp-Session-Id"])
+        local text = McpClient.resultText(result)
+        assert.equal("hello", text)
+    end),
+
+    test("JSON-RPC error responses return the error message", function()
+        local calls = {}
+        local responses = {
+            {
+                status = 200,
+                headers = { ["Content-Type"] = "application/json" },
+                body = json.encode({
+                    jsonrpc = "2.0", id = 1,
+                    error = { code = -32601, message = "Method not found" },
+                }),
+            },
+        }
+        local client = McpClient:new{
+            url = "https://mcp.example/mcp",
+            transport = queuedTransport(responses, calls),
+        }
+        local ok, err = client:initialize()
+        assert.equal(ok, nil)
+        assert.equal("Method not found", err)
+    end),
+
+    test("responses without a matching JSON-RPC id are reported", function()
+        local calls = {}
+        local responses = {
+            {
+                status = 200,
+                headers = { ["Content-Type"] = "application/json" },
+                body = json.encode({ jsonrpc = "2.0", id = 99, result = {} }),
+            },
+        }
+        local client = McpClient:new{
+            url = "https://mcp.example/mcp",
+            transport = queuedTransport(responses, calls),
+        }
+        local ok, err = client:initialize()
+        assert.equal(ok, nil)
+        assert.notNil(err)
+    end),
+
+    test("transport failures propagate as errors", function()
+        local client = McpClient:new{
+            url = "https://mcp.example/mcp",
+            transport = function() return nil, "NETWORK_ERROR" end,
+        }
+        local ok, err = client:initialize()
+        assert.equal(ok, nil)
+        assert.equal("NETWORK_ERROR", err)
+    end),
+
+    test("resultText flattens text blocks, structured content, errors, and truncates", function()
+        local text, is_error = McpClient.resultText({
+            content = {
+                { type = "text", text = "first" },
+                { type = "image", data = "..." },
+                { type = "text", text = "second" },
+            },
+        })
+        assert.equal("first\nsecond", text)
+        assert.isFalse(is_error)
+
+        text, is_error = McpClient.resultText({
+            content = {},
+            structuredContent = { answer = 42 },
+        })
+        assert.equal('{"answer":42}', text)
+        assert.isFalse(is_error)
+
+        text, is_error = McpClient.resultText({
+            content = { { type = "text", text = "page not found" } },
+            isError = true,
+        })
+        assert.isTrue(is_error)
+        assert.matches(text, "page not found")
+
+        text = McpClient.resultText({
+            content = { { type = "text", text = string.rep("x", 200) } },
+        }, 100)
+        assert.equal(100, #text)
+    end),
+}
+
+return helper.runTests("core/mcp_client", tests)

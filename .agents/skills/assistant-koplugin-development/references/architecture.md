@@ -11,8 +11,9 @@ KOReader plugin adding AI assistant features: 10+ providers, OpenAI Responses AP
 - `main.lua` — slim plugin entry: init, dispatcher actions, on*/onClose/onFlushSettings entry points and config guard. Keeps only KOReader entry points; all other logic lives in owning modules and is invoked directly; no thin Assistant delegates. Where a top-level require would cycle (settings_menu<->provider/search/provider dialogs) or break headless loads (hooks/settings_menu), use function-local inline require following existing precedent. `feature/book_actions.lua` owns book features, identification and the FileManager long-press row; `core/hooks.lua` owns all KOReader monkey patches; `dialogs/settings_menu.lua` owns the main menu, provider dialog and help/about dialogs. Providers and web-search tools are added through `Registry.showProviderDialog` / `SearchRegistry.showWebSearchDialog`.
 - `_meta.lua` — development version (`X.Y.Z-dev`), manually bumped on `main` after a release tag; CI rewrites the packaged value from the release tag.
 - `core/querier.lua` (`Querier`) — loads handlers, drives stream/non-stream paths, runs bounded web-search and book-tool loops, and parses SSE into one unified format.
-- `core/tool_executor.lua` (`ToolExecutor`) — normalizes tool-calling across the `openai`/`anthropic`/`gemini` wire formats; loads enabled search tools from `SearchRegistry` at query time.
-- `core/exttools.lua` — search API clients (SerpAPI, Tavily, SearXNG, Exa).
+- `core/tool_executor.lua` (`ToolExecutor`) — normalizes tool-calling across the `openai`/`anthropic`/`gemini` wire formats; selects/cleans/dispatches MCP search tools and builds provider tool definitions.
+- `core/mcp_client.lua` (`McpClient`) — Streamable HTTP MCP client: JSON-RPC over short POSTs, JSON/SSE response decoding, optional `Mcp-Session-Id`, `tools/list` pagination, `tools/call` with one 404 re-initialize retry.
+- `core/search_tools.lua` — UI-free helpers for `use_websearch` values (`isMcpId`, `isEnabledMode`, display-name/masking helpers).
 
 ## Module map
 
@@ -103,7 +104,8 @@ Dictionary result display.
 | `core/querier.lua` | Core query engine, handler loading, SSE parsing, tool loop |
 | `api_handlers/base.lua` | Handler base class |
 | `core/provider_registry.lua` | UI provider add/edit/merge/validate |
-| `core/search_registry.lua` | UI search-tool add/merge/validate |
+| `core/search_registry.lua` | UI MCP search-server add/edit/delete/merge/validate |
+| `core/mcp_client.lua` | Remote MCP Streamable HTTP client |
 | `core/config.lua` | Effective `CONFIGURATION` |
 | `configuration.sample.lua` | Config template — update this, not `configuration.lua` |
 | `core/gettext.lua` | MO shim (assistant domain) |

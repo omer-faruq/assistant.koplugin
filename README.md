@@ -12,7 +12,7 @@ Interact with AI language models while reading. Ask questions, get translations,
 
 - **Multiple AI Providers**: Natively speaks the four mainstream protocols — OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, and Google Gemini — so popular platforms such as DeepSeek, OpenRouter, Ollama, Groq, and Mistral work out of the box.
 - **Stream Mode**: Real-time responses from the API. Get the full LLM experience on e-ink devices.
-- **Web Search**: Let LLMs search the web for real and up-to-date information. Supports SerpAPI, Tavily, Exa, and SearXNG, with a per-question toggle.
+- **Web Search**: Let LLMs search the web for real and up-to-date information. Talks to MCP-compatible search servers (Exa, Tavily, Firecrawl, or any Streamable HTTP MCP endpoint) with a per-question toggle.
 - **UI-Based Setup**: Add providers and models entirely from the UI, with built-in model browsing and connection testing.
 - **Built-in Prompts** (from the highlight menu):
   - **Translation**: Instantly translate highlighted text to any language.
@@ -35,7 +35,7 @@ Interact with AI language models while reading. Ask questions, get translations,
 
 - **[Required]** [KOReader](https://github.com/koreader/koreader) installed on your device
 - **[Required]** API key from at least one LLM provider
-- **[Recommended]** API key from a search provider (Tavily, SerpAPI, Exa, SearXNG, ...)
+- **[Recommended]** MCP search server URL (Exa, Tavily, Firecrawl, ... — most offer a free or keyless tier)
 
 ## Getting Started 
 
@@ -74,7 +74,7 @@ Typing a long API key on an e-ink keyboard is painful. The easy path:
 3. Tap **Test** to check the connection, then **OK** to save. The new provider becomes active right away.
 4. To add another provider, go to `⚙ → AI Assistant → Settings → Provider API`. To switch providers or models, tap the provider entry (`Provider ▸ ...`) in `⚙ → AI Assistant` to open the **Providers and Models** dialog and select one. Only providers added from the UI can be edited or deleted.
 
-**Web search keys (SerpAPI / Tavily / Exa / SearXNG):** available both via UI configuration (`Settings → WebSearch API`) and via the configuration file. In the Ask dialog, use the `🌐 Web Search` checkbox to enable it per question.
+**Web search servers (MCP):** go to `⚙ → AI Assistant → Settings → WebSearch API`. Choose **Add MCP Server** and pick a preset (Exa, Tavily, Firecrawl) or **Custom URL**, then paste the endpoint URL — put your API key in the URL query string (e.g. `https://mcp.exa.ai/mcp?exaApiKey=...`) or keep the keyless form if the service offers one. Tap **Test** to verify the connection and see the available tools, then **OK** to save. Long-press a saved server to edit or delete it; the active service is selected under `Web Search ▸` in the main AI Assistant menu (or directly in the WebSearch API list). In the Ask dialog, use the `🌐 Web Search` checkbox to enable it per question. Servers can also be defined in the configuration file under `mcp_servers`.
 
 #### Option B (Advanced): Use `configuration.lua`
 

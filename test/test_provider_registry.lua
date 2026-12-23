@@ -728,7 +728,7 @@ local tests = {
         assert.equal(#assistant.ensure_ready_calls, calls_before,
             "editing an inactive provider must not switch or reload the runtime")
 
-        assistant.config:setSearchTool("tavilyapi", { api_key = "tvly-test", source = "ui" })
+        assistant.config:setSearchTool("mcp:1", { url = "https://mcp.example/mcp", source = "ui" })
         assert.equal(#assistant.ensure_ready_calls, calls_before,
             "saving a search tool must never touch the runtime")
     end),

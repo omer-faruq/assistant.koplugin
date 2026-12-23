@@ -122,7 +122,7 @@ end
 -- which does NOT contain the plugin's l10n. The plugin lives alongside this file.
 -- This must stay self-contained: requiring utils/base here would create a
 -- circular require (utils -> gettext -> utils) that breaks any module loaded
--- before main.lua has finished (e.g. core/exttools).
+-- before main.lua has finished (e.g. core/tool_executor).
 -- self-contained plugin dir (no utils require to avoid cycle)
 local plugin_dir
 do

@@ -21,10 +21,11 @@ Two registries own everything configured from the UI. Both store JSON in `LuaSet
 
 ## Search Registry (`core/search_registry.lua`, `SearchRegistry`)
 
-- Storage: `ui_search_tools` JSON. Uses **fixed tool keys** (`serpapi`, `tavilyapi`, `exaapi`, `searxngapi`) rather than `custom:N`; `SEARCH_TOOLS` defines the keys and their schema. Engines: SerpAPI, Tavily, SearXNG, Exa. UI tools are added via Settings → Search Tools.
-- `load`/`save`/`merge`/`validate`/`upsert`/`installSearchTool`/`delete`/`is_deletable` mirror the provider registry's `source`/`immutable` pattern (file tools `source="file"`, immutable; only UI tools are deletable). `merge` keys by tool key.
-- `upsert` validates and then stores from the normalized record; `installSearchTool` reuses that record.
-- `ToolExecutor` loads enabled (non-empty `api_key`) tools at query time and passes them into the handler's tool definitions.
+- External web search is MCP-only: `core/mcp_client.lua` speaks Streamable HTTP to remote servers; the fixed REST engines were removed.
+- Storage: `ui_search_tools` JSON (schema v2), keyed by stable ids `mcp:<n>` (UI) and `mcp:file:<name>` (configuration.lua `mcp_servers`). Record: `{ display_name, url, headers?, tools? }`; API keys normally live in the URL query string. `use_websearch` values are `none | builtin | mcp:<id>`.
+- `load`/`save`/`merge`/`validate`/`upsert`/`installSearchTool`/`delete`/`deleteSearchTool`/`is_deletable` mirror the provider registry's `source`/`immutable` pattern (file servers `source="file"`, immutable; only UI servers are deletable; deleting the active server resets `use_websearch` to `none`).
+- `validate` requires an http(s) URL (plain http only for local/private hosts), derives a blank `display_name` from the URL host, and validates optional `headers`/`tools`.
+- `ToolExecutor.getMcpSession` caches a per-assistant session (client + selected tool list) keyed by server id and invalidated when the record's url/headers/tools change; `ToolExecutor.selectMcpTools` filters `tools/list` to read-only search/fetch-style tools unless the record's `tools` allowlist overrides it; `loadMcpTools` runs discovery behind a dismissable "Connecting..." message.
 
 ## Credential input
 

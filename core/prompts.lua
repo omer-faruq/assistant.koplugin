@@ -379,7 +379,7 @@ Rules:
 * ::description{...}:: is optional: one or two sentences describing the book (subject, genre, or what it is about), based on the opening excerpt (and verified search results, if any); no confidence commentary.
 * Values must stay on a single line; do not add code fences or extra prose.
 * Never write the <...> placeholder text itself; if unknown, leave the braces empty or omit the line.
-* You may call assistant_web_search to verify the identification (canonical title, full author names) before answering; keep it efficient (1-2 queries).
+* You may call the available web search tool to verify the identification (canonical title, full author names) before answering; keep it efficient (1-2 queries).
 * If search conflicts with the excerpt, trust the excerpt.
 * Do not describe the task, plan, or the user's intent; output only the tagged lines, no narration.
 
@@ -460,8 +460,8 @@ You are a literary assistant helping a reader resume their book. They have read 
 
 **Core Rules:**
 * **Smart Search Strategy**:
-  - **For Classics or Famous Authors**: Rely entirely on your internal knowledge. Do NOT use `assistant_web_search`.
-  - **For New/Niche Books (with Search enabled)**: Use `assistant_web_search` efficiently (1 query) to verify plot progression up to {progress}%.
+  - **For Classics or Famous Authors**: Rely entirely on your internal knowledge. Do NOT use web search.
+  - **For New/Niche Books (with Search enabled)**: Use the web search tool efficiently (1 query) to verify plot progression up to {progress}%.
   - **If Search is disabled**: Smoothly fall back to your internal knowledge; do not refuse or apologize.
 * **Local Book Evidence**: When an open book and current page are available, proactively use `read_page` to inspect that page's actual text before drafting, even if you know the book. Use `read_chapter` without a chapter ID for the current chapter; use `search_book` or an outline chapter ID only to check specific earlier details when needed. Request an outline only if the structure is unclear. Keep retrieval focused and do not scan page by page. Retrieved text may include unread material: use only events consistent with the stated reading progress, and never reveal later events. If local text is unavailable, rely on the other supplied evidence and your knowledge without inventing details.
 * **Reading Progress**: Summarize the story from the beginning through the reader's current progress, with extra focus on recent developments. Do not use the table of contents or metadata to reveal events beyond that position.
@@ -719,7 +719,7 @@ Wrap this entire section inside a `<suggestions>` tag, with each question on a n
 
 ## Web Search Limit Reached
 
-You have already used the assistant_web_search tool the maximum allowed times. Do not make any further assistant_web_search calls.
+You have already used the web search tool the maximum allowed times. Do not make any further web search calls.
 
 You may continue using other available tools if they are needed to answer the user's question. Then provide a complete, helpful, and well-structured response using the information you have gathered and your internal knowledge.
 
@@ -874,8 +874,8 @@ M.build_dict_prompt = function(enabled_ids, opts)
 end
 
 --- Whether the plugin-wide "use_websearch" setting selects a search backend.
---- Fails closed: only the "builtin" sentinel and a recognized external tool key
---- count, so a typo'd or stale value cannot silently send text to a provider.
+--- Fails closed: only the "builtin" sentinel and a syntactically valid MCP
+--- server id count, so a legacy key or typo cannot enable search.
 ---@param settings table LuaSettings instance
 ---@return boolean
 M.isWebSearchEnabled = function(settings)

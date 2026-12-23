@@ -97,21 +97,36 @@ local tests = {
         assert.notNil(err)
     end),
 
-    test("ext non-stream: sends function tool, returns tool call", function()
+    test("ext non-stream: sends MCP function tool, returns tool call", function()
         local h = makeHandler()
         local captured = stubRequest(h, {
             content = {
                 { type = "text", text = "I will search." },
-                { type = "tool_use", id = "toolu_1", name = "assistant_web_search",
-                  input = { keywords = "latest news" } },
+                { type = "tool_use", id = "toolu_1", name = "web_search_exa",
+                  input = { query = "latest news" } },
             },
             stop_reason = "tool_use",
         })
-        local res, err = h:query(MESSAGES, { use_websearch = "tavilyapi", use_stream_mode = false })
+        local res, err = h:query(MESSAGES, {
+            use_websearch = "mcp:1",
+            use_stream_mode = false,
+            mcp_tools = {
+                {
+                    exposed_name = "web_search_exa",
+                    original_name = "web_search_exa",
+                    description = "Search the web",
+                    input_schema = {
+                        type = "object",
+                        properties = { query = { type = "string" } },
+                        required = { "query" },
+                    },
+                },
+            },
+        })
         assert.equal(nil, err)
         assert.isTrue(res.__is_tool_call)
-        assert.equal("assistant_web_search", res.tool_calls[1].name)
-        assert.equal("assistant_web_search", captured.body.tools[1].name)
+        assert.equal("web_search_exa", res.tool_calls[1].name)
+        assert.equal("web_search_exa", captured.body.tools[1].name)
     end),
 
     test("none non-stream: no tools injected, plain text returned", function()
@@ -152,10 +167,19 @@ local tests = {
         -- The tool definition itself is asserted in the non-stream cases; what
         -- only the stream path can do is flag the body as streamed, ask for an
         -- event stream, and return backgroundRequest's callback unchanged.
-        local function stream(mode)
+        local mcp_tools = {
+            { exposed_name = "web_search_exa", original_name = "web_search_exa",
+              description = "Search the web",
+              input_schema = { type = "object", properties = { query = { type = "string" } } } },
+        }
+        local function stream(mode, tools)
             local h = makeHandler()
             local captured = stubStream(h)
-            local res = h:query(MESSAGES, { use_websearch = mode, use_stream_mode = true })
+            local res = h:query(MESSAGES, {
+                use_websearch = mode,
+                use_stream_mode = true,
+                mcp_tools = tools,
+            })
             assert.equal(captured.callback, res,
                 "query must return backgroundRequest's stream callback unchanged")
             assert.isTrue(captured.body.stream, "the request body must be flagged as streamed")
@@ -165,7 +189,7 @@ local tests = {
         end
 
         assert.notNil(stream("builtin").body.tools)
-        assert.notNil(stream("tavilyapi").body.tools)
+        assert.notNil(stream("mcp:1", mcp_tools).body.tools)
         assert.equal(nil, stream("none").body.tools)
     end),
 }

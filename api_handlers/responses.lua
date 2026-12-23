@@ -224,7 +224,7 @@ function ResponsesHandler:query(message_history, query_option)
 
     local ws_mode = query_option.use_websearch or "none"
     local tools = ToolExecutor.buildToolDefinitions(
-        "responses", ws_mode, query_option.use_book_tools == true) or {}
+        "responses", query_option.use_book_tools == true, query_option.mcp_tools) or {}
     if ws_mode == "builtin" then
         -- Responses API native web_search tool — no external search needed.
         table.insert(tools, 1, { type = "web_search" })

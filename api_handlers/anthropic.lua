@@ -188,7 +188,7 @@ function AnthropicHandler:query(message_history, query_option)
     -- Shared by the stream and non-stream paths; nil keeps the legacy
     -- behavior (additional_parameters.tools passthrough in buildRequestBody).
     local tools = ToolExecutor.buildToolDefinitions(
-        "anthropic", ws_mode, query_option.use_book_tools == true) or {}
+        "anthropic", query_option.use_book_tools == true, query_option.mcp_tools) or {}
     if ws_mode == "builtin" then
         table.insert(tools, 1, {
             type = "web_search_20250305",

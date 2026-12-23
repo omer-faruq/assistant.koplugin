@@ -3,7 +3,7 @@
 --
 -- Usage:
 --   ./test/run.sh              (run all tests)
---   ./test/run.sh exttools    (run a single module)
+--   ./test/run.sh mcp_client  (run a single module)
 --
 -- The shell script cd's to /usr/lib/koreader so setupkoenv.lua relative paths work,
 -- then passes the project root as the first argument.

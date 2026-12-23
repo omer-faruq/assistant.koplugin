@@ -253,16 +253,16 @@ function Config:deleteProvider(id)
     return true
 end
 
---- Thin wrapper: search tools share the provider_settings table under fixed
---- keys (serpapi, tavilyapi, …). Delegates to setProvider.
---- @param tool_key string Fixed search-tool key (e.g. "serpapi"), not an API key.
+--- Thin wrapper: MCP search servers share the provider_settings table under
+--- their server ids ("mcp:N" / "mcp:file:<name>"). Delegates to setProvider.
+--- @param tool_key string MCP server id (e.g. "mcp:1"), not an API key.
 function Config:setSearchTool(tool_key, record)
     return self:setProvider(tool_key, record)
 end
 
---- Thin wrapper: search tools share the provider_settings table under fixed
---- keys (serpapi, tavilyapi, …). Delegates to deleteProvider.
---- @param tool_key string Fixed search-tool key (e.g. "serpapi"), not an API key.
+--- Thin wrapper: MCP search servers share the provider_settings table under
+--- their server ids. Delegates to deleteProvider.
+--- @param tool_key string MCP server id (e.g. "mcp:1"), not an API key.
 function Config:deleteSearchTool(tool_key)
     return self:deleteProvider(tool_key)
 end

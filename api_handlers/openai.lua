@@ -186,9 +186,8 @@ function OpenAIHandler:query(message_history, query_option)
 
     local headers = self:buildHeaders()
 
-    local ws_mode = query_option.use_websearch or "none"
     local tools = ToolExecutor.buildToolDefinitions(
-        "openai", ws_mode, query_option.use_book_tools == true)
+        "openai", query_option.use_book_tools == true, query_option.mcp_tools)
     local body = self:buildRequestBody(message_history, query_option, tools)
 
     -- -----------------------------------------------------------------------

@@ -738,8 +738,4 @@ function BaseHandler:parseToolCalls(responseData, format)
     return nil, "parseToolCalls: unexpected response (no content, no tool call)"
 end
 
-function BaseHandler:buildExternalSearchToolDef(format)
-    return ToolExecutor.buildExternalSearchToolDef(format)
-end
-
 return BaseHandler

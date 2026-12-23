@@ -38,7 +38,14 @@ local function newQuerier(handler, ui)
             end,
         },
         assistant = {
-            config = { getProvider = function() return nil end },
+            config = {
+                getProvider = function(_, key)
+                    if key == "mcp:1" then
+                        return { url = "https://mcp.example/mcp", display_name = "Test MCP" }
+                    end
+                    return nil
+                end,
+            },
             ui = ui,
         },
         handler = handler,
@@ -48,14 +55,38 @@ local function newQuerier(handler, ui)
     }, { __index = Querier })
 end
 
+-- Installs a fake MCP session/tool for "mcp:1": loadMcpTools exposes one
+-- tool named "mcp_search", and execute_mcp replaces ToolExecutor.executeMcpTool.
+local function patchMcp(execute_mcp)
+    local original_load = ToolExecutor.loadMcpTools
+    local original_execute = ToolExecutor.executeMcpTool
+    ToolExecutor.loadMcpTools = function(session)
+        if not session.tools then
+            local tool = {
+                exposed_name = "mcp_search",
+                original_name = "tavily_search",
+                title = "Tavily Search",
+                input_schema = { type = "object", properties = { query = { type = "string" } } },
+            }
+            session.tools = { tool }
+            session.tool_map = { mcp_search = tool }
+        end
+        return session.tools
+    end
+    ToolExecutor.executeMcpTool = execute_mcp
+    return function()
+        ToolExecutor.loadMcpTools = original_load
+        ToolExecutor.executeMcpTool = original_execute
+    end
+end
+
 local tests = {
     test("local book tools stay unlimited after the web-search quota is spent", function()
         local search_calls = 0
-        local original_executeWebSearch = ToolExecutor.executeWebSearch
-        ToolExecutor.executeWebSearch = function(keywords, _, _, call_number)
+        local restore_mcp = patchMcp(function(_, name, args)
             search_calls = search_calls + 1
-            return true, "web result " .. keywords .. " #" .. tostring(call_number)
-        end
+            return true, "web result " .. tostring(args.query) .. " #" .. tostring(search_calls)
+        end)
 
         local ok, failure = pcall(function()
             local queries = {}
@@ -64,10 +95,10 @@ local tests = {
                     __is_tool_call = true,
                     raw_assistant = { role = "assistant", content = "" },
                     tool_calls = {
-                        toolCall("w1", "assistant_web_search", { keywords = "one" }),
-                        toolCall("w2", "assistant_web_search", { keywords = "two" }),
-                        toolCall("w3", "assistant_web_search", { keywords = "three" }),
-                        toolCall("w4", "assistant_web_search", { keywords = "four" }),
+                        toolCall("w1", "mcp_search", { query = "one" }),
+                        toolCall("w2", "mcp_search", { query = "two" }),
+                        toolCall("w3", "mcp_search", { query = "three" }),
+                        toolCall("w4", "mcp_search", { query = "four" }),
                     },
                 },
                 {
@@ -95,7 +126,7 @@ local tests = {
             local answer, err = querier:query(
                 { { role = "user", content = "Question" } },
                 nil,
-                { use_websearch = "tavilyapi", use_stream_mode = false, use_book_tools = true })
+                { use_websearch = "mcp:1", use_stream_mode = false, use_book_tools = true })
 
             assert.equal(nil, err)
             assert.equal("Answer", answer)
@@ -113,17 +144,16 @@ local tests = {
             assert.equal(4, local_results)
         end)
 
-        ToolExecutor.executeWebSearch = original_executeWebSearch
+        restore_mcp()
         if not ok then
             error(failure, 0)
         end
     end),
 
     test("tool call count covers every tool and resets each turn", function()
-        local original_executeWebSearch = ToolExecutor.executeWebSearch
-        ToolExecutor.executeWebSearch = function()
+        local restore_mcp = patchMcp(function()
             return true, "web result"
-        end
+        end)
 
         local ok, failure = pcall(function()
             local queries = {}
@@ -132,7 +162,7 @@ local tests = {
                     __is_tool_call = true,
                     raw_assistant = { role = "assistant", content = "" },
                     tool_calls = {
-                        toolCall("w1", "assistant_web_search", { keywords = "one" }),
+                        toolCall("w1", "mcp_search", { query = "one" }),
                         toolCall("l1", "get_reading_position", {}),
                     },
                 },
@@ -162,7 +192,7 @@ local tests = {
             local answer, err = Conversation.query_and_append(querier, {
                 message_history = history,
                 options = {
-                    use_websearch = "tavilyapi",
+                    use_websearch = "mcp:1",
                     use_stream_mode = false,
                     use_book_tools = true,
                 },
@@ -176,31 +206,30 @@ local tests = {
             local answer2, err2, count2 = querier:query(
                 { { role = "user", content = "Second question" } },
                 nil,
-                { use_websearch = "tavilyapi", use_stream_mode = false, use_book_tools = true })
+                { use_websearch = "mcp:1", use_stream_mode = false, use_book_tools = true })
 
             assert.equal(nil, err2)
             assert.equal("Answer 2", answer2)
             assert.equal(0, count2)
         end)
 
-        ToolExecutor.executeWebSearch = original_executeWebSearch
+        restore_mcp()
         if not ok then
             error(failure, 0)
         end
     end),
 
     test("streaming tool count updates live and carries across tool rounds", function()
-        local original_executeWebSearch = ToolExecutor.executeWebSearch
-        ToolExecutor.executeWebSearch = function()
+        local restore_mcp = patchMcp(function()
             return true, "web result"
-        end
+        end)
 
         local ok, failure = pcall(function()
             local initial_counts = {}
             local updates = {}
             local responses = {
                 {
-                    toolCall("w1", "assistant_web_search", { keywords = "one" }),
+                    toolCall("w1", "mcp_search", { query = "one" }),
                     toolCall("l1", "get_reading_position", {}),
                 },
                 {
@@ -245,7 +274,7 @@ local tests = {
             local answer, err, count = querier:query(
                 { { role = "user", content = "Question" } },
                 nil,
-                { use_websearch = "tavilyapi", use_stream_mode = true, use_book_tools = true })
+                { use_websearch = "mcp:1", use_stream_mode = true, use_book_tools = true })
 
             assert.equal(nil, err)
             assert.equal("Answer", answer)
@@ -254,23 +283,22 @@ local tests = {
             assert.equal(table.concat(updates, ","), "1,2,3")
         end)
 
-        ToolExecutor.executeWebSearch = original_executeWebSearch
+        restore_mcp()
         if not ok then
             error(failure, 0)
         end
     end),
 
     test("non-stream tool calls each show a fresh cumulative log box", function()
-        local original_executeWebSearch = ToolExecutor.executeWebSearch
         local UIManager = require("ui/uimanager")
         local saved_show, saved_close = UIManager.show, UIManager.close
         local shown = {}
         local search_trap_widget, shown_at_search
-        ToolExecutor.executeWebSearch = function(_, _, _, _, _, opts)
+        local restore_mcp = patchMcp(function(_, _, _, opts)
             search_trap_widget = opts and opts.trap_widget
             shown_at_search = shown[#shown]
             return true, "web result"
-        end
+        end)
         UIManager.show = function(_, widget) shown[#shown + 1] = widget end
         UIManager.close = function() end
 
@@ -281,7 +309,7 @@ local tests = {
                     __is_tool_call = true,
                     raw_assistant = { role = "assistant", content = "" },
                     tool_calls = {
-                        toolCall("w1", "assistant_web_search", { keywords = "one" }),
+                        toolCall("w1", "mcp_search", { query = "one" }),
                         toolCall("l1", "get_reading_position", {}),
                     },
                 },
@@ -307,7 +335,7 @@ local tests = {
             local answer, err = querier:query(
                 { { role = "user", content = "Question" } },
                 nil,
-                { use_websearch = "tavilyapi", use_stream_mode = false, use_book_tools = true })
+                { use_websearch = "mcp:1", use_stream_mode = false, use_book_tools = true })
 
             assert.equal(nil, err)
             assert.equal("Answer", answer)
@@ -336,7 +364,7 @@ local tests = {
         end)
 
         UIManager.show, UIManager.close = saved_show, saved_close
-        ToolExecutor.executeWebSearch = original_executeWebSearch
+        restore_mcp()
         if not ok then
             error(failure, 0)
         end

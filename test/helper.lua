@@ -124,7 +124,6 @@ local ASUtils = require("utils/base")
 local NetUtils = require("utils/net")
 local TextUtils = require("utils/text")
 local DocUtils = require("utils/doc")
-local extools = require("core/exttools")
 
 -- 5. Assertion helpers
 local M = {}
@@ -193,7 +192,6 @@ function NetUtils.fetchJSON(url, header, trap_widget, timeout, maxtime, post_bod
     return originalFetchJSON(url, header, trap_widget, timeout, maxtime, post_body)
 end
 
-M.extools = extools
 M.ASUtils = ASUtils
 M.NetUtils = NetUtils
 M.TextUtils = TextUtils

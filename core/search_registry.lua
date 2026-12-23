@@ -1,105 +1,162 @@
--- Search Tool Registry for UI-added web search API keys stored in settings as JSON.
+-- Search Tool Registry for UI-added MCP servers stored in settings as JSON.
 --
--- The registry stores UI-added search tool credentials in settings under the
--- "ui_search_tools" key as a JSON string. On startup, these are merged with
--- file-based search tool config from configuration.lua into a unified
+-- UI MCP servers are stored under the "ui_search_tools" setting key as a JSON
+-- string (schema v2). On startup they are merged with file-based MCP servers
+-- from configuration.lua's top-level `mcp_servers` map into a unified
 -- CONFIGURATION.provider_settings table.
 --
--- The set of tool keys, their required credential field and their display names
--- live in core/search_tools (the UI-free catalog); this module only
--- persists and validates credentials for them. Each stored record holds exactly
--- the one credential field the catalog declares for its tool - never both, and
--- never an empty string.
+-- Records are keyed by stable ids:
+--   * UI servers:  "mcp:<n>" (auto-incrementing, "mcp:1", "mcp:2", ...)
+--   * file servers: "mcp:file:<name>" (name is the mcp_servers key)
 --
--- File search tools are imported as-is with source="file", immutable=true
--- injected. UI search tools override file config with the same tool key.
+-- Each record holds { display_name, url, headers?, tools? }. The credential is
+-- normally embedded in the URL (?exaApiKey=..., ?tavilyApiKey=...); headers
+-- are a file-configuration/advanced feature.
+--
+-- File servers are imported with source="file", immutable=true injected.
+-- UI servers get source="ui" and are editable/deletable.
 
 local UIManager = require("ui/uimanager")
 local DocUtils = require("utils/doc")
 local SearchTools = require("core/search_tools")
+local McpClient = require("core/mcp_client")
+local NetUtils = require("utils/net")
+local Trapper = require("ui/trapper")
 local ButtonDialog = require("ui/widget/buttondialog")
+local InfoMessage = require("ui/widget/infomessage")
+local Font = require("ui/font")
 local json = require("rapidjson")
 local logger = require("logger")
 local T = require("ffi/util").template
 local koutil = require("util")
+local ASUtils = require("utils/base")
 local _ = require("core/gettext")
 
 local SearchRegistry = {}
 
 -- Current schema version for forward compatibility
-local SCHEMA_VERSION = 1
+local SCHEMA_VERSION = 2
 
---- Extract the credential a tool actually uses from a record, normalizing an
---- empty string to absent. Yields an empty table when the field is missing or
---- blank, so a record can never carry a credential the tool ignores.
----@param record table A candidate record
----@param needs string The catalog field the tool declares ("api_key"/"base_url")
----@return table normalized A table holding at most `needs`
-local function credentialOnly(record, needs)
-    local value = record[needs]
-    if type(value) ~= "string" or value == "" then
-        return {}
-    end
-    return { [needs] = value }
+-- Built-in MCP endpoint presets offered by the add dialog. Users append their
+-- API key to the URL (or leave the keyless form when the server allows it).
+local MCP_PRESETS = {
+    { name = "Exa",       url = "https://mcp.exa.ai/mcp" },
+    { name = "Tavily",    url = "https://mcp.tavily.com/mcp/" },
+    { name = "Firecrawl", url = "https://mcp.firecrawl.dev/v2/mcp" },
+}
+SearchRegistry.MCP_PRESETS = MCP_PRESETS
+
+local function isLocalHost(host)
+    host = (host or ""):lower()
+    if host == "localhost" or host == "::1" or host == "[::1]" then return true end
+    if host:match("^127%.") then return true end
+    if host:match("^10%.") then return true end
+    if host:match("^192%.168%.") then return true end
+    if host:match("^172%.(1[6-9]|2%d|3[01])%.") then return true end
+    if host:match("%.local$") then return true end
+    return false
 end
 
---- Same as `credentialOnly`, plus the source tag the in-memory config needs.
----@param record table A stored UI record
----@param tool_key string The fixed tool key
----@param source string The source tag to inject ("ui")
----@return table|nil A config-ready record, or nil for an unknown tool key
-local function toConfigRecord(record, tool_key, source)
-    local def = SearchTools.getDefinition(tool_key)
-    if not def then
+local function storedRecord(record, existing)
+    local out = {
+        display_name = record.display_name,
+        url = record.url,
+    }
+    local headers = record.headers
+    if headers == nil and type(existing) == "table" then
+        headers = existing.headers
+    end
+    if type(headers) == "table" and next(headers) ~= nil then
+        out.headers = koutil.tableDeepCopy(headers)
+    end
+    local tools = record.tools
+    if tools == nil and type(existing) == "table" then
+        tools = existing.tools
+    end
+    if type(tools) == "table" and #tools > 0 then
+        out.tools = koutil.tableDeepCopy(tools)
+    end
+    return out
+end
+
+local function toConfigRecord(record, id, source)
+    if type(record) ~= "table" then
         return nil
     end
-    local out = credentialOnly(record, def.needs)
+    local out = {}
+    koutil.tableMerge(out, record)
+    out.display_name = SearchTools.displayNameFor(record, id)
     out.source = source
     return out
+end
+
+local function selectWebSearchMode(assistant, key)
+    local old_key = assistant.settings:readSetting("use_websearch", "none")
+    assistant.settings:saveSetting("use_websearch", key)
+    assistant.updated = true
+    if (old_key == "none") ~= (key == "none") then
+        pcall(function() require("core/hooks").rebuildShowOnMainButtons(assistant) end)
+    end
+end
+
+local function displayHost(url)
+    return SearchTools.getHost(url) or url
 end
 
 ----------------------------------------------------------------------
 -- Load / Save
 ----------------------------------------------------------------------
 
---- Load UI search tools from settings.
---- Returns a table: { tools = { [tool_key] = record, ... } }
---- If no UI search tools exist or JSON is corrupt, returns a fresh empty structure.
+--- Load UI MCP servers from settings.
+--- Returns { tools = { [server_id] = record, ... }, _next_id = n }.
+--- Corrupt JSON or a schema version mismatch starts fresh.
 ---@param settings table LuaSettings instance
 ---@return table
 function SearchRegistry.load(settings)
     local raw = settings:readSetting("ui_search_tools")
     if not raw then
-        return { tools = {} }
+        return { tools = {}, _next_id = 1 }
     end
 
     local ok, decoded = pcall(json.decode, raw)
     if not ok or type(decoded) ~= "table" then
         logger.warn("SearchRegistry: ui_search_tools JSON corrupt, starting fresh")
-        return { tools = {} }
+        return { tools = {}, _next_id = 1 }
     end
 
     if decoded.schema_version ~= SCHEMA_VERSION then
         logger.warn("SearchRegistry: schema version mismatch (got ",
             tostring(decoded.schema_version), ", expected ", SCHEMA_VERSION, "), starting fresh")
-        return { tools = {} }
+        return { tools = {}, _next_id = 1 }
     end
 
-    if type(decoded.tools) ~= "table" then
-        decoded.tools = {}
+    local tools = {}
+    local max_id = 0
+    if type(decoded.tools) == "table" then
+        for id, record in pairs(decoded.tools) do
+            if SearchTools.isMcpId(id) and type(record) == "table" then
+                tools[id] = record
+                local n = id:match("^mcp:(%d+)$")
+                if n then max_id = math.max(max_id, tonumber(n)) end
+            end
+        end
     end
-
+    local next_id = tonumber(decoded._next_id) or 1
+    if next_id <= max_id then next_id = max_id + 1 end
+    decoded.tools = tools
+    decoded._next_id = next_id
     return decoded
 end
 
---- Save UI search tools to settings as a JSON string.
+--- Save UI MCP servers to settings as a JSON string.
 ---@param settings table LuaSettings instance
----@param data table The UI search tools data structure (from load())
+---@param data table The UI search data structure (from load())
 ---@return boolean ok
 function SearchRegistry.save(settings, data)
     local to_save = {
         schema_version = SCHEMA_VERSION,
         tools = data.tools or {},
+        _next_id = data._next_id or 1,
     }
 
     local ok, encoded = pcall(json.encode, to_save)
@@ -116,40 +173,66 @@ end
 -- Validate
 ----------------------------------------------------------------------
 
---- Validate a search tool record before saving.
----@param record table The search tool fields to validate
----@param tool_key string The tool key (serpapi, tavilyapi, exaapi, searxngapi)
+--- Validate and normalize a server record before saving.
+--- Trims display_name and url; requires an http(s) URL; derives display_name
+--- from the URL host when blank; plain http is only accepted for local or
+--- private addresses.
+---@param record table { url = string, display_name = string|nil, headers = table|nil, tools = table|nil }
 ---@return boolean ok
 ---@return string|nil err
-function SearchRegistry.validate(record, tool_key)
+function SearchRegistry.validate(record)
     if type(record) ~= "table" then
-        return false, _("Search tool record must be a table.")
+        return false, _("Server record must be a table.")
     end
 
-    local tool_def = SearchTools.getDefinition(tool_key)
-    if not tool_def then
-        return false, T(_("Unknown search tool: %1"), tostring(tool_key))
+    if record.display_name ~= nil and type(record.display_name) ~= "string" then
+        record.display_name = nil
+    end
+    if type(record.display_name) == "string" then
+        record.display_name = koutil.trim(record.display_name)
+        if record.display_name == "" then record.display_name = nil end
     end
 
-    -- Check the required credential field (shared normalization gate).
-    local name = tool_def.display_name
-    local ok, err
-    if tool_def.needs == "api_key" then
-        ok, err = DocUtils.validate_credential_field(record, "api_key", {
-            required = T(_("API key is required for %1."), name),
-            whitespace = T(_("API key must not contain spaces or line breaks for %1."), name),
-        })
-    elseif tool_def.needs == "base_url" then
-        ok, err = DocUtils.validate_credential_field(record, "base_url", {
-            required = T(_("Base URL is required for %1."), name),
-            scheme = _("Base URL must start with http:// or https://"),
-            whitespace = _("Base URL must not contain spaces."),
-        })
-    end
+    local ok, err = DocUtils.validate_credential_field(record, "url", {
+        required = _("MCP URL is required."),
+        scheme = _("MCP URL must start with http:// or https://"),
+        whitespace = _("MCP URL must not contain spaces."),
+    })
     if not ok then
         return false, err
     end
+    if record.url:lower():match("^http://") then
+        local host = SearchTools.getHost(record.url)
+        if not isLocalHost(host) then
+            return false, _("MCP URL must use https:// (http:// is only allowed for local or private addresses).")
+        end
+    end
 
+    if record.headers ~= nil then
+        if type(record.headers) ~= "table" then
+            return false, _("MCP headers must be a table.")
+        end
+        for key, value in pairs(record.headers) do
+            if type(key) ~= "string" or key == "" or type(value) ~= "string" then
+                return false, _("MCP headers must map header names to string values.")
+            end
+        end
+    end
+    if record.tools ~= nil then
+        if type(record.tools) ~= "table" then
+            return false, _("MCP tool allowlist must be a list of tool names.")
+        end
+        for i = 1, #record.tools do
+            local name = record.tools[i]
+            if type(name) ~= "string" or name == "" then
+                return false, _("MCP tool allowlist must be a list of tool names.")
+            end
+        end
+    end
+
+    if not record.display_name then
+        record.display_name = displayHost(record.url)
+    end
     return true
 end
 
@@ -157,38 +240,42 @@ end
 -- Merge
 ----------------------------------------------------------------------
 
---- Merge file-based search tools and UI search tools into a single
---- provider_settings sub-table. File search tools keep their original key;
---- UI search tools use their fixed tool key. UI records override file
---- records with the same key.
+--- Merge file-based MCP servers (configuration.lua `mcp_servers`) and
+--- UI-added servers into a provider_settings-shaped table.
+--- File servers get keys "mcp:file:<name>"; UI servers keep their "mcp:<n>" id.
+--- Copies records instead of aliasing the sources.
 ---@param file_config table|nil The CONFIGURATION table from configuration.lua
----@param ui_data table The decoded UI search tools table from SearchRegistry.load()
----@return table merged Merged table keyed by tool key
+---@param ui_data table The decoded UI search data from SearchRegistry.load()
+---@return table merged
 function SearchRegistry.merge(file_config, ui_data)
     local merged = {}
 
-    -- 1. Import file search tools (shallow copy, inject metadata)
-    if file_config and file_config.provider_settings then
-        for idx, key in ipairs(SearchTools.TOOL_KEYS) do
-            local record = file_config.provider_settings[key]
-            if type(record) == "table" then
+    local file_servers = type(file_config) == "table" and file_config.mcp_servers or nil
+    if type(file_servers) == "table" then
+        for name, record in pairs(file_servers) do
+            if type(name) == "string" and name ~= "" and type(record) == "table"
+                and type(record.url) == "string" and record.url ~= "" then
+                local id = "mcp:file:" .. name
                 local copy = {}
                 koutil.tableMerge(copy, record)
+                if type(copy.display_name) ~= "string" or copy.display_name == "" then
+                    copy.display_name = name
+                end
                 copy.source = "file"
                 copy.immutable = true
-                merged[key] = copy
+                merged[id] = copy
             end
         end
     end
 
-    -- 2. Import UI search tools (shallow copy, override file records)
-    if ui_data and ui_data.tools then
-        for key, record in pairs(ui_data.tools) do
-            if type(record) == "table" and SearchTools.isExternalTool(key) then
+    if type(ui_data) == "table" and type(ui_data.tools) == "table" then
+        for id, record in pairs(ui_data.tools) do
+            if SearchTools.isMcpId(id) and type(record) == "table" then
                 local copy = {}
                 koutil.tableMerge(copy, record)
+                copy.display_name = SearchTools.displayNameFor(copy, id)
                 copy.source = "ui"
-                merged[key] = copy
+                merged[id] = copy
             end
         end
     end
@@ -200,46 +287,68 @@ end
 -- Mutations
 ----------------------------------------------------------------------
 
---- Upsert a UI search tool: insert or update the record for a fixed tool key.
---- Validates the record before saving, then stores only the credential field
---- the catalog declares for that tool - so a field the caller supplied but the
---- tool never uses is dropped instead of being persisted.
+--- Add or update a UI MCP server record.
+--- When id is nil a new "mcp:<n>" id is allocated; otherwise the existing
+--- UI record with that id is replaced (after validating the candidate, so a
+--- rejected update leaves the stored record untouched).
 ---@param data table The full UI data structure (from load())
----@param tool_key string The fixed tool key
----@param record table { api_key?, base_url? }
----@return boolean ok
+---@param id string|nil Existing UI server id, or nil to add
+---@param record table { url, display_name?, headers?, tools? }
+---@return string|nil id The saved server id, or nil on failure
 ---@return string|nil err
-function SearchRegistry.upsert(data, tool_key, record)
-    local tool_def = SearchTools.getDefinition(tool_key)
-    if not tool_def then
-        return false, T(_("Unknown search tool: %1"), tostring(tool_key))
+function SearchRegistry.upsert(data, id, record)
+    if type(data) ~= "table" then
+        data = { tools = {}, _next_id = 1 }
+    end
+    data.tools = type(data.tools) == "table" and data.tools or {}
+    if id ~= nil then
+        if type(id) ~= "string" or not id:match("^mcp:%d+$") then
+            return nil, T(_("Unknown MCP server: %1"), tostring(id))
+        end
+        if not data.tools[id] then
+            return nil, _("MCP server not found.")
+        end
     end
 
-    local ok, err = SearchRegistry.validate(record, tool_key)
+    local candidate = {
+        url = type(record) == "table" and record.url or nil,
+        display_name = type(record) == "table" and record.display_name or nil,
+        headers = type(record) == "table" and record.headers or nil,
+        tools = type(record) == "table" and record.tools or nil,
+    }
+    local ok, err = SearchRegistry.validate(candidate)
     if not ok then
-        return false, err
+        return nil, err
     end
 
-    data.tools[tool_key] = credentialOnly(record, tool_def.needs)
+    if id == nil then
+        local next_id = tonumber(data._next_id) or 1
+        while data.tools["mcp:" .. tostring(next_id)] do
+            next_id = next_id + 1
+        end
+        id = "mcp:" .. tostring(next_id)
+        data._next_id = next_id + 1
+    end
 
-    return true
+    data.tools[id] = storedRecord(candidate, data.tools[id])
+    return id
 end
 
---- Delete a UI search tool by its fixed tool key.
+--- Delete a UI MCP server by id.
 ---@param data table The full UI data structure (from load())
----@param tool_key string The tool key
+---@param id string The UI server id
 ---@return boolean ok
 ---@return string|nil err
-function SearchRegistry.delete(data, tool_key)
-    if not data.tools[tool_key] then
-        return false, _("Search tool not found.")
+function SearchRegistry.delete(data, id)
+    if type(data) ~= "table" or type(data.tools) ~= "table" or not data.tools[id] then
+        return false, _("MCP server not found.")
     end
-    data.tools[tool_key] = nil
+    data.tools[id] = nil
     return true
 end
 
---- Convenience: check whether a merged search tool record is deletable.
----@param record table A merged provider_settings entry for a search tool
+--- Check whether a merged server record is deletable.
+---@param record table A merged provider_settings entry for an MCP server
 ---@return boolean
 function SearchRegistry.is_deletable(record)
     return record
@@ -247,58 +356,181 @@ function SearchRegistry.is_deletable(record)
         and not record.immutable
 end
 
+--- List configured MCP servers (file first, then UI by numeric id).
+---@param assistant table The Assistant instance
+---@return table[] servers entries { id, record, source, display_name, deletable }
+function SearchRegistry.listServers(assistant)
+    local servers = {}
+    local ps = assistant and assistant.config and assistant.config:getProviderSettings() or {}
+    local file_ids, ui_ids = {}, {}
+    for id, record in pairs(ps) do
+        if SearchTools.isMcpId(id) and type(record) == "table"
+            and type(record.url) == "string" and record.url ~= "" then
+            if id:match("^mcp:file:") then
+                file_ids[#file_ids + 1] = id
+            else
+                ui_ids[#ui_ids + 1] = id
+            end
+        end
+    end
+    table.sort(file_ids)
+    table.sort(ui_ids, function(a, b)
+        return (tonumber(a:match("^mcp:(%d+)$")) or 0)
+            < (tonumber(b:match("^mcp:(%d+)$")) or 0)
+    end)
+    local function add(id)
+        local record = ps[id]
+        servers[#servers + 1] = {
+            id = id,
+            record = record,
+            source = record.source,
+            display_name = SearchTools.displayNameFor(record, id),
+            deletable = SearchRegistry.is_deletable(record),
+        }
+    end
+    for i = 1, #file_ids do add(file_ids[i]) end
+    for i = 1, #ui_ids do add(ui_ids[i]) end
+    return servers
+end
+
 ----------------------------------------------------------------------
 -- Install / Update (convenience wrappers for assistant integration)
 ----------------------------------------------------------------------
 
---- Install or update a UI search tool: validate, save, merge into memory,
---- and call ToolExecutor.SetSearchAPIConfig.
+--- Save a UI MCP server (add when id is nil, update otherwise) and refresh
+--- the merged configuration.
 ---@param assistant table The Assistant instance
----@param tool_key string The fixed tool key
----@param api_key string|nil
----@param base_url string|nil
+---@param id string|nil Existing UI server id, or nil to add a new one
+---@param url string MCP endpoint URL
+---@param display_name string|nil Optional display name (blank derives from URL host)
 ---@return boolean ok
 ---@return string|nil err
-function SearchRegistry.installSearchTool(assistant, tool_key, api_key, base_url)
+---@return string|nil id
+function SearchRegistry.installSearchTool(assistant, id, url, display_name)
     if not assistant._ui_search_data then
         return false, _("Search tool data not initialized.")
     end
 
-    local record = {
-        api_key = api_key ~= "" and api_key or nil,
-        base_url = base_url ~= "" and base_url or nil,
-    }
-    local ok, err = SearchRegistry.upsert(assistant._ui_search_data, tool_key, record)
+    local saved_id, err = SearchRegistry.upsert(assistant._ui_search_data, id, {
+        url = url,
+        display_name = display_name,
+    })
+    if not saved_id then
+        return false, err
+    end
+
+    SearchRegistry.save(assistant.settings, assistant._ui_search_data)
+    assistant.config:setSearchTool(saved_id,
+        toConfigRecord(assistant._ui_search_data.tools[saved_id], saved_id, "ui"))
+    if type(assistant._mcp_sessions) == "table" then
+        assistant._mcp_sessions[saved_id] = nil
+    end
+
+    return true, nil, saved_id
+end
+
+--- Delete a UI MCP server, refresh the merged configuration, and fall the
+--- selection back to "none" when the deleted server was the active mode.
+---@param assistant table The Assistant instance
+---@param id string The UI server id
+---@return boolean ok
+---@return string|nil err
+function SearchRegistry.deleteSearchTool(assistant, id)
+    if not assistant._ui_search_data then
+        return false, _("Search tool data not initialized.")
+    end
+
+    local ok, err = SearchRegistry.delete(assistant._ui_search_data, id)
     if not ok then
         return false, err
     end
 
     SearchRegistry.save(assistant.settings, assistant._ui_search_data)
-    assistant.config:setSearchTool(tool_key,
-        toConfigRecord(assistant._ui_search_data.tools[tool_key], tool_key, "ui"))
+    assistant.config:deleteSearchTool(id)
+    if type(assistant._mcp_sessions) == "table" then
+        assistant._mcp_sessions[id] = nil
+    end
+    if assistant.settings:readSetting("use_websearch", "none") == id then
+        selectWebSearchMode(assistant, SearchTools.NONE)
+    end
 
     return true
 end
 
---- Delete a UI search tool and refresh in-memory config.
----@param assistant table The Assistant instance
----@param tool_key string The tool key
----@return boolean ok
+----------------------------------------------------------------------
+-- Connection test
+----------------------------------------------------------------------
+
+--- Probe an MCP endpoint: initialize handshake + tools/list.
+---@param url string MCP endpoint URL
+---@param trap_widget string|table|nil trap message or shared widget
+---@param transport function|nil Optional injected transport (tests)
+---@return table|nil report { name, version, tools = string[] }
 ---@return string|nil err
-function SearchRegistry.deleteSearchTool(assistant, tool_key)
-    if not assistant._ui_search_data then
-        return false, _("Search tool data not initialized.")
-    end
-
-    local ok, err = SearchRegistry.delete(assistant._ui_search_data, tool_key)
+function SearchRegistry.testServer(url, trap_widget, transport)
+    local record = { url = url }
+    local ok, err = SearchRegistry.validate(record)
     if not ok then
-        return false, err
+        return nil, err
     end
+    local client = McpClient:new{ url = record.url, transport = transport }
+    local tools, list_err = client:listTools(trap_widget)
+    if not tools then
+        return nil, list_err
+    end
+    local info = type(client.server_info) == "table" and client.server_info or {}
+    local names = {}
+    for i = 1, #tools do
+        names[i] = tools[i].name
+    end
+    return {
+        name = ASUtils.json_default(info.name, ""),
+        version = ASUtils.json_default(info.version, ""),
+        tools = names,
+    }
+end
 
-    SearchRegistry.save(assistant.settings, assistant._ui_search_data)
-    assistant.config:deleteSearchTool(tool_key)
-
-    return true
+--- Run a connection test from the add/edit dialog: online check, cancellable
+--- subprocess, and a success/failure InfoMessage. The URL is never persisted.
+---@param url string MCP endpoint URL
+function SearchRegistry.testConnection(url)
+    NetUtils.runWhenOnlineFast(function()
+        Trapper:wrap(function()
+            local trap = InfoMessage:new{
+                face = Font:getFace("xx_smallinfofont"),
+                text = T(_("Connecting to %1 ..."), SearchTools.maskUrl(url)),
+            }
+            UIManager:show(trap)
+            local report, err = SearchRegistry.testServer(url, trap)
+            UIManager:close(trap)
+            if err == NetUtils.HANDLERCODE.CODE_CANCELLED then
+                return
+            end
+            if not report then
+                UIManager:show(InfoMessage:new{
+                    icon = "notice-warning",
+                    face = Font:getFace("xx_smallinfofont"),
+                    text = T(_("Connection test failed: %1"), tostring(err)),
+                })
+                return
+            end
+            local server_name = report.name
+            if server_name == "" then
+                server_name = SearchTools.getHost(url) or _("MCP server")
+            end
+            local version = report.version ~= "" and (" " .. report.version) or ""
+            local tools_line = #report.tools > 0 and table.concat(report.tools, ", ") or _("(none)")
+            UIManager:show(InfoMessage:new{
+                face = Font:getFace("xx_smallinfofont"),
+                text = table.concat({
+                    _("Connection test successful."),
+                    "",
+                    T(_("Server: %1"), server_name .. version),
+                    T(_("Tools: %1"), tools_line),
+                }, "\n"),
+            })
+        end)
+    end)
 end
 
 ----------------------------------------------------------------------
@@ -306,7 +538,9 @@ end
 ----------------------------------------------------------------------
 
 --- Build the "WebSearch API" menu item for the Settings submenu.
---- Returns a TouchMenu item with a sub-menu listing the four search tools.
+--- Lists None, Model Built-In, every configured MCP server (☑ marks the
+--- selected mode; long-press edits/deletes UI servers) and an "Add MCP Server"
+--- preset picker.
 ---@param assistant table The Assistant instance
 ---@return table menu item spec
 function SearchRegistry.getAddWebSearchMenuItem(assistant)
@@ -315,28 +549,52 @@ function SearchRegistry.getAddWebSearchMenuItem(assistant)
         keep_menu_open = true,
         sub_item_table_func = function()
             local items = {}
-            for i, tool_key in ipairs(SearchTools.TOOL_KEYS) do
-                local def = SearchTools.getDefinition(tool_key)
+            local selected = assistant.settings:readSetting("use_websearch", "none")
+            table.insert(items, {
+                text_func = function()
+                    local cur = assistant.settings:readSetting("use_websearch", "none")
+                    return (cur == SearchTools.NONE and "☑ " or "☐ ") .. _("None")
+                end,
+                keep_menu_open = true,
+                callback = function()
+                    selectWebSearchMode(assistant, SearchTools.NONE)
+                end,
+            })
+            table.insert(items, {
+                text_func = function()
+                    local cur = assistant.settings:readSetting("use_websearch", "none")
+                    return (cur == SearchTools.BUILTIN and "☑ " or "☐ ") .. _("Model Built-In")
+                end,
+                keep_menu_open = true,
+                callback = function()
+                    selectWebSearchMode(assistant, SearchTools.BUILTIN)
+                end,
+            })
+
+            local servers = SearchRegistry.listServers(assistant)
+            for idx = 1, #servers do
+                local server = servers[idx]
                 table.insert(items, {
                     text_func = function()
-                        local merged = assistant.config:getProvider(tool_key)
-                        local configured = merged and (
-                            (type(merged.api_key) == "string" and #merged.api_key > 0) or
-                            (type(merged.base_url) == "string" and #merged.base_url > 0)
-                        )
-                        return (configured and "☑ " or "☐ ") .. def.display_name
+                        local cur = assistant.settings:readSetting("use_websearch", "none")
+                        return (cur == server.id and "☑ " or "☐ ") .. server.display_name
                     end,
                     keep_menu_open = true,
                     callback = function()
-                        SearchRegistry.showWebSearchDialog(assistant, tool_key)
+                        selectWebSearchMode(assistant, server.id)
                     end,
                     hold_callback = function()
-                        local merged = assistant.config:getProvider(tool_key)
-                        local deletable = SearchRegistry.is_deletable(merged)
-
+                        if not server.deletable then
+                            UIManager:show(InfoMessage:new{
+                                face = Font:getFace("smallinfofont"),
+                                text = T(_("Configured in configuration.lua:\n%1"),
+                                    SearchTools.maskUrl(server.record.url or "")),
+                            })
+                            return
+                        end
                         local dialog
                         dialog = ButtonDialog:new{
-                            title = T(_("%1 - choose an action"), def.display_name),
+                            title = T(_("%1 - choose an action"), server.display_name),
                             buttons = {{
                                 {
                                     text = _("Cancel"),
@@ -348,110 +606,142 @@ function SearchRegistry.getAddWebSearchMenuItem(assistant)
                                     text = _("Edit"),
                                     callback = function()
                                         UIManager:close(dialog)
-                                        SearchRegistry.showWebSearchDialog(assistant, tool_key)
+                                        SearchRegistry.showWebSearchDialog(assistant, server.id)
                                     end,
                                 },
                                 {
                                     text = _("Delete"),
-                                    enabled = deletable,
                                     callback = function()
-                                        SearchRegistry.deleteSearchTool(assistant, tool_key)
+                                        SearchRegistry.deleteSearchTool(assistant, server.id)
                                         UIManager:close(dialog)
                                     end,
                                 },
                             }},
                         }
-
                         UIManager:show(dialog)
                     end,
                 })
             end
+
+            table.insert(items, {
+                text = _("Add MCP Server"),
+                keep_menu_open = true,
+                sub_item_table_func = function()
+                    local presets = {}
+                    for i = 1, #MCP_PRESETS do
+                        local preset = MCP_PRESETS[i]
+                        table.insert(presets, {
+                            text = preset.name,
+                            keep_menu_open = true,
+                            callback = function()
+                                SearchRegistry.showWebSearchDialog(assistant, nil, preset)
+                            end,
+                        })
+                    end
+                    table.insert(presets, {
+                        text = _("Custom URL"),
+                        keep_menu_open = true,
+                        callback = function()
+                            SearchRegistry.showWebSearchDialog(assistant, nil, nil)
+                        end,
+                    })
+                    return presets
+                end,
+            })
             return items
         end,
     }
 end
 
---- Show a dialog for adding or editing a web search API tool.
---- Reuses MultiInputDialog style. Only shows the credential field:
----   - API key tools (SerpAPI, Tavily, Exa): API Key field only
----   - Base URL tools (SearXNG): Base URL field only
---- The display name comes from the search tool catalog and is not user-editable.
----@param assistant table The Assistant instance
----@param tool_key string The fixed tool key (serpapi, tavilyapi, exaapi, searxngapi)
-function SearchRegistry.showWebSearchDialog(assistant, tool_key)
-    local tool_def = SearchTools.getDefinition(tool_key)
-    if not tool_def then return end
+----------------------------------------------------------------------
+-- Add/Edit dialog
+----------------------------------------------------------------------
 
-    -- Pre-fill from existing UI record if present
-    local existing = assistant._ui_search_data and assistant._ui_search_data.tools[tool_key]
-    local default_key = existing and existing.api_key or ""
-    local default_url = existing and existing.base_url or ""
-
-    local is_edit = SearchRegistry.is_deletable(
-        assistant.config:getProvider(tool_key))
-
-    local title = is_edit and T(_("Edit %1"), tool_def.display_name)
-        or T(_("Add %1"), tool_def.display_name)
-
-    -- Build fields based on credential type (no display_name field)
-    local fields
-    if tool_def.needs == "api_key" then
-        fields = {
-            { description = _("API Key"), hint = _("Your API key"), text = default_key },
-        }
-    else  -- base_url
-        fields = {
-            { description = _("Base URL"), hint = "https://...", text = default_url },
-        }
+--- Show the add/edit dialog for an MCP server.
+--- @param assistant table The Assistant instance
+--- @param server_id string|nil Existing UI server id (edit), or nil to add
+--- @param preset table|nil Preset { name, url } used to prefill a new server
+function SearchRegistry.showWebSearchDialog(assistant, server_id, preset)
+    local existing = server_id and assistant._ui_search_data
+        and assistant._ui_search_data.tools[server_id] or nil
+    local default_name = ""
+    local default_url = ""
+    local title
+    if existing then
+        default_name = existing.display_name or ""
+        default_url = existing.url or ""
+        title = T(_("Edit %1"), SearchTools.displayNameFor(existing, server_id))
+    elseif preset then
+        default_name = preset.name or ""
+        default_url = preset.url or ""
+        title = T(_("Add %1"), preset.name or _("MCP Server"))
+    else
+        title = _("Add MCP Server")
     end
 
-    local MultiInputDialog = require("ui/widget/multiinputdialog")
-    local InfoMessage = require("ui/widget/infomessage")
     local dialog
     local function readFields()
         return DocUtils.trimDialogFields(dialog)
     end
+    local buttons = {{
+        {
+            text = _("Cancel"),
+            callback = function() UIManager:close(dialog) end,
+        },
+        {
+            id = "test",
+            text = _("Test"),
+            enabled_func = function()
+                if not dialog then return false end
+                local fields = dialog:getFields()
+                return koutil.trim(fields[2] or "") ~= ""
+            end,
+            callback = function()
+                local fields = readFields()
+                local url = fields[2]
+                if url == "" then return end
+                SearchRegistry.testConnection(url)
+            end,
+        },
+        {
+            text = _("OK"),
+            is_enter_default = true,
+            callback = function()
+                local fields = readFields()
+                local display_name = fields[1]
+                local url = fields[2]
+                local ok, err = SearchRegistry.installSearchTool(
+                    assistant, server_id, url, display_name)
+                if not ok then
+                    UIManager:show(InfoMessage:new{
+                        icon = "notice-warning",
+                        text = err or _("Failed to save search tool."),
+                    })
+                    return
+                end
+                UIManager:close(dialog)
+                -- Refresh settings if open
+                if assistant._provider_dialog then
+                    UIManager:close(assistant._provider_dialog)
+                    assistant._provider_dialog = nil
+                    UIManager:scheduleIn(0.15, function()
+                        require("dialogs/settings_menu").showProviderDialog(assistant)
+                    end)
+                end
+            end,
+        },
+    }}
+
+    local MultiInputDialog = require("ui/widget/multiinputdialog")
     dialog = MultiInputDialog:new{
         title = title,
-        fields = fields,
-        buttons = {{
-            {
-                text = _("Cancel"),
-                callback = function() UIManager:close(dialog) end,
-            },
-            {
-                text = _("OK"),
-                is_enter_default = true,
-                callback = function()
-                    local input_fields = readFields()
-
-                    local api_key, base_url
-                    if tool_def.needs == "api_key" then
-                        api_key = input_fields[1]
-                    else
-                        base_url = input_fields[1]
-                    end
-
-                    local ok, err = SearchRegistry.installSearchTool(
-                        assistant, tool_key, api_key, base_url)
-                    if not ok then
-                        UIManager:show(InfoMessage:new{
-                            icon = "notice-warning",
-                            text = err or _("Failed to save search tool."),
-                        })
-                        return
-                    end
-
-                    UIManager:close(dialog)
-                    -- Refresh settings if open
-                    if assistant._provider_dialog then
-                        UIManager:close(assistant._provider_dialog)
-                        assistant._provider_dialog = nil
-                        UIManager:scheduleIn(0.15, function() require("dialogs/settings_menu").showProviderDialog(assistant) end)
-                    end
-                end,
-            },
-        }},
+        fields = {
+            { description = _("Display Name"),
+              hint = _("Optional; defaults to the URL host"), text = default_name },
+            { description = _("MCP URL"),
+              hint = "https://.../mcp", text = default_url },
+        },
+        buttons = buttons,
     }
     UIManager:show(dialog)
 end

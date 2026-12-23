@@ -12,8 +12,9 @@ local _ = require("core/gettext")
 local T = require("ffi/util").template
 local strbuf = require("string.buffer")
 local json = require("rapidjson")
-local ExtTools = require("core/exttools")
+local McpClient = require("core/mcp_client")
 local ASUtils = require("utils/base")
+local NetUtils = require("utils/net")
 local TextUtils = require("utils/text")
 local SearchTools = require("core/search_tools")
 local BookTools = require("core/book_tools")
@@ -131,38 +132,78 @@ end
 
 local ToolExecutor = {}
 
---- Every selectable "use_websearch" value, in menu order, as owned by the
---- search tool catalog.
-ToolExecutor.SEARCH_API_NAMES = SearchTools.MENU_ORDER
+--- Map the selected web-search mode to its MCP server record.
+--- Returns nil for "none"/"builtin" or when the server record is missing.
+--- @param assistant table|nil Assistant instance
+--- @param ws_mode string|nil "use_websearch" value
+--- @return table|nil server
+function ToolExecutor.getSearchConfig(assistant, ws_mode)
+    if not assistant or not assistant.config or not SearchTools.isMcpId(ws_mode) then
+        return nil
+    end
+    local record = assistant.config:getProvider(ws_mode)
+    if type(record) ~= "table" or type(record.url) ~= "string" or record.url == "" then
+        return nil
+    end
+    return record
+end
 
---- Build a request-level snapshot of search API credentials.
---- Replaces the old mutable SetSearchAPIConfig pattern: each request reads
---- a fresh snapshot instead of mutating module-level state.
---- @param assistant table Assistant instance
---- @return table snapshot { [api_key] = { api_key=..., base_url=... } }
-function ToolExecutor.getSearchConfig(assistant)
-    local snapshot = {}
-    if not assistant then return snapshot end
-    for api, tool in pairs(ExtTools) do
-        local c = assistant.config:getProvider(api)
-        if c and c.api_key then
-            snapshot[api] = {
-                api_key = c.api_key,
-                base_url = c.base_url and c.base_url:gsub("/+$", "") or nil,
-            }
+--- Check whether a "use_websearch" value names an external MCP server.
+--- @param key any
+--- @return boolean
+function ToolExecutor.IsMcpSearch(key)
+    return SearchTools.isMcpId(key)
+end
+
+--- Human-readable label for a "use_websearch" mode value.
+--- @param key string|nil The mode value
+--- @param assistant table|nil Assistant instance (resolves MCP display names)
+--- @return string
+function ToolExecutor.ToolToText(key, assistant)
+    if key == nil or key == SearchTools.NONE then
+        return _("None")
+    end
+    if key == SearchTools.BUILTIN then
+        return _("Model Built-In")
+    end
+    if SearchTools.isMcpId(key) then
+        local record = assistant and assistant.config and assistant.config:getProvider(key)
+        if type(record) == "table" and type(record.url) == "string" and record.url ~= "" then
+            return SearchTools.displayNameFor(record, key)
+        end
+        return _("None")
+    end
+    return ""
+end
+
+local function mcpNumericId(id)
+    return tonumber(tostring(id):match("^mcp:(%d+)$"))
+end
+
+--- Ordered selectable web-search modes: none, builtin, then each MCP server.
+--- @param assistant table|nil
+--- @return string[]
+function ToolExecutor.getWebSearchModes(assistant)
+    local modes = { SearchTools.NONE, SearchTools.BUILTIN }
+    local ps = assistant and assistant.config and assistant.config:getProviderSettings() or {}
+    local file_ids, ui_ids = {}, {}
+    for id, record in pairs(ps) do
+        if SearchTools.isMcpId(id) and type(record) == "table"
+            and type(record.url) == "string" and record.url ~= "" then
+            if id:match("^mcp:file:") then
+                file_ids[#file_ids + 1] = id
+            else
+                ui_ids[#ui_ids + 1] = id
+            end
         end
     end
-    return snapshot
-end
-
-function ToolExecutor.IsExtSearch(key)
-    return ExtTools[key] ~= nil and ExtTools[key].is_external == true
-end
-
-function ToolExecutor.ToolToText(key)
-    local tool = ExtTools[key]
-    if not tool then return "" end
-    return tool.name
+    table.sort(file_ids)
+    table.sort(ui_ids, function(a, b)
+        return (mcpNumericId(a) or 0) < (mcpNumericId(b) or 0)
+    end)
+    for i = 1, #file_ids do modes[#modes + 1] = file_ids[i] end
+    for i = 1, #ui_ids do modes[#modes + 1] = ui_ids[i] end
+    return modes
 end
 
 local function statusValue(value)
@@ -172,17 +213,39 @@ local function statusValue(value)
     return (value:gsub("[%c]+", " "):gsub("%s+", " "))
 end
 
+local function firstArgSummary(args)
+    if type(args) ~= "table" then return nil end
+    local keys = { "query", "keywords", "url", "input", "objective" }
+    for i = 1, #keys do
+        local value = args[keys[i]]
+        if type(value) == "string" and value ~= "" then
+            return statusValue(value)
+        end
+    end
+    local urls = args.urls
+    if type(urls) == "table" and type(urls[1]) == "string" and urls[1] ~= "" then
+        return statusValue(urls[1])
+    end
+    return nil
+end
+
 --- Describe a tool call briefly for the streaming response status row.
 ---@param name string Tool name
 ---@param args table|nil Decoded arguments
 ---@param book_context table|nil Captured document snapshot
+---@param mcp_tool table|nil Selected MCP tool descriptor (when it is a web tool)
 ---@return string
-function ToolExecutor.getToolStatus(name, args, book_context)
+function ToolExecutor.getToolStatus(name, args, book_context, mcp_tool)
     args = type(args) == "table" and args or {}
-    if name == "assistant_web_search" then
-        return T(_("Searching the web for: %1 ..."),
-            statusValue(args.keywords or args.query))
-    elseif name == "search_book" then
+    if type(mcp_tool) == "table" then
+        local label = statusValue(mcp_tool.title or mcp_tool.exposed_name or name)
+        local summary = firstArgSummary(args)
+        if summary then
+            return T(_("%1: %2 ..."), label, summary)
+        end
+        return T(_("Running tool: %1 ..."), label)
+    end
+    if name == "search_book" then
         return T(_("Searching the book for: %1 ..."), statusValue(args.query))
     elseif name == "read_page" then
         local page = tonumber(args.page)
@@ -215,7 +278,6 @@ function ToolExecutor.getToolStatus(name, args, book_context)
 end
 
 local TOOL_ACTIVITY_ICONS = {
-    assistant_web_search = "🌐",
     search_book = "⌕",
     read_page = "▤",
     read_chapter = "▤",
@@ -230,23 +292,21 @@ local TOOL_ACTIVITY_ICONS = {
 ---@param name string Tool name
 ---@param args table|nil Decoded arguments
 ---@param book_context table|nil Captured document snapshot
----@param web_search_mode string|nil Configured search tool key (e.g. "tavilyapi")
+---@param web_search_mode string|nil Configured search mode
+---@param mcp_tool table|nil Selected MCP tool descriptor (when it is a web tool)
 ---@return string|nil
-function ToolExecutor.getToolActivity(name, args, book_context, web_search_mode)
+function ToolExecutor.getToolActivity(name, args, book_context, web_search_mode, mcp_tool)
     args = type(args) == "table" and args or {}
+    if type(mcp_tool) == "table" then
+        local label = statusValue(mcp_tool.title or mcp_tool.exposed_name or name)
+        local summary = firstArgSummary(args)
+        if summary then
+            return "🌐 " .. T(_("%1: %2"), label, summary)
+        end
+        return "🌐 " .. label
+    end
     local icon = TOOL_ACTIVITY_ICONS[name]
     if not icon then return nil end
-
-    if name == "assistant_web_search" then
-        local keywords = args.keywords or args.query
-        if type(keywords) ~= "string" or keywords == "" then return nil end
-        local tool_name = ToolExecutor.ToolToText(web_search_mode)
-        if tool_name == "" then
-            tool_name = _("web search")
-        end
-        -- @translators Search tool name followed by the search keywords.
-        return icon .. " " .. T(_("%1: %2"), tool_name, statusValue(keywords))
-    end
 
     -- Result history only needs the page being read; keep the book's total
     -- page count for the live status row, where it may provide useful context.
@@ -257,82 +317,55 @@ function ToolExecutor.getToolActivity(name, args, book_context, web_search_mode)
     return icon .. " " .. ToolExecutor.getToolStatus(name, args, activity_context)
 end
 
-
---- Strip inline HTTP(S) URLs from search results while keeping markdown link labels.
---- @param text string
---- @return string
-function ToolExecutor.stripUrls(text)
-    if type(text) ~= "string" then
-        return text
-    end
-    text = text:gsub("%[([^%]]+)%](%b())", function(label, paren)
-        if paren:match("^%(https?://[^%s]+%)$") then
-            return label
-        end
-    end)
-    text = text:gsub("%b()", function(paren)
-        if paren:match("^%(https?://[^%s]+%)$") then
-            return ""
-        end
-    end)
-    return (text:gsub("https?://[%w%%%-%.%?%&%=%/%~_#:;+,@!$%'*]+", ""))
+--- Short label for an MCP tool (title, exposed name, or original name).
+---@param tool table|nil Selected tool descriptor
+---@return string
+function ToolExecutor.mcpToolLabel(tool)
+    if type(tool) ~= "table" then return _("MCP") end
+    local label = tool.title or tool.exposed_name or tool.original_name
+    return type(label) == "string" and label ~= "" and label or _("MCP")
 end
 
---- Execute a web search using the configured search service.
----
---- Handles UI feedback (keyword search indicator) internally.
----
---- @param keywords           string  search query keywords
---- @param ws_mode            string  "serpapi" | "tavilyapi"
---- @param handler            table   BaseHandler instance with search methods
---- @param tool_round         integer  Notice for the number of rounds the tool called
---- @param config             table|nil  Request-level credential snapshot from getSearchConfig
---- @param opts               table|nil  { show_progress = boolean, trap_widget = widget|nil }
----        trap_widget (e.g. the querier's tool-call log box) is handed to the
----        search request as its cancellable widget instead of a fresh popup;
----        fetchJSON closes it, so the caller re-shows as needed
---- @return boolean success
---- @return string|nil result
-function ToolExecutor.executeWebSearch(keywords, ws_mode, handler, tool_round, config, opts)
-    if not keywords or #keywords == 0 then
-        return false, _("Search keywords are empty.")
+--- Call one selected MCP tool and flatten its result to text.
+--- Tool-level errors (isError) are returned as text so the model can react;
+--- transport/protocol failures return false + error.
+---@param session table MCP session from getMcpSession
+---@param exposed_name string Tool name as exposed to the model
+---@param args table|nil Decoded tool arguments
+---@param opts table|nil { show_progress = boolean, trap_widget = widget|nil }
+---@return boolean ok
+---@return string result_or_error
+function ToolExecutor.executeMcpTool(session, exposed_name, args, opts)
+    opts = type(opts) == "table" and opts or {}
+    local tool = session and session.tool_map and session.tool_map[exposed_name]
+    if not tool then
+        return false, "Unknown web-search tool: " .. tostring(exposed_name)
     end
 
-    -- A caller-supplied trap widget (stream dialog has none; the non-stream
-    -- tool-call log box) already shows the search line. Without one, the
-    -- non-stream path gets its own keyword popup as progress indicator.
-    local keywordmsg
-    local own_keywordmsg = false
-    if type(opts) == "table" and type(opts.trap_widget) == "table" then
-        keywordmsg = opts.trap_widget
-    elseif not (type(opts) == "table" and opts.show_progress == false) then
-        UIManager:close(handler:resetTrapWidget())
-        keywordmsg = InfoMessage:new({
+    local trap_widget = opts.trap_widget
+    local own_trap = false
+    if type(trap_widget) ~= "table" and opts.show_progress ~= false then
+        trap_widget = InfoMessage:new({
             face = Font:getFace("smallinfofont"),
             icon = "appbar.search",
             text = TextUtils.bold_format(
-                T("<b>%1</b>\n\n<b>🌐 </b>%2", T(_("Searching with %1 ... [%2]"), ToolExecutor.ToolToText(ws_mode), tool_round), keywords)
+                T("<b>🌐 </b>%1", T(_("Calling %1 ..."), ToolExecutor.mcpToolLabel(tool)))
             ),
         })
-        UIManager:show(keywordmsg)
-        own_keywordmsg = true
+        UIManager:show(trap_widget)
+        own_trap = true
     end
 
-    -- Execute search API based on mode
-    local search_ok, search_result
-    local API = ExtTools[ws_mode]
-    if not API then
-        if own_keywordmsg then UIManager:close(keywordmsg) end
-        return false, "Unknown web-search mode: " .. tostring(ws_mode)
+    local result, err = session.client:callTool(tool.original_name,
+        type(args) == "table" and args or {}, trap_widget)
+    if own_trap then
+        UIManager:close(trap_widget)
     end
-    search_ok, search_result = API:SearchKeywords(keywords, keywordmsg, config and config[ws_mode])
-    if search_ok and type(search_result) == "string" then
-        search_result = ToolExecutor.stripUrls(search_result)
+    if not result then
+        return false, err or "Web search failed."
     end
-
-    -- A borrowed trap widget is closed by fetchJSON inside SearchKeywords.
-    if own_keywordmsg then UIManager:close(keywordmsg) end
-    return search_ok, search_result
+    local text = McpClient.resultText(result)
+    return true, text
 end
 
 -- ---------------------------------------------------------------------------
@@ -776,82 +809,292 @@ function ToolExecutor.parseToolCallsResponse(responseData, format)
 end
 
 -- ---------------------------------------------------------------------------
--- Tool definition builders
+-- MCP tool selection, schema cleaning, session cache
 -- ---------------------------------------------------------------------------
 
---- Build the web_search tool definition in the format required by a given platform.
----
---- format = "openai"     → OpenAI function calling shape
---- format = "anthropic"  → Anthropic tool shape
---- format = "gemini"     → Gemini function_declarations shape
----
---- @param format string  "openai" | "anthropic" | "gemini"
---- @return table tool definition
-function ToolExecutor.buildExternalSearchToolDef(format)
-    local param_schema = {
-        type = "object",
-        properties = {
-            keywords = {
-                type = "string",
-                description = "Concise search query keywords extracted from the user's question",
-            },
-        },
-        required = { "keywords" },
-    }
-    local description = [[Search the web for up-to-date information. 
-Use this when the user's question requires current or recent information. 
-Return exactly one concise search query string.]]
+ToolExecutor.CODE_CANCELLED = NetUtils.HANDLERCODE.CODE_CANCELLED
 
+local MCP_SELECT_INCLUDE = { "search", "fetch", "extract", "scrape", "parse", "web" }
+local MCP_SELECT_EXCLUDE = { "research", "agent", "interact", "monitor", "crawl", "batch", "check", "map" }
+local MCP_MAX_TOOLS = 8
+local MCP_MAX_DESCRIPTION = 500
+
+local function nameContainsAny(name, keywords)
+    for i = 1, #keywords do
+        if name:find(keywords[i], 1, true) then return true end
+    end
+    return false
+end
+
+local function sanitizeToolName(name, used)
+    local clean = tostring(name):gsub("[^%w_%-]", "_")
+    clean = TextUtils.truncateToHeadUtf8Safe(clean, 64)
+    if clean == "" or clean:match("^%d") then
+        clean = ("mcp_" .. clean):sub(1, 64)
+    end
+    local candidate = clean
+    if used[candidate] or BookTools.isTool(candidate) then
+        candidate = ("mcp_" .. clean):sub(1, 64)
+    end
+    local suffix = 2
+    while used[candidate] or BookTools.isTool(candidate) do
+        candidate = clean:sub(1, 56) .. "_" .. tostring(suffix)
+        suffix = suffix + 1
+    end
+    return candidate
+end
+
+--- Select and normalize MCP tools to expose to the LLM.
+---
+--- With an allowlist only the named tools are selected (exact remote names;
+--- this overrides the default filter). Otherwise the safe web-search set is
+--- chosen: non-destructive, read-only-or-unset tools whose name matches a
+--- search/fetch/parse keyword and does not match an async/heavy keyword.
+--- @param tools table[]|nil Raw tools from tools/list
+--- @param allowlist string[]|nil Optional configured tool-name allowlist
+--- @return table[] selected descriptors { exposed_name, original_name, title, description, input_schema }
+function ToolExecutor.selectMcpTools(tools, allowlist)
+    local allow
+    if type(allowlist) == "table" and #allowlist > 0 then
+        allow = {}
+        for i = 1, #allowlist do
+            if type(allowlist[i]) == "string" and allowlist[i] ~= "" then
+                allow[allowlist[i]] = true
+            end
+        end
+    end
+    local selected = {}
+    local used = {}
+    if type(tools) ~= "table" then return selected end
+
+    for i = 1, #tools do
+        local tool = tools[i]
+        if #selected >= MCP_MAX_TOOLS then break end
+        if type(tool) == "table" and type(tool.name) == "string" and tool.name ~= "" then
+            local include
+            local annotations = type(tool.annotations) == "table" and tool.annotations or {}
+            if allow then
+                include = allow[tool.name] == true
+            else
+                local lname = tool.name:lower()
+                include = annotations.destructiveHint ~= true
+                    and (annotations.readOnlyHint == nil or annotations.readOnlyHint == true)
+                    and nameContainsAny(lname, MCP_SELECT_INCLUDE)
+                    and not nameContainsAny(lname, MCP_SELECT_EXCLUDE)
+            end
+            if include then
+                local exposed = sanitizeToolName(tool.name, used)
+                used[exposed] = true
+                local description = json_default(tool.description, "")
+                if type(description) ~= "string" then
+                    description = tostring(description)
+                end
+                description = TextUtils.truncateToHeadUtf8Safe(description, MCP_MAX_DESCRIPTION)
+                local title = json_default(tool.title)
+                if type(title) ~= "string" or title == "" then
+                    title = json_default(koutil.tableGetValue(annotations, "title"))
+                end
+                local schema = json_default(tool.inputSchema)
+                if type(schema) ~= "table" then
+                    schema = { type = "object", properties = {} }
+                end
+                selected[#selected + 1] = {
+                    exposed_name = exposed,
+                    original_name = tool.name,
+                    title = type(title) == "string" and title ~= "" and title or nil,
+                    description = description,
+                    input_schema = schema,
+                }
+            end
+        end
+    end
+    return selected
+end
+
+local function cleanSchemaNode(node, format)
+    if type(node) ~= "table" then return nil end
+
+    local nullable = false
+    local source = node
+
+    -- Flatten a nullable union such as anyOf:[T, {"type":"null"}] into T.
+    local union = node.anyOf or node.oneOf
+    if type(union) == "table" then
+        local variant
+        for i = 1, #union do
+            local item = union[i]
+            if type(item) == "table" then
+                if item.type == "null" then
+                    nullable = true
+                elseif not variant then
+                    variant = item
+                end
+            end
+        end
+        source = {}
+        for k, v in pairs(node) do
+            if k ~= "anyOf" and k ~= "oneOf" then source[k] = v end
+        end
+        if variant then
+            for k, v in pairs(variant) do
+                if source[k] == nil then source[k] = v end
+            end
+        end
+    end
+
+    local out = {}
+    local node_type = source.type
+    if type(node_type) == "table" then
+        local first
+        for i = 1, #node_type do
+            local t = node_type[i]
+            if t == "null" then
+                nullable = true
+            elseif type(t) == "string" and not first then
+                first = t
+            end
+        end
+        node_type = first
+    end
+    if type(node_type) == "string" and node_type ~= "" and node_type ~= "null" then
+        out.type = node_type
+    end
+    if source.nullable == true then nullable = true end
+    if nullable and format == "gemini" then
+        out.nullable = true
+    end
+
+    if type(source.description) == "string" then
+        out.description = source.description
+    end
+
+    if type(source.enum) == "table" then
+        local enum = {}
+        for i = 1, #source.enum do
+            local value = source.enum[i]
+            if value ~= nil and value ~= json.null then
+                enum[#enum + 1] = value
+            end
+        end
+        if #enum > 0 then out.enum = enum end
+    end
+
+    if source.default ~= nil and source.default ~= json.null and format ~= "gemini" then
+        out.default = koutil.tableDeepCopy(source.default)
+    end
+
+    if type(source.items) == "table" then
+        local items = cleanSchemaNode(source.items, format)
+        if items then out.items = items end
+    end
+
+    if type(source.properties) == "table" then
+        local properties = {}
+        for name, prop in pairs(source.properties) do
+            if type(name) == "string" and type(prop) == "table" then
+                local cleaned = cleanSchemaNode(prop, format)
+                if cleaned then properties[name] = cleaned end
+            end
+        end
+        out.properties = properties
+    end
+
+    if type(source.required) == "table" then
+        local required = {}
+        for i = 1, #source.required do
+            if type(source.required[i]) == "string" then
+                required[#required + 1] = source.required[i]
+            end
+        end
+        if #required > 0 then out.required = required end
+    end
+
+    local numeric_keys = { "minimum", "maximum", "minItems", "maxItems", "minLength", "maxLength" }
+    for i = 1, #numeric_keys do
+        local key = numeric_keys[i]
+        if type(source[key]) == "number" then
+            out[key] = source[key]
+        end
+    end
+
+    if format ~= "gemini" then
+        if type(source.pattern) == "string" then out.pattern = source.pattern end
+        if type(source.format) == "string" then out.format = source.format end
+    end
+
+    if not out.type and out.properties then
+        out.type = "object"
+    end
+    return out
+end
+
+--- Clean a JSON Schema for provider tool definitions. Drops keywords rejected
+--- by provider APIs, flattens nullable unions, and for Gemini emits its
+--- stricter subset (no pattern/format/default, nullable instead of null unions).
+--- @param schema table|nil Raw MCP inputSchema
+--- @param format string "openai"|"anthropic"|"gemini"|"responses"
+--- @return table cleaned schema
+function ToolExecutor.cleanMcpSchema(schema, format)
+    local cleaned = cleanSchemaNode(type(schema) == "table" and schema or {}, format)
+    return cleaned or { type = "object", properties = {} }
+end
+
+--- Build the provider-specific tool definition for one selected MCP tool.
+--- @param tool table Descriptor from selectMcpTools
+--- @param format string "openai"|"anthropic"|"gemini"|"responses"
+--- @return table definition
+function ToolExecutor.buildMcpToolDefinition(tool, format)
+    local schema = ToolExecutor.cleanMcpSchema(tool.input_schema, format)
+    if schema.type == nil then schema.type = "object" end
+    if schema.properties == nil then schema.properties = {} end
+    local description = tool.description or ""
     if format == "anthropic" then
         return {
-            name         = "assistant_web_search",
-            description  = description,
-            input_schema = param_schema,
+            name = tool.exposed_name,
+            description = description,
+            input_schema = schema,
         }
     elseif format == "gemini" then
-        return {
-            function_declarations = {
-                {
-                    name        = "assistant_web_search",
-                    description = description,
-                    parameters  = param_schema,
-                },
-            },
+        local definition = {
+            name = tool.exposed_name,
+            description = description,
         }
+        -- Gemini rejects OBJECT schemas with an empty properties map.
+        if next(schema.properties) ~= nil then
+            definition.parameters = schema
+        end
+        return definition
     elseif format == "responses" then
         return {
-            type        = "function",
-            name        = "assistant_web_search",
-            description = description,
-            parameters  = param_schema,
-        }
-    else  -- "openai"
-        return {
             type = "function",
-            ["function"] = {
-                name        = "assistant_web_search",
-                description = description,
-                parameters  = param_schema,
-            },
+            name = tool.exposed_name,
+            description = description,
+            parameters = schema,
         }
     end
+    return {
+        type = "function",
+        ["function"] = {
+            name = tool.exposed_name,
+            description = description,
+            parameters = schema,
+        },
+    }
 end
 
 --- Build all function tools enabled for one request.
 ---@param format string Provider wire format
----@param ws_mode string|nil Selected web-search mode
 ---@param include_book_tools boolean Whether this request authorized book access
+---@param mcp_tools table[]|nil Selected MCP tool descriptors for this request
 ---@return table[]|nil tool definitions
-function ToolExecutor.buildToolDefinitions(format, ws_mode, include_book_tools)
+function ToolExecutor.buildToolDefinitions(format, include_book_tools, mcp_tools)
     local definitions = {}
-    if ToolExecutor.IsExtSearch(ws_mode) then
-        local external = ToolExecutor.buildExternalSearchToolDef(format)
-        if format == "gemini" then
-            for _, declaration in ipairs(external.function_declarations or {}) do
-                definitions[#definitions + 1] = declaration
+    if type(mcp_tools) == "table" then
+        for i = 1, #mcp_tools do
+            local tool = mcp_tools[i]
+            if type(tool) == "table" and tool.exposed_name then
+                definitions[#definitions + 1] = ToolExecutor.buildMcpToolDefinition(tool, format)
             end
-        else
-            definitions[#definitions + 1] = external
         end
     end
     if include_book_tools then
@@ -865,6 +1108,77 @@ function ToolExecutor.buildToolDefinitions(format, ws_mode, include_book_tools)
         return { { function_declarations = definitions } }
     end
     return definitions
+end
+
+local function serverCacheKey(record)
+    local ok_h, h = pcall(json.encode, type(record.headers) == "table" and record.headers or {})
+    local ok_t, t = pcall(json.encode, type(record.tools) == "table" and record.tools or {})
+    return tostring(record.url) .. "\0" .. (ok_h and h or "") .. "\0" .. (ok_t and t or "")
+end
+
+--- Get (or create) the cached MCP session for a server id.
+--- The session carries the client (session id, server info) and the selected
+--- tools; it is invalidated when the server record changes.
+--- @param assistant table|nil Assistant instance
+--- @param server_id string MCP server id
+--- @return table|nil session
+function ToolExecutor.getMcpSession(assistant, server_id)
+    if not assistant or not SearchTools.isMcpId(server_id) then return nil end
+    local record = ToolExecutor.getSearchConfig(assistant, server_id)
+    local cache = assistant._mcp_sessions
+    if not record then
+        if type(cache) == "table" then cache[server_id] = nil end
+        return nil
+    end
+    local key = serverCacheKey(record)
+    if type(cache) == "table" and type(cache[server_id]) == "table"
+        and cache[server_id].key == key then
+        return cache[server_id].session
+    end
+    local session = {
+        id = server_id,
+        server = record,
+        label = SearchTools.displayNameFor(record, server_id),
+        client = McpClient:new{
+            url = record.url,
+            headers = record.headers,
+        },
+    }
+    if type(cache) ~= "table" then
+        cache = {}
+        assistant._mcp_sessions = cache
+    end
+    cache[server_id] = { key = key, session = session }
+    return session
+end
+
+--- Load and select the remote tools for a session (once). Shows a dismissable
+--- "Connecting to <server> ..." message while the handshake runs.
+--- @param session table Session from getMcpSession
+--- @return table[]|nil tools Selected tool descriptors
+--- @return string|nil err
+function ToolExecutor.loadMcpTools(session)
+    if type(session.tools) == "table" then
+        return session.tools
+    end
+    local trap = InfoMessage:new({
+        face = Font:getFace("smallinfofont"),
+        text = "🌐 " .. T(_("Connecting to %1 ..."), session.label),
+    })
+    UIManager:show(trap)
+    local raw_tools, err = session.client:listTools(trap)
+    UIManager:close(trap)
+    if not raw_tools then
+        return nil, err
+    end
+    local tools = ToolExecutor.selectMcpTools(raw_tools, session.server.tools)
+    local map = {}
+    for i = 1, #tools do
+        map[tools[i].exposed_name] = tools[i]
+    end
+    session.tools = tools
+    session.tool_map = map
+    return tools
 end
 
 local function copyMessage(message)

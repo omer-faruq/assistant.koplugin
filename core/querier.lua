@@ -21,6 +21,7 @@ local TextUtils = require("utils/text")
 local ToolExecutor = require("core/tool_executor")
 local Conversation = require("core/conversation")
 local BookTools = require("core/book_tools")
+local SearchTools = require("core/search_tools")
 local Screen = Device.screen
 local Prompts = require("core/prompts").assistant_prompts
 local API_HANDLERS = {}
@@ -328,6 +329,7 @@ function Querier:query(message_history, title, opts)
     end
     self.tool_call_count = 0
     closeToolStatusDialog(self)
+    self._websearch_notice = nil
 
     -- Handler modules are require-cached singletons shared across querier
     -- instances; re-assert this querier's options before freezing the request.
@@ -340,12 +342,15 @@ function Querier:query(message_history, title, opts)
     -- Explicit override (opts.use_websearch) wins; otherwise fall back to
     -- the global setting. The implicit "last message carries use_websearch"
     -- protocol is removed: callers must pass the mode explicitly.
-    local user_setting_ws = Querier.resolveWebSearchMode(
+    local resolved_ws = Querier.resolveWebSearchMode(
         opts.use_websearch,
         self.settings:readSetting("use_websearch", "none"))
+    if not SearchTools.isEnabledMode(resolved_ws) then
+        resolved_ws = SearchTools.NONE
+    end
     local query_option = {
         use_stream_mode = opts.use_stream_mode or self.settings:readSetting("use_stream_mode", true),
-        use_websearch   = user_setting_ws ~= "none" and user_setting_ws or "none",
+        use_websearch   = resolved_ws,
         use_book_tools  = opts.use_book_tools == true,
         include_book_metadata_context = opts.include_book_metadata_context == true,
         book_toc_up_to_current_position = opts.book_toc_up_to_current_position == true,
@@ -384,9 +389,33 @@ function Querier:query(message_history, title, opts)
     local request_identity = self:getRequestIdentity()
     self.last_request_identity = request_identity
 
-    -- Request-level search credential snapshot: each query reads fresh
-    -- credentials instead of mutating module-level ExtTools state.
-    local search_config = ToolExecutor.getSearchConfig(self.assistant)
+    -- Request-level MCP search session: resolve the selected server and load
+    -- its tool list once per query (cached on the assistant across queries). A
+    -- connection or tool-listing failure degrades to no search tools for this
+    -- request instead of failing the answer; user cancellation still aborts.
+    local mcp_session
+    if ToolExecutor.IsMcpSearch(query_option.use_websearch) then
+        mcp_session = ToolExecutor.getMcpSession(self.assistant, query_option.use_websearch)
+        if not mcp_session then
+            local notice = "🌐 " .. T(_("Web search unavailable: %1"), query_option.use_websearch)
+            query_option.websearch_notice = notice
+            self._websearch_notice = notice
+            logger.warn("MCP search server not found:", query_option.use_websearch)
+        else
+            local tools, load_err = ToolExecutor.loadMcpTools(mcp_session)
+            if tools then
+                query_option.mcp_tools = tools
+            elseif load_err == ToolExecutor.CODE_CANCELLED then
+                self.user_interrupted = true
+                return nil, _("Request cancelled by user.")
+            else
+                local notice = "🌐 " .. T(_("Web search unavailable: %1"), tostring(load_err))
+                query_option.websearch_notice = notice
+                self._websearch_notice = notice
+                logger.warn("MCP tool discovery failed:", tostring(load_err))
+            end
+        end
+    end
 
     -- Shared dispatcher for web search and read-only book tools.
     -- Only web-search calls consume the request limit; local book tools are
@@ -438,10 +467,12 @@ function Querier:query(message_history, title, opts)
                 break
             end
 
+            local mcp_tool = mcp_session and mcp_session.tool_map
+                and mcp_session.tool_map[tool_name] or nil
             local tool_label =
                 ToolExecutor.getToolActivity(tool_name, args, book_context,
-                    query_option.use_websearch)
-                or ToolExecutor.getToolStatus(tool_name, args, book_context)
+                    query_option.use_websearch, mcp_tool)
+                or ToolExecutor.getToolStatus(tool_name, args, book_context, mcp_tool)
             local tool_log_widget
             if query_option.use_stream_mode then
                 self:setToolStatus(tool_label)
@@ -451,47 +482,36 @@ function Querier:query(message_history, title, opts)
 
             local result_text
             local images
-            local search_keywords
             local tool_activity
             if extract_err then
                 result_text = "Tool arguments are invalid: " .. tostring(extract_err)
-            elseif tool_name == "assistant_web_search" then
-                if not ToolExecutor.IsExtSearch(query_option.use_websearch) then
-                    result_text = "Web search is not enabled for this request."
-                else
-                    search_keywords = args.keywords or args.query
-                    if type(search_keywords) ~= "string" or search_keywords == "" then
-                        result_text = "Search keywords are empty."
-                    else
-                        web_search_count = web_search_count + 1
-                        if web_search_count <= MAX_WEB_SEARCH_CALLS then
-                            tool_activity = ToolExecutor.getToolActivity(
-                                tool_name, args, book_context, query_option.use_websearch)
-                            local search_ok, search_result = ToolExecutor.executeWebSearch(
-                                search_keywords, query_option.use_websearch, self.handler,
-                                web_search_count, search_config,
-                                { show_progress = not query_option.use_stream_mode,
-                                  trap_widget = tool_log_widget })
-                            if not search_ok then
-                                err = search_result or "Web search failed."
-                                if err ~= self.handler.CODE_CANCELLED then
-                                    logger.warn("search err", err)
-                                end
-                                break
-                            end
-                            result_text = search_result
-                            -- fetchJSON closed the log box it used as its trap
-                            -- widget; put up a fresh one with the same buffer.
-                            if tool_log_widget then
-                                showToolCallLog()
-                            end
-                            if web_search_count >= MAX_WEB_SEARCH_CALLS then
-                                result_text = result_text .. Prompts.maximum_tool_use_prompt
-                            end
-                        else
-                            result_text = Prompts.maximum_tool_use_prompt
+            elseif mcp_tool then
+                web_search_count = web_search_count + 1
+                if web_search_count <= MAX_WEB_SEARCH_CALLS then
+                    tool_activity = ToolExecutor.getToolActivity(
+                        tool_name, args, book_context, query_option.use_websearch, mcp_tool)
+                    local search_ok, search_result = ToolExecutor.executeMcpTool(
+                        mcp_session, tool_name, args,
+                        { show_progress = not query_option.use_stream_mode,
+                          trap_widget = tool_log_widget })
+                    if not search_ok then
+                        err = search_result or "Web search failed."
+                        if err ~= self.handler.CODE_CANCELLED then
+                            logger.warn("search err", err)
                         end
+                        break
                     end
+                    result_text = search_result
+                    -- The tool call ran behind the log box shown for its own
+                    -- call; put up a fresh one with the same cumulative buffer.
+                    if tool_log_widget then
+                        showToolCallLog()
+                    end
+                    if web_search_count >= MAX_WEB_SEARCH_CALLS then
+                        result_text = result_text .. Prompts.maximum_tool_use_prompt
+                    end
+                else
+                    result_text = Prompts.maximum_tool_use_prompt
                 end
             elseif BookTools.isTool(tool_name) and query_option.use_book_tools then
                 tool_activity = ToolExecutor.getToolActivity(
@@ -694,7 +714,9 @@ function Querier:query(message_history, title, opts)
         -- ---------------------------------------------------------------
         -- NON-STREAM PATH  — may loop for tool calls
         -- ---------------------------------------------------------------
-        local tool_notice = T("\n🌐 %1", ToolExecutor.ToolToText(query_option.use_websearch))
+        local ws_label = ToolExecutor.ToolToText(query_option.use_websearch, self.assistant)
+        local tool_notice = query_option.websearch_notice
+            or (query_option.use_websearch ~= "none" and T("\n🌐 %1", ws_label) or nil)
         -- Loading toast: fixed headline, request title line (blank without
         -- a title), provider/model line; websearch notice appended when on.
         local title_line = ""
@@ -704,7 +726,7 @@ function Querier:query(message_history, title, opts)
         local notify = TextUtils.bold_format(
             T("<b>%1</b>\n%2\n✦ %3/<b>%4</b>%5", _("Composing answer ..."),
                 title_line, request_identity.label, request_identity.model,
-                query_option.use_websearch ~= "none" and tool_notice or "")
+                tool_notice or "")
         )
         local infomsg = InfoMessage:new{ icon = "book.opened", text = notify, face = Font:getFace("smallinfofont") }
         UIManager:show(infomsg)
@@ -882,6 +904,10 @@ function Querier:showStremDialog(res, request_title, request_identity)
 
     self.tool_status_dialog = streamDialog
     streamDialog._round_state = round_state
+    if creating and self._websearch_notice then
+        streamDialog:appendLine(self._websearch_notice, auto_scroll)
+        self._websearch_notice = nil
+    end
 
     -- Reflect self.stream_phase in the status row; defaults to "waiting".
     local last_status
@@ -1366,7 +1392,7 @@ function Querier:processChunk(event, trunk_callback, result_buffer, reasoning_co
                 end
                 tool_call_acc.current = {
                     id = ASUtils.json_default(fc.id) or ASUtils.json_default(fc.name) or "fc_0",
-                    name = ASUtils.json_default(fc.name) or "assistant_web_search",
+                    name = ASUtils.json_default(fc.name) or "tool",
                     args = ASUtils.json_default(fc.args) or {}
                 }
                 stop_reason = "tool_calls"

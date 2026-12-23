@@ -346,11 +346,11 @@ local tests = {
         -- access via module table
         local Querier = require("core/querier")
         local r = Querier.resolveWebSearchMode
-        assert.equal(r(false, "tavilyapi"), "none")
-        assert.equal(r(true, "tavilyapi"), "tavilyapi")
-        assert.equal(r("none", "tavilyapi"), "none")
-        assert.equal(r("tavilyapi", "x"), "tavilyapi")
-        assert.equal(r(nil, "tavilyapi"), "tavilyapi")
+        assert.equal(r(false, "mcp:1"), "none")
+        assert.equal(r(true, "mcp:1"), "mcp:1")
+        assert.equal(r("none", "mcp:1"), "none")
+        assert.equal(r("mcp:1", "x"), "mcp:1")
+        assert.equal(r(nil, "mcp:1"), "mcp:1")
     end),
 
     test("buildIdentifyConfirmMessage: description appended outside placeholders", function()

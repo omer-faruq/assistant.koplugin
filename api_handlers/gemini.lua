@@ -250,7 +250,7 @@ function GeminiHandler:query(message_history, query_option)
 
     -- Apply built-in Google Search grounding if requested
     local tools = ToolExecutor.buildToolDefinitions(
-        "gemini", ws_mode, query_option.use_book_tools == true) or {}
+        "gemini", query_option.use_book_tools == true, query_option.mcp_tools) or {}
     local has_function_tools = #tools > 0
     if ws_mode == "builtin" then
         table.insert(tools, 1, { google_search = {} })

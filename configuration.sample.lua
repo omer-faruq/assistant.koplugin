@@ -120,8 +120,7 @@ local CONFIGURATION = {
         },
         -- OpenAI Responses API — newer /v1/responses endpoint with built-in tools
         -- Built-in web_search: set use_websearch = "builtin" in plugin settings
-        -- (no external search API key needed). The API handles search directly —
-        -- no SerpAPI/Tavily/SearXNG/Exa configuration required.
+        -- (no external search server needed). The API handles search directly.
         responses_openai = {
             display_name = "OpenAI Responses",
             visible = false,       -- optional, set to true to show in provider switch
@@ -129,28 +128,30 @@ local CONFIGURATION = {
             base_url = "https://api.openai.com/v1",
             api_key = "your-openai-api-key",
         },
-        serpapi = {
-            -- External Search Tool API: SerpAPI, free tier: 250 searchs / month
-            -- https://serpapi.com/
-            api_key = "your-serp-api-key"
-        },
-        tavilyapi = {
-            -- External Search Tool API: Tavily, free tier: 1000 searchs / month
-            -- https://www.tavily.com/
-            api_key = "your-tavily-api-key"
-        },
-        searxngapi = {
-            -- External Search Tool API: SearXNG, opensource and free, hosted on you own server.
-            -- https://github.com/searxng/searxng
-            base_url = "https://you-searxng-address"
-            -- keys not needed
-        },
-        exaapi = {
-            -- External Search Tool API: Exa.ai, semantic search for AI agents.
-            -- Free tier: 100 searches/month. Get key at https://dashboard.exa.ai/api-keys
-            -- Docs: https://exa.ai/docs/reference/search-api-guide-for-coding-agents
-            api_key = "your-exa-api-key"
-        }
+    },
+
+    -- External web-search servers (Model Context Protocol, Streamable HTTP).
+    -- Add any MCP-compatible search service by pasting its endpoint URL; the
+    -- plugin discovers its search/fetch tools. The API key can be embedded in
+    -- the URL query string (or omitted for servers with a keyless tier).
+    -- Alternatively add/edit servers from Settings -> WebSearch API.
+    -- Useful presets:
+    --   Exa:       https://mcp.exa.ai/mcp
+    --   Tavily:    https://mcp.tavily.com/mcp/?tavilyApiKey=your-tavily-api-key
+    --              (keyless: headers = { ["X-Tavily-Access-Mode"] = "keyless" })
+    --   Firecrawl: https://mcp.firecrawl.dev/v2/mcp
+    -- Optional fields per server: display_name, headers (extra HTTP headers,
+    -- e.g. {"Authorization" = "Bearer ..."}), tools (explicit allowlist of
+    -- remote tool names; overrides the default search/fetch selection).
+    mcp_servers = {
+        -- exa = {
+        --     display_name = "Exa",
+        --     url = "https://mcp.exa.ai/mcp",
+        -- },
+        -- tavily = {
+        --     display_name = "Tavily",
+        --     url = "https://mcp.tavily.com/mcp/?tavilyApiKey=your-tavily-api-key",
+        -- },
     },
 
     -- Optional features

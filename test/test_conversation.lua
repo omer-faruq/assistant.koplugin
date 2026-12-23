@@ -73,9 +73,9 @@ local tests = {
             text = "Summarize",
             prompt_config = { use_websearch = true },
         }
-        local policy = Conversation.TurnPolicy.resolve(input, make_settings("tavilyapi"), "tavilyapi")
+        local policy = Conversation.TurnPolicy.resolve(input, make_settings("mcp:1"), "mcp:1")
         assert.isTrue(policy.tool_requested)
-        assert.equal("tavilyapi", policy.tool_mode)
+        assert.equal("mcp:1", policy.tool_mode)
     end),
 
     test("TurnPolicy: no intent + prompt_config.use_websearch=false -> tool_mode=none", function()

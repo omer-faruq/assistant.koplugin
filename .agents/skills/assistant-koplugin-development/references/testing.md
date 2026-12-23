@@ -5,7 +5,7 @@ The suite runs inside KOReader's LuaJIT runtime via `setupkoenv` with UI modules
 ## Commands
 
 - All modules: `./test/run.sh`
-- Single module: `./test/run.sh exttools` (substring match on the `test_*.lua` name)
+- Single module: `./test/run.sh mcp_client` (substring match on the `test_*.lua` name)
 - Syntax (KOReader LuaJIT): `<KOReader root>/luajit -e "assert(loadfile('main.lua'))"`; first locate the KOReader installation because its bundled LuaJIT is not present before installation. **Never** use `luajit -bl` (the stripped build lacks `jit.*`).
 - Standard Lua: `luac -p file.lua` (basic errors only, not LuaJIT constructs)
 - UI widget test: `./test/runui.sh model_picker` (add `-w=1072 -h=1448 -d=300` or `-s=kobo-clara` to simulate a device)
@@ -26,7 +26,7 @@ The suite runs inside KOReader's LuaJIT runtime via `setupkoenv` with UI modules
 
 ## Adding a test
 
-- Create `test/test_<module>.lua` following `test/test_exttools.lua`; auto-discovered, no registration.
+- Create `test/test_<module>.lua` following `test/test_mcp_client.lua`; auto-discovered, no registration.
 - Keep files independent - they run alphabetically in one shared process.
 - **Default to behavior tests.** Call the shipped module/function with concrete
   inputs and assert the observable result (return value, error, persisted/saved

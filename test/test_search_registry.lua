@@ -1,8 +1,7 @@
 -- test_search_registry.lua
--- Tests for core/search_registry.lua: load/save, validate, merge, upsert,
--- delete/deleteSearchTool, installSearchTool and the WebSearch API menu factory.
--- The tool catalog itself (tool keys, `needs`, display names) lives in
--- core/search_tools.lua and is asserted through the registry consumers.
+-- Behavior tests for core/search_registry.lua: MCP server records (schema v2),
+-- URL validation, file/UI merging, CRUD through the assistant, the settings
+-- menu, connection test, and the UI search-mode helpers in core/search_tools.
 local helper = require("test.helper")
 local assert = helper.assert
 local SearchRegistry = require("core/search_registry")
@@ -12,31 +11,31 @@ local function test(name, fn)
     return { name = name, fn = fn }
 end
 
--- A mock LuaSettings that persists in memory.
 local function mockSettings()
     local store = {}
     return {
-        readSetting = function(_, key) return store[key] end,
+        readSetting = function(_, key, default)
+            local value = store[key]
+            if value == nil then return default end
+            return value
+        end,
         saveSetting = function(_, key, val) store[key] = val end,
         delSetting = function(_, key) store[key] = nil end,
         _store = store,
     }
 end
 
--- A mock Assistant exposing only what SearchRegistry touches: the UI tool
--- data, a settings store and the search-tool half of assistant.config's API
--- (getProvider / setSearchTool / deleteSearchTool).
 local function mockAssistant(search_data)
     local settings = mockSettings()
     local provider_settings = {}
     return {
-        _ui_search_data = search_data or { tools = {} },
+        _ui_search_data = search_data or { tools = {}, _next_id = 1 },
         settings = settings,
-        -- Records the delete requests the menu fires.
-        deleted = {},
+        updated = false,
         config = {
             _data = { provider_settings = provider_settings },
             getProvider = function(_, key) return provider_settings[key] end,
+            getProviderSettings = function() return provider_settings end,
             setSearchTool = function(_, key, record)
                 provider_settings[key] = record
                 return true
@@ -49,8 +48,6 @@ local function mockAssistant(search_data)
     }
 end
 
--- Captures the options table passed to ButtonDialog:new while fn runs
--- (the helper stub returns that table verbatim from new()).
 local function captureButtonDialog(fn)
     local BD = require("ui/widget/buttondialog")
     local captured
@@ -62,15 +59,6 @@ local function captureButtonDialog(fn)
     return captured
 end
 
--- Splits a sub-menu label into its leading selection marker and the rest
--- (the tool display name). Avoids pinning a specific glyph codepoint.
-local function splitLabel(label)
-    local marker, rest = label:match("^(%S+)%s+(.+)$")
-    assert.notNil(marker, "sub-menu label should be '<marker> <name>', got: " .. tostring(label))
-    return marker, rest
-end
-
--- Finds a button in a hand-built dialog by its translated text.
 local function buttonByText(dialog, text)
     for i, row in ipairs(dialog.buttons) do
         for j, button in ipairs(row) do
@@ -80,31 +68,39 @@ local function buttonByText(dialog, text)
     return nil
 end
 
+local function findServerItem(items, name)
+    for i, item in ipairs(items) do
+        if item.text_func then
+            local label = item.text_func()
+            if label:sub(-#name) == name then return item end
+        end
+    end
+    return nil
+end
+
 local tests = {
-
     -- =========================================================================
-    -- Search tool catalog (core/search_tools)
+    -- core/search_tools helpers
     -- =========================================================================
 
-    test("every TOOL_KEYS entry has a definition with display_name", function()
-        for i, key in ipairs(SearchTools.TOOL_KEYS) do
-            local def = SearchTools.getDefinition(key)
-            assert.notNil(def, "no definition for " .. key)
-            assert.notNil(def.needs, key .. " has no needs field")
-            assert.notNil(def.display_name, key .. " has no display_name")
-        end
-    end),
-
-    test("isEnabledMode accepts only builtin and known tool keys", function()
-        assert.isTrue(SearchTools.isEnabledMode(SearchTools.BUILTIN))
-        for i, tool_key in ipairs(SearchTools.TOOL_KEYS) do
-            assert.isTrue(SearchTools.isEnabledMode(tool_key))
-        end
-        for idx, bad in ipairs({ "none", "", "tavily", "serpapi ", "Builtin", "typo" }) do
+    test("isEnabledMode accepts builtin and mcp server ids, rejects legacy keys", function()
+        assert.isTrue(SearchTools.isEnabledMode("builtin"))
+        assert.isTrue(SearchTools.isEnabledMode("mcp:1"))
+        assert.isTrue(SearchTools.isEnabledMode("mcp:12"))
+        assert.isTrue(SearchTools.isEnabledMode("mcp:file:exa"))
+        for _, bad in ipairs({ "none", "", "serpapi", "tavilyapi", "mcp:", "mcp:x", "mcp:file:", "Builtin" }) do
             assert.isFalse(SearchTools.isEnabledMode(bad), tostring(bad) .. " must fail closed")
         end
         assert.isFalse(SearchTools.isEnabledMode(nil))
-        assert.isFalse(SearchTools.isEnabledMode(false))
+    end),
+
+    test("maskUrl hides query strings, fragments, and userinfo", function()
+        assert.equal("https://mcp.exa.ai/mcp?***",
+            SearchTools.maskUrl("https://mcp.exa.ai/mcp?exaApiKey=secret-key"))
+        assert.equal("https://host/mcp?***",
+            SearchTools.maskUrl("https://user@host/mcp?token=1"))
+        assert.equal("https://host/mcp#***",
+            SearchTools.maskUrl("https://host/mcp#frag"))
     end),
 
     -- =========================================================================
@@ -113,557 +109,339 @@ local tests = {
 
     test("load returns empty structure when no setting exists", function()
         local data = SearchRegistry.load(mockSettings())
-        assert.notNil(data)
         assert.equal(type(data.tools), "table")
         assert.equal(next(data.tools), nil)
     end),
 
-    test("save and load round-trip preserves data", function()
+    test("save and load round-trip preserves server records and next id", function()
         local settings = mockSettings()
-        local data = { tools = {} }
-        data.tools.serpapi = { api_key = "sk-test" }
-        data.tools.searxngapi = { base_url = "https://sx.example.com" }
-
-        local ok = SearchRegistry.save(settings, data)
-        assert.isTrue(ok)
+        local data = { tools = {}, _next_id = 1 }
+        local id = SearchRegistry.upsert(data, nil, {
+            url = "https://mcp.exa.ai/mcp",
+            display_name = "Exa",
+            headers = { ["X-Test"] = "1" },
+            tools = { "web_search_exa" },
+        })
+        assert.equal("mcp:1", id)
+        assert.isTrue(SearchRegistry.save(settings, data))
 
         local loaded = SearchRegistry.load(settings)
-        assert.equal(loaded.tools.serpapi.api_key, "sk-test")
-        assert.equal(loaded.tools.searxngapi.base_url, "https://sx.example.com")
+        assert.equal("Exa", loaded.tools["mcp:1"].display_name)
+        assert.equal("https://mcp.exa.ai/mcp", loaded.tools["mcp:1"].url)
+        assert.equal("1", loaded.tools["mcp:1"].headers["X-Test"])
+        assert.equal("web_search_exa", loaded.tools["mcp:1"].tools[1])
+        assert.equal(2, loaded._next_id)
     end),
 
-    test("load returns fresh structure on corrupt JSON", function()
+    test("load returns fresh structure on corrupt JSON or old schema", function()
         local settings = mockSettings()
         settings:saveSetting("ui_search_tools", "{invalid json!!")
-        local data = SearchRegistry.load(settings)
-        assert.equal(type(data.tools), "table")
-        assert.equal(next(data.tools), nil)
+        assert.equal(next(SearchRegistry.load(settings).tools), nil)
+
+        settings:saveSetting("ui_search_tools",
+            '{"schema_version":1,"tools":{"serpapi":{"api_key":"x"}}}')
+        assert.equal(next(SearchRegistry.load(settings).tools), nil)
     end),
 
-    test("load returns fresh structure on schema version mismatch", function()
+    test("load drops non-mcp ids and lifts next id above existing records", function()
         local settings = mockSettings()
         settings:saveSetting("ui_search_tools",
-            '{"schema_version":999,"tools":{"serpapi":{"api_key":"x"}}}')
+            '{"schema_version":2,"_next_id":1,"tools":{"mcp:5":{"url":"https://a.example/mcp"},'
+            .. '"serpapi":{"api_key":"x"},"mcp:file:exa":{"url":"https://b.example/mcp"}}}')
         local data = SearchRegistry.load(settings)
-        assert.equal(next(data.tools), nil)
-    end),
-
-    test("load tolerates records carrying a legacy display_name", function()
-        local settings = mockSettings()
-        settings:saveSetting("ui_search_tools",
-            '{"schema_version":1,"tools":{"serpapi":{"display_name":"Old","api_key":"sk-123"}}}')
-        local data = SearchRegistry.load(settings)
-        assert.equal(data.tools.serpapi.api_key, "sk-123")
+        assert.equal(nil, data.tools.serpapi)
+        assert.notNil(data.tools["mcp:5"])
+        assert.notNil(data.tools["mcp:file:exa"])
+        assert.equal(6, data._next_id)
     end),
 
     -- =========================================================================
     -- Validate
     -- =========================================================================
 
-    test("validate accepts an api_key tool with a key", function()
-        local ok, err = SearchRegistry.validate({
-            api_key = "sk-123",
-        }, "serpapi")
+    test("validate trims fields and derives display_name from the URL host", function()
+        local record = { url = "  https://mcp.exa.ai/mcp  ", display_name = "   " }
+        local ok, err = SearchRegistry.validate(record)
         assert.isTrue(ok, err)
+        assert.equal("https://mcp.exa.ai/mcp", record.url)
+        assert.equal("mcp.exa.ai", record.display_name)
     end),
 
-    test("validate ignores a display_name in the record", function()
-        local ok, err = SearchRegistry.validate({
-            display_name = "SerpAPI",
-            api_key = "sk-123",
-        }, "serpapi")
-        assert.isTrue(ok, err)
+    test("validate rejects missing, scheme-less, or whitespace URLs", function()
+        assert.isFalse(SearchRegistry.validate({}))
+        assert.isFalse(SearchRegistry.validate({ url = "mcp.exa.ai/mcp" }))
+        assert.isFalse(SearchRegistry.validate({ url = "https://mcp.exa ai/mcp" }))
+        assert.isFalse(SearchRegistry.validate("not a table"))
     end),
 
-    test("validate fails for an api_key tool without api_key", function()
-        local ok, err = SearchRegistry.validate({
-        }, "serpapi")
-        assert.isFalse(ok)
-        assert.notNil(err)
+    test("validate allows plain http only for local or private hosts", function()
+        assert.isTrue(SearchRegistry.validate({ url = "http://localhost:8080/mcp" }))
+        assert.isTrue(SearchRegistry.validate({ url = "http://192.168.1.10:8080/mcp" }))
+        assert.isFalse(SearchRegistry.validate({ url = "http://example.com/mcp" }))
     end),
 
-    test("validate fails for an api_key tool with a blank api_key", function()
-        local ok, err = SearchRegistry.validate({
-            api_key = "   ",
-        }, "serpapi")
-        assert.isFalse(ok)
-        assert.notNil(err)
-    end),
-
-    test("validate accepts the base_url tool with an https URL", function()
-        local ok, err = SearchRegistry.validate({
-            base_url = "https://search.example.com",
-        }, "searxngapi")
-        assert.isTrue(ok, err)
-    end),
-
-    test("validate fails for the base_url tool without base_url", function()
-        local ok, err = SearchRegistry.validate({
-        }, "searxngapi")
-        assert.isFalse(ok)
-        assert.notNil(err)
-    end),
-
-    test("validate fails for the base_url tool with a scheme-less URL", function()
-        local ok, err = SearchRegistry.validate({
-            base_url = "not-a-url",
-        }, "searxngapi")
-        assert.isFalse(ok)
-        assert.notNil(err)
-    end),
-
-    test("validate fails for unknown tool key", function()
-        local ok, err = SearchRegistry.validate({
-            api_key = "k",
-        }, "unknown_tool")
-        assert.isFalse(ok)
-    end),
-
-    test("validate fails for non-table record", function()
-        local ok, err = SearchRegistry.validate("not a table", "serpapi")
-        assert.isFalse(ok)
+    test("validate rejects malformed headers or tool allowlists", function()
+        assert.isFalse(SearchRegistry.validate({
+            url = "https://mcp.example/mcp",
+            headers = { ["X-Test"] = 1 },
+        }))
+        assert.isFalse(SearchRegistry.validate({
+            url = "https://mcp.example/mcp",
+            tools = { "" },
+        }))
     end),
 
     -- =========================================================================
     -- Merge
     -- =========================================================================
 
-    test("merge with file config only", function()
+    test("merge imports file mcp_servers as immutable mcp:file:<name> records", function()
         local file_config = {
-            provider_settings = {
-                serpapi = { api_key = "file-key" },
-                searxngapi = { base_url = "https://file-searxng.example.com" },
+            mcp_servers = {
+                exa = { url = "https://mcp.exa.ai/mcp" },
+                tavily = { display_name = "Tavily", url = "https://mcp.tavily.com/mcp/" },
             },
         }
         local merged = SearchRegistry.merge(file_config, { tools = {} })
-        assert.equal(merged.serpapi.api_key, "file-key")
-        assert.equal(merged.serpapi.source, "file")
-        assert.equal(merged.serpapi.immutable, true)
-        assert.equal(merged.searxngapi.base_url, "https://file-searxng.example.com")
+        local exa = merged["mcp:file:exa"]
+        assert.notNil(exa)
+        assert.equal("exa", exa.display_name)
+        assert.equal("file", exa.source)
+        assert.equal(true, exa.immutable)
+        assert.equal("Tavily", merged["mcp:file:tavily"].display_name)
     end),
 
-    test("merge with UI config only", function()
-        local ui_data = { tools = {
-            serpapi = { api_key = "ui-key" },
-        }}
-        local merged = SearchRegistry.merge(nil, ui_data)
-        assert.equal(merged.serpapi.api_key, "ui-key")
-        assert.equal(merged.serpapi.source, "ui")
-    end),
-
-    test("merge: UI config overrides file config with same key", function()
-        local file_config = {
-            provider_settings = {
-                serpapi = { api_key = "file-key" },
-            },
-        }
-        local ui_data = { tools = {
-            serpapi = { api_key = "ui-key" },
-        }}
-        local merged = SearchRegistry.merge(file_config, ui_data)
-        assert.equal(merged.serpapi.api_key, "ui-key")
-        assert.equal(merged.serpapi.source, "ui")
-    end),
-
-    test("merge does not include non-search-tool keys from file config", function()
-        local file_config = {
-            provider_settings = {
-                openai = { api_key = "ai-key", handler = "openai" },
-                serpapi = { api_key = "search-key" },
-            },
-        }
-        local merged = SearchRegistry.merge(file_config, { tools = {} })
-        assert.equal(merged.openai, nil)
-        assert.notNil(merged.serpapi)
-    end),
-
-    test("merge returns empty table when both sources are empty", function()
-        local merged = SearchRegistry.merge(nil, { tools = {} })
-        assert.equal(type(merged), "table")
-        assert.equal(next(merged), nil)
-    end),
-
-    test("merge ignores invalid tool keys from UI data", function()
-        local ui_data = { tools = {
-            serpapi = { api_key = "k" },
-            bogus = { api_key = "k" },
-        }}
-        local merged = SearchRegistry.merge(nil, ui_data)
-        assert.notNil(merged.serpapi)
-        assert.equal(merged.bogus, nil)
-    end),
-
-    test("merge copies records instead of aliasing the sources", function()
-        local file_record = { api_key = "file-key" }
-        local ui_record = { api_key = "ui-key" }
+    test("merge adds UI servers and copies records instead of aliasing", function()
+        local ui_record = { url = "https://custom.example/mcp", display_name = "Custom" }
+        local file_record = { url = "https://mcp.exa.ai/mcp" }
         local merged = SearchRegistry.merge(
-            { provider_settings = { serpapi = file_record } },
-            { tools = { tavilyapi = ui_record } })
-        merged.serpapi.api_key = "mutated"
-        merged.tavilyapi.api_key = "mutated"
-        assert.equal(file_record.api_key, "file-key")
-        assert.equal(ui_record.api_key, "ui-key")
+            { mcp_servers = { exa = file_record } },
+            { tools = { ["mcp:3"] = ui_record } })
+        assert.equal("ui", merged["mcp:3"].source)
+        merged["mcp:3"].display_name = "mutated"
+        merged["mcp:file:exa"].url = "mutated"
+        assert.equal("Custom", ui_record.display_name)
+        assert.equal("https://mcp.exa.ai/mcp", file_record.url)
+    end),
+
+    test("merge skips invalid file entries and non-mcp UI keys", function()
+        local merged = SearchRegistry.merge(
+            { mcp_servers = { broken = { display_name = "No URL" } } },
+            { tools = { serpapi = { api_key = "k" }, ["mcp:1"] = { url = "https://ok.example/mcp" } } })
+        assert.equal(nil, merged["mcp:file:broken"])
+        assert.equal(nil, merged.serpapi)
+        assert.notNil(merged["mcp:1"])
     end),
 
     -- =========================================================================
-    -- Upsert
+    -- Upsert / Delete
     -- =========================================================================
 
-    test("upsert inserts a new tool record", function()
-        local data = { tools = {} }
-        local ok, err = SearchRegistry.upsert(data, "serpapi", {
-            api_key = "sk-123",
+    test("upsert allocates monotonic ids and drops unknown fields", function()
+        local data = { tools = {}, _next_id = 1 }
+        local id1, err1 = SearchRegistry.upsert(data, nil, {
+            url = "https://mcp.exa.ai/mcp",
+            display_name = "Exa",
+            source = "file",
         })
-        assert.isTrue(ok, err)
-        assert.equal(data.tools.serpapi.api_key, "sk-123")
+        assert.equal("mcp:1", id1, err1)
+        local id2 = SearchRegistry.upsert(data, nil, { url = "https://mcp.tavily.com/mcp/" })
+        assert.equal("mcp:2", id2)
+        assert.equal(nil, data.tools["mcp:1"].source)
+        assert.equal("mcp.tavily.com", data.tools["mcp:2"].display_name)
+        assert.equal(3, data._next_id)
     end),
 
-    test("upsert ignores display_name in input record", function()
-        local data = { tools = {} }
-        local ok, err = SearchRegistry.upsert(data, "serpapi", {
-            display_name = "Should Not Be Saved",
-            api_key = "sk-123",
-        })
-        assert.isTrue(ok, err)
-        assert.equal(data.tools.serpapi.display_name, nil,
-            "display_name must never be stored in the record")
+    test("upsert update keeps id and serves a rejected update without mutating", function()
+        local data = { tools = {}, _next_id = 1 }
+        SearchRegistry.upsert(data, nil, { url = "https://old.example/mcp", display_name = "Old" })
+        local saved = SearchRegistry.upsert(data, "mcp:1", { url = "https://new.example/mcp" })
+        assert.equal("mcp:1", saved)
+        assert.equal("https://new.example/mcp", data.tools["mcp:1"].url)
+
+        local bad = SearchRegistry.upsert(data, "mcp:1", { url = "not-a-url" })
+        assert.equal(nil, bad)
+        assert.equal("https://new.example/mcp", data.tools["mcp:1"].url)
+        assert.equal(nil, SearchRegistry.upsert(data, "mcp:99", { url = "https://x.example/mcp" }))
     end),
 
-    test("upsert overwrites an existing tool record (update)", function()
-        local data = { tools = {} }
-        SearchRegistry.upsert(data, "serpapi", { api_key = "old-key" })
-        local ok, err = SearchRegistry.upsert(data, "serpapi", { api_key = "new-key" })
-        assert.isTrue(ok, err)
-        assert.equal(data.tools.serpapi.api_key, "new-key")
-    end),
-
-    test("upsert overwrites the whole record, clearing the other credential", function()
-        local data = { tools = {} }
-        SearchRegistry.upsert(data, "searxngapi", { base_url = "https://old.example.com" })
-        data.tools.searxngapi.api_key = "stale-key"
-        local ok, err = SearchRegistry.upsert(data, "searxngapi", {
-            base_url = "https://new.example.com",
-        })
-        assert.isTrue(ok, err)
-        assert.equal(data.tools.searxngapi.base_url, "https://new.example.com")
-        assert.equal(data.tools.searxngapi.api_key, nil,
-            "an update must not leave a stale credential of the other kind behind")
-    end),
-
-    test("upsert drops the credential the tool never uses", function()
-        local data = { tools = {} }
-        -- serpapi needs only api_key; a base_url supplied by the caller must not
-        -- be persisted.
-        local ok, err = SearchRegistry.upsert(data, "serpapi", {
-            api_key = "sk-123",
-            base_url = "https://stale.example.com",
-        })
-        assert.isTrue(ok, err)
-        assert.equal(data.tools.serpapi.api_key, "sk-123")
-        assert.equal(data.tools.serpapi.base_url, nil,
-            "serpapi never reads base_url, so it must not be stored")
-
-        -- ...and symmetrically for a base_url-only tool.
-        local ok2, err2 = SearchRegistry.upsert(data, "searxngapi", {
-            base_url = "https://sx.example.com",
-            api_key = "unused-key",
-        })
-        assert.isTrue(ok2, err2)
-        assert.equal(data.tools.searxngapi.base_url, "https://sx.example.com")
-        assert.equal(data.tools.searxngapi.api_key, nil,
-            "searxngapi never reads api_key, so it must not be stored")
-    end),
-
-    test("installSearchTool pushes only the tool's own credential to the config", function()
-        local data = { tools = {} }
-        local assistant = mockAssistant(data)
-        local ok, err = SearchRegistry.installSearchTool(assistant, "serpapi",
-            "sk-live", "https://stale.example.com")
-        assert.isTrue(ok, err)
-        assert.equal(assistant.config:getProvider("serpapi").api_key, "sk-live")
-        assert.equal(assistant.config:getProvider("serpapi").base_url, nil)
-        assert.equal(assistant.config:getProvider("serpapi").source, "ui")
-    end),
-
-    test("upsert fails for unknown tool key", function()
-        local data = { tools = {} }
-        local ok, err = SearchRegistry.upsert(data, "unknown", { api_key = "k" })
-        assert.isFalse(ok)
-    end),
-
-    test("upsert fails validation (missing api_key)", function()
-        local data = { tools = {} }
-        local ok, err = SearchRegistry.upsert(data, "serpapi", {})
-        assert.isFalse(ok)
-        assert.notNil(err)
-    end),
-
-    test("upsert works for searxngapi with only base_url", function()
-        local data = { tools = {} }
-        local ok, err = SearchRegistry.upsert(data, "searxngapi", {
-            base_url = "https://sx.example.com",
-        })
-        assert.isTrue(ok, err)
-        assert.equal(data.tools.searxngapi.base_url, "https://sx.example.com")
-    end),
-
-    -- =========================================================================
-    -- Delete
-    -- =========================================================================
-
-    test("delete removes an existing tool", function()
-        local data = { tools = {} }
-        data.tools.serpapi = { api_key = "k" }
-        local ok, err = SearchRegistry.delete(data, "serpapi")
-        assert.isTrue(ok)
-        assert.equal(data.tools.serpapi, nil)
-    end),
-
-    test("delete fails for non-existent tool", function()
-        local data = { tools = {} }
-        local ok, err = SearchRegistry.delete(data, "serpapi")
-        assert.isFalse(ok)
-        assert.notNil(err)
-    end),
-
-    test("delete does not affect other tools", function()
-        local data = { tools = {} }
-        data.tools.serpapi = { api_key = "k" }
-        data.tools.tavilyapi = { api_key = "k" }
-        SearchRegistry.delete(data, "serpapi")
-        assert.equal(data.tools.serpapi, nil)
-        assert.notNil(data.tools.tavilyapi)
+    test("delete removes an existing server and fails for unknown ids", function()
+        local data = { tools = { ["mcp:1"] = { url = "https://a.example/mcp" } }, _next_id = 2 }
+        assert.isTrue(SearchRegistry.delete(data, "mcp:1"))
+        assert.equal(nil, data.tools["mcp:1"])
+        assert.isFalse(SearchRegistry.delete(data, "mcp:1"))
     end),
 
     -- =========================================================================
     -- installSearchTool / deleteSearchTool
     -- =========================================================================
 
-    test("installSearchTool validates, saves, and updates merged config", function()
+    test("installSearchTool adds a UI server, saves it, and returns its id", function()
         local assistant = mockAssistant()
-        local ok, err = SearchRegistry.installSearchTool(assistant, "serpapi", "sk-123", nil)
+        local ok, err, id = SearchRegistry.installSearchTool(
+            assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
         assert.isTrue(ok, err)
-        local merged = assistant.config._data.provider_settings.serpapi
-        assert.notNil(merged)
-        assert.equal(merged.api_key, "sk-123")
-        assert.equal(merged.source, "ui")
-        -- the credential must survive a restart, not just live in memory
+        assert.equal("mcp:1", id)
+        local merged = assistant.config:getProvider("mcp:1")
+        assert.equal("Exa", merged.display_name)
+        assert.equal("https://mcp.exa.ai/mcp", merged.url)
+        assert.equal("ui", merged.source)
         local reloaded = SearchRegistry.load(assistant.settings)
-        assert.equal(reloaded.tools.serpapi.api_key, "sk-123")
+        assert.equal("https://mcp.exa.ai/mcp", reloaded.tools["mcp:1"].url)
     end),
 
-    test("installSearchTool for searxng sets base_url", function()
+    test("installSearchTool rejects a bad URL without persisting", function()
         local assistant = mockAssistant()
-        local ok, err = SearchRegistry.installSearchTool(
-            assistant, "searxngapi", nil, "https://sx.example.com")
-        assert.isTrue(ok, err)
-        local merged = assistant.config._data.provider_settings.searxngapi
-        assert.notNil(merged)
-        assert.equal(merged.base_url, "https://sx.example.com")
-        assert.equal(merged.source, "ui")
-    end),
-
-    test("installSearchTool fails without initialized data", function()
-        local assistant = { _ui_search_data = nil }
-        local ok, err = SearchRegistry.installSearchTool(assistant, "serpapi", "k", nil)
+        local ok = SearchRegistry.installSearchTool(assistant, nil, "  ", nil)
         assert.isFalse(ok)
-        assert.notNil(err)
-    end),
-
-    test("installSearchTool rejects a bad credential without persisting it", function()
-        local assistant = mockAssistant()
-        local ok, err = SearchRegistry.installSearchTool(assistant, "serpapi", "  ", nil)
-        assert.isFalse(ok)
-        assert.equal(assistant._ui_search_data.tools.serpapi, nil)
+        assert.equal(next(assistant._ui_search_data.tools), nil)
         assert.equal(assistant.settings:readSetting("ui_search_tools"), nil)
     end),
 
-    test("deleteSearchTool clears the record, the settings and the merged config", function()
+    test("deleteSearchTool clears the record and falls selection back to none", function()
         local assistant = mockAssistant()
-        assert.isTrue(SearchRegistry.installSearchTool(assistant, "serpapi", "sk-123", nil))
+        assert.isTrue(SearchRegistry.installSearchTool(
+            assistant, nil, "https://mcp.exa.ai/mcp", "Exa"))
+        assistant.settings:saveSetting("use_websearch", "mcp:1")
 
-        local ok, err = SearchRegistry.deleteSearchTool(assistant, "serpapi")
+        local ok, err = SearchRegistry.deleteSearchTool(assistant, "mcp:1")
         assert.isTrue(ok, err)
-        assert.equal(assistant._ui_search_data.tools.serpapi, nil)
-        assert.equal(assistant.config._data.provider_settings.serpapi, nil)
-        local reloaded = SearchRegistry.load(assistant.settings)
-        assert.equal(reloaded.tools.serpapi, nil)
+        assert.equal(nil, assistant._ui_search_data.tools["mcp:1"])
+        assert.equal(nil, assistant.config:getProvider("mcp:1"))
+        assert.equal("none", assistant.settings:readSetting("use_websearch"))
     end),
 
-    test("deleteSearchTool fails for an unconfigured tool", function()
+    test("deleteSearchTool leaves an unrelated selection alone and fails for unknown ids", function()
         local assistant = mockAssistant()
-        local ok, err = SearchRegistry.deleteSearchTool(assistant, "tavilyapi")
-        assert.isFalse(ok)
-        assert.notNil(err)
-        assert.equal(assistant.settings:readSetting("ui_search_tools"), nil,
-            "a failed delete must not rewrite the settings")
-    end),
+        assert.isTrue(SearchRegistry.installSearchTool(
+            assistant, nil, "https://mcp.exa.ai/mcp", "Exa"))
+        assistant.settings:saveSetting("use_websearch", "builtin")
+        assert.isTrue(SearchRegistry.deleteSearchTool(assistant, "mcp:1"))
+        assert.equal("builtin", assistant.settings:readSetting("use_websearch"))
 
-    test("deleteSearchTool fails without initialized data", function()
-        local assistant = { _ui_search_data = nil, config = {} }
-        local ok, err = SearchRegistry.deleteSearchTool(assistant, "serpapi")
-        assert.isFalse(ok)
-        assert.notNil(err)
+        local ok2 = SearchRegistry.deleteSearchTool(assistant, "mcp:1")
+        assert.isFalse(ok2)
     end),
 
     -- =========================================================================
-    -- getAddWebSearchMenuItem
+    -- Menu
     -- =========================================================================
 
-    test("menu item exposes a WebSearch API submenu and keeps the menu open", function()
-        local item = SearchRegistry.getAddWebSearchMenuItem(mockAssistant())
-        assert.isTrue(type(item.text) == "string" and item.text ~= "")
-        assert.equal(item.keep_menu_open, true)
-        assert.notNil(item.sub_item_table_func)
-    end),
-
-    test("sub-menu lists one entry per tool key, labelled with its display name", function()
-        local sub_items = SearchRegistry.getAddWebSearchMenuItem(mockAssistant()).sub_item_table_func()
-        assert.equal(#sub_items, #SearchTools.TOOL_KEYS)
-        for i, key in ipairs(SearchTools.TOOL_KEYS) do
-            local marker, name = splitLabel(sub_items[i].text_func())
-            assert.notNil(marker)
-            assert.equal(name, SearchTools.getDefinition(key).display_name,
-                "sub-menu entry " .. i .. " should be labelled with the tool's display name")
-        end
-    end),
-
-    test("unconfigured tools all share the same (unselected) marker", function()
-        local sub_items = SearchRegistry.getAddWebSearchMenuItem(mockAssistant()).sub_item_table_func()
-        local first = splitLabel(sub_items[1].text_func())
-        for i = 2, #sub_items do
-            local marker = splitLabel(sub_items[i].text_func())
-            assert.equal(marker, first,
-                "sub-menu entry " .. i .. " should use the same unselected marker")
-        end
-    end),
-
-    test("sub-menu marks a tool configured via api_key as selected", function()
+    test("menu lists None, Model Built-In, servers, and the preset picker", function()
         local assistant = mockAssistant()
-        assistant.config._data.provider_settings.serpapi = { api_key = "sk-test" }
-        local sub_items = SearchRegistry.getAddWebSearchMenuItem(assistant).sub_item_table_func()
-        local selected = splitLabel(sub_items[1].text_func())
-        local unselected = splitLabel(sub_items[2].text_func())
-        assert.isFalse(selected == unselected,
-            "a tool with an api_key must not use the unselected marker")
+        SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
+        local items = SearchRegistry.getAddWebSearchMenuItem(assistant).sub_item_table_func()
+        -- None, Built-In, Exa, Add MCP Server
+        assert.equal(4, #items)
+        assert.matches(items[1].text_func(), "None")
+        assert.matches(items[2].text_func(), "Model Built%-In")
+        assert.matches(items[3].text_func(), "Exa")
+        assert.equal("Add MCP Server", items[4].text)
+
+        local presets = items[4].sub_item_table_func()
+        assert.equal("Exa", presets[1].text)
+        assert.equal("Tavily", presets[2].text)
+        assert.equal("Firecrawl", presets[3].text)
+        assert.notNil(presets[#presets].callback)
     end),
 
-    test("sub-menu marks a tool configured via base_url as selected", function()
+    test("menu marks the selected mode and selecting updates the setting", function()
         local assistant = mockAssistant()
-        assistant.config._data.provider_settings.searxngapi = { base_url = "https://search.example.com" }
-        local sub_items = SearchRegistry.getAddWebSearchMenuItem(assistant).sub_item_table_func()
-        local selected = splitLabel(sub_items[4].text_func())
-        local unselected = splitLabel(sub_items[3].text_func())
-        assert.isFalse(selected == unselected,
-            "a tool with a base_url must not use the unselected marker")
+        SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
+        local items = SearchRegistry.getAddWebSearchMenuItem(assistant).sub_item_table_func()
+        assert.matches(items[1].text_func(), "^☑")
+        assert.matches(items[3].text_func(), "^☐")
+
+        items[3].callback()
+        assert.equal("mcp:1", assistant.settings:readSetting("use_websearch"))
+        assert.matches(items[3].text_func(), "^☑")
+        assert.matches(items[1].text_func(), "^☐")
+
+        items[2].callback()
+        assert.equal("builtin", assistant.settings:readSetting("use_websearch"))
     end),
 
-    test("sub-menu leaves a configured-but-empty credential unselected", function()
+    test("long-press on a UI server offers Edit/Delete and delete removes it", function()
         local assistant = mockAssistant()
-        assistant.config._data.provider_settings.serpapi = { api_key = "" }
-        local sub_items = SearchRegistry.getAddWebSearchMenuItem(assistant).sub_item_table_func()
-        local marker = splitLabel(sub_items[1].text_func())
-        local unselected = splitLabel(sub_items[2].text_func())
-        assert.equal(marker, unselected, "an empty api_key counts as unconfigured")
-    end),
+        SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
+        local items = SearchRegistry.getAddWebSearchMenuItem(assistant).sub_item_table_func()
+        local server_item = findServerItem(items, "Exa")
+        assert.notNil(server_item.hold_callback)
 
-    test("sub-menu entry opens the web-search dialog for its own tool", function()
-        local assistant = mockAssistant()
-        local calls = {}
-        local orig = SearchRegistry.showWebSearchDialog
-        SearchRegistry.showWebSearchDialog = function(a, tool_key)
-            calls[#calls + 1] = tool_key
-        end
-        local sub_items = SearchRegistry.getAddWebSearchMenuItem(assistant).sub_item_table_func()
-        for i, sub_item in ipairs(sub_items) do
-            assert.notNil(sub_item.callback, "sub_item " .. i .. " should have a callback")
-            assert.isTrue(sub_item.keep_menu_open, "sub_item " .. i .. " should keep the menu open")
-            sub_item.callback()
-        end
-        SearchRegistry.showWebSearchDialog = orig
-        assert.equal(#calls, #SearchTools.TOOL_KEYS)
-        for i, key in ipairs(SearchTools.TOOL_KEYS) do
-            assert.equal(calls[i], key,
-                "sub_item " .. i .. " must open the dialog for " .. key)
-        end
-    end),
-
-    test("long-press offers Edit/Delete and only enables Delete for a UI tool", function()
-        local assistant = mockAssistant()
-        assistant.config._data.provider_settings.serpapi = { api_key = "sk-test", source = "ui" }
-        assistant.config._data.provider_settings.exaapi = { api_key = "file-key", source = "file", immutable = true }
-        local sub_items = SearchRegistry.getAddWebSearchMenuItem(assistant).sub_item_table_func()
-        for i, sub_item in ipairs(sub_items) do
-            assert.notNil(sub_item.hold_callback, "sub_item " .. i .. " should have a hold_callback")
-        end
-
-        local dialog = captureButtonDialog(function()
-            sub_items[1].hold_callback()
-        end)
-        assert.notNil(buttonByText(dialog, "Edit"), "long press must offer Edit")
-        assert.equal(buttonByText(dialog, "Delete").enabled, true,
-            "a UI tool must be deletable")
-
-        local file_dialog = captureButtonDialog(function()
-            sub_items[3].hold_callback()
-        end)
-        assert.equal(buttonByText(file_dialog, "Delete").enabled, false,
-            "a file-configured tool must not be deletable")
-    end),
-
-    test("long-press Delete removes the tool through the menu path", function()
-        local assistant = mockAssistant()
-        assert.isTrue(SearchRegistry.installSearchTool(assistant, "serpapi", "sk-123", nil))
-        local sub_items = SearchRegistry.getAddWebSearchMenuItem(assistant).sub_item_table_func()
-        local dialog = captureButtonDialog(function()
-            sub_items[1].hold_callback()
-        end)
+        local dialog = captureButtonDialog(function() server_item.hold_callback() end)
+        assert.notNil(buttonByText(dialog, "Edit"))
         buttonByText(dialog, "Delete").callback()
-        assert.equal(assistant._ui_search_data.tools.serpapi, nil)
-        assert.equal(assistant.config._data.provider_settings.serpapi, nil)
+        assert.equal(nil, assistant.config:getProvider("mcp:1"))
+    end),
+
+    test("long-press on a file server shows configuration info instead of edit/delete", function()
+        local assistant = mockAssistant()
+        assistant.config._data.provider_settings["mcp:file:exa"] = {
+            url = "https://mcp.exa.ai/mcp?exaApiKey=secret",
+            display_name = "Exa",
+            source = "file",
+            immutable = true,
+        }
+        local items = SearchRegistry.getAddWebSearchMenuItem(assistant).sub_item_table_func()
+        local server_item = findServerItem(items, "Exa")
+        assert.notNil(server_item.hold_callback)
+
+        local UIManager = require("ui/uimanager")
+        local shown
+        local saved_show = UIManager.show
+        UIManager.show = function(_, widget) shown = widget end
+        local ok, err = pcall(function() server_item.hold_callback() end)
+        UIManager.show = saved_show
+        if not ok then error(err) end
+        assert.notNil(shown)
+        assert.matches(shown.text, "mcp%.exa%.ai/mcp%?%*%*%*")
+        assert.notMatches(shown.text, "secret")
     end),
 
     -- =========================================================================
-    -- Whitespace normalization
+    -- testServer
     -- =========================================================================
 
-    test("validate trims surrounding whitespace in api_key", function()
-        local record = { api_key = "  sk-123\r\n  " }
-        local ok, err = SearchRegistry.validate(record, "serpapi")
-        assert.isTrue(ok, err)
-        assert.equal(record.api_key, "sk-123")
+    test("testServer reports server info and tool names from a fake transport", function()
+        local json = require("rapidjson")
+        local responses = {
+            {
+                status = 200,
+                headers = { ["Content-Type"] = "application/json" },
+                body = json.encode({
+                    jsonrpc = "2.0", id = 1,
+                    result = { protocolVersion = "2025-03-26",
+                               serverInfo = { name = "tavily-mcp", version = "4.2.4" } },
+                }),
+            },
+            { status = 202, headers = {}, body = "" },
+            {
+                status = 200,
+                headers = { ["Content-Type"] = "application/json" },
+                body = json.encode({
+                    jsonrpc = "2.0", id = 2,
+                    result = { tools = { { name = "tavily_search" }, { name = "tavily_extract" } } },
+                }),
+            },
+        }
+        local transport = function()
+            return table.remove(responses, 1)
+        end
+        local report, err = SearchRegistry.testServer("https://mcp.tavily.com/mcp/", nil, transport)
+        assert.equal(nil, err)
+        assert.equal("tavily-mcp", report.name)
+        assert.equal("4.2.4", report.version)
+        assert.equal(2, #report.tools)
+        assert.equal("tavily_search", report.tools[1])
     end),
 
-    test("upsert stores the trimmed api_key", function()
-        local data = { tools = {} }
-        local ok, err = SearchRegistry.upsert(data, "serpapi", {
-            api_key = "  sk-123\r\n  ",
-        })
-        assert.isTrue(ok, err)
-        assert.equal(data.tools.serpapi.api_key, "sk-123")
-    end),
-
-    test("validate rejects internal whitespace in api_key", function()
-        local ok, err = SearchRegistry.validate({
-            api_key = "sk-123 xyz",
-        }, "serpapi")
-        assert.isFalse(ok)
-        assert.notNil(err)
-    end),
-
-    test("validate trims surrounding whitespace in searxng base_url", function()
-        local record = { base_url = "  https://searx.example.com/  " }
-        local ok, err = SearchRegistry.validate(record, "searxngapi")
-        assert.isTrue(ok, err)
-        assert.equal(record.base_url, "https://searx.example.com/")
-    end),
-
-    test("validate rejects internal whitespace in searxng base_url", function()
-        local ok, err = SearchRegistry.validate({
-            base_url = "https://searx.exa mple.com",
-        }, "searxngapi")
-        assert.isFalse(ok)
-        assert.notNil(err)
+    test("testServer rejects an invalid URL without calling the transport", function()
+        local called = false
+        local report = SearchRegistry.testServer("not-a-url", nil, function()
+            called = true
+        end)
+        assert.equal(nil, report)
+        assert.isFalse(called)
     end),
 }
 

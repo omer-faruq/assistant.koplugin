@@ -41,7 +41,7 @@
   `provider_settings` directly.
 - Provider and search UI CRUD goes through `Registry` and `SearchRegistry`.
   Never write `ui_providers` or `ui_search_tools` settings directly.
-- Credential fields are trimmed and validated in
+- Credential/URL fields are trimmed and validated in
   `Registry.validate` / `SearchRegistry.validate`; do not normalize them in
   handlers or while building headers. See `registries.md`.
 

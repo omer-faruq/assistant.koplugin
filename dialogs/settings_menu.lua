@@ -26,7 +26,7 @@ local Screen = require("device").screen
 local meta = require("_meta")
 local logger = require("logger")
 local ToolExecutor = require("core/tool_executor")
-local ExtTools = require("core/exttools")
+local SearchTools = require("core/search_tools")
 local Updater = require("core/updater")
 local Registry = require("core/provider_registry")
 local SearchRegistry = require("core/search_registry")
@@ -154,7 +154,7 @@ end
 
 local function genWebSearchSubMenuItem(assistant, key)
     return {
-        text = ToolExecutor.ToolToText(key),
+        text = ToolExecutor.ToolToText(key, assistant),
         radio = true,
         checked_func = function ()
             return assistant.settings:readSetting("use_websearch", "none") == key
@@ -175,10 +175,9 @@ local function genWebSearchSubMenuItem(assistant, key)
                 return true
             elseif key == "builtin" then
                 return koutil.tableGetValue(assistant, "querier", "handler", "has_builtin_websearch")
-            elseif ToolExecutor.IsExtSearch(key) then
+            elseif SearchTools.isMcpId(key) then
                 local ps = assistant.config:getProvider(key)
-                return (koutil.tableGetValue(ps, "api_key") ~= nil) or
-                       (koutil.tableGetValue(ps, "base_url") ~= nil)
+                return type(ps) == "table" and type(ps.url) == "string" and ps.url ~= ""
             end
             return false --
         end,
@@ -188,18 +187,15 @@ local function genWebSearchSubMenuItem(assistant, key)
                 UIManager:show(InfoMessage:new{ face = Font:getFace("smallinfofont"),
                     text = info
                 })
-            end
-            if ToolExecutor.IsExtSearch(key) then
-                Trapper:wrap(function()
-                    local API = ExtTools[key]
-                    local ok, info = API:AccoutInfo()
+            elseif SearchTools.isMcpId(key) then
+                local ps = assistant.config:getProvider(key)
+                if type(ps) == "table" then
                     UIManager:show(InfoMessage:new{ face = Font:getFace("smallinfofont"),
-                        text = info
+                        text = T(_("%1\n%2"),
+                            SearchTools.displayNameFor(ps, key),
+                            SearchTools.maskUrl(ps.url or "")),
                     })
-                    if not ok then
-                        logger.warn("info err", info)
-                    end
-                end)
+                end
             end
         end
     }
@@ -1057,7 +1053,7 @@ local function addToMainMenu(assistant, menu_items)
               {
                   text_func = function ()
                     local key = assistant.settings:readSetting("use_websearch", "none")
-                    local text = ToolExecutor.ToolToText(key)
+                    local text = ToolExecutor.ToolToText(key, assistant)
                       return T(_("Web Search %1 %2"), "▸", text)
                   end,
                   hold_callback = function ()
@@ -1078,7 +1074,7 @@ local function addToMainMenu(assistant, menu_items)
               }
             }
 
-  for _, n in ipairs(ToolExecutor.SEARCH_API_NAMES) do
+  for _, n in ipairs(ToolExecutor.getWebSearchModes(assistant)) do
     table.insert(common_items_table[5].sub_item_table,
       genWebSearchSubMenuItem(assistant, n))
   end

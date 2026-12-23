@@ -285,4 +285,38 @@ function M.fetchJSON(url, header, string_or_widget, timeout, maxtime, post_body)
   return parsed, nil
 end
 
+--- Fetch a raw HTTP response behind a cancellable trap widget.
+--- Unlike fetchJSON this returns the HTTP status and response headers and
+--- does not require HTTP 200: MCP Streamable HTTP uses 202 and 404 as well.
+--- A caller-supplied widget is not closed here; the caller owns it.
+--- @param url string request URL
+--- @param header table|nil request headers
+--- @param post_body table|string|nil POST body, JSON-encoded unless a string
+--- @param string_or_widget string|table|nil trap message, or widget to trap on
+--- @param timeout number|nil block timeout in seconds (defaults to 10)
+--- @param maxtime number|nil total timeout in seconds (defaults to 30)
+--- @return table|nil response { status = number, headers = table, body = string }
+--- @return string|nil error code or message
+function M.fetchRaw(url, header, post_body, string_or_widget, timeout, maxtime)
+  local completed, success, code, body, resp_headers =
+    Trapper:dismissableRunInSubprocess(function()
+      return M.httpRequest(url, timeout, maxtime, post_body, "application/json", header or {})
+    end, string_or_widget)
+
+  if not completed then
+    return nil, BaseHandler.CODE_CANCELLED
+  end
+  if not success then
+    return nil, code or BaseHandler.CODE_NETWORK_ERROR
+  end
+  if type(code) ~= "number" then
+    return nil, BaseHandler.CODE_NETWORK_ERROR
+  end
+  return {
+    status = code,
+    headers = type(resp_headers) == "table" and resp_headers or {},
+    body = type(body) == "string" and body or "",
+  }, nil
+end
+
 return M

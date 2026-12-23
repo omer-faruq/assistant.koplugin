@@ -8,7 +8,6 @@
 local helper = require("test.helper")
 local assert = helper.assert
 local M = require("core/prompts")
-local SearchTools = require("core/search_tools")
 
 local function test(name, fn)
     return { name = name, fn = fn }
@@ -166,8 +165,9 @@ local tests = {
         assert.isTrue(M.isWebSearchEnabled(settingsWith("builtin", "use_websearch")))
     end),
 
-    test("isWebSearchEnabled: an external tool key enables", function()
-        assert.isTrue(M.isWebSearchEnabled(settingsWith("tavilyapi", "use_websearch")))
+    test("isWebSearchEnabled: an MCP server id enables", function()
+        assert.isTrue(M.isWebSearchEnabled(settingsWith("mcp:1", "use_websearch")))
+        assert.isTrue(M.isWebSearchEnabled(settingsWith("mcp:file:exa", "use_websearch")))
     end),
 
     -- Failing closed is the whole point of the predicate: an unrecognized value
@@ -187,12 +187,7 @@ local tests = {
         assert.isFalse(M.isWebSearchEnabled(settingsWith(false, "use_websearch")))
     end),
 
-    test("isWebSearchEnabled: every catalog tool key enables", function()
-        for i, tool_key in ipairs(SearchTools.TOOL_KEYS) do
-            assert.isTrue(M.isWebSearchEnabled(settingsWith(tool_key, "use_websearch")),
-                tool_key .. " should enable web search")
-        end
-    end),
+
 
     -- =========================================================================
     -- 5. AI Dictionary section resolution and prompt builder

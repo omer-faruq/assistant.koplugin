@@ -16,8 +16,6 @@ local tests = {
     test("tool status describes search terms and page ranges", function()
         assert.equal("Searching the book for: river ...",
             ToolExecutor.getToolStatus("search_book", { query = "river" }))
-        assert.equal("Searching the web for: old maps ...",
-            ToolExecutor.getToolStatus("assistant_web_search", { keywords = "old maps" }))
         assert.equal("Reading pages 7-9 ...",
             ToolExecutor.getToolStatus("read_page", { page = 7, pages = 3 }))
         assert.equal("Reading page 7 of 80 ...",
@@ -36,12 +34,26 @@ local tests = {
             ToolExecutor.getToolStatus("read_book_opening", {}))
     end),
 
+    test("tool status describes an MCP tool by title and first argument", function()
+        local search = { exposed_name = "web_search_exa", title = "Web Search" }
+        assert.equal("Web Search: old maps ...",
+            ToolExecutor.getToolStatus("web_search_exa", { query = "old maps" }, nil, search))
+        assert.equal("Tavily Extract: https://example.com/a ...",
+            ToolExecutor.getToolStatus("tavily_extract",
+                { urls = { "https://example.com/a" } }, nil,
+                { exposed_name = "tavily_extract", title = "Tavily Extract" }))
+        assert.equal("Running tool: web_search_exa ...",
+            ToolExecutor.getToolStatus("web_search_exa", {}, nil,
+                { exposed_name = "web_search_exa" }))
+    end),
+
     test("tool activity records web and local book actions", function()
-        assert.equal("🌐 Tavily: old maps",
-            ToolExecutor.getToolActivity("assistant_web_search",
-                { keywords = "old maps" }, nil, "tavilyapi"))
-        assert.equal("🌐 web search: old maps",
-            ToolExecutor.getToolActivity("assistant_web_search", { keywords = "old maps" }))
+        local search = { exposed_name = "web_search_exa", title = "Web Search" }
+        assert.equal("🌐 Web Search: old maps",
+            ToolExecutor.getToolActivity("web_search_exa",
+                { query = "old maps" }, nil, "mcp:1", search))
+        assert.equal("🌐 Web Search",
+            ToolExecutor.getToolActivity("web_search_exa", {}, nil, "mcp:1", search))
         assert.equal("⌕ Searching the book for: river ...",
             ToolExecutor.getToolActivity("search_book", { query = "river" }))
         assert.equal("▤ Reading pages 7-9 ...",
@@ -63,27 +75,33 @@ local tests = {
         assert.equal(nil, ToolExecutor.getToolActivity("unknown_tool", {}))
     end),
 
-    test("web search progress popup is suppressed when requested", function()
-        local UIManager = require("ui/uimanager")
-        local shown = 0
-        local saved_show, saved_close = UIManager.show, UIManager.close
-        local search = helper.extools.tavilyapi.SearchKeywords
-        UIManager.show = function() shown = shown + 1 end
-        UIManager.close = function() end
-        helper.extools.tavilyapi.SearchKeywords = function() return true, "result" end
-        local ok, err = pcall(function()
-            local handler = { resetTrapWidget = function() return nil end }
-            local search_ok = ToolExecutor.executeWebSearch(
-                "query", "tavilyapi", handler, 1, nil, { show_progress = false })
-            assert.isTrue(search_ok)
-            assert.equal(0, shown, "stream mode must not show the popup")
+    test("executeMcpTool calls the original remote tool and flattens its result", function()
+        local called
+        local session = {
+            tool_map = {
+                tavily_search = {
+                    exposed_name = "tavily_search",
+                    original_name = "tavily_search",
+                    title = "Tavily Search",
+                },
+            },
+            client = {
+                callTool = function(_, name, args)
+                    called = { name = name, args = args }
+                    return { content = { { type = "text", text = "result" } } }
+                end,
+            },
+        }
+        local ok, result = ToolExecutor.executeMcpTool(
+            session, "tavily_search", { query = "old maps" }, { show_progress = false })
+        assert.isTrue(ok)
+        assert.equal("result", result)
+        assert.equal("tavily_search", called.name)
+        assert.equal("old maps", called.args.query)
 
-            ToolExecutor.executeWebSearch("query", "tavilyapi", handler, 1, nil)
-            assert.equal(1, shown, "non-stream mode keeps the progress popup")
-        end)
-        UIManager.show, UIManager.close = saved_show, saved_close
-        helper.extools.tavilyapi.SearchKeywords = search
-        if not ok then error(err, 0) end
+        local ok2, err = ToolExecutor.executeMcpTool(session, "missing_tool", {})
+        assert.isFalse(ok2)
+        assert.notNil(err)
     end),
 
     test("tool activity is attached to each provider's tool-call turn", function()
@@ -91,7 +109,7 @@ local tests = {
             format = "openai",
             raw_assistant = { role = "assistant", tool_calls = {} },
             tool_results = {
-                { tool_name = "assistant_web_search", tool_activity = "🌐 old maps" },
+                { tool_name = "web_search_exa", tool_activity = "🌐 old maps" },
                 { tool_name = "search_book", tool_activity = "⌕ Searching the book for: river ..." },
             },
         }
@@ -235,21 +253,11 @@ local tests = {
         assert.equal(result.raw_assistant.role, "assistant")
     end),
 
-    test("stripUrls: removes percent-encoded URLs and unwraps markdown links", function()
-        local raw = "See [Wikipedia](https://zh.wikipedia.org/wiki/%E9%B2%81%E8%BF%85_(%E4%BD%9C%E5%AE%B6)) "
-            .. "and (https://example.com/a%20b) or https://example.com/path?q=%E4%B8%AD%E6%96%87."
-        local cleaned = ToolExecutor.stripUrls(raw)
-        assert.matches(cleaned, "See Wikipedia")
-        assert.notMatches(cleaned, "https://")
-        assert.notMatches(cleaned, "%%E9")
-        assert.notMatches(cleaned, "%%E4")
-    end),
-
     test("book tools: provider definitions use each wire format", function()
-        local openai = ToolExecutor.buildToolDefinitions("openai", "none", true)
-        local anthropic = ToolExecutor.buildToolDefinitions("anthropic", "none", true)
-        local gemini = ToolExecutor.buildToolDefinitions("gemini", "none", true)
-        local responses = ToolExecutor.buildToolDefinitions("responses", "none", true)
+        local openai = ToolExecutor.buildToolDefinitions("openai", true)
+        local anthropic = ToolExecutor.buildToolDefinitions("anthropic", true)
+        local gemini = ToolExecutor.buildToolDefinitions("gemini", true)
+        local responses = ToolExecutor.buildToolDefinitions("responses", true)
 
         assert.equal(8, #openai)
         assert.equal("get_book_metadata", openai[1]["function"].name)
@@ -264,12 +272,99 @@ local tests = {
         assert.equal("get_book_outline", anthropic[2].name)
         assert.equal("get_book_metadata", gemini[1].function_declarations[1].name)
         assert.equal("read_page", responses[6].name)
-        assert.equal(nil, ToolExecutor.buildToolDefinitions("openai", "none", false))
+        assert.equal(nil, ToolExecutor.buildToolDefinitions("openai", false))
+    end),
 
-        local both = ToolExecutor.buildToolDefinitions("openai", "tavilyapi", true)
-        assert.equal(9, #both)
-        assert.equal("assistant_web_search", both[1]["function"].name)
-        assert.equal("get_book_metadata", both[2]["function"].name)
+    test("selectMcpTools defaults to search/fetch tools and skips heavy or destructive ones", function()
+        local raw = {
+            { name = "web_search_exa", annotations = { readOnlyHint = true } },
+            { name = "web_fetch_exa", annotations = { readOnlyHint = true } },
+            { name = "tavily_search", annotations = { readOnlyHint = true } },
+            { name = "tavily_extract" },
+            { name = "tavily_crawl", annotations = { readOnlyHint = true } },
+            { name = "tavily_map", annotations = { readOnlyHint = true } },
+            { name = "tavily_research", annotations = { readOnlyHint = true } },
+            { name = "web_search_danger", annotations = { destructiveHint = true } },
+            { name = "web_search_writer", annotations = { readOnlyHint = false } },
+        }
+        local selected = ToolExecutor.selectMcpTools(raw)
+        local names = {}
+        for i = 1, #selected do names[#names + 1] = selected[i].original_name end
+        assert.equal(table.concat(names, ","),
+            "web_search_exa,web_fetch_exa,tavily_search,tavily_extract")
+    end),
+
+    test("selectMcpTools allowlist overrides the default filter", function()
+        local raw = {
+            { name = "tavily_search" },
+            { name = "tavily_map" },
+            { name = "tavily_research" },
+        }
+        local selected = ToolExecutor.selectMcpTools(raw, { "tavily_map", "tavily_research" })
+        assert.equal(#selected, 2)
+        assert.equal(selected[1].original_name, "tavily_map")
+        assert.equal(selected[2].original_name, "tavily_research")
+    end),
+
+    test("selectMcpTools sanitizes colliding names and truncates descriptions", function()
+        local raw = {
+            { name = "search.web:tool", description = string.rep("d", 800) },
+            { name = "search_web_tool" },
+        }
+        local selected = ToolExecutor.selectMcpTools(raw)
+        assert.equal(selected[1].exposed_name, "search_web_tool")
+        assert.equal(#selected[1].description, 500)
+        assert.isTrue(selected[2].exposed_name ~= selected[1].exposed_name)
+    end),
+
+    test("MCP tool definitions translate to each provider shape with cleaned schemas", function()
+        local tool = {
+            exposed_name = "web_search_exa",
+            original_name = "web_search_exa",
+            description = "Search the web",
+            input_schema = {
+                ["$schema"] = "http://json-schema.org/draft-07/schema#",
+                type = "object",
+                properties = {
+                    query = { type = "string" },
+                    numResults = {
+                        anyOf = { { type = "number" }, { type = "null" } },
+                        default = 5,
+                    },
+                    objective = { type = "string" },
+                },
+                required = { "query", "objective" },
+                additionalProperties = false,
+            },
+        }
+        local openai = ToolExecutor.buildToolDefinitions("openai", false, { tool })
+        assert.equal(openai[1]["function"].name, "web_search_exa")
+        local schema = openai[1]["function"].parameters
+        assert.equal(schema["$schema"], nil)
+        assert.equal(schema.additionalProperties, nil)
+        assert.equal(schema.properties.numResults.type, "number")
+        assert.equal(schema.properties.numResults.anyOf, nil)
+        assert.equal(schema.properties.numResults.default, 5)
+        assert.equal(schema.required[2], "objective")
+
+        local anthropic = ToolExecutor.buildToolDefinitions("anthropic", false, { tool })
+        assert.equal(anthropic[1].input_schema.properties.query.type, "string")
+
+        local responses = ToolExecutor.buildToolDefinitions("responses", false, { tool })
+        assert.equal(responses[1].name, "web_search_exa")
+
+        local gemini = ToolExecutor.buildToolDefinitions("gemini", false, { tool })
+        local declaration = gemini[1].function_declarations[1]
+        assert.equal(declaration.name, "web_search_exa")
+        assert.equal(declaration.parameters.properties.numResults.type, "number")
+        assert.equal(declaration.parameters.properties.numResults.nullable, true)
+        assert.equal(declaration.parameters.properties.numResults.default, nil)
+
+        local noargs = ToolExecutor.buildToolDefinitions("gemini", false, {
+            { exposed_name = "ping", description = "ping",
+              input_schema = { type = "object", properties = {} } },
+        })
+        assert.equal(noargs[1].function_declarations[1].parameters, nil)
     end),
 
     test("tool call normalization keeps name and decoded arguments", function()
