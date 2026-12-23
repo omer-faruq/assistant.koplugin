@@ -446,9 +446,9 @@ local tests = {
         local assistant = mockAssistant()
         SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
         local items = SearchRegistry.getMcpServerMenuItems(assistant)
-        -- Firecrawl (keyless) row first, then the configured Exa server.
+        -- Firecrawl row first, then the configured Exa server.
         assert.equal(2, #items)
-        assert.matches(items[1].text_func(), "Firecrawl %(keyless%)")
+        assert.matches(items[1].text_func(), "^☐ Firecrawl$")
         assert.matches(items[2].text_func(), "Exa")
         assert.notMatches(items[2].text_func(), "Model Built%-In")
 
@@ -466,19 +466,19 @@ local tests = {
         local items = SearchRegistry.getMcpServerMenuItems(assistant)
         -- Nothing configured: only the keyless row.
         assert.equal(1, #items)
-        assert.matches(items[1].text_func(), "^☐ Firecrawl %(keyless%)")
+        assert.matches(items[1].text_func(), "^☐ Firecrawl$")
 
         items[1].callback()
         local record = assistant.config:getProvider("mcp:1")
         assert.notNil(record)
         assert.equal(SearchRegistry.KEYLESS_SERVER_URL, record.url)
         assert.equal("mcp:1", assistant.settings:readSetting("use_websearch"))
-        assert.matches(items[1].text_func(), "^☑ Firecrawl %(keyless%)")
+        assert.matches(items[1].text_func(), "^☑ Firecrawl$")
 
         -- Tapping again turns it off; the row stays single (no duplicate).
         items[1].callback()
         assert.equal("none", assistant.settings:readSetting("use_websearch"))
-        assert.matches(items[1].text_func(), "^☐ Firecrawl %(keyless%)")
+        assert.matches(items[1].text_func(), "^☐ Firecrawl$")
         assert.equal(1, #SearchRegistry.getMcpServerMenuItems(assistant))
     end),
 
@@ -494,6 +494,44 @@ local tests = {
 
         local sub_items = item.sub_item_table_func()
         assert.equal("Add MCP Server", sub_items[#sub_items].text)
+    end),
+
+    test("MCP Server submenu carries the refresh-on-back contract", function()
+        local assistant = mockAssistant()
+        SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
+        local page = SearchRegistry.getMcpServerMenuItem(assistant).sub_item_table_func()
+        assert.equal(true, page.needs_refresh)
+        assert.notNil(page.refresh_func)
+        assert.equal(nil, findServerItem(page, "Tavily"))
+
+        -- Simulate adding a server while a deeper page is open, then going back.
+        SearchRegistry.installSearchTool(assistant, nil, "https://mcp.tavily.com/mcp/", "Tavily")
+        local refreshed = page.refresh_func()
+        assert.notNil(findServerItem(refreshed, "Tavily"))
+        assert.notNil(findServerItem(refreshed, "Exa"))
+        assert.equal(true, refreshed.needs_refresh)
+    end),
+
+    test("deleting from the submenu refreshes the cached server list page at once", function()
+        local assistant = mockAssistant()
+        SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
+        local page = SearchRegistry.getMcpServerMenuItem(assistant).sub_item_table_func()
+        local updates = 0
+        -- Fake TouchMenu sitting on the preset page, server list in its stack.
+        local fake_menu = {
+            item_table = { { text = "Exa" }, { text = "Tavily" } },
+            item_table_stack = { page },
+            updateItems = function() updates = updates + 1 end,
+        }
+        local row = findServerItem(page, "Exa")
+        local dialog = captureButtonDialog(function() row.hold_callback(fake_menu) end)
+        buttonByText(dialog, "Delete").callback()
+
+        assert.equal(nil, assistant.config:getProvider("mcp:1"))
+        assert.isTrue(updates >= 1, "the menu must re-render after the delete")
+        assert.equal(nil, findServerItem(fake_menu.item_table_stack[1], "Exa"),
+            "the cached server list page must be replaced without the deleted server")
+        assert.equal(assistant._menu_instance, fake_menu)
     end),
 
     test("Add preset entries open the dialog for their own preset", function()
@@ -518,12 +556,15 @@ local tests = {
         local items = SearchRegistry.getMcpServerMenuItems(assistant)
         local row = findServerItem(items, "Exa")
         assert.matches(row.text_func(), "^☐")
+        local updates = 0
+        local fake_menu = { updateItems = function() updates = updates + 1 end }
 
-        row.callback()
+        row.callback(fake_menu)
         assert.equal("mcp:1", assistant.settings:readSetting("use_websearch"))
         assert.matches(row.text_func(), "^☑")
+        assert.isTrue(updates >= 1, "toggling must ask TouchMenu to re-render the check icon")
 
-        row.callback()
+        row.callback(fake_menu)
         assert.equal("none", assistant.settings:readSetting("use_websearch"))
         assert.matches(row.text_func(), "^☐")
     end),

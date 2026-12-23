@@ -38,7 +38,7 @@ local SearchRegistry = {}
 local SCHEMA_VERSION = 2
 
 -- Built-in MCP endpoint presets offered by the add dialog. Users append their
--- API key to the URL (or leave the keyless form when the server allows it).
+-- API key to the URL (or leave it out where the server allows free access).
 local MCP_PRESETS = {
     { name = "Exa",       url = "https://mcp.exa.ai/mcp" },
     { name = "Tavily",    url = "https://mcp.tavily.com/mcp/" },
@@ -47,12 +47,12 @@ local MCP_PRESETS = {
 SearchRegistry.MCP_PRESETS = MCP_PRESETS
 
 -- Firecrawl's hosted MCP endpoint serves search/scrape/parse on a free
--- keyless tier. It gets a permanent first row in the MCP Server menu:
+-- free tier. It gets a permanent first row in the MCP Server menu:
 -- tapping it installs and selects that server when none is configured
 -- yet; once configured it behaves like any other server row (tap to
 -- select, tap again to turn off).
 local KEYLESS_SERVER_URL = "https://mcp.firecrawl.dev/v2/mcp"
-local KEYLESS_SERVER_NAME = "Firecrawl (keyless)"
+local KEYLESS_SERVER_NAME = "Firecrawl"
 SearchRegistry.KEYLESS_SERVER_URL = KEYLESS_SERVER_URL
 
 local function isLocalHost(host)
@@ -605,7 +605,59 @@ local function findServerByUrl(assistant, url)
     return nil
 end
 
-local function serverEditDeleteDialog(assistant, server)
+local function rememberMenu(assistant, menu)
+    if type(menu) == "table" and menu.updateItems then
+        assistant._menu_instance = menu
+    end
+end
+
+-- Build the MCP Server submenu page (server rows + Add line). The table
+-- carries KOReader's refresh-on-back contract: when TouchMenu pops back
+-- to this page it calls refresh_func, so servers added or deleted while
+-- deeper pages (preset picker, edit dialog) were open show up at once.
+local function buildServerSubItems(assistant)
+    local items = SearchRegistry.getMcpServerMenuItems(assistant)
+    table.insert(items, SearchRegistry.getAddMcpServerMenuItem(assistant))
+    ---@cast items table
+    items.needs_refresh = true
+    items.refresh_func = function()
+        return buildServerSubItems(assistant)
+    end
+    return items
+end
+
+local function isServerListPage(page)
+    if type(page) ~= "table" then return false end
+    for i = 1, #page do
+        local item = page[i]
+        if type(item) == "table" and item.text == _("Add MCP Server") then
+            return true
+        end
+    end
+    return false
+end
+
+-- Swap the cached MCP Server submenu page (wherever it sits in the menu
+-- stack) for a freshly built one and re-render the current page, so adds,
+-- edits, and deletes made in dialogs over the menu are reflected at once.
+local function refreshMcpMenu(assistant, menu)
+    menu = menu or assistant._menu_instance
+    if type(menu) ~= "table" or not menu.updateItems then return end
+    local fresh = buildServerSubItems(assistant)
+    if isServerListPage(menu.item_table) then
+        menu.item_table = fresh
+    elseif type(menu.item_table_stack) == "table" then
+        for i = #menu.item_table_stack, 1, -1 do
+            if isServerListPage(menu.item_table_stack[i]) then
+                menu.item_table_stack[i] = fresh
+                break
+            end
+        end
+    end
+    menu:updateItems()
+end
+
+local function serverEditDeleteDialog(assistant, server, menu)
     local dialog
     dialog = ButtonDialog:new{
         title = T(_("%1 - choose an action"), server.display_name),
@@ -628,6 +680,7 @@ local function serverEditDeleteDialog(assistant, server)
                 callback = function()
                     SearchRegistry.deleteSearchTool(assistant, server.id)
                     UIManager:close(dialog)
+                    refreshMcpMenu(assistant, menu)
                 end,
             },
         }},
@@ -643,7 +696,7 @@ local function serverInfoDialog(server)
     })
 end
 
---- Menu rows for the MCP Server submenu: the Firecrawl (keyless) row first
+--- Menu rows for the MCP Server submenu: the Firecrawl row first
 --- (check icon shows when its server is the applied one), then every other
 --- configured server. Tapping a row selects that server; tapping the
 --- selected row again turns web search off. Long-press edits/deletes UI
@@ -660,14 +713,19 @@ function SearchRegistry.getMcpServerMenuItems(assistant)
                 return (cur == server.id and "☑ " or "☐ ") .. (label or server.display_name)
             end,
             keep_menu_open = true,
-            callback = function()
+            callback = function(touchmenu_instance)
+                rememberMenu(assistant, touchmenu_instance)
                 local cur = assistant.settings:readSetting("use_websearch", "none")
                 selectWebSearchMode(assistant,
                     cur == server.id and SearchTools.NONE or server.id)
+                if touchmenu_instance and touchmenu_instance.updateItems then
+                    touchmenu_instance:updateItems()
+                end
             end,
-            hold_callback = function()
+            hold_callback = function(touchmenu_instance)
+                rememberMenu(assistant, touchmenu_instance)
                 if server.deletable then
-                    serverEditDeleteDialog(assistant, server)
+                    serverEditDeleteDialog(assistant, server, touchmenu_instance)
                 else
                     serverInfoDialog(server)
                 end
@@ -675,22 +733,26 @@ function SearchRegistry.getMcpServerMenuItems(assistant)
         }
     end
 
-    -- Firecrawl (keyless) row: resolved dynamically on each interaction so
+    -- Firecrawl row: resolved dynamically on each interaction so
     -- the same row installs the server first and toggles it afterwards.
     table.insert(items, {
         text_func = function()
             local server = findServerByUrl(assistant, KEYLESS_SERVER_URL)
             local cur = assistant.settings:readSetting("use_websearch", "none")
             local applied = server ~= nil and cur == server.id
-            return (applied and "☑ " or "☐ ") .. _("Firecrawl (keyless)")
+            return (applied and "☑ " or "☐ ") .. _("Firecrawl")
         end,
         keep_menu_open = true,
         callback = function(touchmenu_instance)
+            rememberMenu(assistant, touchmenu_instance)
             local server = findServerByUrl(assistant, KEYLESS_SERVER_URL)
             local cur = assistant.settings:readSetting("use_websearch", "none")
             if server then
                 selectWebSearchMode(assistant,
                     cur == server.id and SearchTools.NONE or server.id)
+                if touchmenu_instance and touchmenu_instance.updateItems then
+                    touchmenu_instance:updateItems()
+                end
                 return
             end
             local ok, err, id = SearchRegistry.installSearchTool(
@@ -707,16 +769,17 @@ function SearchRegistry.getMcpServerMenuItems(assistant)
                 touchmenu_instance:updateItems()
             end
         end,
-        hold_callback = function()
+        hold_callback = function(touchmenu_instance)
+            rememberMenu(assistant, touchmenu_instance)
             local server = findServerByUrl(assistant, KEYLESS_SERVER_URL)
             if server and server.deletable then
-                serverEditDeleteDialog(assistant, server)
+                serverEditDeleteDialog(assistant, server, touchmenu_instance)
             elseif server then
                 serverInfoDialog(server)
             else
                 UIManager:show(InfoMessage:new{
                     face = Font:getFace("smallinfofont"),
-                    text = _("Firecrawl hosted MCP on its free keyless tier "
+                    text = _("Firecrawl hosted MCP on its free tier "
                         .. "(search, scrape, parse; rate-limited, no API key needed)."),
                 })
             end
@@ -747,7 +810,8 @@ function SearchRegistry.getAddMcpServerMenuItem(assistant)
                 table.insert(presets, {
                     text = preset.name,
                     keep_menu_open = true,
-                    callback = function()
+                    callback = function(touchmenu_instance)
+                        rememberMenu(assistant, touchmenu_instance)
                         SearchRegistry.showWebSearchDialog(assistant, nil, preset)
                     end,
                 })
@@ -755,7 +819,8 @@ function SearchRegistry.getAddMcpServerMenuItem(assistant)
             table.insert(presets, {
                 text = _("Custom URL"),
                 keep_menu_open = true,
-                callback = function()
+                callback = function(touchmenu_instance)
+                    rememberMenu(assistant, touchmenu_instance)
                     SearchRegistry.showWebSearchDialog(assistant, nil, nil)
                 end,
             })
@@ -790,9 +855,7 @@ function SearchRegistry.getMcpServerMenuItem(assistant)
             })
         end,
         sub_item_table_func = function()
-            local items = SearchRegistry.getMcpServerMenuItems(assistant)
-            table.insert(items, SearchRegistry.getAddMcpServerMenuItem(assistant))
-            return items
+            return buildServerSubItems(assistant)
         end,
     }
 end
@@ -864,6 +927,7 @@ function SearchRegistry.showWebSearchDialog(assistant, server_id, preset)
                     return
                 end
                 UIManager:close(dialog)
+                refreshMcpMenu(assistant)
                 -- Refresh settings if open
                 if assistant._provider_dialog then
                     UIManager:close(assistant._provider_dialog)

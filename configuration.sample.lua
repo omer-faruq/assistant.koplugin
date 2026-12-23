@@ -133,12 +133,12 @@ local CONFIGURATION = {
     -- External web-search servers (Model Context Protocol, Streamable HTTP).
     -- Add any MCP-compatible search service by pasting its endpoint URL; the
     -- plugin discovers its search/fetch tools. The API key can be embedded in
-    -- the URL query string (or omitted for servers with a keyless tier).
+    -- the URL query string (or omitted where the server offers a free tier).
     -- Alternatively add/edit servers from Settings -> WebSearch API.
     -- Useful presets:
     --   Exa:       https://mcp.exa.ai/mcp
     --   Tavily:    https://mcp.tavily.com/mcp/?tavilyApiKey=your-tavily-api-key
-    --              (keyless: headers = { ["X-Tavily-Access-Mode"] = "keyless" })
+    --              (without an account, use headers = { ["X-Tavily-Access-Mode"] = "keyless" })
     --   Firecrawl: https://mcp.firecrawl.dev/v2/mcp
     -- Optional fields per server: display_name, headers (extra HTTP headers,
     -- e.g. {"Authorization" = "Bearer ..."}), tools (explicit allowlist of
