@@ -47,12 +47,8 @@ local function formatToolActivity(activity)
         line = line:gsub("^%s*######%s+", "")
         line = flatten_whitespace(line)
         if line ~= "" then
-            -- Activity lines lead with an icon glyph. It renders through a
-            -- fallback font whose advance differs per glyph, so a bare
-            -- icon+space leaves the following text ragged; put the glyph in
-            -- a fixed-width table cell (dialogs/css .tool-icon) instead.
-            -- MuPDF breaks lines at inline-block boxes and lets floats sit
-            -- flush, but tables keep both columns aligned.
+            -- Icon glyphs fall back across fonts with different advances;
+            -- a fixed-width cell keeps the text column aligned.
             local icon, rest = line:match("^(" .. util.UTF8_CHAR_PATTERN .. ")%s+(.*)$")
             if icon and #icon > 1 then
                 rows[#rows + 1] = '<tr><td class="tool-icon">' .. util.htmlEscape(icon)
