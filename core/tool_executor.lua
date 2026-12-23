@@ -828,17 +828,17 @@ end
 
 local function sanitizeToolName(name, used)
     local clean = tostring(name):gsub("[^%w_%-]", "_")
-    clean = TextUtils.truncateToHeadUtf8Safe(clean, 64)
-    if clean == "" or clean:match("^%d") then
-        clean = ("mcp_" .. clean):sub(1, 64)
+    clean = TextUtils.truncateToHeadUtf8Safe(clean, 63)
+    if clean == "" or clean:match("^[^%a_]") then
+        clean = ("mcp_" .. clean):sub(1, 63)
     end
     local candidate = clean
     if used[candidate] or BookTools.isTool(candidate) then
-        candidate = ("mcp_" .. clean):sub(1, 64)
+        candidate = ("mcp_" .. clean):sub(1, 63)
     end
     local suffix = 2
     while used[candidate] or BookTools.isTool(candidate) do
-        candidate = clean:sub(1, 56) .. "_" .. tostring(suffix)
+        candidate = clean:sub(1, 55) .. "_" .. tostring(suffix)
         suffix = suffix + 1
     end
     return candidate
@@ -911,14 +911,88 @@ function ToolExecutor.selectMcpTools(tools, allowlist)
     return selected
 end
 
-local function cleanSchemaNode(node, format)
+local function lookupRef(ref, root)
+    if type(ref) ~= "string" or type(root) ~= "table" then return nil end
+    local name = ref:match("^#/$defs/(.+)$") or ref:match("^#/definitions/(.+)$")
+    if not name then return nil end
+    name = name:gsub("~1", "/"):gsub("~0", "~")
+    local defs = root["$defs"] or root.definitions
+    if type(defs) ~= "table" then return nil end
+    return defs[name]
+end
+
+local function listContains(list, value)
+    for i = 1, #list do
+        if list[i] == value then return true end
+    end
+    return false
+end
+
+-- Merge one schema member into `merged` (allOf semantics): properties merge
+-- per-key, required unions without duplicates, other keys take the first value.
+local function mergeSchemaMember(merged, member, root)
+    if type(member) ~= "table" then return end
+    if member["$ref"] ~= nil then
+        member = lookupRef(member["$ref"], root)
+        if type(member) ~= "table" then return end
+    end
+    for key, value in pairs(member) do
+        if key == "properties" and type(value) == "table" then
+            if type(merged.properties) ~= "table" then merged.properties = {} end
+            for prop_name, prop_schema in pairs(value) do
+                merged.properties[prop_name] = prop_schema
+            end
+        elseif key == "required" and type(value) == "table" then
+            if type(merged.required) ~= "table" then merged.required = {} end
+            for i = 1, #value do
+                if type(value[i]) == "string" and not listContains(merged.required, value[i]) then
+                    merged.required[#merged.required + 1] = value[i]
+                end
+            end
+        elseif merged[key] == nil then
+            merged[key] = value
+        end
+    end
+end
+
+local function cleanSchemaNode(node, format, root, depth)
     if type(node) ~= "table" then return nil end
+    depth = depth or 0
+    if depth > 16 then return nil end
+    root = root or node
 
     local nullable = false
     local source = node
 
+    -- Resolve a local $ref against the root schema's $defs/definitions.
+    if node["$ref"] ~= nil then
+        local target = lookupRef(node["$ref"], root)
+        if type(target) ~= "table" then return nil end
+        source = {}
+        for k, v in pairs(target) do source[k] = v end
+        for k, v in pairs(node) do
+            if k ~= "$ref" then source[k] = v end
+        end
+    end
+
+    -- Merge allOf composition into one flat object schema.
+    if type(source.allOf) == "table" then
+        local merged = {}
+        for i = 1, #source.allOf do
+            mergeSchemaMember(merged, source.allOf[i], root)
+        end
+        local own = {}
+        for k, v in pairs(source) do
+            if k ~= "allOf" then own[k] = v end
+        end
+        mergeSchemaMember(merged, own, root)
+        source = merged
+    end
+
     -- Flatten a nullable union such as anyOf:[T, {"type":"null"}] into T.
-    local union = node.anyOf or node.oneOf
+    -- Multi-variant unions keep only the first non-null variant (lossy but
+    -- the only shape every provider accepts).
+    local union = source.anyOf or source.oneOf
     if type(union) == "table" then
         local variant
         for i = 1, #union do
@@ -931,15 +1005,16 @@ local function cleanSchemaNode(node, format)
                 end
             end
         end
-        source = {}
-        for k, v in pairs(node) do
-            if k ~= "anyOf" and k ~= "oneOf" then source[k] = v end
+        local flattened = {}
+        for k, v in pairs(source) do
+            if k ~= "anyOf" and k ~= "oneOf" then flattened[k] = v end
         end
         if variant then
             for k, v in pairs(variant) do
-                if source[k] == nil then source[k] = v end
+                if flattened[k] == nil then flattened[k] = v end
             end
         end
+        source = flattened
     end
 
     local out = {}
@@ -973,7 +1048,10 @@ local function cleanSchemaNode(node, format)
         for i = 1, #source.enum do
             local value = source.enum[i]
             if value ~= nil and value ~= json.null then
-                enum[#enum + 1] = value
+                -- Gemini Schema.enum is string-typed and rejects empty strings.
+                if format ~= "gemini" or (type(value) == "string" and value ~= "") then
+                    enum[#enum + 1] = value
+                end
             end
         end
         if #enum > 0 then out.enum = enum end
@@ -984,26 +1062,39 @@ local function cleanSchemaNode(node, format)
     end
 
     if type(source.items) == "table" then
-        local items = cleanSchemaNode(source.items, format)
+        local item_schema = source.items
+        -- Tuple form: keep only the first item schema.
+        if type(item_schema[1]) == "table" then
+            item_schema = item_schema[1]
+        end
+        local items = cleanSchemaNode(item_schema, format, root, depth + 1)
         if items then out.items = items end
     end
 
+    local cleaned_properties
     if type(source.properties) == "table" then
         local properties = {}
         for name, prop in pairs(source.properties) do
             if type(name) == "string" and type(prop) == "table" then
-                local cleaned = cleanSchemaNode(prop, format)
+                local cleaned = cleanSchemaNode(prop, format, root, depth + 1)
                 if cleaned then properties[name] = cleaned end
             end
         end
-        out.properties = properties
+        -- Omit an empty properties map at any depth: Gemini rejects empty
+        -- OBJECT properties, and other providers accept their absence.
+        if next(properties) ~= nil then
+            cleaned_properties = properties
+            out.properties = properties
+        end
     end
 
     if type(source.required) == "table" then
         local required = {}
         for i = 1, #source.required do
-            if type(source.required[i]) == "string" then
-                required[#required + 1] = source.required[i]
+            local name = source.required[i]
+            -- Drop required entries whose property schema was dropped.
+            if type(name) == "string" and cleaned_properties and cleaned_properties[name] ~= nil then
+                required[#required + 1] = name
             end
         end
         if #required > 0 then out.required = required end
@@ -1035,7 +1126,8 @@ end
 --- @param format string "openai"|"anthropic"|"gemini"|"responses"
 --- @return table cleaned schema
 function ToolExecutor.cleanMcpSchema(schema, format)
-    local cleaned = cleanSchemaNode(type(schema) == "table" and schema or {}, format)
+    local root = type(schema) == "table" and schema or {}
+    local cleaned = cleanSchemaNode(root, format, root, 0)
     return cleaned or { type = "object", properties = {} }
 end
 
@@ -1046,7 +1138,7 @@ end
 function ToolExecutor.buildMcpToolDefinition(tool, format)
     local schema = ToolExecutor.cleanMcpSchema(tool.input_schema, format)
     if schema.type == nil then schema.type = "object" end
-    if schema.properties == nil then schema.properties = {} end
+    if format ~= "gemini" and schema.properties == nil then schema.properties = {} end
     local description = tool.description or ""
     if format == "anthropic" then
         return {
@@ -1060,7 +1152,7 @@ function ToolExecutor.buildMcpToolDefinition(tool, format)
             description = description,
         }
         -- Gemini rejects OBJECT schemas with an empty properties map.
-        if next(schema.properties) ~= nil then
+        if type(schema.properties) == "table" and next(schema.properties) ~= nil then
             definition.parameters = schema
         end
         return definition

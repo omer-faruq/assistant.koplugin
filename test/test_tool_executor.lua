@@ -383,6 +383,78 @@ local tests = {
         assert.equal(noargs[1].function_declarations[1].parameters, nil)
     end),
 
+    test("Gemini cleaning drops invalid enums, empty nested properties, and dangling required", function()
+        local schema = {
+            type = "object",
+            properties = {
+                count = { type = "integer", enum = { 1, 2, 5 } },
+                mode = { type = "string", enum = { "fast", "", "deep" } },
+                filter = { type = "object", properties = {} },
+                gone = true,
+            },
+            required = { "count", "gone" },
+        }
+        local gemini = ToolExecutor.cleanMcpSchema(schema, "gemini")
+        assert.equal(nil, gemini.properties.count.enum,
+            "Gemini enum is string-typed; integer enums must be dropped")
+        assert.equal(2, #gemini.properties.mode.enum)
+        assert.equal("fast", gemini.properties.mode.enum[1])
+        assert.equal(nil, gemini.properties.filter.properties,
+            "empty nested properties must be omitted")
+        assert.equal(nil, gemini.properties.gone)
+        assert.equal(1, #gemini.required)
+        assert.equal("count", gemini.required[1])
+
+        local openai = ToolExecutor.cleanMcpSchema(schema, "openai")
+        assert.equal(3, #openai.properties.count.enum,
+            "non-Gemini formats keep typed enums")
+    end),
+
+    test("leading-hyphen remote tool names get a valid exposed prefix", function()
+        local selected = ToolExecutor.selectMcpTools({ { name = "-web_search" } })
+        assert.equal(1, #selected)
+        assert.isTrue(selected[1].exposed_name:match("^[%a_]") ~= nil,
+            "exposed name must start with a letter or underscore")
+    end),
+
+    test("schema composition: allOf merges, local $ref resolves, tuple items take the first", function()
+        local schema = {
+            ["$defs"] = {
+                Filter = {
+                    type = "object",
+                    properties = { q = { type = "string" } },
+                    required = { "q" },
+                },
+            },
+            type = "object",
+            properties = {
+                filter = { ["$ref"] = "#/$defs/Filter" },
+                tags = { type = "array", items = { { type = "string" }, { type = "number" } } },
+            },
+            allOf = {
+                { properties = { a = { type = "string" } }, required = { "a" } },
+                { properties = { b = { type = "number" } }, required = { "a", "b" } },
+            },
+        }
+        local cleaned = ToolExecutor.cleanMcpSchema(schema, "openai")
+        assert.equal("string", cleaned.properties.filter.properties.q.type)
+        assert.equal("q", cleaned.properties.filter.required[1])
+        assert.equal("string", cleaned.properties.tags.items.type)
+        assert.equal("string", cleaned.properties.a.type)
+        assert.equal("number", cleaned.properties.b.type)
+        assert.equal(2, #cleaned.required, "allOf required lists union without duplicates")
+
+        local def = ToolExecutor.buildMcpToolDefinition({
+            exposed_name = "search_tool",
+            description = "search",
+            input_schema = { allOf = { { type = "object",
+                properties = { q = { type = "string" } }, required = { "q" } } } },
+        }, "gemini")
+        assert.notNil(def.parameters,
+            "an allOf-only schema must still produce Gemini parameters")
+        assert.equal("string", def.parameters.properties.q.type)
+    end),
+
     test("tool call normalization keeps name and decoded arguments", function()
         local id, name, args = ToolExecutor.extractToolCall({
             tool_call_id = "call-1",
