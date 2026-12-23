@@ -6,6 +6,7 @@ local BookTools = {}
 
 local MAX_OUTLINE_ENTRIES = 50
 local MAX_SEARCH_HITS = 10
+local MAX_SEARCH_TERMS = 4
 local MAX_SEARCH_CONTEXT_WORDS = 8
 local MAX_SCOPED_SEARCH_CONTEXT_BYTES = 120
 local MAX_PAGE_TEXT_BYTES = 8000
@@ -530,26 +531,20 @@ local function readBookOpening(context, args)
         max_chars, opening)
 end
 
-local function searchBook(context, args)
-    local query = trim(args.query)
-    if query == "" then return "Search query is empty." end
-    if #query > 160 then query = TextUtils.truncateToHeadUtf8Safe(query, 160) end
-    local limit = math.floor(tonumber(args.limit) or MAX_SEARCH_HITS)
-    limit = math.max(1, math.min(MAX_SEARCH_HITS, limit))
-
-    local scope = args.scope or "book"
+--- Collect raw hits for one exact term; returns hits or nil, error_text.
+local function collectHits(context, term, scope, fetch_limit)
     local results
     if scope == "current_chapter" then
         local range = DocUtils.getCurrentChapterRange(context.ui, context.page)
         if not range then
-            return "The current chapter cannot be resolved from this book's outline."
+            return nil, "The current chapter cannot be resolved from this book's outline."
         end
         results = {}
-        local lower_query = query:lower()
+        local lower_query = term:lower()
         for page = range.start_page, range.end_page do
             local page_text, page_err = DocUtils.getPageText(context.ui, page)
             if page_text == nil then
-                return "Local chapter search failed on page " .. page .. ": " .. tostring(page_err)
+                return nil, "Local chapter search failed on page " .. page .. ": " .. tostring(page_err)
             end
             if page_text ~= "" then
                 local lower_text = page_text:lower()
@@ -557,7 +552,7 @@ local function searchBook(context, args)
                 while true do
                     local match_start = lower_text:find(lower_query, position, true)
                     if not match_start then break end
-                    local match_end = match_start + #query - 1
+                    local match_end = match_start + #term - 1
                     local before_text = page_text:sub(1, match_start - 1)
                     local after_text = page_text:sub(match_end + 1)
                     local before = TextUtils.truncateToTailUtf8Safe(
@@ -572,54 +567,211 @@ local function searchBook(context, args)
                         prev_text = before,
                         next_text = after,
                     }
-                    if #results >= limit + 1 then break end
+                    if #results >= fetch_limit then break end
                     position = match_end + 1
                 end
             end
-            if #results >= limit + 1 then break end
+            if #results >= fetch_limit then break end
         end
     elseif scope == "book" then
         if type(context.document.findAllText) ~= "function" then
-            return "This document engine does not support local text search."
+            return nil, "This document engine does not support local text search."
         end
         local ok, found = pcall(function()
-            return context.document:findAllText(query, true, MAX_SEARCH_CONTEXT_WORDS, limit + 1)
+            return context.document:findAllText(term, true, MAX_SEARCH_CONTEXT_WORDS, fetch_limit)
         end)
-        if not ok then return "Local text search failed: " .. tostring(found) end
+        if not ok then return nil, "Local text search failed: " .. tostring(found) end
         results = found
     else
-        return "scope must be either book or current_chapter."
+        return nil, "scope must be either book or current_chapter."
     end
+    if type(results) ~= "table" then results = {} end
+    return results
+end
 
-    if type(results) ~= "table" or #results == 0 then
-        return "No searchable local text matched this query. Scanned-only pages are not searched; use read_page for a specific page."
+local NO_MATCH_TEXT = "No searchable local text matched this query. "
+    .. "Scanned-only pages are not searched; use read_page for a specific page."
+
+local function normalizeHit(context, hit)
+    local page = tonumber(hit.start or hit.page)
+    if not page and type(hit.start) == "string"
+        and type(context.document.getPageFromXPointer) == "function" then
+        local ok_page, resolved_page = pcall(function()
+            return context.document:getPageFromXPointer(hit.start)
+        end)
+        if ok_page then page = tonumber(resolved_page) end
     end
+    return {
+        page = page,
+        start_key = type(hit.start) == "string" and hit.start or tostring(page or ""),
+        matched = tostring(hit.matched_text or hit.matched_word or ""),
+        before = tostring(hit.prev_text or ""),
+        after = tostring(hit.next_text or ""),
+        terms = {},
+    }
+end
 
-    local lines = { string.format("Local book search results for %q:", query) }
-    local count = math.min(limit, #results)
+local function formatHits(context, header, records, limit, truncated)
+    local lines = { header }
+    local count = math.min(limit, #records)
     for index = 1, count do
-        local hit = results[index]
-        if type(hit) == "table" then
-            local page = tonumber(hit.start or hit.page)
-            if not page and type(hit.start) == "string"
-                and type(context.document.getPageFromXPointer) == "function" then
-                local ok_page, resolved_page = pcall(function()
-                    return context.document:getPageFromXPointer(hit.start)
-                end)
-                if ok_page then page = tonumber(resolved_page) end
-            end
-            local matched = hit.matched_text or hit.matched_word or ""
-            local before = hit.prev_text or ""
-            local after = hit.next_text or ""
-            local excerpt = trim(before .. " **" .. tostring(matched) .. "** " .. after)
-            table.insert(lines, string.format(
-                "- %s: %s", page and pageLabel(context, page) or "Page unknown", excerpt))
+        local record = records[index]
+        local excerpt = trim(record.before .. " **" .. record.matched .. "** " .. record.after)
+        if record.terms and #record.terms > 0 then
+            excerpt = excerpt .. " [matched: " .. table.concat(record.terms, ", ") .. "]"
         end
+        table.insert(lines, string.format(
+            "- %s: %s", record.page and pageLabel(context, record.page) or "Page unknown", excerpt))
     end
-    if #results > limit then
+    if truncated then
         table.insert(lines, string.format("Results were limited to %d matches.", limit))
     end
     return table.concat(lines, "\n")
+end
+
+--- Split a query into independent search terms for the keyword fallback.
+--- Quoted segments stay single phrase terms. The unquoted remainder goes
+--- through koutil.splitToWords (which also splits on punctuation) when it
+--- is pure ASCII; splitToWords explodes any non-ASCII run into single
+--- characters, so non-ASCII text is split on whitespace instead, keeping
+--- CJK runs and accented words intact (cf. feature/lookup.lua).
+local function tokenizeSearchTerms(query)
+    local terms, seen = {}, {}
+    local function add(term)
+        term = trim(term)
+        if term == "" then return end
+        local key = term:lower()
+        if seen[key] then return end
+        seen[key] = true
+        terms[#terms + 1] = term
+    end
+    local text = query:gsub("\xe2\x80\x9c", '"'):gsub("\xe2\x80\x9d", '"')
+        :gsub("\xe3\x80\x80", " ")
+    local rest = text:gsub('"[^"]*"', function(quoted)
+        add(quoted:sub(2, -2))
+        return " "
+    end)
+    if rest:find("[\128-\255]") then
+        for token in rest:gmatch("%S+") do
+            add(token:gsub("^%p+", ""):gsub("%p+$", ""))
+        end
+    else
+        for _, token in ipairs(koutil.splitToWords(rest)) do
+            if not token:match("^[%s%p]+$") then add(token) end
+        end
+    end
+    while #terms > MAX_SEARCH_TERMS do terms[#terms] = nil end
+    return terms
+end
+
+local function searchBook(context, args)
+    local query = trim(args.query)
+    if query == "" then return "Search query is empty." end
+    if #query > 160 then query = TextUtils.truncateToHeadUtf8Safe(query, 160) end
+    local limit = math.floor(tonumber(args.limit) or MAX_SEARCH_HITS)
+    limit = math.max(1, math.min(MAX_SEARCH_HITS, limit))
+    local scope = args.scope or "book"
+    if scope ~= "book" and scope ~= "current_chapter" then
+        return "scope must be either book or current_chapter."
+    end
+
+    -- Exact phrase first; preserves prior behavior whenever it matches.
+    local phrase_hits, phrase_err = collectHits(context, query, scope, limit + 1)
+    if phrase_err then return phrase_err end
+    phrase_hits = phrase_hits or {}
+    if #phrase_hits > 0 then
+        local records = {}
+        for _, hit in ipairs(phrase_hits) do
+            if type(hit) == "table" then
+                records[#records + 1] = normalizeHit(context, hit)
+            end
+        end
+        if #records > 0 then
+            return formatHits(context, string.format(
+                "Local book search results for %q:", query),
+                records, limit, #phrase_hits > limit)
+        end
+    end
+
+    -- Keyword fallback: search each term independently and merge here so
+    -- the model still spends one tool call and one round trip.
+    local terms = {}
+    for _, term in ipairs(tokenizeSearchTerms(query)) do
+        if term:lower() ~= query:lower() then terms[#terms + 1] = term end
+    end
+    if #terms == 0 then return NO_MATCH_TEXT end
+
+    local by_key, per_term = {}, {}
+    local counts, term_hits_total = {}, 0
+    for index, term in ipairs(terms) do
+        local hits, err = collectHits(context, term, scope, limit)
+        if err then return err end
+        hits = hits or {}
+        counts[#counts + 1] = string.format("%s=%d", term, #hits)
+        local queue = {}
+        for _, hit in ipairs(hits) do
+            if type(hit) == "table" then
+                local record = normalizeHit(context, hit)
+                record.key = table.concat({
+                    record.start_key, record.matched:lower(),
+                    trim(record.before:lower()), trim(record.after:lower()),
+                }, "\0")
+                local existing = by_key[record.key]
+                if existing then
+                    local already = false
+                    for _, seen_term in ipairs(existing.terms) do
+                        if seen_term == term then already = true break end
+                    end
+                    if not already then
+                        existing.terms[#existing.terms + 1] = term
+                    end
+                else
+                    record.terms = { term }
+                    by_key[record.key] = record
+                    queue[#queue + 1] = record
+                end
+            end
+        end
+        per_term[index] = queue
+        term_hits_total = term_hits_total + #queue
+    end
+    if term_hits_total == 0 then return NO_MATCH_TEXT end
+
+    -- Multi-term hits first, then round-robin across terms so a frequent
+    -- term cannot starve the others out of the global limit.
+    local merged, emitted = {}, {}
+    local function emit(record)
+        if #merged >= limit or emitted[record] then return false end
+        emitted[record] = true
+        merged[#merged + 1] = record
+        return true
+    end
+    for index = 1, #terms do
+        for _, record in ipairs(per_term[index]) do
+            if #record.terms > 1 then emit(record) end
+        end
+    end
+    local positions = {}
+    local progressed = true
+    while progressed and #merged < limit do
+        progressed = false
+        for index = 1, #terms do
+            local queue = per_term[index]
+            local pos = positions[index] or 1
+            while pos <= #queue and emitted[queue[pos]] do pos = pos + 1 end
+            positions[index] = pos
+            if pos <= #queue then
+                progressed = true
+                emit(queue[pos])
+                positions[index] = pos + 1
+            end
+        end
+    end
+
+    return formatHits(context, string.format(
+        "Local book search results for %q (exact phrase: no match; keyword search: %s):",
+        query, table.concat(counts, ", ")),
+        merged, limit, term_hits_total > limit)
 end
 
 local function readChapter(context, args)
@@ -717,9 +869,9 @@ local TOOL_DEFINITIONS = {
     },
     {
         name = "search_book",
-        description = "Search text available locally in the current book. Scanned pages without a text layer are not searchable.",
+        description = "Search text available locally in the current book. Scanned pages without a text layer are not searchable. Pass an exact phrase, or a few space-separated keywords in one call: when the exact phrase has no match, the keywords are searched individually and merged locally, so prefer one concise query over repeated one-word calls.",
         properties = {
-            query = { type = "string", description = "Text or phrase to find in the book." },
+            query = { type = "string", description = "Exact phrase, or at most 4 space-separated keywords; \"quoted\" segments are searched as exact phrases." },
             scope = {
                 type = "string",
                 enum = { "book", "current_chapter" },

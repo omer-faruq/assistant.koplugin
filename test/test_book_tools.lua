@@ -15,6 +15,26 @@ local function makePagedUI(doc, page, toc)
     }
 end
 
+local function searchHit(page, matched)
+    return { start = page, matched_text = matched, prev_text = "before", next_text = "after" }
+end
+
+local function makeFindAllTextDoc(hits_by_query, calls)
+    return {
+        info = { has_pages = true },
+        getPageCount = function() return 20 end,
+        findAllText = function(_, query)
+            calls[#calls + 1] = query
+            return hits_by_query[query] or {}
+        end,
+    }
+end
+
+local function bookSearch(doc, args)
+    local context = BookTools.capture({ ui = { document = doc, paging = false } })
+    return BookTools.execute("search_book", args, context)
+end
+
 local tests = {
     test("request context leaves passages to the local book tools", function()
         local page_text_calls = 0
@@ -494,6 +514,133 @@ local tests = {
         assert.matches(result.text, "Page 2 of 5")
         assert.notMatches(result.text, "Page 4 of 5")
         assert.matches(result.text, "Results were limited to 2 matches")
+    end),
+
+    test("book search phrase hit short-circuits the keyword fallback", function()
+        local calls = {}
+        local doc = makeFindAllTextDoc({
+            ["old temple"] = { searchHit(4, "old temple") },
+            old = { searchHit(1, "old") },
+        }, calls)
+        local result = bookSearch(doc, { query = "old temple" })
+
+        assert.equal(1, #calls)
+        assert.matches(result.text, 'Local book search results for "old temple":')
+        assert.matches(result.text, "Page 4 of 20")
+        assert.notMatches(result.text, "keyword search")
+    end),
+
+    test("book search falls back to keywords and merges them round-robin", function()
+        local calls = {}
+        local doc = makeFindAllTextDoc({
+            old = { searchHit(1, "old"), searchHit(3, "old") },
+            temple = { searchHit(2, "temple") },
+        }, calls)
+        local result = bookSearch(doc, { query = "old temple" })
+
+        assert.matches(result.text, "exact phrase: no match; keyword search: old=2, temple=1")
+        assert.matches(result.text, "%[matched: old%]")
+        assert.matches(result.text, "%[matched: temple%]")
+        local first = result.text:find("Page 1", 1, true)
+        local second = result.text:find("Page 2", 1, true)
+        local third = result.text:find("Page 3", 1, true)
+        assert.isTrue(first ~= nil and second ~= nil and third ~= nil
+            and first < second and second < third)
+    end),
+
+    test("book search deduplicates an identical hit matched by two terms", function()
+        local shared = searchHit(5, "map")
+        local doc = makeFindAllTextDoc({
+            map = { shared },
+            temple = { shared },
+        }, {})
+        local result = bookSearch(doc, { query = "map temple" })
+
+        local occurrences = 0
+        for _match in result.text:gmatch("%[matched: map, temple%]") do
+            occurrences = occurrences + 1
+        end
+        assert.equal(1, occurrences)
+    end),
+
+    test("book search caps fallback terms at four after deduplication", function()
+        local calls = {}
+        local doc = makeFindAllTextDoc({}, calls)
+        local result = bookSearch(doc, { query = "one one two three four five six" })
+
+        assert.equal("one one two three four five six", calls[1])
+        assert.equal("one", calls[2])
+        assert.equal("two", calls[3])
+        assert.equal("three", calls[4])
+        assert.equal("four", calls[5])
+        assert.equal(5, #calls)
+        assert.matches(result.text, "No searchable local text matched this query")
+    end),
+
+    test("book search keeps quoted segments as single fallback terms", function()
+        local calls = {}
+        local doc = makeFindAllTextDoc({
+            ["old map"] = { searchHit(2, "old map") },
+            temple = { searchHit(3, "temple") },
+        }, calls)
+        local result = bookSearch(doc, { query = '"old map" temple' })
+
+        assert.equal("old map", calls[2])
+        assert.matches(result.text, "keyword search: old map=1, temple=1")
+    end),
+
+    test("book search keeps spaced CJK runs intact as fallback terms", function()
+        local calls = {}
+        local doc = makeFindAllTextDoc({
+            ["老地图"] = { searchHit(2, "老地图") },
+            ["神庙"] = { searchHit(3, "神庙") },
+        }, calls)
+        local result = bookSearch(doc, { query = "老地图 神庙" })
+
+        assert.equal("老地图", calls[2])
+        assert.equal("神庙", calls[3])
+        assert.matches(result.text, "老地图=1, 神庙=1")
+    end),
+
+    test("book search keyword fallback also applies within the current chapter", function()
+        local searched_all = false
+        local toc = {
+            toc = {
+                { page = 1, title = "Opening", depth = 1 },
+                { page = 4, title = "Middle", depth = 1 },
+            },
+            fillToc = function() end,
+            getTocIndexByPage = function(_, page) return page < 4 and 1 or 2 end,
+        }
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 5 end,
+            getPageText = function(_, page)
+                return page == 1 and "alpha was here" or page == 2 and "beta was there" or "nothing"
+            end,
+            findAllText = function()
+                searched_all = true
+                return {}
+            end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 2, toc) })
+        local result = BookTools.execute("search_book", {
+            query = "alpha beta",
+            scope = "current_chapter",
+        }, context)
+
+        assert.isFalse(searched_all)
+        assert.matches(result.text, "keyword search: alpha=1, beta=1")
+        assert.matches(result.text, "Page 1 of 5")
+        assert.matches(result.text, "Page 2 of 5")
+    end),
+
+    test("book search single-word miss keeps the plain no-match message", function()
+        local doc = makeFindAllTextDoc({}, {})
+        local result = bookSearch(doc, { query = "needle" })
+
+        assert.matches(result.text, "No searchable local text matched this query")
+        assert.notMatches(result.text, "keyword search")
     end),
 }
 
