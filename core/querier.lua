@@ -87,6 +87,15 @@ function Querier:setToolStatus(label)
     end
 end
 
+--- Set the stream dialog status-row label (e.g. while connecting to an
+--- MCP server before the first stream round starts).
+function Querier:setStreamStatus(label)
+    local dialog = self.tool_status_dialog
+    if dialog and dialog.setStatus then
+        dialog:setStatus(label)
+    end
+end
+
 function Querier:setToolCallCount(count)
     local dialog = self.tool_status_dialog
     if dialog and dialog.setToolCallCount then
@@ -389,45 +398,6 @@ function Querier:query(message_history, title, opts)
     local request_identity = self:getRequestIdentity()
     self.last_request_identity = request_identity
 
-    -- Request-level MCP search session: resolve the selected server and load
-    -- its tool list once per query (cached on the assistant across queries). A
-    -- connection or tool-listing failure degrades to no search tools for this
-    -- request instead of failing the answer; user cancellation still aborts.
-    local mcp_session
-    if ToolExecutor.IsMcpSearch(query_option.use_websearch) then
-        mcp_session = ToolExecutor.getMcpSession(self.assistant, query_option.use_websearch)
-        if not mcp_session then
-            local notice = "🌐 " .. T(_("Web search unavailable: %1"), query_option.use_websearch)
-            query_option.websearch_notice = notice
-            self._websearch_notice = notice
-            logger.warn("MCP search server not found:", query_option.use_websearch)
-        else
-            local tools, load_err = ToolExecutor.loadMcpTools(mcp_session)
-            if tools then
-                query_option.mcp_tools = tools
-                if #tools == 0 then
-                    local notice = "🌐 " .. T(_("Web search unavailable: %1"), mcp_session.label)
-                    query_option.websearch_notice = notice
-                    self._websearch_notice = notice
-                    logger.warn("MCP server exposed no usable search tools:", mcp_session.label)
-                end
-            elseif load_err == ToolExecutor.CODE_CANCELLED then
-                self.user_interrupted = true
-                return nil, _("Request cancelled by user.")
-            else
-                local notice = "🌐 " .. T(_("Web search unavailable: %1"), tostring(load_err))
-                query_option.websearch_notice = notice
-                self._websearch_notice = notice
-                logger.warn("MCP tool discovery failed:", tostring(load_err))
-            end
-        end
-    end
-
-    -- Shared dispatcher for web search and read-only book tools.
-    -- Only web-search calls consume the request limit; local book tools are
-    -- always executed and never count toward it. All tool calls count toward
-    -- the per-turn tool_call_count shown in the stream status row.
-    local tool_call_count = 0
     -- Non-stream tool-call log: one line per call in a string.buffer, kept
     -- for the whole turn (stream mode appends the same lines to its
     -- persistent dialog instead). Every tool call closes the previous
@@ -455,6 +425,75 @@ function Querier:query(message_history, title, opts)
         if query_option.use_stream_mode then return nil end
         return showToolCallLog()
     end
+
+    -- Request-level MCP search session: resolve the selected server and load
+    -- its tool list once per query (cached on the assistant across queries).
+    -- The connection wait rides the surface the mode already owns: the
+    -- stream dialog status row in stream mode (dialog created up front),
+    -- or the first line of the tool-call log otherwise. A connection or
+    -- tool-listing failure degrades to no search tools for this request
+    -- instead of failing the answer; user cancellation still aborts.
+    local mcp_session
+    local mcp_log_seeded = false
+    if ToolExecutor.IsMcpSearch(query_option.use_websearch) then
+        mcp_session = ToolExecutor.getMcpSession(self.assistant, query_option.use_websearch)
+        if not mcp_session then
+            local notice = "🌐 " .. T(_("Web search unavailable: %1"), query_option.use_websearch)
+            query_option.websearch_notice = notice
+            self._websearch_notice = notice
+            logger.warn("MCP search server not found:", query_option.use_websearch)
+        else
+            local connecting = "🌐 " .. T(_("Connecting to %1 ..."), mcp_session.label)
+            local load_opts = { show_progress = false }
+            local stream_dialog
+            if query_option.use_stream_mode then
+                stream_dialog = self:_createStreamDialog(request_title, request_identity)
+                self:setStreamStatus(connecting)
+                load_opts.trap_widget = stream_dialog
+            else
+                load_opts.trap_widget = appendToolCallLog(connecting)
+                mcp_log_seeded = load_opts.trap_widget ~= nil
+            end
+            local function showNotice(notice)
+                query_option.websearch_notice = notice
+                self._websearch_notice = notice
+                if stream_dialog then
+                    stream_dialog:appendLine(notice, stream_dialog.auto_scroll)
+                    self._websearch_notice = nil
+                elseif mcp_log_seeded then
+                    appendToolCallLog(notice)
+                end
+            end
+            local tools, load_err = ToolExecutor.loadMcpTools(mcp_session, load_opts)
+            if query_option.use_stream_mode
+                and (self.user_interrupted or load_err == ToolExecutor.CODE_CANCELLED) then
+                closeToolStatusDialog(self)
+                return nil, _("Request cancelled by user.")
+            end
+            if tools then
+                query_option.mcp_tools = tools
+                if #tools == 0 then
+                    local notice = "🌐 " .. T(_("Web search unavailable: %1"), mcp_session.label)
+                    showNotice(notice)
+                    logger.warn("MCP server exposed no usable search tools:", mcp_session.label)
+                end
+            elseif load_err == ToolExecutor.CODE_CANCELLED then
+                self.user_interrupted = true
+                UIManager:close(self.handler:resetTrapWidget())
+                return nil, _("Request cancelled by user.")
+            else
+                local notice = "🌐 " .. T(_("Web search unavailable: %1"), tostring(load_err))
+                showNotice(notice)
+                logger.warn("MCP tool discovery failed:", tostring(load_err))
+            end
+        end
+    end
+
+    -- Shared dispatcher for web search and read-only book tools.
+    -- Only web-search calls consume the request limit; local book tools are
+    -- always executed and never count toward it. All tool calls count toward
+    -- the per-turn tool_call_count shown in the stream status row.
+    local tool_call_count = 0
 
     local function executeTools(tool_calls_array, web_search_count)
         local err
@@ -757,6 +796,9 @@ function Querier:query(message_history, title, opts)
             or (query_option.use_websearch ~= "none" and T("\n🌐 %1", ws_label) or nil)
         -- Loading toast: fixed headline, request title line (blank without
         -- a title), provider/model line; websearch notice appended when on.
+        -- Skipped when the seeded tool-call log box is already showing (it
+        -- carries the same header plus the MCP connection line).
+        if not mcp_log_seeded then
         local title_line = ""
         if request_title and request_title ~= "" then
             title_line = T("☺ %1", request_title)
@@ -769,6 +811,7 @@ function Querier:query(message_history, title, opts)
         local infomsg = InfoMessage:new{ icon = "book.opened", text = notify, face = Font:getFace("smallinfofont") }
         UIManager:show(infomsg)
         self.handler:setTrapWidget(infomsg)
+        end
 
         -- Tool-call loop: keep calling the LLM until it returns a string answer.
         -- Only repeated over-limit web-search attempts hit the hard stop; local
@@ -847,17 +890,15 @@ function Querier:query(message_history, title, opts)
     end
     return res, nil, tool_call_count
 end
-function Querier:showStremDialog(res, request_title, request_identity)
-    -- The dialog is kept across tool rounds of the same query so the composing
-    -- window can hold the transcript (tool-call lines included). Only a fresh
-    -- query creates a new one.
-    local streamDialog = self.tool_status_dialog
-    local creating = streamDialog == nil
-    self.user_interrupted = false -- reset the stream interrupted flag
-    self.stream_phase = nil       -- reset the status row to "waiting"
-    local round_state = { animation_task = nil }
-    local auto_scroll = streamDialog and streamDialog.auto_scroll
-        or self.settings:readSetting("stream_mode_auto_scroll", true)
+--- Create and show the stream dialog. Extracted from showStremDialog so a
+--- query can put the dialog up before its first stream round (e.g. to show
+--- an MCP connection in the status row while tools are discovered).
+---@param request_title string|nil
+---@param request_identity table { label: string, model: string }
+---@return table streamDialog
+function Querier:_createStreamDialog(request_title, request_identity)
+    local streamDialog
+    local auto_scroll = self.settings:readSetting("stream_mode_auto_scroll", true)
 
     local function _closeStreamDialog()
         local task = streamDialog._round_state and streamDialog._round_state.animation_task
@@ -878,7 +919,7 @@ function Querier:showStremDialog(res, request_title, request_identity)
         UIManager:close(streamDialog)
     end
 
-    if creating then
+    do
         -- user may prefer smaller stream dialog on big screen device
         local width, use_available_height, text_height, is_movable
         if self.settings:readSetting("large_stream_dialog", true) then
@@ -938,6 +979,26 @@ function Querier:showStremDialog(res, request_title, request_identity)
         streamDialog.title_bar.close_callback = _closeStreamDialog
         streamDialog.title_bar:init()
         UIManager:show(streamDialog)
+    end
+    self.tool_status_dialog = streamDialog
+    return streamDialog
+end
+
+function Querier:showStremDialog(res, request_title, request_identity)
+    -- The dialog is kept across tool rounds of the same query so the composing
+    -- window can hold the transcript (tool-call lines included). Only a fresh
+    -- query creates a new one.
+    local streamDialog = self.tool_status_dialog
+    local creating = streamDialog == nil
+    self.user_interrupted = false -- reset the stream interrupted flag
+    self.stream_phase = nil       -- reset the status row to "waiting"
+    local round_state = { animation_task = nil }
+    local auto_scroll = streamDialog and streamDialog.auto_scroll
+        or self.settings:readSetting("stream_mode_auto_scroll", true)
+
+    if creating then
+        streamDialog = self:_createStreamDialog(request_title, request_identity)
+        auto_scroll = streamDialog.auto_scroll
     end
 
     self.tool_status_dialog = streamDialog

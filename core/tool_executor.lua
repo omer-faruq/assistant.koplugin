@@ -1214,22 +1214,34 @@ function ToolExecutor.getMcpSession(assistant, server_id)
     return session
 end
 
---- Load and select the remote tools for a session (once). Shows a dismissable
---- "Connecting to <server> ..." message while the handshake runs.
+--- Load and select the remote tools for a session (once).
+--- By default a dismissable "Connecting to <server> ..." message is shown
+--- while the handshake runs; callers that already have a progress surface
+--- (stream dialog status row, tool-call log box) pass it as opts.trap_widget
+--- with show_progress=false instead of getting a separate popup.
 --- @param session table Session from getMcpSession
+--- @param opts table|nil { trap_widget = widget|nil, show_progress = boolean|nil }
 --- @return table[]|nil tools Selected tool descriptors
 --- @return string|nil err
-function ToolExecutor.loadMcpTools(session)
+function ToolExecutor.loadMcpTools(session, opts)
     if type(session.tools) == "table" then
         return session.tools
     end
-    local trap = InfoMessage:new({
-        face = Font:getFace("smallinfofont"),
-        text = "🌐 " .. T(_("Connecting to %1 ..."), session.label),
-    })
-    UIManager:show(trap)
+    opts = type(opts) == "table" and opts or {}
+    local trap = opts.trap_widget
+    local own_trap = false
+    if type(trap) ~= "table" and opts.show_progress ~= false then
+        trap = InfoMessage:new({
+            face = Font:getFace("smallinfofont"),
+            text = "🌐 " .. T(_("Connecting to %1 ..."), session.label),
+        })
+        UIManager:show(trap)
+        own_trap = true
+    end
     local raw_tools, err = session.client:listTools(trap)
-    UIManager:close(trap)
+    if own_trap then
+        UIManager:close(trap)
+    end
     if not raw_tools then
         return nil, err
     end

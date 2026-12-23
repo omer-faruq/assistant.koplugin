@@ -254,6 +254,17 @@ local tests = {
                 },
             }
             local querier = newQuerier(handler, ui)
+            -- The query now creates the stream dialog up front to show the
+            -- MCP connection in its status row; stub that creation here.
+            local early_dialog = {
+                auto_scroll = true,
+                setStatus = function() end,
+                appendLine = function() end,
+            }
+            querier._createStreamDialog = function(self)
+                self.tool_status_dialog = early_dialog
+                return early_dialog
+            end
             querier.showStremDialog = function(self)
                 local response = table.remove(responses, 1)
                 initial_counts[#initial_counts + 1] = self.tool_call_count
@@ -498,6 +509,130 @@ local tests = {
 
         UIManager.show, UIManager.close = saved_show, saved_close
         restore_mcp()
+        if not ok then
+            error(failure, 0)
+        end
+    end),
+    test("stream mode shows the MCP connection in the dialog status row", function()
+        local UIManager = require("ui/uimanager")
+        local statuses = {}
+        local early_dialog = {
+            auto_scroll = true,
+            setStatus = function(_, label) statuses[#statuses + 1] = label end,
+            appendLine = function() end,
+            setPhase = function() end,
+            setWaitingFrame = function() end,
+        }
+        local original_load = ToolExecutor.loadMcpTools
+        local original_execute = ToolExecutor.executeMcpTool
+        local captured_opts
+        ToolExecutor.loadMcpTools = function(session, opts)
+            captured_opts = opts
+            local tool = {
+                exposed_name = "mcp_search",
+                original_name = "tavily_search",
+                title = "Tavily Search",
+                input_schema = { type = "object", properties = { query = { type = "string" } } },
+            }
+            session.tools = { tool }
+            session.tool_map = { mcp_search = tool }
+            return session.tools
+        end
+        ToolExecutor.executeMcpTool = function() return true, "web result" end
+
+        local ok, failure = pcall(function()
+            local responses = {
+                { toolCall("w1", "mcp_search", { query = "one" }) },
+                "Answer",
+            }
+            local handler = {
+                name = "openai",
+                model = "test-model",
+                CODE_CANCELLED = "cancelled",
+                SyncOptions = function() end,
+                getMaxRetries = function() return 0 end,
+                query = function() return function() end end,
+            }
+            local querier = newQuerier(handler, nil)
+            querier._createStreamDialog = function(self)
+                self.tool_status_dialog = early_dialog
+                return early_dialog
+            end
+            querier.showStremDialog = function(self)
+                local response = table.remove(responses, 1)
+                if type(response) == "string" then
+                    return true, response, nil
+                end
+                local dialog = {
+                    appendLine = function() end,
+                    setToolCallCount = function() end,
+                }
+                self.tool_status_dialog = dialog
+                return true, {}, response
+            end
+
+            local answer, err = querier:query(
+                { { role = "user", content = "Question" } },
+                nil,
+                { use_websearch = "mcp:1", use_stream_mode = true, use_book_tools = false })
+
+            assert.equal(nil, err)
+            assert.equal("Answer", answer)
+            assert.isTrue(statuses[1] ~= nil
+                and statuses[1]:find("Connecting to Test MCP", 1, true) ~= nil,
+                "the status row must show the MCP connection first")
+            assert.equal(early_dialog, captured_opts.trap_widget,
+                "the connection must ride the stream dialog, not a popup")
+            assert.isFalse(captured_opts.show_progress)
+        end)
+
+        ToolExecutor.loadMcpTools = original_load
+        ToolExecutor.executeMcpTool = original_execute
+        if not ok then
+            error(failure, 0)
+        end
+    end),
+
+    test("non-stream mode records the MCP connection as the first tool-log line", function()
+        local UIManager = require("ui/uimanager")
+        local saved_show, saved_close = UIManager.show, UIManager.close
+        local shown = {}
+        UIManager.show = function(_, widget) shown[#shown + 1] = widget end
+        UIManager.close = function() end
+        local original_load = ToolExecutor.loadMcpTools
+        local captured_opts
+        ToolExecutor.loadMcpTools = function(session, opts)
+            captured_opts = opts
+            local tool = {
+                exposed_name = "mcp_search",
+                original_name = "tavily_search",
+                title = "Tavily Search",
+                input_schema = { type = "object", properties = { query = { type = "string" } } },
+            }
+            session.tools = { tool }
+            session.tool_map = { mcp_search = tool }
+            return session.tools
+        end
+
+        local ok, failure = pcall(function()
+            local queries = {}
+            local querier = newQuerier(newHandler({ "Answer" }, queries), nil)
+            local answer, err = querier:query(
+                { { role = "user", content = "Question" } },
+                nil,
+                { use_websearch = "mcp:1", use_stream_mode = false, use_book_tools = false })
+
+            assert.equal(nil, err)
+            assert.equal("Answer", answer)
+            assert.notNil(shown[1])
+            assert.isTrue(tostring(shown[1].text):find("Connecting to Test MCP", 1, true) ~= nil,
+                "the first log box must carry the connection line")
+            assert.equal(shown[1], captured_opts.trap_widget,
+                "the connection must ride the log box, not a separate popup")
+        end)
+
+        ToolExecutor.loadMcpTools = original_load
+        UIManager.show, UIManager.close = saved_show, saved_close
         if not ok then
             error(failure, 0)
         end
