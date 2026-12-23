@@ -317,6 +317,81 @@ local tests = {
         assert.equal(matched.result.ok, true)
     end),
 
+    test("batched listTools runs handshake and listing through sequential httpRequest calls", function()
+        local NetUtils = helper.NetUtils
+        local original = NetUtils.httpRequest
+        local methods = {}
+        NetUtils.httpRequest = function(_url, _timeout, _maxtime, body)
+            local req = json.decode(body)
+            methods[#methods + 1] = req.method
+            if req.method == "initialize" then
+                return true, 200, json.encode({
+                    jsonrpc = "2.0", id = req.id,
+                    result = { protocolVersion = "2025-03-26", serverInfo = { name = "batchy" } },
+                }), { ["Mcp-Session-Id"] = "sess-b" }
+            elseif req.method == "notifications/initialized" then
+                return true, 202, "", {}
+            elseif req.method == "tools/list" then
+                return true, 200, json.encode({
+                    jsonrpc = "2.0", id = req.id,
+                    result = { tools = { { name = "web_search_exa" } } },
+                }), {}
+            end
+            return false, "NETWORK_ERROR", "unexpected method", {}
+        end
+
+        local ok, failure = pcall(function()
+            local client = McpClient:new{ url = "https://mcp.example/mcp" }
+            assert.isTrue(client._useBatch)
+            local tools, err = client:listTools(nil)
+            assert.equal(nil, err)
+            assert.equal("web_search_exa", tools[1].name)
+            assert.equal("sess-b", client.session_id)
+            assert.isTrue(client._initialized)
+            assert.equal(table.concat(methods, ","), "initialize,notifications/initialized,tools/list")
+        end)
+        NetUtils.httpRequest = original
+        if not ok then error(failure, 0) end
+    end),
+
+    test("batched callTool initializes and calls in one sequence when uninitialized", function()
+        local NetUtils = helper.NetUtils
+        local original = NetUtils.httpRequest
+        local methods = {}
+        NetUtils.httpRequest = function(_url, _timeout, _maxtime, body)
+            local req = json.decode(body)
+            methods[#methods + 1] = req.method
+            if req.method == "initialize" then
+                return true, 200, json.encode({
+                    jsonrpc = "2.0", id = req.id,
+                    result = { protocolVersion = "2025-03-26", serverInfo = { name = "batchy" } },
+                }), { ["Mcp-Session-Id"] = "sess-c" }
+            elseif req.method == "notifications/initialized" then
+                return true, 202, "", {}
+            elseif req.method == "tools/call" then
+                assert.equal("tavily_search", req.params.name)
+                return true, 200, json.encode({
+                    jsonrpc = "2.0", id = req.id,
+                    result = { content = { { type = "text", text = "hello" } } },
+                }), {}
+            end
+            return false, "NETWORK_ERROR", "unexpected method", {}
+        end
+
+        local ok, failure = pcall(function()
+            local client = McpClient:new{ url = "https://mcp.example/mcp" }
+            local result, err = client:callTool("tavily_search", { query = "x" })
+            assert.equal(nil, err)
+            assert.equal("hello", McpClient.resultText(result))
+            assert.equal("sess-c", client.session_id)
+            assert.isTrue(client._initialized)
+            assert.equal(table.concat(methods, ","), "initialize,notifications/initialized,tools/call")
+        end)
+        NetUtils.httpRequest = original
+        if not ok then error(failure, 0)
+        end
+    end),
+
     test("responses carrying explicit error:null succeed", function()
         local calls = {}
         local responses = {

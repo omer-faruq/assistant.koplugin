@@ -48,11 +48,81 @@ function McpClient:new(o)
     self.transport = type(o.transport) == "function" and o.transport or defaultTransport
     self.session_id = nil
     self.protocol_version = nil
+    self._notified = false
     self.server_info = nil
     self.instructions = nil
     self._initialized = false
     self._next_id = 0
+    -- Batching (one subprocess for a whole handshake sequence) only applies
+    -- to the default transport; injected transports drive requests singly.
+    self._useBatch = type(o.transport) ~= "function"
     return self
+end
+
+-- Synchronous transport used inside the batch subprocess: plain sequential
+-- httpRequest calls, adapted to the fetchRaw response shape.
+local function syncHttpTransport(url, headers, body, _trap_widget)
+    local ok, code, content, resp_headers = NetUtils.httpRequest(
+        url, DEFAULT_TIMEOUT, DEFAULT_MAXTIME, body, "application/json", headers)
+    if not ok then
+        return nil, (type(code) == "string" and code) or NetUtils.HANDLERCODE.CODE_NETWORK_ERROR
+    end
+    return {
+        status = code,
+        headers = type(resp_headers) == "table" and resp_headers or {},
+        body = type(content) == "string" and content or "",
+    }
+end
+
+--- Run a multi-request MCP sequence (build) inside one dismissable
+--- subprocess with a child client, then adopt its session state. The child
+--- returns its result as a JSON string to avoid serializing decoded tables
+--- that may carry rapidjson null sentinels across the process boundary.
+--- @param trap_widget string|table|nil trap message or shared widget
+--- @param build function(child client) -> table result (may set .error)
+--- @return table|nil decoded result
+--- @return string|nil err
+function McpClient:_runBatched(trap_widget, build)
+    local url, headers = self.url, self.headers
+    local completed, encoded = NetUtils.runDismissable(function()
+        local child = McpClient:new{
+            url = url,
+            headers = headers,
+            transport = syncHttpTransport,
+        }
+        local result = build(child) or {}
+        result.session_id = child.session_id
+        result.protocol_version = child.protocol_version
+        result.server_info = child.server_info
+        result.instructions = child.instructions
+        result.notified = child._notified or false
+        local ok, str = pcall(json.encode, result)
+        return ok and str or "{}"
+    end, trap_widget)
+    if not completed then
+        return nil, NetUtils.HANDLERCODE.CODE_CANCELLED
+    end
+    local ok, decoded = pcall(json.decode, encoded or "")
+    if not ok or type(decoded) ~= "table" then
+        return nil, _("Invalid response from MCP server.")
+    end
+    if type(decoded.session_id) == "string" and decoded.session_id ~= "" then
+        self.session_id = decoded.session_id
+    end
+    if type(decoded.protocol_version) == "string" and decoded.protocol_version ~= "" then
+        self.protocol_version = decoded.protocol_version
+    end
+    if type(decoded.server_info) == "table" then
+        self.server_info = decoded.server_info
+    end
+    if type(decoded.instructions) == "string" then
+        self.instructions = decoded.instructions
+    end
+    self._notified = decoded.notified == true
+    if decoded.error ~= nil then
+        return nil, tostring(decoded.error)
+    end
+    return decoded
 end
 
 function McpClient:_buildHeaders()
@@ -231,6 +301,7 @@ function McpClient:_resetSession()
     self._initialized = false
     self.session_id = nil
     self.protocol_version = nil
+    self._notified = false
 end
 
 --- Run the MCP initialize handshake once and send notifications/initialized.
@@ -277,6 +348,19 @@ end
 --- @return table|nil tools raw MCP tool tables
 --- @return string|nil err
 function McpClient:listTools(trap_widget)
+    if self._useBatch then
+        local result, err = self:_runBatched(trap_widget, function(child)
+            local tools, lerr = child:listTools(nil)
+            if not tools then
+                return { error = lerr or "tools/list failed" }
+            end
+            return { tools = tools }
+        end)
+        if not result then return nil, err end
+        self._initialized = true
+        return result.tools
+    end
+
     local function attempt()
         if not self._initialized then
             local ok, err = self:initialize(trap_widget)
@@ -331,6 +415,18 @@ end
 --- @return table|nil result JSON-RPC result table
 --- @return string|nil err
 function McpClient:callTool(name, args, trap_widget)
+    if not self._initialized and self._useBatch then
+        local result, err = self:_runBatched(trap_widget, function(child)
+            local cres, cerr = child:callTool(name, args, nil)
+            if not cres then
+                return { error = cerr or "tools/call failed" }
+            end
+            return { tool_result = cres }
+        end)
+        if not result then return nil, err end
+        self._initialized = true
+        return result.tool_result
+    end
     if not self._initialized then
         local ok, err = self:initialize(trap_widget)
         if not ok then return nil, err end

@@ -319,4 +319,20 @@ function M.fetchRaw(url, header, post_body, string_or_widget, timeout, maxtime)
   }, nil
 end
 
+--- Run a task returning a single string in a dismissable subprocess.
+--- Used to batch several sequential MCP requests behind one trap widget
+--- instead of paying a subprocess fork per POST.
+--- @param task function task returning a string
+--- @param trap_widget string|table|nil trap message or widget
+--- @return boolean completed
+--- @return string|nil result
+function M.runDismissable(task, trap_widget)
+  local completed, ret = Trapper:dismissableRunInSubprocess(task, trap_widget, true)
+  -- The headless test stub returns the task result as its first value.
+  if type(completed) == "string" and ret == nil then
+    return true, completed
+  end
+  return completed, ret
+end
+
 return M
