@@ -149,7 +149,7 @@ function SearchRegistry.load(settings)
     local max_id = 0
     if type(decoded.tools) == "table" then
         for id, record in pairs(decoded.tools) do
-            if SearchTools.isMcpId(id) and type(record) == "table" then
+            if type(id) == "string" and id:match("^mcp:%d+$") and type(record) == "table" then
                 local valid = validatedCopy(record)
                 if valid then
                     tools[id] = valid
@@ -162,7 +162,7 @@ function SearchRegistry.load(settings)
             end
         end
     end
-    local next_id = tonumber(decoded._next_id) or 1
+    local next_id = math.max(1, math.floor(tonumber(decoded._next_id) or 1))
     if next_id <= max_id then next_id = max_id + 1 end
     decoded.tools = tools
     decoded._next_id = next_id
@@ -311,7 +311,7 @@ function SearchRegistry.merge(file_config, ui_data)
 
     if type(ui_data) == "table" and type(ui_data.tools) == "table" then
         for id, record in pairs(ui_data.tools) do
-            if SearchTools.isMcpId(id) and type(record) == "table" then
+            if type(id) == "string" and id:match("^mcp:%d+$") and type(record) == "table" then
                 local copy = validatedCopy(record)
                 if copy then
                     copy.display_name = SearchTools.displayNameFor(copy, id)
@@ -367,7 +367,7 @@ function SearchRegistry.upsert(data, id, record)
     end
 
     if id == nil then
-        local next_id = tonumber(data._next_id) or 1
+        local next_id = math.max(1, math.floor(tonumber(data._next_id) or 1))
         while data.tools["mcp:" .. tostring(next_id)] do
             next_id = next_id + 1
         end

@@ -405,6 +405,12 @@ function Querier:query(message_history, title, opts)
             local tools, load_err = ToolExecutor.loadMcpTools(mcp_session)
             if tools then
                 query_option.mcp_tools = tools
+                if #tools == 0 then
+                    local notice = "🌐 " .. T(_("Web search unavailable: %1"), mcp_session.label)
+                    query_option.websearch_notice = notice
+                    self._websearch_notice = notice
+                    logger.warn("MCP server exposed no usable search tools:", mcp_session.label)
+                end
             elseif load_err == ToolExecutor.CODE_CANCELLED then
                 self.user_interrupted = true
                 return nil, _("Request cancelled by user.")

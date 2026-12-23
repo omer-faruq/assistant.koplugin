@@ -384,6 +384,44 @@ local tests = {
         end
     end),
 
+    test("an empty MCP tool selection surfaces a web-search unavailable notice", function()
+        local UIManager = require("ui/uimanager")
+        local saved_show, saved_close = UIManager.show, UIManager.close
+        local shown = {}
+        UIManager.show = function(_, widget) shown[#shown + 1] = widget end
+        UIManager.close = function() end
+        local original_load = ToolExecutor.loadMcpTools
+        ToolExecutor.loadMcpTools = function(session)
+            session.tools = {}
+            session.tool_map = {}
+            return {}
+        end
+
+        local ok, failure = pcall(function()
+            local queries = {}
+            local responses = { "Answer" }
+            local querier = newQuerier(newHandler(responses, queries), nil)
+            local answer, err = querier:query(
+                { { role = "user", content = "Question" } },
+                nil,
+                { use_websearch = "mcp:1", use_stream_mode = false, use_book_tools = false })
+            assert.equal(nil, err)
+            assert.equal("Answer", answer)
+            local found = false
+            for i = 1, #shown do
+                local text = tostring(shown[i].text or "")
+                if text:find("Web search unavailable", 1, true) then found = true end
+            end
+            assert.isTrue(found, "the loading toast must say web search is unavailable")
+        end)
+
+        ToolExecutor.loadMcpTools = original_load
+        UIManager.show, UIManager.close = saved_show, saved_close
+        if not ok then
+            error(failure, 0)
+        end
+    end),
+
     test("non-stream tool calls each show a fresh cumulative log box", function()
         local UIManager = require("ui/uimanager")
         local saved_show, saved_close = UIManager.show, UIManager.close

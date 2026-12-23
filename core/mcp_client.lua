@@ -29,7 +29,7 @@ do
 end
 local USER_AGENT = CLIENT_NAME .. "/" .. CLIENT_VERSION
 
-local DEFAULT_TIMEOUT = 60
+local DEFAULT_TIMEOUT = 120
 local DEFAULT_MAXTIME = 120
 local DEFAULT_MAX_RESULT_CHARS = 12000
 
@@ -152,7 +152,8 @@ function McpClient.decodeJsonRpc(body, content_type, expected_id)
             data_lines[#data_lines + 1] = value
         end
     end
-    return flush()
+    -- A plain JSON body mislabelled as SSE still parses as JSON.
+    return flush() or decodePayload(body, expected_id)
 end
 
 local function mcpErrorMessage(err)

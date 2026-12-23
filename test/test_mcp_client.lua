@@ -310,6 +310,13 @@ local tests = {
         assert.equal(100, #text)
     end),
 
+    test("plain JSON bodies labelled as SSE still decode", function()
+        local body = json.encode({ jsonrpc = "2.0", id = 1, result = { ok = true } })
+        local matched = McpClient.decodeJsonRpc(body, "text/event-stream", 1)
+        assert.notNil(matched)
+        assert.equal(matched.result.ok, true)
+    end),
+
     test("responses carrying explicit error:null succeed", function()
         local calls = {}
         local responses = {

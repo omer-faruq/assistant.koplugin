@@ -311,11 +311,29 @@ function Config:buildEffectiveConfig(rawConfig)
             effective[k] = v
         end
     end
+
     -- shallow-copy features sharing is intentional; provider_settings is rebuilt
     effective.provider_settings = merged_ps or {}
     if merged_search then
         for key, record in pairs(merged_search) do
             effective.provider_settings[key] = record
+        end
+    end
+
+    -- Reconcile a stale web-search selection: if the selected MCP server no
+    -- longer exists in the merged config (e.g. its configuration.lua entry
+    -- was removed), fall back to "none" instead of reporting search enabled.
+    local settings = assistant and assistant.settings
+    if settings and settings.readSetting then
+        local ws = settings:readSetting("use_websearch", "none")
+        if type(ws) == "string" and ws:match("^mcp:") then
+            local record = effective.provider_settings[ws]
+            if type(record) ~= "table" or type(record.url) ~= "string" or record.url == "" then
+                require("logger").warn("Config: selected MCP server no longer exists, "
+                    .. "resetting use_websearch to none: ", ws)
+                settings:saveSetting("use_websearch", "none")
+                assistant.updated = true
+            end
         end
     end
     self._data = effective

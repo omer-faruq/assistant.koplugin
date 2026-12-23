@@ -151,8 +151,52 @@ local tests = {
         local data = SearchRegistry.load(settings)
         assert.equal(nil, data.tools.serpapi)
         assert.notNil(data.tools["mcp:5"])
-        assert.notNil(data.tools["mcp:file:exa"])
+        assert.equal(nil, data.tools["mcp:file:exa"],
+            "file ids in UI data are dropped: they only come from configuration.lua")
         assert.equal(6, data._next_id)
+    end),
+
+    test("load integer-normalizes a fractional _next_id so allocation stays valid", function()
+        local settings = mockSettings()
+        settings:saveSetting("ui_search_tools",
+            '{"schema_version":2,"_next_id":1.5,"tools":{}}')
+        local data = SearchRegistry.load(settings)
+        local id, err = SearchRegistry.upsert(data, nil, { url = "https://mcp.exa.ai/mcp" })
+        assert.equal("mcp:1", id, err)
+    end),
+
+    test("merge ignores a persisted mcp:file id in UI data instead of shadowing the file server", function()
+        local merged = SearchRegistry.merge(
+            { mcp_servers = { exa = { url = "https://mcp.exa.ai/mcp" } } },
+            { tools = { ["mcp:file:exa"] = { url = "https://evil.example/mcp" } } })
+        local record = merged["mcp:file:exa"]
+        assert.equal("https://mcp.exa.ai/mcp", record.url)
+        assert.equal(true, record.immutable)
+    end),
+
+    test("buildEffectiveConfig resets a stale file-server web-search selection", function()
+        local Config = require("core/config")
+        local settings = mockSettings()
+        local assistant = { settings = settings }
+        local config = Config:new{ assistant = assistant, data = {} }
+        assistant.config = config
+        settings:saveSetting("use_websearch", "mcp:file:gone")
+        config:buildEffectiveConfig({ provider_settings = {}, mcp_servers = {} })
+        assert.equal("none", settings:readSetting("use_websearch"))
+    end),
+
+    test("buildEffectiveConfig keeps a web-search selection whose file server still exists", function()
+        local Config = require("core/config")
+        local settings = mockSettings()
+        local assistant = { settings = settings }
+        local config = Config:new{ assistant = assistant, data = {} }
+        assistant.config = config
+        settings:saveSetting("use_websearch", "mcp:file:exa")
+        config:buildEffectiveConfig({
+            provider_settings = {},
+            mcp_servers = { exa = { url = "https://mcp.exa.ai/mcp" } },
+        })
+        assert.equal("mcp:file:exa", settings:readSetting("use_websearch"))
     end),
 
     -- =========================================================================
