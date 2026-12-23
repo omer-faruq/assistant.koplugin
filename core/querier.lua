@@ -338,6 +338,10 @@ function Querier:query(message_history, title, opts)
     end
     self.tool_call_count = 0
     closeToolStatusDialog(self)
+    -- Per-query flag: reset here, not only in showStremDialog, because the
+    -- MCP-load gate below runs before any stream round and would otherwise
+    -- abort this query with a previous query's cancellation.
+    self.user_interrupted = false
     self._websearch_notice = nil
 
     -- Handler modules are require-cached singletons shared across querier

@@ -593,6 +593,66 @@ local tests = {
         end
     end),
 
+    test("a previous query's cancellation does not abort the next MCP query", function()
+        -- Regression: user_interrupted was only reset inside showStremDialog,
+        -- after the MCP-load gate. Cancelling a stream while waiting for the
+        -- model left it set, so the next query (cached MCP session, instant
+        -- load) was cancelled at the gate before any round started.
+        local early_dialog = {
+            auto_scroll = true,
+            setStatus = function() end,
+            appendLine = function() end,
+        }
+        local original_load = ToolExecutor.loadMcpTools
+        local original_execute = ToolExecutor.executeMcpTool
+        ToolExecutor.loadMcpTools = function(session)
+            local tool = {
+                exposed_name = "mcp_search",
+                original_name = "tavily_search",
+                title = "Tavily Search",
+                input_schema = { type = "object", properties = { query = { type = "string" } } },
+            }
+            session.tools = { tool }
+            session.tool_map = { mcp_search = tool }
+            return session.tools
+        end
+        ToolExecutor.executeMcpTool = function() return true, "web result" end
+
+        local ok, failure = pcall(function()
+            local handler = {
+                name = "openai",
+                model = "test-model",
+                CODE_CANCELLED = "cancelled",
+                SyncOptions = function() end,
+                getMaxRetries = function() return 0 end,
+                query = function() return function() end end,
+            }
+            local querier = newQuerier(handler, nil)
+            querier.user_interrupted = true -- left over from a cancelled query
+            querier._createStreamDialog = function(self)
+                self.tool_status_dialog = early_dialog
+                return early_dialog
+            end
+            querier.showStremDialog = function(_, _res)
+                return true, "Answer", nil
+            end
+
+            local answer, err = querier:query(
+                { { role = "user", content = "Question" } },
+                nil,
+                { use_websearch = "mcp:1", use_stream_mode = true, use_book_tools = false })
+
+            assert.equal(nil, err)
+            assert.equal("Answer", answer)
+        end)
+
+        ToolExecutor.loadMcpTools = original_load
+        ToolExecutor.executeMcpTool = original_execute
+        if not ok then
+            error(failure, 0)
+        end
+    end),
+
     test("non-stream mode records the MCP connection as the first tool-log line", function()
         local UIManager = require("ui/uimanager")
         local saved_show, saved_close = UIManager.show, UIManager.close
