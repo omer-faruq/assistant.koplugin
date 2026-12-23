@@ -455,6 +455,61 @@ local tests = {
         assert.equal("string", def.parameters.properties.q.type)
     end),
 
+    test("tool list persists across sessions and loads from cache without network", function()
+        local store = {}
+        local function fakeAssistant(record)
+            return {
+                settings = {
+                    readSetting = function(_, key, default)
+                        local value = store[key]
+                        if value == nil then return default end
+                        return value
+                    end,
+                    saveSetting = function(_, key, value) store[key] = value end,
+                    delSetting = function(_, key) store[key] = nil end,
+                },
+                config = {
+                    getProvider = function() return record end,
+                },
+            }
+        end
+        local exa_record = { url = "https://mcp.exa.ai/mcp", display_name = "Exa" }
+
+        local session1 = ToolExecutor.getMcpSession(fakeAssistant(exa_record), "mcp:1")
+        assert.isFalse(session1.from_cache)
+        session1.client = {
+            listTools = function()
+                return { {
+                    name = "web_search_exa",
+                    description = "Search",
+                    inputSchema = { type = "object", properties = { query = { type = "string" } } },
+                } }
+            end,
+        }
+        local tools = ToolExecutor.loadMcpTools(session1, { show_progress = false })
+        assert.equal(1, #tools)
+        assert.equal("web_search_exa", tools[1].exposed_name)
+        assert.notNil(store["mcp_tool_cache_mcp:1"], "discovered tools must be persisted")
+
+        -- Fresh assistant (app restart) with the same settings store: the
+        -- session seeds from cache and loading never touches the network.
+        local session2 = ToolExecutor.getMcpSession(fakeAssistant(exa_record), "mcp:1")
+        assert.isTrue(session2.from_cache)
+        session2.client = {
+            listTools = function() return nil, "SHOULD_NOT_CALL" end,
+        }
+        local cached_tools, err = ToolExecutor.loadMcpTools(session2, { show_progress = false })
+        assert.equal(nil, err)
+        assert.equal("web_search_exa", cached_tools[1].exposed_name)
+        assert.equal("web_search_exa", session2.tool_map.web_search_exa.original_name)
+
+        -- A changed endpoint invalidates the cached list.
+        local session3 = ToolExecutor.getMcpSession(
+            fakeAssistant({ url = "https://other.example/mcp", display_name = "Other" }), "mcp:1")
+        assert.isFalse(session3.from_cache)
+        assert.equal(nil, session3.tools)
+    end),
+
     test("tool call normalization keeps name and decoded arguments", function()
         local id, name, args = ToolExecutor.extractToolCall({
             tool_call_id = "call-1",

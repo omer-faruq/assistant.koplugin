@@ -413,6 +413,15 @@ local tests = {
         assert.equal(assistant.settings:readSetting("ui_search_tools"), nil)
     end),
 
+    test("installSearchTool drops the persisted tool cache for the saved server", function()
+        local assistant = mockAssistant()
+        assistant.settings:saveSetting("mcp_tool_cache_mcp:1", "stale-cache")
+        local ok, err = SearchRegistry.installSearchTool(
+            assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
+        assert.isTrue(ok, err)
+        assert.equal(nil, assistant.settings:readSetting("mcp_tool_cache_mcp:1"))
+    end),
+
     test("deleteSearchTool clears the record and falls selection back to none", function()
         local assistant = mockAssistant()
         assert.isTrue(SearchRegistry.installSearchTool(

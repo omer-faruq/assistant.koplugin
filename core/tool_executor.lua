@@ -1172,6 +1172,51 @@ function ToolExecutor.buildToolDefinitions(format, include_book_tools, mcp_tools
     return definitions
 end
 
+local function buildToolMap(tools)
+    local map = {}
+    for i = 1, #tools do
+        map[tools[i].exposed_name] = tools[i]
+    end
+    return map
+end
+
+-- Persisted tool-list cache: loading tools from settings lets a fresh
+-- session skip the network handshake entirely until a tool is actually
+-- called. Keyed by serverCacheKey, so any URL/header/allowlist change
+-- invalidates it; there is no TTL (the server set is small and fixed).
+local function loadCachedTools(assistant, server_id, key)
+    local settings = assistant and assistant.settings
+    if not settings or not settings.readSetting then return nil end
+    local raw = settings:readSetting(SearchTools.toolCacheKey(server_id))
+    if type(raw) ~= "string" or raw == "" then return nil end
+    local ok, decoded = pcall(json.decode, raw)
+    if not ok or type(decoded) ~= "table" or decoded.key ~= key
+        or type(decoded.tools) ~= "table" then
+        return nil
+    end
+    for i = 1, #decoded.tools do
+        local tool = decoded.tools[i]
+        if type(tool) ~= "table" or type(tool.exposed_name) ~= "string"
+            or type(tool.original_name) ~= "string" then
+            return nil
+        end
+    end
+    return decoded.tools
+end
+
+local function persistCachedTools(session)
+    local settings = session.assistant and session.assistant.settings
+    if not settings or not settings.saveSetting then return end
+    local ok, encoded = pcall(json.encode, {
+        key = session.cache_key,
+        tools = session.tools,
+    })
+    if not ok or type(encoded) ~= "string" or #encoded > 256 * 1024 then
+        return
+    end
+    settings:saveSetting(SearchTools.toolCacheKey(session.id), encoded)
+end
+
 local function serverCacheKey(record)
     local ok_h, h = pcall(json.encode, type(record.headers) == "table" and record.headers or {})
     local ok_t, t = pcall(json.encode, type(record.tools) == "table" and record.tools or {})
@@ -1200,12 +1245,21 @@ function ToolExecutor.getMcpSession(assistant, server_id)
     local session = {
         id = server_id,
         server = record,
+        assistant = assistant,
+        cache_key = key,
+        from_cache = false,
         label = SearchTools.displayNameFor(record, server_id),
         client = McpClient:new{
             url = record.url,
             headers = record.headers,
         },
     }
+    local cached = loadCachedTools(assistant, server_id, key)
+    if cached then
+        session.tools = cached
+        session.tool_map = buildToolMap(cached)
+        session.from_cache = true
+    end
     if type(cache) ~= "table" then
         cache = {}
         assistant._mcp_sessions = cache
@@ -1246,12 +1300,9 @@ function ToolExecutor.loadMcpTools(session, opts)
         return nil, err
     end
     local tools = ToolExecutor.selectMcpTools(raw_tools, session.server.tools)
-    local map = {}
-    for i = 1, #tools do
-        map[tools[i].exposed_name] = tools[i]
-    end
     session.tools = tools
-    session.tool_map = map
+    session.tool_map = buildToolMap(tools)
+    persistCachedTools(session)
     return tools
 end
 

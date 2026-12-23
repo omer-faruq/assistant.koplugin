@@ -26,6 +26,13 @@ function SearchTools.isMcpId(value)
     return value:match("^mcp:%d+$") ~= nil or value:match("^mcp:file:.+$") ~= nil
 end
 
+--- Settings key holding the persisted tool-list cache for one server.
+---@param server_id string
+---@return string
+function SearchTools.toolCacheKey(server_id)
+    return "mcp_tool_cache_" .. tostring(server_id)
+end
+
 --- Check whether a "use_websearch" setting value enables web search.
 --- Only "builtin" and an MCP server id count; every other value - nil, "",
 --- "none", legacy tool keys, typos - fails closed.

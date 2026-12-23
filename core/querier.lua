@@ -446,7 +446,10 @@ function Querier:query(message_history, title, opts)
             local connecting = "🌐 " .. T(_("Connecting to %1 ..."), mcp_session.label)
             local load_opts = { show_progress = false }
             local stream_dialog
-            if query_option.use_stream_mode then
+            if mcp_session.from_cache then
+                -- Tool list came from the persisted cache: no network wait
+                -- happens, so no connecting surface is shown.
+            elseif query_option.use_stream_mode then
                 stream_dialog = self:_createStreamDialog(request_title, request_identity)
                 self:setStreamStatus(connecting)
                 load_opts.trap_widget = stream_dialog

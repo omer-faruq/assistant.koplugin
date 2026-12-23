@@ -479,6 +479,9 @@ function SearchRegistry.installSearchTool(assistant, id, url, display_name)
     if type(assistant._mcp_sessions) == "table" then
         assistant._mcp_sessions[saved_id] = nil
     end
+    if assistant.settings and assistant.settings.delSetting then
+        assistant.settings:delSetting(SearchTools.toolCacheKey(saved_id))
+    end
 
     return true, nil, saved_id
 end
@@ -503,6 +506,9 @@ function SearchRegistry.deleteSearchTool(assistant, id)
     assistant.config:deleteSearchTool(id)
     if type(assistant._mcp_sessions) == "table" then
         assistant._mcp_sessions[id] = nil
+    end
+    if assistant.settings and assistant.settings.delSetting then
+        assistant.settings:delSetting(SearchTools.toolCacheKey(id))
     end
     if assistant.settings:readSetting("use_websearch", "none") == id then
         selectWebSearchMode(assistant, SearchTools.NONE)
