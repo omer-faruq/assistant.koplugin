@@ -47,14 +47,29 @@ local MCP_PRESETS = {
 SearchRegistry.MCP_PRESETS = MCP_PRESETS
 
 local function isLocalHost(host)
-    host = (host or ""):lower()
-    if host == "localhost" or host == "::1" or host == "[::1]" then return true end
-    if host:match("^127%.") then return true end
-    if host:match("^10%.") then return true end
-    if host:match("^192%.168%.") then return true end
-    if host:match("^172%.(1[6-9]|2%d|3[01])%.") then return true end
+    if type(host) ~= "string" then return false end
+    host = host:lower()
+    if host == "localhost" or host == "::1" then return true end
     if host:match("%.local$") then return true end
+    local a, b = host:match("^(%d+)%.(%d+)%.%d+%.%d+$")
+    if not a then return false end
+    a, b = tonumber(a), tonumber(b)
+    if a == 127 or a == 10 then return true end
+    if a == 192 and b == 168 then return true end
+    if a == 172 and b >= 16 and b <= 31 then return true end
     return false
+end
+
+-- Validate a deep copy of a stored/file record; returns the normalized copy
+-- or nil. Used by load/merge so records entering the effective config pass
+-- the same gate as UI saves.
+local function validatedCopy(record)
+    if type(record) ~= "table" then return nil end
+    local copy = koutil.tableDeepCopy(record)
+    if type(copy) ~= "table" then return nil end
+    local ok = SearchRegistry.validate(copy)
+    if not ok then return nil end
+    return copy
 end
 
 local function storedRecord(record, existing)
@@ -135,9 +150,15 @@ function SearchRegistry.load(settings)
     if type(decoded.tools) == "table" then
         for id, record in pairs(decoded.tools) do
             if SearchTools.isMcpId(id) and type(record) == "table" then
-                tools[id] = record
-                local n = id:match("^mcp:(%d+)$")
-                if n then max_id = math.max(max_id, tonumber(n)) end
+                local valid = validatedCopy(record)
+                if valid then
+                    tools[id] = valid
+                    local n = id:match("^mcp:(%d+)$")
+                    if n then max_id = math.max(max_id, tonumber(n)) end
+                else
+                    logger.warn("SearchRegistry: dropping invalid stored MCP server ",
+                        id, SearchTools.maskUrl(tostring(record.url or "")))
+                end
             end
         end
     end
@@ -193,6 +214,15 @@ function SearchRegistry.validate(record)
         if record.display_name == "" then record.display_name = nil end
     end
 
+    -- Normalize an uppercase scheme so the shared credential check and the
+    -- host parser below see a canonical form.
+    if type(record.url) == "string" then
+        local scheme = record.url:match("^([^:]+)://")
+        if scheme then
+            record.url = scheme:lower() .. record.url:sub(#scheme + 1)
+        end
+    end
+
     local ok, err = DocUtils.validate_credential_field(record, "url", {
         required = _("MCP URL is required."),
         scheme = _("MCP URL must start with http:// or https://"),
@@ -201,8 +231,15 @@ function SearchRegistry.validate(record)
     if not ok then
         return false, err
     end
+    local host = SearchTools.getHost(record.url)
+    if not host then
+        return false, _("MCP URL must include a host.")
+    end
+    local authority = record.url:match("^[^:]+://([^/?#]*)") or ""
+    if authority:find("@", 1, true) then
+        return false, _("MCP URL must not contain credentials; put the API key in the query string instead.")
+    end
     if record.url:lower():match("^http://") then
-        local host = SearchTools.getHost(record.url)
         if not isLocalHost(host) then
             return false, _("MCP URL must use https:// (http:// is only allowed for local or private addresses).")
         end
@@ -213,8 +250,9 @@ function SearchRegistry.validate(record)
             return false, _("MCP headers must be a table.")
         end
         for key, value in pairs(record.headers) do
-            if type(key) ~= "string" or key == "" or type(value) ~= "string" then
-                return false, _("MCP headers must map header names to string values.")
+            if type(key) ~= "string" or not key:match("^[%w%-_.]+$")
+                or type(value) ~= "string" or value:find("[%c]") then
+                return false, _("MCP headers must map valid header names to string values without line breaks.")
             end
         end
     end
@@ -253,17 +291,20 @@ function SearchRegistry.merge(file_config, ui_data)
     local file_servers = type(file_config) == "table" and file_config.mcp_servers or nil
     if type(file_servers) == "table" then
         for name, record in pairs(file_servers) do
-            if type(name) == "string" and name ~= "" and type(record) == "table"
-                and type(record.url) == "string" and record.url ~= "" then
-                local id = "mcp:file:" .. name
-                local copy = {}
-                koutil.tableMerge(copy, record)
-                if type(copy.display_name) ~= "string" or copy.display_name == "" then
-                    copy.display_name = name
+            if type(name) == "string" and name ~= "" and type(record) == "table" then
+                local copy = validatedCopy(record)
+                if copy then
+                    local id = "mcp:file:" .. name
+                    if type(record.display_name) ~= "string" or record.display_name == "" then
+                        copy.display_name = name
+                    end
+                    copy.source = "file"
+                    copy.immutable = true
+                    merged[id] = copy
+                else
+                    logger.warn("SearchRegistry: skipping invalid file MCP server ",
+                        name, SearchTools.maskUrl(tostring(record.url or "")))
                 end
-                copy.source = "file"
-                copy.immutable = true
-                merged[id] = copy
             end
         end
     end
@@ -271,11 +312,15 @@ function SearchRegistry.merge(file_config, ui_data)
     if type(ui_data) == "table" and type(ui_data.tools) == "table" then
         for id, record in pairs(ui_data.tools) do
             if SearchTools.isMcpId(id) and type(record) == "table" then
-                local copy = {}
-                koutil.tableMerge(copy, record)
-                copy.display_name = SearchTools.displayNameFor(copy, id)
-                copy.source = "ui"
-                merged[id] = copy
+                local copy = validatedCopy(record)
+                if copy then
+                    copy.display_name = SearchTools.displayNameFor(copy, id)
+                    copy.source = "ui"
+                    merged[id] = copy
+                else
+                    logger.warn("SearchRegistry: skipping invalid UI MCP server ",
+                        id, SearchTools.maskUrl(tostring(record.url or "")))
+                end
             end
         end
     end

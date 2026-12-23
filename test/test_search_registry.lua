@@ -191,6 +191,50 @@ local tests = {
         }))
     end),
 
+    test("validate rejects userinfo, hostless, and prefixed-localhost http URLs", function()
+        assert.isFalse(SearchRegistry.validate({
+            url = "http://127.0.0.1@evil.example/mcp?exaApiKey=secret",
+        }))
+        assert.isFalse(SearchRegistry.validate({
+            url = "https://secret-token@mcp.example.com/mcp",
+        }))
+        assert.isFalse(SearchRegistry.validate({ url = "https://" }))
+        assert.isFalse(SearchRegistry.validate({ url = "https://?tavilyApiKey=x" }))
+        assert.isFalse(SearchRegistry.validate({
+            url = "http://127.0.0.1.evil.example/mcp",
+        }))
+    end),
+
+    test("validate accepts ipv6 loopback http and normalizes an uppercase scheme", function()
+        local record = { url = "HTTPS://mcp.exa.ai/mcp" }
+        local ok, err = SearchRegistry.validate(record)
+        assert.isTrue(ok, err)
+        assert.equal("https://mcp.exa.ai/mcp", record.url)
+        assert.isTrue(SearchRegistry.validate({ url = "http://[::1]:8080/mcp" }))
+    end),
+
+    test("validate rejects header names or values with line breaks or bad tokens", function()
+        assert.isFalse(SearchRegistry.validate({
+            url = "https://mcp.example/mcp",
+            headers = { ["X-Test\r\nInjected: 1"] = "v" },
+        }))
+        assert.isFalse(SearchRegistry.validate({
+            url = "https://mcp.example/mcp",
+            headers = { ["X-Test"] = "v\r\nEvil: 2" },
+        }))
+        assert.isFalse(SearchRegistry.validate({
+            url = "https://mcp.example/mcp",
+            headers = { ["Bad Name"] = "v" },
+        }))
+    end),
+
+    test("getHost strips userinfo and port and handles bracketed ipv6", function()
+        assert.equal("mcp.example.com", SearchTools.getHost("https://user:pw@mcp.example.com:8443/mcp"))
+        assert.equal("::1", SearchTools.getHost("http://[::1]:8080/mcp"))
+        assert.equal(nil, SearchTools.getHost("https:///mcp"))
+        assert.equal(nil, SearchTools.getHost("ftp://example.com/mcp"))
+    end),
+
     -- =========================================================================
     -- Merge
     -- =========================================================================
@@ -231,6 +275,33 @@ local tests = {
         assert.equal(nil, merged["mcp:file:broken"])
         assert.equal(nil, merged.serpapi)
         assert.notNil(merged["mcp:1"])
+    end),
+
+    test("merge skips invalid file and UI records but keeps valid siblings", function()
+        local merged = SearchRegistry.merge(
+            { mcp_servers = {
+                badhttp = { url = "http://public.example.com/mcp" },
+                good = { url = "https://mcp.exa.ai/mcp" },
+            } },
+            { tools = {
+                ["mcp:1"] = { url = "https://ok.example/mcp", headers = { ["X-Bad"] = 5 } },
+                ["mcp:2"] = { url = "https://fine.example/mcp" },
+            } })
+        assert.equal(nil, merged["mcp:file:badhttp"])
+        assert.notNil(merged["mcp:file:good"])
+        assert.equal(nil, merged["mcp:1"])
+        assert.notNil(merged["mcp:2"])
+    end),
+
+    test("load drops invalid stored records and keeps valid ones", function()
+        local settings = mockSettings()
+        settings:saveSetting("ui_search_tools",
+            '{"schema_version":2,"_next_id":3,"tools":{'
+            .. '"mcp:1":{"url":"http://public.example.com/mcp"},'
+            .. '"mcp:2":{"url":"https://mcp.exa.ai/mcp","display_name":"Exa"}}}')
+        local data = SearchRegistry.load(settings)
+        assert.equal(nil, data.tools["mcp:1"])
+        assert.equal("Exa", data.tools["mcp:2"].display_name)
     end),
 
     -- =========================================================================

@@ -38,14 +38,28 @@ function SearchTools.isEnabledMode(value)
     return value == SearchTools.BUILTIN or SearchTools.isMcpId(value)
 end
 
---- Extract the host from an http(s) URL.
+--- Extract the hostname from an http(s) URL, dropping any userinfo and port.
 ---@param url string|nil
 ---@return string|nil
 function SearchTools.getHost(url)
     if type(url) ~= "string" then
         return nil
     end
-    local host = url:match("^https?://([^/:?#]+)")
+    local scheme, authority = url:match("^([^:]+)://([^/?#]+)")
+    if not scheme or not authority then
+        return nil
+    end
+    scheme = scheme:lower()
+    if scheme ~= "http" and scheme ~= "https" then
+        return nil
+    end
+    -- Strip userinfo: the host follows the last "@".
+    local hostport = authority:match("^.*@(.+)$") or authority
+    if hostport:sub(1, 1) == "[" then
+        local host = hostport:match("^%[(.-)%]")
+        return (host and host ~= "") and host or nil
+    end
+    local host = hostport:match("^([^:]+)")
     return (host and host ~= "") and host or nil
 end
 
