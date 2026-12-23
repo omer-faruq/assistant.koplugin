@@ -707,26 +707,31 @@ function SearchRegistry.getMcpServerMenuItems(assistant)
     local items = {}
 
     -- None sits at the top: selecting it means no network tools are offered.
+    -- Rows use TouchMenu's native radio widget: checked_func drives the
+    -- mark and TouchMenu re-renders the page after each tap.
     table.insert(items, {
         text_func = function()
-            local cur = assistant.settings:readSetting("use_websearch", "none")
-            return (cur == SearchTools.NONE and "☑ " or "☐ ") .. _("None")
+            return _("None")
+        end,
+        radio = true,
+        checked_func = function()
+            return assistant.settings:readSetting("use_websearch", "none") == SearchTools.NONE
         end,
         keep_menu_open = true,
         callback = function(touchmenu_instance)
             rememberMenu(assistant, touchmenu_instance)
             selectWebSearchMode(assistant, SearchTools.NONE)
-            if touchmenu_instance and touchmenu_instance.updateItems then
-                touchmenu_instance:updateItems()
-            end
         end,
     })
 
     local function makeServerRow(server, label)
         return {
             text_func = function()
-                local cur = assistant.settings:readSetting("use_websearch", "none")
-                return (cur == server.id and "☑ " or "☐ ") .. (label or server.display_name)
+                return label or server.display_name
+            end,
+            radio = true,
+            checked_func = function()
+                return assistant.settings:readSetting("use_websearch", "none") == server.id
             end,
             keep_menu_open = true,
             callback = function(touchmenu_instance)
@@ -734,9 +739,6 @@ function SearchRegistry.getMcpServerMenuItems(assistant)
                 local cur = assistant.settings:readSetting("use_websearch", "none")
                 selectWebSearchMode(assistant,
                     cur == server.id and SearchTools.NONE or server.id)
-                if touchmenu_instance and touchmenu_instance.updateItems then
-                    touchmenu_instance:updateItems()
-                end
             end,
             hold_callback = function(touchmenu_instance)
                 rememberMenu(assistant, touchmenu_instance)
@@ -753,10 +755,13 @@ function SearchRegistry.getMcpServerMenuItems(assistant)
     -- the same row installs the server first and toggles it afterwards.
     table.insert(items, {
         text_func = function()
+            return _("Firecrawl")
+        end,
+        radio = true,
+        checked_func = function()
             local server = findServerByUrl(assistant, KEYLESS_SERVER_URL)
             local cur = assistant.settings:readSetting("use_websearch", "none")
-            local applied = server ~= nil and cur == server.id
-            return (applied and "☑ " or "☐ ") .. _("Firecrawl")
+            return server ~= nil and cur == server.id
         end,
         keep_menu_open = true,
         callback = function(touchmenu_instance)
@@ -766,9 +771,6 @@ function SearchRegistry.getMcpServerMenuItems(assistant)
             if server then
                 selectWebSearchMode(assistant,
                     cur == server.id and SearchTools.NONE or server.id)
-                if touchmenu_instance and touchmenu_instance.updateItems then
-                    touchmenu_instance:updateItems()
-                end
                 return
             end
             local ok, err, id = SearchRegistry.installSearchTool(
@@ -781,9 +783,6 @@ function SearchRegistry.getMcpServerMenuItems(assistant)
                 return
             end
             selectWebSearchMode(assistant, id)
-            if touchmenu_instance and touchmenu_instance.updateItems then
-                touchmenu_instance:updateItems()
-            end
         end,
         hold_callback = function(touchmenu_instance)
             rememberMenu(assistant, touchmenu_instance)

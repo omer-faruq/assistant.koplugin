@@ -448,9 +448,13 @@ local tests = {
         local items = SearchRegistry.getMcpServerMenuItems(assistant)
         -- None on top, then the Firecrawl row, then the configured Exa server.
         assert.equal(3, #items)
-        assert.matches(items[1].text_func(), "^☑ None$")
-        assert.matches(items[2].text_func(), "^☐ Firecrawl$")
+        assert.equal("None", items[1].text_func())
+        assert.isTrue(items[1].checked_func())
+        assert.equal(true, items[2].radio)
+        assert.equal("Firecrawl", items[2].text_func())
+        assert.isFalse(items[2].checked_func())
         assert.matches(items[3].text_func(), "Exa")
+        assert.isFalse(items[3].checked_func())
         assert.notMatches(items[3].text_func(), "Model Built%-In")
 
         local add_item = SearchRegistry.getAddMcpServerMenuItem(assistant)
@@ -468,21 +472,22 @@ local tests = {
         -- Nothing configured: None row plus the Firecrawl row.
         assert.equal(2, #items)
         local row = findServerItem(items, "Firecrawl")
-        assert.matches(row.text_func(), "^☐ Firecrawl$")
-        assert.matches(items[1].text_func(), "^☑ None$")
+        assert.equal("Firecrawl", row.text_func())
+        assert.isFalse(row.checked_func())
+        assert.isTrue(items[1].checked_func())
 
         row.callback()
         local record = assistant.config:getProvider("mcp:1")
         assert.notNil(record)
         assert.equal(SearchRegistry.KEYLESS_SERVER_URL, record.url)
         assert.equal("mcp:1", assistant.settings:readSetting("use_websearch"))
-        assert.matches(row.text_func(), "^☑ Firecrawl$")
-        assert.matches(items[1].text_func(), "^☐ None$")
+        assert.isTrue(row.checked_func())
+        assert.isFalse(items[1].checked_func())
 
         -- Tapping again turns it off; no duplicate row appears.
         row.callback()
         assert.equal("none", assistant.settings:readSetting("use_websearch"))
-        assert.matches(row.text_func(), "^☐ Firecrawl$")
+        assert.isFalse(row.checked_func())
         assert.equal(2, #SearchRegistry.getMcpServerMenuItems(assistant))
     end),
 
@@ -493,11 +498,10 @@ local tests = {
         findServerItem(items, "Exa").callback()
         assert.equal("mcp:1", assistant.settings:readSetting("use_websearch"))
 
-        local updates = 0
-        items[1].callback({ updateItems = function() updates = updates + 1 end })
+        items[1].callback()
         assert.equal("none", assistant.settings:readSetting("use_websearch"))
-        assert.matches(items[1].text_func(), "^☑ None$")
-        assert.isTrue(updates >= 1, "choosing None must re-render the check icons")
+        assert.isTrue(items[1].checked_func())
+        assert.isFalse(findServerItem(items, "Exa").checked_func())
     end),
 
     test("top-level MCP Server item labels the current selection and ends with Add", function()
@@ -573,18 +577,16 @@ local tests = {
         SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
         local items = SearchRegistry.getMcpServerMenuItems(assistant)
         local row = findServerItem(items, "Exa")
-        assert.matches(row.text_func(), "^☐")
-        local updates = 0
-        local fake_menu = { updateItems = function() updates = updates + 1 end }
+        assert.equal(true, row.radio)
+        assert.isFalse(row.checked_func())
 
-        row.callback(fake_menu)
+        row.callback()
         assert.equal("mcp:1", assistant.settings:readSetting("use_websearch"))
-        assert.matches(row.text_func(), "^☑")
-        assert.isTrue(updates >= 1, "toggling must ask TouchMenu to re-render the check icon")
+        assert.isTrue(row.checked_func())
 
-        row.callback(fake_menu)
+        row.callback()
         assert.equal("none", assistant.settings:readSetting("use_websearch"))
-        assert.matches(row.text_func(), "^☐")
+        assert.isFalse(row.checked_func())
     end),
 
     test("long-press on a UI server offers Edit/Delete and delete removes it", function()
