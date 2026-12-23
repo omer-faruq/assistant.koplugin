@@ -33,38 +33,95 @@ require("ffi/zlib_h")
 local libz = ffi.loadlib("z", 1)
 local ZLIB_HEADER = "\x78\x9c"
 local scratch = strbuf.new()
--- Enhanced uncompress that natively tolerates the Gzip-to-Zlib trailer mismatch
+
+--- Offset just past the variable-length gzip header, or nil if malformed.
+--- The fixed part is 10 bytes; FLG may add FEXTRA/FNAME/FCOMMENT/FHCRC.
+local function gzipHeaderLen(data, total_len)
+    if data:byte(1) ~= 0x1f or data:byte(2) ~= 0x8b or data:byte(3) ~= 8 then
+        return nil
+    end
+    local flg = data:byte(4)
+    local pos = 11 -- 1-based index just past the fixed header
+    if flg % 8 >= 4 then -- FEXTRA
+        if pos + 1 > total_len then return nil end
+        local xlen = data:byte(pos) + data:byte(pos + 1) * 256
+        pos = pos + 2 + xlen
+    end
+    if math.floor(flg / 8) % 2 == 1 then -- FNAME
+        local z = data:find("\0", pos, true)
+        if not z then return nil end
+        pos = z + 1
+    end
+    if math.floor(flg / 16) % 2 == 1 then -- FCOMMENT
+        local z = data:find("\0", pos, true)
+        if not z then return nil end
+        pos = z + 1
+    end
+    if flg >= 128 then -- FHCRC
+        pos = pos + 2
+    end
+    if pos - 1 > total_len - 8 then return nil end
+    return pos - 1
+end
+
+local function le32(data, pos)
+    local b1, b2, b3, b4 = data:byte(pos, pos + 3)
+    return b1 + b2 * 256 + b3 * 65536 + b4 * 16777216
+end
+
+local function tryUncompress(payload_ptr, payload_len, capacity)
+    local buf = ffi.new("uint8_t[?]", capacity)
+    local buflen = ffi.new("unsigned long[1]", capacity)
+    local res = libz.uncompress(buf, buflen,
+        ffi.cast("const unsigned char*", payload_ptr), payload_len)
+    return buf, tonumber(buflen[0]), res
+end
+
+-- Enhanced uncompress that natively tolerates the Gzip-to-Zlib trailer mismatch.
+-- Sizing: the gzip trailer's ISIZE is the exact single-member output size, so
+-- allocate that instead of the caller's 8MiB cap on every one-shot request
+-- (ffi.new zeroes the buffer; at 8MiB that dominated decompression time and
+-- peak allocation for typical small API/MCP responses). A Z_BUF_ERROR (-5)
+-- retry at the cap covers multi-member bodies, whose ISIZE (last member
+-- only) understates the total.
 local function zlib_uncompress_gzip(gzip_data, max_datalen)
     local total_len = #gzip_data
     if total_len < 18 then return nil, "Data truncated" end
+    local header_len = gzipHeaderLen(gzip_data, total_len)
+    if not header_len then return nil, "Malformed gzip header" end
+    local deflate_len = total_len - header_len - 8
+    local expected = le32(gzip_data, total_len - 3)
 
-    local deflate_len = total_len - 18
     local src_ptr = ffi.cast("const uint8_t*", gzip_data)
-
-    -- reused buffer
+    -- Reused buffer: prepend a valid Zlib header to the deflate payload.
+    -- The 8-byte gzip trailer left in scratch is mistaken for a Zlib Adler32,
+    -- so a correct payload reports Z_DATA_ERROR (-3) with the output already
+    -- fully inflated; expected-size + trailer CRC checks validate the result.
     scratch:reset()
-    -- 1. Prepend a valid standard Zlib header (0x78 0x9C)
     scratch:put(ZLIB_HEADER)
-    -- 2. Strip the 10-byte Gzip header
-    scratch:putcdata(src_ptr + 10, deflate_len)
+    scratch:putcdata(src_ptr + header_len, deflate_len)
     local payload_ptr, payload_len = scratch:ref()
 
-    -- 3. Prepare the memory buffers
-    local buf = ffi.new("uint8_t[?]", max_datalen)
-    local buflen = ffi.new("unsigned long[1]", max_datalen)
-
-    -- 4. Invoke the low-level libz
-    local res = libz.uncompress(buf, buflen,
-        ffi.cast("const unsigned char*", payload_ptr), payload_len)
-
-    -- res == 0 means perfect zlib format
-    -- res == -3 (Z_DATA_ERROR) happens here because the tail has a Gzip CRC32 instead of Zlib Adler32.
-    -- But since the Deflate payload itself is 100% correct, the bytes in 'buf' are ALREADY completely deflated!
-    if res == 0 or res == -3 then
-        local actual_len = buflen[0]
-        if actual_len > 0 then
-            return ffi.string(buf, actual_len)
+    local capacity = expected
+    if capacity < 1 then capacity = 1
+    elseif capacity > max_datalen then capacity = max_datalen end
+    local buf, actual, res = tryUncompress(payload_ptr, payload_len, capacity)
+    if res == -5 and capacity < max_datalen then
+        buf, actual, res = tryUncompress(payload_ptr, payload_len, max_datalen)
+        if res == 0 or res == -3 then
+            if actual == 0 then return "" end
+            return ffi.string(buf, actual)
         end
+        return nil, "Zlib core uncompress failed with severe code: " .. tostring(res)
+    end
+    -- res == 0 means perfect zlib format; res == -3 (Z_DATA_ERROR) happens
+    -- because of the trailer mismatch above, with the payload fully inflated.
+    if (res == 0 or res == -3) and actual == expected then
+        local crc = tonumber(libz.crc32(0, buf, actual))
+        if crc ~= le32(gzip_data, total_len - 7) then
+            return nil, "Gzip CRC check failed"
+        end
+        return ffi.string(buf, actual)
     end
 
     return nil, "Zlib core uncompress failed with severe code: " .. tostring(res)
@@ -178,7 +235,7 @@ function M.httpRequest(url, timeout, maxtime, post_body, post_content_type, head
         end
     end
 
-    if http_is_encoded(resp_headers, "gzip") then
+    if #content > 0 and http_is_encoded(resp_headers, "gzip") then
         local decompressed, err = zlib_uncompress_gzip(content, 8*1024*1024)
         if not decompressed then
             logger.warn("Failed to decompress data:", err)
