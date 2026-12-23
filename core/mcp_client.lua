@@ -277,7 +277,7 @@ function McpClient:_rpc(method, params, trap_widget)
 
     if status < 200 or status >= 300 then
         if message and ASUtils.json_default(message.error) ~= nil then
-            return nil, mcpErrorMessage(message.error), status
+            return nil, mcpErrorMessage(message.error), status, true
         end
         local body = type(response.body) == "string" and response.body or ""
         local err_msg = NetUtils.extractErrorMessage(body)
@@ -291,7 +291,7 @@ function McpClient:_rpc(method, params, trap_widget)
         return nil, _("MCP server returned no matching response."), status
     end
     if ASUtils.json_default(message.error) ~= nil then
-        return nil, mcpErrorMessage(message.error), status
+        return nil, mcpErrorMessage(message.error), status, true
     end
     return message.result, nil, status
 end
@@ -328,18 +328,30 @@ function McpClient:initialize(trap_widget)
         and result.protocolVersion ~= "" and result.protocolVersion or PROTOCOL_VERSION
     self.server_info = ASUtils.json_default(result.serverInfo)
     self.instructions = ASUtils.json_default(result.instructions)
+    self._initialized = true
+    self._notified = false
+    return true
+end
 
+--- Send notifications/initialized. Deferred until a server actually
+--- rejects a request for arriving before it: most servers accept
+--- tools/list and tools/call right after initialize, and the extra
+--- POST (with its own TLS handshake) is the slowest part of a cold
+--- handshake. Callers retry once after a JSON-RPC error response,
+--- which proves the request was rejected before execution.
+--- @param trap_widget string|table|nil trap message or shared widget
+--- @return boolean|nil ok
+--- @return string|nil err
+function McpClient:_sendInitialized(trap_widget)
     local notification = json.encode({ jsonrpc = "2.0", method = "notifications/initialized" })
     local response, nerr = self:_post(notification, trap_widget)
     if not response then
-        self:_resetSession()
         return nil, nerr
     end
     if response.status < 200 or response.status >= 300 then
-        self:_resetSession()
         return nil, T(_("MCP initialization failed (HTTP %1)."), response.status)
     end
-    self._initialized = true
+    self._notified = true
     return true
 end
 
@@ -361,19 +373,15 @@ function McpClient:listTools(trap_widget)
         return result.tools
     end
 
-    local function attempt()
-        if not self._initialized then
-            local ok, err = self:initialize(trap_widget)
-            if not ok then return nil, err end
-        end
+    local function attemptList()
         local tools = {}
         local cursor
         local seen = {}
         repeat
             local params = {}
             if cursor then params.cursor = cursor end
-            local result, err, status = self:_rpc("tools/list", params, trap_widget)
-            if result == nil then return nil, err, status end
+            local result, err, status, is_rpc_error = self:_rpc("tools/list", params, trap_widget)
+            if result == nil then return nil, err, status, is_rpc_error end
             local page = type(result) == "table" and result.tools or nil
             if type(page) ~= "table" then
                 return nil, _("MCP server returned an invalid tool list.")
@@ -394,16 +402,31 @@ function McpClient:listTools(trap_widget)
         return tools
     end
 
-    local tools, err, status = attempt()
-    if not tools and status == 404 then
-        logger.info("MCP session expired during tools/list, re-initializing")
-        self:_resetSession()
-        local ok, init_err = self:initialize(trap_widget)
-        if not ok then
-            return nil, init_err or err
+    local function attempt(allow_404_retry)
+        if not self._initialized then
+            local ok, err = self:initialize(trap_widget)
+            if not ok then return nil, err end
         end
-        tools, err = attempt()
+        local tools, err, status, is_rpc_error = attemptList()
+        if not tools and not self._notified and is_rpc_error then
+            local ok = self:_sendInitialized(trap_widget)
+            if ok then
+                tools, err, status = attemptList()
+            end
+        end
+        if not tools and status == 404 and allow_404_retry then
+            logger.info("MCP session expired during tools/list, re-initializing")
+            self:_resetSession()
+            local ok, init_err = self:initialize(trap_widget)
+            if not ok then
+                return nil, init_err or err
+            end
+            return attempt(false)
+        end
+        return tools, err, status
     end
+
+    local tools, err = attempt(true)
     return tools, err
 end
 
@@ -437,7 +460,17 @@ function McpClient:callTool(name, args, trap_widget)
             arguments = type(args) == "table" and args or {},
         }, trap_widget)
     end
-    local result, err, status = invoke()
+    local function invokeWithFallback()
+        local r, e, st, is_rpc_error = invoke()
+        if r == nil and not self._notified and is_rpc_error then
+            local ok = self:_sendInitialized(trap_widget)
+            if ok then
+                r, e, st = invoke()
+            end
+        end
+        return r, e, st
+    end
+    local result, err, status = invokeWithFallback()
     if result == nil and status == 404 then
         logger.info("MCP session expired, re-initializing")
         self:_resetSession()
@@ -445,7 +478,7 @@ function McpClient:callTool(name, args, trap_widget)
         if not ok then
             return nil, init_err or err
         end
-        result, err = invoke()
+        result, err = invokeWithFallback()
     end
     if result == nil then return nil, err end
     return result

@@ -651,7 +651,6 @@ local tests = {
                                serverInfo = { name = "tavily-mcp", version = "4.2.4" } },
                 }),
             },
-            { status = 202, headers = {}, body = "" },
             {
                 status = 200,
                 headers = { ["Content-Type"] = "application/json" },
