@@ -137,7 +137,7 @@ local tests = {
             for _, message in ipairs(final_history) do
                 if message.role == "tool"
                     and type(message.content) == "string"
-                    and message.content:find("Current book position: page 2 of 5", 1, true) then
+                    and message.content:find("Current position in this document: page 2 of 5", 1, true) then
                     local_results = local_results + 1
                 end
             end

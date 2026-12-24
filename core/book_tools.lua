@@ -159,7 +159,11 @@ function BookTools.getLocalBookMetadataContext(context, toc_up_to_current_positi
                     if title ~= "" then
                         local depth = math.floor(tonumber(entry.depth) or 1)
                         depth = math.max(1, math.min(6, depth))
-                        local line = string.rep("  ", depth - 1) .. "- " .. title
+                        local page_suffix = ""
+                        if depth == 1 and type(entry.page) == "number" then
+                            page_suffix = string.format(" (p. %d)", entry.page)
+                        end
+                        local line = string.rep("  ", depth - 1) .. "- " .. title .. page_suffix
                         if bytes + #line + 1 > MAX_LOCAL_BOOK_TOC_BYTES then
                             truncated = true
                             break
@@ -190,15 +194,15 @@ end
 function BookTools.getPositionDescription(context)
     local position
     if context.page and context.page_count then
-        position = string.format("Current book position: page %d of %d.",
+        position = string.format("Current position in this document: page %d of %d.",
             context.page, context.page_count)
     elseif context.page then
         position = string.format(
-            "Current book position: page %d; total page count is unavailable.",
+            "Current position in this document: page %d; total page count is unavailable.",
             context.page)
     elseif context.page_count then
         position = string.format(
-            "Current page number is unavailable; the book has %d pages.",
+            "Current page number is unavailable; the document has %d pages.",
             context.page_count)
     else
         position = "The current page number and total page count are unavailable."
@@ -209,6 +213,21 @@ function BookTools.getPositionDescription(context)
     if chapter_title ~= "" then
         position = position .. string.format(
             " Current chapter from the local table of contents: %q.", chapter_title)
+    end
+
+    if context.page then
+        local ok_top, top_range = pcall(
+            DocUtils.getCurrentTopLevelRange, context.ui, context.page)
+        if ok_top and top_range then
+            local top_title = trim(top_range.title):gsub("[%c]+", " ")
+            if top_title ~= "" and top_title ~= chapter_title
+                and type(top_range.start_page) == "number"
+                and type(top_range.end_page) == "number" then
+                position = position .. string.format(
+                    " Current top-level section from the local table of contents: %q (pages %d-%d).",
+                    top_title, top_range.start_page, top_range.end_page)
+            end
+        end
     end
     return position
 end
@@ -427,23 +446,70 @@ local function getOutline(context, args)
         return "This document has no usable table of contents."
     end
 
+    local depth_filter = nil
+    if args.depth ~= nil then
+        depth_filter = tonumber(args.depth)
+        if not depth_filter or depth_filter % 1 ~= 0 or depth_filter < 1 then
+            return "depth must be a positive integer."
+        end
+        depth_filter = math.floor(depth_filter)
+    end
+
+    local indices = {}
+    for index, entry in ipairs(toc) do
+        if type(entry) == "table" then
+            local depth = math.max(1, math.floor(tonumber(entry.depth) or 1))
+            if not depth_filter or depth == depth_filter then
+                indices[#indices + 1] = index
+            end
+        end
+    end
+
     local offset = math.max(0, math.floor(tonumber(args.offset) or 0))
     local limit = math.floor(tonumber(args.limit) or MAX_OUTLINE_ENTRIES)
     limit = math.max(1, math.min(MAX_OUTLINE_ENTRIES, limit))
-    local last = math.min(#toc, offset + limit)
-    local lines = { string.format("Book outline (%d entries total):", #toc) }
-    for index = offset + 1, last do
+    local last = math.min(#indices, offset + limit)
+    local lines
+    if depth_filter then
+        lines = { string.format("Document outline at depth %d (%d entries total):",
+            depth_filter, #indices) }
+    else
+        lines = { string.format(
+            "Document outline (%d entries total; top-level entries may be parts, volumes, or separate works):",
+            #toc) }
+    end
+    for position = offset + 1, last do
+        local index = indices[position]
         local entry = toc[index]
-        if type(entry) == "table" then
-            local indent = string.rep("  ", math.max(0, (tonumber(entry.depth) or 1) - 1))
-            local title = type(entry.title) == "string" and entry.title or "Untitled"
+        local indent = string.rep("  ", math.max(0, (tonumber(entry.depth) or 1) - 1))
+        local title = type(entry.title) == "string" and entry.title or "Untitled"
+        if depth_filter then
+            local next_entry = toc[indices[position + 1] or -1]
+            local end_page
+            if next_entry and type(next_entry.page) == "number"
+                and type(entry.page) == "number" then
+                end_page = math.max(entry.page, next_entry.page - 1)
+            else
+                end_page = context.page_count or entry.page
+            end
+            table.insert(lines, string.format(
+                "%s- chapter_id=%d, page=%s, pages=%s-%s, title=%s",
+                indent, index, tostring(entry.page or "?"),
+                tostring(entry.page or "?"), tostring(end_page or "?"), title))
+        else
             table.insert(lines, string.format(
                 "%s- chapter_id=%d, page=%s, title=%s",
                 indent, index, tostring(entry.page or "?"), title))
         end
     end
-    if last < #toc then
-        table.insert(lines, string.format("More entries are available; call get_book_outline(offset=%d).", last))
+    if last < #indices then
+        if depth_filter then
+            table.insert(lines, string.format(
+                "More entries are available; call get_book_outline(offset=%d, depth=%d).",
+                last, depth_filter))
+        else
+            table.insert(lines, string.format("More entries are available; call get_book_outline(offset=%d).", last))
+        end
     end
     return table.concat(lines, "\n")
 end
@@ -451,7 +517,7 @@ end
 local function getBookMetadata(context)
     local meta = DocUtils.getBookMeta(context.ui, context.document.file)
     local lines = {
-        "Local book metadata (not independently verified; the description may be publisher-provided):",
+        "Local document metadata (not independently verified; title/author may describe the whole file rather than the work at the reading position, and the description may be publisher-provided):",
     }
     if type(meta.title) == "string" and meta.title ~= "" then
         lines[#lines + 1] = "Title: " .. meta.title
@@ -497,15 +563,24 @@ local function getChapterInfo(context, args)
             or "The requested chapter_id is not present in this document's outline."
     end
 
-    return string.format(
-        "Chapter %d: %s (pages %d-%d).%s",
+    local text = string.format(
+        "Chapter %d: %s (pages %d-%d).",
         range.chapter_id,
         range.title or "Untitled",
         range.start_page,
-        range.end_page,
-        args.chapter_id == nil and context.page
-            and string.format(" Current reading page: %d.", context.page)
-            or "")
+        range.end_page)
+    if range.top_level_id and range.top_level_id ~= range.chapter_id
+        and type(range.top_level_start_page) == "number"
+        and type(range.top_level_end_page) == "number" then
+        text = text .. string.format(
+            " Top-level section: %s (pages %d-%d).",
+            range.top_level_title or "Untitled",
+            range.top_level_start_page, range.top_level_end_page)
+    end
+    if args.chapter_id == nil and context.page then
+        text = text .. string.format(" Current reading page: %d.", context.page)
+    end
+    return text
 end
 
 local function getReadingPosition(context)
@@ -915,16 +990,17 @@ end
 local TOOL_DEFINITIONS = {
     {
         name = "get_book_metadata",
-        description = "Read available local book metadata: title, authors, and description. Metadata may be incomplete or publisher-provided and can contain spoilers; respect the task's spoiler boundary. A file name is not verified as a title.",
+        description = "Read available local document metadata: title, authors, and description. Metadata may be incomplete or publisher-provided, can contain spoilers (respect the task's spoiler boundary), and may name the whole file or a different constituent work than the one at the reading position when several works are bound in one file. A file name is not verified as a title.",
         properties = {},
         required = {},
     },
     {
         name = "get_book_outline",
-        description = "List the current book's table of contents. Use chapter_id values from this result with read_chapter.",
+        description = "List this document's table of contents. Use chapter_id values from this result with read_chapter. Pass depth=1 to list only top-level sections with their page ranges; top-level entries may be parts of one work, volumes, or separate works bound in this file. Omit depth for the full outline.",
         properties = {
             offset = { type = "integer", minimum = 0, description = "Zero-based outline offset, for pagination." },
             limit = { type = "integer", minimum = 1, maximum = MAX_OUTLINE_ENTRIES, description = "Maximum entries to return." },
+            depth = { type = "integer", minimum = 1, description = "Optional outline depth to list only (1 = top-level sections, with computed page ranges). Omit for all entries." },
         },
         required = {},
     },
@@ -944,13 +1020,13 @@ local TOOL_DEFINITIONS = {
     },
     {
         name = "search_book",
-        description = "Search text available locally in the current book. Scanned pages without a text layer are not searchable. Pass an exact phrase, or a few space-separated keywords in one call: when the exact phrase has no match, the keywords are searched individually and merged locally, so prefer one concise query over repeated one-word calls. Text from unique matched pages is included by default (each page once, up to 12000 bytes total); set include_page_text=false for hit excerpts only; use read_page for scanned PDF images, omitted text, or more context.",
+        description = "Search text available locally in the current document (which may bind several works). Scanned pages without a text layer are not searchable. Pass an exact phrase, or a few space-separated keywords in one call: when the exact phrase has no match, the keywords are searched individually and merged locally, so prefer one concise query over repeated one-word calls. Text from unique matched pages is included by default (each page once, up to 12000 bytes total); set include_page_text=false for hit excerpts only; use read_page for scanned PDF images, omitted text, or more context.",
         properties = {
             query = { type = "string", description = "Exact phrase, or at most 4 space-separated keywords; \"quoted\" segments are searched as exact phrases." },
             scope = {
                 type = "string",
                 enum = { "book", "current_chapter" },
-                description = "Search the whole book (default) or only the current outline chapter.",
+                description = "Search the whole document (default) or only the current outline chapter.",
             },
             limit = { type = "integer", minimum = 1, maximum = MAX_SEARCH_HITS, description = "Maximum matches to return." },
             include_page_text = {
@@ -962,7 +1038,7 @@ local TOOL_DEFINITIONS = {
     },
     {
         name = "read_page",
-        description = "Read one or several consecutive pages from the current book. page is the first page; pages defaults to 1 and is limited to 5. Returns local text first; only paged scanned PDF pages without a text layer may return rendered page images.",
+        description = "Read one or several consecutive pages from the current document. page is the first page; pages defaults to 1 and is limited to 5. Returns local text first; only paged scanned PDF pages without a text layer may return rendered page images.",
         properties = {
             page = { type = "integer", minimum = 1, description = "One-based first page to read." },
             pages = {
@@ -986,7 +1062,7 @@ local TOOL_DEFINITIONS = {
     },
     {
         name = "read_book_opening",
-        description = "Read a bounded excerpt from the beginning of the current book. Returns local text only; scanned pages without a text layer may have no result.",
+        description = "Read a bounded excerpt from the beginning of the current document. Returns local text only; scanned pages without a text layer may have no result.",
         properties = {
             max_chars = {
                 type = "integer",

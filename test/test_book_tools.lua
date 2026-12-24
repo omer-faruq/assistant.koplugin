@@ -56,7 +56,7 @@ local tests = {
         local context = BookTools.capture({ ui = makePagedUI(doc, 2) })
         local request = BookTools.getRequestContext(context, false)
 
-        assert.matches(request.text, "Current book position: page 2 of 5")
+        assert.matches(request.text, "Current position in this document: page 2 of 5")
         assert.matches(request.text, "Use local book tools to retrieve relevant passages")
         assert.notMatches(request.text, "Private page text")
         assert.equal(nil, request.image)
@@ -78,7 +78,7 @@ local tests = {
         local context = BookTools.capture({ ui = makePagedUI(doc, 3, toc) })
 
         assert.equal(
-            'Current book position: page 3 of 12. Current chapter from the local table of contents: "The Crossing".',
+            'Current position in this document: page 3 of 12. Current chapter from the local table of contents: "The Crossing".',
             BookTools.getPositionDescription(context))
     end),
 
@@ -99,7 +99,7 @@ local tests = {
         ui.highlight.selected_text.pos0.page = 9
 
         local result = BookTools.execute("get_reading_position", {}, context)
-        assert.matches(result.text, "Current book position: page 2 of 10")
+        assert.matches(result.text, "Current position in this document: page 2 of 10")
         assert.matches(result.text, "Current Chapter")
         assert.matches(result.text, "Selected text position at request start")
         assert.matches(result.text, "Page 5")
@@ -400,6 +400,81 @@ local tests = {
         assert.matches(chapter.text, "%[Page 2%]")
         assert.matches(chapter.text, "start_page=3")
         assert.notMatches(chapter.text, "%[Page 4%]")
+    end),
+
+    test("outline depth=1 lists only top-level sections with page ranges", function()
+        local toc = {
+            toc = {
+                { page = 1, title = "Book One", depth = 1 },
+                { page = 10, title = "B1 Chapter", depth = 2 },
+                { page = 50, title = "Book Two", depth = 1 },
+                { page = 60, title = "B2 Chapter", depth = 2 },
+            },
+            fillToc = function() end,
+            getTocTitleByPage = function() return nil end,
+        }
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 100 end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 55, toc) })
+
+        local outline = BookTools.execute("get_book_outline", { depth = 1 }, context)
+        assert.matches(outline.text, "Document outline at depth 1 %(2 entries total%):")
+        assert.matches(outline.text, "chapter_id=1, page=1, pages=1%-49, title=Book One")
+        assert.matches(outline.text, "chapter_id=3, page=50, pages=50%-100, title=Book Two")
+        assert.notMatches(outline.text, "B1 Chapter")
+        assert.notMatches(outline.text, "B2 Chapter")
+
+        local first = BookTools.execute("get_book_outline", { depth = 1, limit = 1 }, context)
+        assert.matches(first.text, "Book One")
+        assert.notMatches(first.text, "Book Two")
+        assert.matches(first.text, "get_book_outline%(offset=1, depth=1%)")
+
+        local invalid = BookTools.execute("get_book_outline", { depth = 0 }, context)
+        assert.matches(invalid.text, "depth must be a positive integer")
+    end),
+
+    test("position and chapter info report the containing top-level section", function()
+        local toc = {
+            toc = {
+                { page = 1, title = "Book One", depth = 1 },
+                { page = 10, title = "B1 Chapter", depth = 2 },
+                { page = 50, title = "Book Two", depth = 1 },
+                { page = 60, title = "B2 Chapter", depth = 2 },
+            },
+            fillToc = function() end,
+            getTocIndexByPage = function(self, page)
+                local found = nil
+                for i, entry in ipairs(self.toc) do
+                    if entry.page <= page then found = i end
+                end
+                return found
+            end,
+            getTocTitleByPage = function(self, page)
+                local found = nil
+                for _, entry in ipairs(self.toc) do
+                    if entry.page <= page then found = entry.title end
+                end
+                return found
+            end,
+        }
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 100 end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 65, toc) })
+
+        local position = BookTools.getPositionDescription(context)
+        assert.matches(position,
+            'Current top%-level section from the local table of contents: "Book Two" %(pages 50%-100%)%.')
+
+        local chapter = BookTools.execute("get_chapter_info", { chapter_id = 4 }, context)
+        assert.matches(chapter.text,
+            "Chapter 4: B2 Chapter %(pages 60%-100%)%. Top%-level section: Book Two %(pages 50%-100%)%.")
+
+        local top = BookTools.execute("get_chapter_info", { chapter_id = 3 }, context)
+        assert.notMatches(top.text, "Top%-level section:")
     end),
 
     test("opening-text tool returns a bounded excerpt from the start of the book", function()
