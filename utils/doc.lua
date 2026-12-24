@@ -114,13 +114,77 @@ function M.validate_credential_field(record, key, opts)
     return true
 end
 
+local function tocEntryDepth(entry)
+  return math.max(1, math.floor(tonumber(entry and entry.depth) or 1))
+end
+
+-- One-based index of the last depth-1 entry at or before `index`, or nil
+-- when none exists (e.g. a TOC whose first entries are nested).
+local function topLevelIndexFor(toc, index)
+  local found = nil
+  for i = 1, index do
+    local entry = toc[i]
+    if type(entry) == "table" and type(entry.page) == "number"
+        and tocEntryDepth(entry) == 1 then
+      found = i
+    end
+  end
+  return found
+end
+
+local function buildChapterRange(toc, index, total_pages)
+  local entry = toc[index]
+  local next_entry = toc[index + 1]
+  local end_page
+  if next_entry and type(next_entry.page) == "number" then
+    end_page = math.max(entry.page, next_entry.page - 1)
+  else
+    end_page = total_pages or entry.page
+  end
+
+  local range = {
+    start_page = entry.page,
+    end_page = end_page,
+    chapter_id = index,
+    next_page = next_entry and next_entry.page or nil,
+    title = entry.title,
+    start_xp = entry.xpointer,
+    end_xp = next_entry and next_entry.xpointer or nil,
+  }
+
+  -- Top-level (depth-1) section containing this entry. In a bound multi-work
+  -- file this may be a constituent volume rather than a chapter heading.
+  local top_index = topLevelIndexFor(toc, index)
+  if top_index then
+    local top_entry = toc[top_index]
+    local top_next = nil
+    for i = top_index + 1, #toc do
+      local candidate = toc[i]
+      if type(candidate) == "table" and type(candidate.page) == "number"
+          and tocEntryDepth(candidate) == 1 then
+        top_next = candidate
+        break
+      end
+    end
+    range.top_level_id = top_index
+    range.top_level_title = top_entry.title
+    range.top_level_start_page = top_entry.page
+    range.top_level_start_xp = top_entry.xpointer
+    range.top_level_end_page = top_next
+        and math.max(top_entry.page, top_next.page - 1)
+        or total_pages or top_entry.page
+    range.top_level_end_xp = top_next and top_next.xpointer or nil
+  end
+  return range
+end
+
 --[[
   Resolve the TOC chapter range containing the current reading position.
 
   NOTE on nested TOCs: "chapter" here means the flat TOC entry covering the
   position, which for nested TOCs may be a subsection (depth > 1) rather than
-  the top-level chapter. Resolving the top-level chapter would require
-  walking up via entry.parent/depth and is left as future work.
+  the top-level chapter. The containing top-level section (if any) is
+  reported alongside as top_level_* fields.
 
   Returns nil when there is no usable TOC or the position is outside it:
     - no ui / document / toc module
@@ -128,8 +192,11 @@ end
     - current page lies before the first TOC entry ("outside the TOC")
 
   On success returns:
-    { chapter_id, start_page, end_page, next_page, title, start_xp, end_xp }
-  where chapter_id is the one-based TOC index.
+    { chapter_id, start_page, end_page, next_page, title, start_xp, end_xp,
+      top_level_id, top_level_title, top_level_start_page,
+      top_level_end_page, top_level_start_xp, top_level_end_xp }
+  where chapter_id is the one-based TOC index and top_level_* are nil when
+  no depth-1 entry covers the position.
 --]]
 --- @param ui table KOReader ui object (ui.document, ui.toc, ui.view, ...)
 --- @param page_override number|nil Captured page to resolve instead of live position
@@ -192,22 +259,28 @@ function M.getCurrentChapterRange(ui, page_override)
   if not ok_total or not total_pages or total_pages < 1 then
     total_pages = nil
   end
-  local next_entry = toc[index + 1]
-  local end_page
-  if next_entry and next_entry.page then
-    end_page = math.max(entry.page, next_entry.page - 1)
-  else
-    end_page = total_pages or entry.page
-  end
+  return buildChapterRange(toc, index, total_pages)
+end
 
+--- Resolve the depth-1 TOC section containing the current reading position.
+--- The section may be a chapter heading in a single-work document or a
+--- constituent volume in a bound multi-work file; callers present it as a
+--- top-level section without deciding which.
+--- @param ui table KOReader ui object (ui.document, ui.toc, ...)
+--- @param page_override number|nil Captured page to resolve instead of live position
+--- @return table|nil { chapter_id, start_page, end_page, title, start_xp, end_xp } or nil when unresolvable
+function M.getCurrentTopLevelRange(ui, page_override)
+  local range = M.getCurrentChapterRange(ui, page_override)
+  if not range or not range.top_level_id then
+    return nil
+  end
   return {
-    start_page = entry.page,
-    end_page = end_page,
-    chapter_id = index,
-    next_page = next_entry and next_entry.page or nil,
-    title = entry.title,
-    start_xp = entry.xpointer,
-    end_xp = next_entry and next_entry.xpointer or nil,
+    chapter_id = range.top_level_id,
+    start_page = range.top_level_start_page,
+    end_page = range.top_level_end_page,
+    title = range.top_level_title,
+    start_xp = range.top_level_start_xp,
+    end_xp = range.top_level_end_xp,
   }
 end
 
@@ -231,23 +304,11 @@ function M.getChapterRangeByIndex(ui, chapter_index)
     return nil
   end
 
-  local next_entry = toc[chapter_index + 1]
   local ok_total, total_pages = pcall(function() return ui.document:getPageCount() end)
   if not ok_total or type(total_pages) ~= "number" or total_pages < 1 then
     total_pages = entry.page
   end
-  local end_page = next_entry and type(next_entry.page) == "number"
-      and math.max(entry.page, next_entry.page - 1) or total_pages
-
-  return {
-    start_page = entry.page,
-    end_page = end_page,
-    chapter_id = chapter_index,
-    next_page = next_entry and next_entry.page or nil,
-    title = entry.title,
-    start_xp = entry.xpointer,
-    end_xp = next_entry and next_entry.xpointer or nil,
-  }
+  return buildChapterRange(toc, chapter_index, total_pages)
 end
 
 --[[

@@ -176,6 +176,73 @@ local tests = {
         assert.equal(range.title, "Chapter Two")
     end),
 
+    -- ------------------------------------------------------------------------
+    -- Top-level (depth-1) section resolution in nested/bound TOCs
+    -- ------------------------------------------------------------------------
+
+    test("top-level: nested chapter resolves to its depth-1 section", function()
+        local nested = {
+            { page = 10, title = "Book One", depth = 1, xpointer = "xp_b1" },
+            { page = 20, title = "B1 Chapter One", depth = 2, xpointer = "xp_b1c1" },
+            { page = 40, title = "B1 Chapter Two", depth = 2, xpointer = "xp_b1c2" },
+            { page = 70, title = "Book Two", depth = 1, xpointer = "xp_b2" },
+            { page = 80, title = "B2 Chapter One", depth = 2, xpointer = "xp_b2c1" },
+        }
+        local ui = makePagedUI(nested, { page = 45, page_count = 100 })
+        local range = DocUtils.getCurrentTopLevelRange(ui)
+        assert.notNil(range)
+        assert.equal(range.chapter_id, 1)
+        assert.equal(range.title, "Book One")
+        assert.equal(range.start_page, 10)
+        assert.equal(range.end_page, 69)
+
+        local flat = DocUtils.getCurrentChapterRange(ui)
+        assert.equal(flat.title, "B1 Chapter Two")
+        assert.equal(flat.top_level_id, 1)
+        assert.equal(flat.top_level_title, "Book One")
+        assert.equal(flat.top_level_end_page, 69)
+    end),
+
+    test("top-level: last section ends at the page count", function()
+        local nested = {
+            { page = 10, title = "Book One", depth = 1 },
+            { page = 70, title = "Book Two", depth = 1 },
+            { page = 80, title = "B2 Chapter One", depth = 2 },
+        }
+        local ui = makePagedUI(nested, { page = 85, page_count = 100 })
+        local range = DocUtils.getCurrentTopLevelRange(ui)
+        assert.notNil(range)
+        assert.equal(range.title, "Book Two")
+        assert.equal(range.start_page, 70)
+        assert.equal(range.end_page, 100)
+    end),
+
+    test("top-level: nil before the first TOC entry", function()
+        local nested = {
+            { page = 10, title = "Book One", depth = 1 },
+            { page = 20, title = "Chapter One", depth = 2 },
+        }
+        local ui = makePagedUI(nested, { page = 5 })
+        assert.equal(DocUtils.getCurrentTopLevelRange(ui), nil)
+    end),
+
+    test("top-level: range by flat index carries its depth-1 section", function()
+        local nested = {
+            { page = 10, title = "Book One", depth = 1 },
+            { page = 20, title = "B1 Chapter One", depth = 2 },
+            { page = 70, title = "Book Two", depth = 1 },
+        }
+        local ui = makePagedUI(nested, { page = 25, page_count = 100 })
+        local range = DocUtils.getChapterRangeByIndex(ui, 2)
+        assert.notNil(range)
+        assert.equal(range.title, "B1 Chapter One")
+        assert.equal(range.start_page, 20)
+        assert.equal(range.end_page, 69)
+        assert.equal(range.top_level_id, 1)
+        assert.equal(range.top_level_title, "Book One")
+        assert.equal(range.top_level_start_page, 10)
+        assert.equal(range.top_level_end_page, 69)
+    end),
 
 }
 
