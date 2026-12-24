@@ -1,5 +1,9 @@
 -- test_gettext_ascii_msgids.lua
--- Static guard: gettext msgids must be US-ASCII.
+-- Static guard: gettext msgids must be US-ASCII and must contain at least
+-- one actual translatable word. A msgid that is only placeholders,
+-- punctuation, and tags -- e.g. "%1: %2" or "%1: %2 ..." -- has nothing for
+-- a translator to translate; join such strings with plain concatenation
+-- outside _() instead (label .. ": " .. summary).
 --
 -- History: commit 0353186 ("keep msgids ASCII, inject glyphs outside _()")
 -- documented that non-ASCII source characters inside msgids trigger gettext's
@@ -205,6 +209,26 @@ local function violations_in(src)
     return bad
 end
 
+-- A msgid carries translatable text only if, after removing printf-style
+-- placeholders (%1, %s, %%) and markup tags (<b>, </b>), a letter remains.
+local function has_translatable_word(s)
+    local stripped = s:gsub("%%%%", " "):gsub("%%%d+", " ")
+        :gsub("%%%a", " "):gsub("<[^>]*>", " ")
+    return stripped:find("[%a]") ~= nil
+end
+
+-- Returns every msgid in `src` with no translatable word as { pos, text }.
+local function wordless_violations_in(src)
+    local clean = strip_comments(src)
+    local bad = {}
+    for _, m in ipairs(collect_msgids(clean)) do
+        if not has_translatable_word(m.text) then
+            bad[#bad + 1] = { pos = m.pos, text = m.text }
+        end
+    end
+    return bad
+end
+
 local function line_of(src, pos)
     local _, count = src:sub(1, pos):gsub("\n", "")
     return count + 1
@@ -232,6 +256,24 @@ local function collect_source_files()
     add_dir(project_root .. "dialogs/")
     add_dir(project_root .. "utils/")
     return files
+end
+
+local function scan_sources(files, find_violations, format_suffix)
+    local offenders = {}
+    local root_pattern = "^" .. project_root:gsub("%W", "%%%0")
+    for _, path in ipairs(files) do
+        local f = io.open(path, "r")
+        if f then
+            local src = f:read("*a")
+            f:close()
+            for _, v in ipairs(find_violations(src)) do
+                local rel = path:gsub(root_pattern, "")
+                offenders[#offenders + 1] = string.format("%s:%d  %s%s",
+                    rel, line_of(src, v.pos), v.text, format_suffix and format_suffix(v) or "")
+            end
+        end
+    end
+    return offenders
 end
 
 local function test(name, fn)
@@ -266,30 +308,53 @@ local tests = {
             "the long-bracket content is the flagged msgid")
     end),
 
+    test("scanner self-check: catches wordless placeholder msgids, allows real templates", function()
+        local bad = wordless_violations_in(
+            'local a = T(_("%1: %2"), x, y) local b = T(_("%1: %2 ..."), x, y) local c = _("<b>%1</b>")')
+        assert.equal(#bad, 3, "placeholder/punctuation-only msgids must be flagged")
+
+        -- Templates with at least one real word are translatable.
+        assert.equal(#wordless_violations_in('local x = T(_("%1 of %2"), x, y)'), 0)
+        assert.equal(#wordless_violations_in('local x = _("Reading page %1 ...")'), 0)
+        assert.equal(#wordless_violations_in('local x = T(_("%1 handler does not support testing"), x)'), 0)
+
+        -- Joining values outside _() carries no msgid at all.
+        assert.equal(#wordless_violations_in('local x = label .. ": " .. summary .. " ..."'), 0)
+
+        -- Commented-out samples are ignored.
+        assert.equal(#wordless_violations_in('-- _("%1: %2")'), 0)
+    end),
+
     test("shipped sources: all gettext msgids are US-ASCII", function()
         assert.notNil(project_root, "could not locate project root")
         assert.isTrue(lfs_ok and lfs ~= nil, "lfs is unavailable; cannot scan sources")
         local files = collect_source_files()
         assert.isTrue(#files > 0, "no source files found to scan")
 
-        local offenders = {}
-        for _, path in ipairs(files) do
-            local f = io.open(path, "r")
-            if f then
-                local src = f:read("*a")
-                f:close()
-                for _, v in ipairs(violations_in(src)) do
-                    local rel = path:gsub("^" .. project_root:gsub("%W", "%%%0"), "")
-                    offenders[#offenders + 1] = string.format("%s:%d  %s  [%s]",
-                        rel, line_of(src, v.pos), v.text, table.concat(v.cps, " "))
-                end
-            end
-        end
+        local offenders = scan_sources(files, violations_in, function(v)
+            return "  [" .. table.concat(v.cps, " ") .. "]"
+        end)
 
         if #offenders > 0 then
             error("non-ASCII gettext msgid(s) found:\n  " .. table.concat(offenders, "\n  ")
                 .. "\nMove the glyph outside _() (e.g. \"🌐 \" .. _(\"Web Search\"), "
                 .. "T(_(\"%1\"), \"▸\")) or use ASCII punctuation (- and ...).", 2)
+        end
+    end),
+
+    test("shipped sources: every gettext msgid contains a translatable word", function()
+        assert.notNil(project_root, "could not locate project root")
+        assert.isTrue(lfs_ok and lfs ~= nil, "lfs is unavailable; cannot scan sources")
+        local files = collect_source_files()
+        assert.isTrue(#files > 0, "no source files found to scan")
+
+        local offenders = scan_sources(files, wordless_violations_in)
+
+        if #offenders > 0 then
+            error("wordless gettext msgid(s) found (placeholders/punctuation only):\n  "
+                .. table.concat(offenders, "\n  ")
+                .. "\nJoin such values with plain concatenation outside _() instead of "
+                .. "wrapping a placeholder-only template (e.g. label .. \": \" .. summary).", 2)
         end
     end),
 }

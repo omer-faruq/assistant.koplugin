@@ -60,14 +60,19 @@
 - Store non-serialized message metadata with `utils/base.set_attr` and
   `utils/base.get_attr`.
 - Wrap user-facing strings in `_()` and plurals in `N_()`. Gettext msgids must
-  contain only ASCII human-readable words and the custom `<b>` tag; never put
-  Unicode punctuation, symbols, emoji, or real markup inside a msgid. Build
-  real markup outside gettext with `T()` placeholders or concatenation, and
-  keep translated templates contiguous inside `T(_("..."))`.
+  contain only ASCII human-readable words and the custom `<b>` tag, and must
+  contain at least one actual word — never put Unicode punctuation, symbols,
+  emoji, or real markup inside a msgid, and never wrap a template of only
+  placeholders, punctuation, and tags (`"%1: %2"`, `"%1 - %2 ..."`) in `_()`:
+  it has nothing to translate. Build real markup outside gettext with `T()`
+  placeholders or concatenation, join placeholder-only values with plain
+  concatenation, and keep translated templates contiguous inside
+  `T(_("..."))`.
 - Never use `_` as a discarded loop variable in a body that calls `_()`; it
-  shadows the gettext function. The ASCII and loop-shadow rules are guarded by
-  `test/test_gettext_ascii_msgids.lua` and `test/test_gettext_loop_shadow.lua`.
-- Those two source-text mechanics are intentional literal source guards; do
+  shadows the gettext function. The ASCII/wordless-msgid and loop-shadow
+  rules are guarded by `test/test_gettext_ascii_msgids.lua` and
+  `test/test_gettext_loop_shadow.lua`.
+- Those source-text mechanics are intentional literal source guards; do
   not treat them as a precedent for adding general code guards. See
   `references/testing.md` for the behavior-first testing rules.
 

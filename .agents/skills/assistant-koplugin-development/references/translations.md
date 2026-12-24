@@ -12,6 +12,12 @@ Before editing translation files, read `l10n/README.md` and follow the
   affected `msgstr` and let the approved translation workflow fill it.
 - Keep gettext msgids US-ASCII. Put non-ASCII punctuation, symbols, and emoji
   outside `_()`; `test/test_gettext_ascii_msgids.lua` guards this rule.
+- A msgid must contain at least one actual translatable word. Never wrap a
+  placeholder/punctuation/tag-only template in `_()` — `"%1: %2"`,
+  `"%1: %2 ..."`, `"<b>%1</b>"` have nothing to translate and would enter
+  every locale's catalogue as dead entries. Join such values with plain
+  concatenation instead (`label .. ": " .. summary`); the same guard test
+  flags wordless msgids in shipped sources.
 - Never use `_` as a discarded loop variable in a block that calls `_()`;
   `test/test_gettext_loop_shadow.lua` guards this rule.
 - After changing msgids or language tables, run the offline `make check-langs`

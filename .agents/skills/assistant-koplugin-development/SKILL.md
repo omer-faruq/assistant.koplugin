@@ -113,9 +113,12 @@ relevant reference before changing that area.
 - Use `rapidjson`; compare JSON null with `rapidjson.null`, and fall back via
   `utils/base.json_default`. Use `koutil.tableGetValue` for nested reads,
   including API responses, so malformed shapes do not crash the request flow.
-- Wrap user-facing strings in `_()`. Gettext msgids must be ASCII; keep emoji,
-  symbols, and non-ASCII punctuation outside the translated string. Do not use
-  `_` as a discarded loop variable in a body that calls `_()`.
+- Wrap user-facing strings in `_()`. Gettext msgids must be ASCII and contain
+  at least one actual translatable word; keep emoji, symbols, and non-ASCII
+  punctuation outside the translated string. A string of only placeholders,
+  punctuation, and tags (e.g. `"%1: %2"`) is not a translation resource — join
+  it with plain concatenation outside `_()`. Do not use `_` as a discarded
+  loop variable in a body that calls `_()`.
 - Keep `main.lua` to KOReader entry points and put behavior in its owning
   module. Follow existing LuaJIT/Lua 5.1 style and return `nil, err` for errors.
 - Follow `references/development.md` for the complete invariant list,
@@ -129,7 +132,7 @@ relevant reference before changing that area.
 - Do not add source-text scans, code guards, constant/catalog snapshots, or
   prompt/UI copy assertions. They fail on behavior-preserving edits and miss
   real regressions. Only the documented mechanical footgun guards (gettext `_`
-  shadowing and ASCII msgids, cre wrapper bindings) may scan source. Read
+  shadowing, ASCII and wordless msgids, cre wrapper bindings) may scan source. Read
   `references/testing.md` before adding or cleaning up tests.
 
 ## Verification

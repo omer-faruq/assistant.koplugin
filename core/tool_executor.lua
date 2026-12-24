@@ -211,7 +211,7 @@ function ToolExecutor.getToolStatus(name, args, book_context, mcp_tool)
         local label = statusValue(mcp_tool.title or mcp_tool.exposed_name or name)
         local summary = firstArgSummary(args)
         if summary then
-            return T(_("%1: %2 ..."), label, summary)
+            return label .. ": " .. summary .. " ..."
         end
         return T(_("Running tool: %1 ..."), label)
     end
@@ -271,7 +271,7 @@ function ToolExecutor.getToolActivity(name, args, book_context, web_search_mode,
         local label = statusValue(mcp_tool.title or mcp_tool.exposed_name or name)
         local summary = firstArgSummary(args)
         if summary then
-            return "🌐 " .. T(_("%1: %2"), label, summary)
+            return "🌐 " .. label .. ": " .. summary
         end
         return "🌐 " .. label
     end

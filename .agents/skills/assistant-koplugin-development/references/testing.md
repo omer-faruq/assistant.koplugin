@@ -61,11 +61,12 @@ The suite runs inside KOReader's LuaJIT runtime via `setupkoenv` with UI modules
   below) - do not grep. Otherwise drop the guard.
 - **Documented footgun exception.** Literal source checks are retained only for
   mechanical hazards whose failure comes from source text itself and cannot be
-  caught reliably at runtime: gettext `_` shadowing and non-ASCII msgids
-  (`test/test_gettext_loop_shadow.lua`, `test/test_gettext_ascii_msgids.lua`),
-  plus the cre wrapper binding check (`test/test_cre_calls.lua`). Keep these
-  narrow and self-checked; do not cite this exception to add general source
-  scans. A new exception needs a concrete historical failure mode.
+  caught reliably at runtime: gettext `_` shadowing, non-ASCII msgids, and
+  wordless placeholder-only msgids (`test/test_gettext_loop_shadow.lua`,
+  `test/test_gettext_ascii_msgids.lua`), plus the cre wrapper binding check
+  (`test/test_cre_calls.lua`). Keep these narrow and self-checked; do not cite
+  this exception to add general source scans. A new exception needs a concrete
+  historical failure mode.
 - `test/` is excluded from release zips/OTA packages - source only, never shipped.
 
 ## Test-code cleanup (proportionality)
@@ -135,7 +136,7 @@ rather than runtime checks, because the failure is caused by the source text
 itself:
 
 - `test/test_gettext_loop_shadow.lua` — no `_()` call inside a `for _,` loop body (`_` gets shadowed by the loop variable).
-- `test/test_gettext_ascii_msgids.lua` — every `_()`/`N_()`/`C_()`/`NC_()` msgid is US-ASCII. Non-ASCII msgids trigger gettext's msgattrib header-loss bug and corrupt glyphs (commit `0353186`); the offenders spanned U+2011 (‑) through U+1F4A1 (💡). Put Unicode punctuation/symbols/emoji outside `_()`.
+- `test/test_gettext_ascii_msgids.lua` — every `_()`/`N_()`/`C_()`/`NC_()` msgid is US-ASCII and contains at least one translatable word. Non-ASCII msgids trigger gettext's msgattrib header-loss bug and corrupt glyphs (commit `0353186`); the offenders spanned U+2011 (‑) through U+1F4A1 (💡). Put Unicode punctuation/symbols/emoji outside `_()`. Placeholder/punctuation/tag-only msgids (e.g. `"%1: %2"`) are not translation resources — they entered every locale's catalogue from `core/tool_executor.lua`'s tool-status strings; join such values with plain concatenation outside `_()`.
 - `test/test_cre_calls.lua` — every `cre.<name>()` binding called by the plugin exists on the installed wrapper; missing bindings only crash at tap time.
 
 Keep these guards narrow and include a scanner self-check where practical. Do
