@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 03:45+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: Cymraeg (AI translation)\n"
@@ -36,8 +36,15 @@ msgstr "Nid yw'r triniwr %1 yn cefnogi profi cysylltiad"
 msgid "'Translate' as Annotation"
 msgstr "'Cyfieithu' fel Anodiad"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "'Cyfieithu' yn y modd cryno"
+
 msgid "(No response)"
 msgstr "(Dim ymateb)"
+
+msgid "(empty MCP result)"
+msgstr "(canlyniad MCP gwag)"
 
 msgid "(empty response body)"
 msgstr "(corff ymateb gwag)"
@@ -92,9 +99,6 @@ msgstr "<b>Dychwelodd yr API wall</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>Ni ddychwelodd yr API unrhyw ateb defnyddiadwy</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Yn dadansoddi cyd-destun y llyfr ar gyfer Term X-Ray...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "Allwedd API"
 msgid "API error: %1"
 msgstr "Gwall API: %1"
 
-msgid "API key is required for %1."
-msgstr "Mae angen allwedd API ar gyfer %1."
-
 msgid "API key is required."
 msgstr "Mae angen allwedd API."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "Rhaid i'r allwedd API beidio â chynnwys bylchau na thoriadau llinell ar gyfer %1."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "Rhaid i'r allwedd API beidio â chynnwys bylchau na thoriadau llinell."
@@ -313,8 +311,8 @@ msgstr "Ychwanegu Darparwr %1"
 msgid "Add Book Metadata as Context"
 msgstr "Ychwanegu Metadata Llyfr fel Cyd-destun"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "Ychwanegu Testun Tudalen Gerllaw fel Cyd-destun"
+msgid "Add MCP Server"
+msgstr "Ychwanegu gweinydd MCP"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "Ychwanegwyd <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "Ychwanegwyd at Adeiladwr Geirfa"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "Mae'n ychwanegu metadata llyfr sydd ar gael (teitl, awdur, safle darllen, disgrifiad a thabl cynnwys cyfyngedig) at promptiau a nodweddion sy'n ymwybodol o'r llyfr. Caiff testun y llyfr ei adalw ar alw gyda offer lleol. Gall botymau'r prompt optio i mewn neu allan drwy use_book_context yn y ffeil gyfluniad."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Yn ychwanegu pob gair y chwiliwch amdano yn y geiriadur i'r Adeiladwr Geirfa cyn gynted ag y daw'r canlyniad i'r golwg."
@@ -389,9 +390,6 @@ msgstr "Gofyn i'r AI adnabod teitl ac awdur y llyfr agored o'i destun agoriadol.
 msgid "Assistant settings are not available."
 msgstr "Nid yw gosodiadau'r cynorthwyydd ar gael."
 
-msgid "Attach Prior Text"
-msgstr "Atodi Testun Blaenorol"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "Yn atodi'r ateb fel nodyn llyfr i'r uchafbwynt cyfredol, yna'n cau'r ffenestr hon"
 
@@ -414,9 +412,6 @@ msgstr "Cadw Sgyrsiau'n awtomatig i Nodiadau AI"
 
 msgid "Base URL"
 msgstr "URL Sylfaenol"
-
-msgid "Base URL is required for %1."
-msgstr "Mae angen URL sylfaenol ar gyfer %1."
 
 msgid "Base URL is required."
 msgstr "Mae angen URL sylfaenol."
@@ -443,8 +438,8 @@ msgstr "Gwybodaeth am y Llyfr"
 msgid "Book Insights"
 msgstr "Mewnwelediadau Llyfr"
 
-msgid "Book Summary & Recs"
-msgstr "Crynodeb o'r Llyfr ac Argymhellion"
+msgid "Book Profile"
+msgstr "Proffil llyfr"
 
 msgid "Book metadata updated."
 msgstr "Diweddarwyd metadata'r llyfr."
@@ -461,16 +456,8 @@ msgstr "Pori Modelau"
 msgid "Browse available models from the current provider"
 msgstr "Porwch y modelau sydd ar gael gan y darparwr cyfredol"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"Mae chwilio adeiledig yn defnyddio offeryn chwilio brodorol y darparwr:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "Yn galw %1 ..."
 
 msgid "Cancel"
 msgstr "Canslo"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "Cymeriadau"
 
+msgid "Checking chapter information ..."
+msgstr "Yn gwirio gwybodaeth am y bennod ..."
+
 msgid "Checking for updates..."
 msgstr "Yn gwirio am ddiweddariadau..."
+
+msgid "Checking the reading position ..."
+msgstr "Yn gwirio'r safle darllen ..."
 
 msgid "Choose Definition Sections"
 msgstr "Dewis Adrannau Diffiniad"
@@ -517,6 +510,19 @@ msgstr "Ffurfweddu iaith ymateb yr AI LLM. Yn defnyddio iaith rhyngwyneb KOReade
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "Nid yw'r blygell Nodiadau AI a ffurfweddwyd ar gael: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"Wedi'i gyflunio yn configuration.lua:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "Yn cysylltu ag %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "Methodd y prawf cysylltiad: %1"
 
 msgid "Connection test successful."
 msgstr "Llwyddodd y prawf cysylltiad."
@@ -618,9 +624,6 @@ msgstr "Crëwch nodyn AI."
 msgid "Cultural Significance"
 msgstr "Arwyddocâd Diwylliannol"
 
-msgid "Current Chapter Only"
-msgstr "Pennod Gyfredol yn Unig"
-
 msgid "Current version:"
 msgstr "Fersiwn gyfredol:"
 
@@ -633,6 +636,9 @@ msgstr "Prompt Personol"
 
 msgid "Custom Prompts"
 msgstr "Prompts Personol"
+
+msgid "Custom URL"
+msgstr "URL personol"
 
 msgid "Default"
 msgstr "Rhagosodedig"
@@ -685,6 +691,9 @@ msgstr ""
 "Mae'r detholiad hwn yn edrych fel gair neu ymadrodd byr.\n"
 "\n"
 "Gallwch newid hyn yn nes ymlaen yn Gosodiadau > Gosodiadau Eraill > Chwilio Deallus yn y Geiriadur ar gyfer 'Cyfieithu'."
+
+msgid "Display Name"
+msgstr "Enw arddangos"
 
 msgid "Display name"
 msgstr "Enw arddangos"
@@ -795,6 +804,12 @@ msgstr "Canfod cyntaf"
 msgid "Find next"
 msgstr "Canfod nesaf"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "MCP wedi'i letya gan Firecrawl ar ei lefel rad (chwilio, crafu, dadansoddi; gyda chyfyngiadau ar y gyfradd, nid oes angen allwedd API)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "Mae cwestiwn neu ateb ar goll o gerdyn fflach %1."
 
@@ -839,6 +854,9 @@ msgstr "Genre"
 
 msgid "Grammar"
 msgstr "Gramadeg"
+
+msgid "HTTP Status %1"
+msgstr "Statws HTTP %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "Nid yw handler %1 ar gael ar gyfer darparwr: %2"
@@ -887,6 +905,9 @@ msgstr "Cofnod nodyn AI annilys."
 msgid "Invalid AI note filename."
 msgstr "Enw ffeil annilys ar gyfer nodyn AI."
 
+msgid "Invalid response from MCP server."
+msgstr "Ymateb annilys gan y gweinydd MCP."
+
 msgid "Justify"
 msgstr "Unioni"
 
@@ -932,6 +953,69 @@ msgstr "Lleoliadau"
 
 msgid "Look Up"
 msgstr "Edrych i Fyny"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "Gweinydd MCP"
+
+msgid "MCP Server %1 %2"
+msgstr "Gweinydd MCP %1 %2"
+
+msgid "MCP URL"
+msgstr "URL MCP"
+
+msgid "MCP URL is required."
+msgstr "Mae URL MCP yn ofynnol."
+
+msgid "MCP URL must include a host."
+msgstr "Rhaid i URL MCP gynnwys gwesteiwr."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "Ni chaiff URL MCP gynnwys manylion mewngofnodi; rhowch yr allwedd API yn y llinyn ymholiad yn lle hynny."
+
+msgid "MCP URL must not contain spaces."
+msgstr "Ni chaiff URL MCP gynnwys bylchau."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "Rhaid i URL MCP ddechrau gyda http:// neu https://"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "Rhaid i URL MCP ddefnyddio https:// (dim ond ar gyfer cyfeiriadau lleol neu breifat y caniateir http://)."
+
+msgid "MCP error %1"
+msgstr "Gwall MCP %1"
+
+msgid "MCP headers must be a table."
+msgstr "Rhaid i bennawdau MCP fod yn dabl."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "Rhaid i bennawdau MCP fapio enwau pennawdau dilys i werthoedd llinyn heb dorri llinellau."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "Methwyd â chychwyn MCP (HTTP %1)."
+
+msgid "MCP server"
+msgstr "Gweinydd MCP"
+
+msgid "MCP server not found."
+msgstr "Ni chanfuwyd gweinydd MCP."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "Dychwelodd gweinydd MCP ganlyniad cychwynnol annilys."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "Dychwelodd gweinydd MCP rhestr offerynnau annilys."
+
+msgid "MCP server returned no matching response."
+msgstr "Ni ddychwelodd gweinydd MCP ymateb cyfatebol."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "Rhaid i restr a ganiateir ar gyfer offerynnau MCP fod yn restr o enwau offerynnau."
+
+msgid "MCP tool error: %1"
+msgstr "Gwall offeryn MCP: %1"
 
 msgid "Main Themes"
 msgstr "Prif Themâu"
@@ -1069,12 +1153,11 @@ msgstr "Methodd y diweddariad OTA: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "Methodd diweddariad OTA: mewnbwn annilys %1. Defnyddiwch gangen, tag, user/repo neu user/repo@branch."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "Dim ond y weithred 'Cyfieithu' adeiledig (yr un a ddisodlir gan \"Defnyddio Cynorthwyydd AI ar gyfer 'Cyfieithu'\") sy'n dilyn y switsh hwn: cedwir ei chanlyniad fel nodyn uchafbwynt newydd ar gyfer y detholiad a'i ddangos mewn troshaen fach arnofiol uwch ei ben, yn lle ffenestr y canlyniad. Mae botymau Cyfieithu y Cynorthwyydd ei hun bob amser yn agor ffenestr y canlyniad. Pan fydd y cadw yn methu, mae ffenestr y canlyniad yn agor fel arfer."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "Dim ond y weithred fewnol 'Cyfieithu' (yr un a ddisodlwyd gan \"Defnyddio'r Cynorthwyydd AI ar gyfer 'Cyfieithu'\") sy'n dilyn y switsh hwn: mae ei ganlyniad yn cael ei gadw fel nodyn amlygiad newydd ar gyfer y detholiad ac mae'n cael ei ddangos mewn haen arnofiol fach uwch ei ben, yn lle'r ffenestr canlyniadau. Mae botymau Cyfieithu'r Cynorthwyydd ei hun bob amser yn agor y ffenestr canlyniadau. Pan fydd y cadw yn methu, bydd y ffenestr canlyniadau yn agor fel arfer. Ni ellir defnyddio'r opsiwn hwn a \"'Cyfieithu' yn y Modd Cryno\" ar yr un pryd."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "Dim ond anogiadau sy'n dewis cynnwys cyd-destun y llyfr sy'n ei ddefnyddio (yn ddiofyn: Esbonio, Cyd-destun Hanesyddol, Crynodeb, Prif Bwyntiau ac ELI5). Pan gaiff ei alluogi, anfonir testun y dudalen a amlygwyd a'r tudalennau cyfagos at yr AI fel cyfeirnod cefndir. Mae angen detholiad testun ac mae'n cynyddu'r defnydd o docynnau."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "Dim ond y weithred fewnol 'Cyfieithu' (yr un a ddisodlwyd gan \"Defnyddio'r Cynorthwyydd AI ar gyfer 'Cyfieithu'\") sy'n dilyn y switsh hwn: mae ei ganlyniad yn cael ei ddangos mewn haen arnofiol fach uwch y detholiad, yn lle'r ffenestr canlyniadau, heb gadw amlygiad nac anodiad. Mae botymau Cyfieithu'r Cynorthwyydd ei hun bob amser yn agor y ffenestr canlyniadau. Ni ellir defnyddio'r opsiwn hwn a \"'Cyfieithu' fel Anodiad\" ar yr un pryd."
 
 msgid "Open"
 msgstr "Agor"
@@ -1087,6 +1170,9 @@ msgstr "API Ymatebion OpenAI"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "API Chat Completions sy'n gydnaws ag OpenAI"
+
+msgid "Optional; defaults to the URL host"
+msgstr "Dewisol; y diofyn yw gwesteiwr yr URL"
 
 msgid "Other Settings"
 msgstr "Gosodiadau Eraill"
@@ -1117,10 +1203,6 @@ msgstr "Crynodeb o'r Plot"
 
 msgid "Plugin is not configured."
 msgstr "Nid yw'r ategyn wedi'i ffurfweddu."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "Mae'n rhagychwanegu metadata'r llyfr (teitl, awdur a'r safle darllen presennol gan gynnwys pennod) at anogiadau sy'n dewis cynnwys cyd-destun y llyfr (yn ddiofyn: Esbonio, Cyd-destun Hanesyddol, Crynodeb, Prif Bwyntiau ac ELI5). Gellir diystyru ymddygiad pob anogiad ar wahân gyda use_book_context yn y ffeil ffurfweddu."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "Rhestr ragosodedig o adrannau'r Geiriadur AI."
@@ -1188,14 +1270,42 @@ msgstr "Nodyn Cyflym"
 msgid "Quick note saved successfully"
 msgstr "Cafodd y nodyn cyflym ei gadw'n llwyddiannus"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "Sgoriau ac Adolygiadau"
+
 msgid "Re-immersion"
 msgstr "Ail-ymgolli"
 
 msgid "Reader settings are not available."
 msgstr "Nid yw gosodiadau'r darllenydd ar gael."
 
+msgid "Reading chapter %1 ..."
+msgstr "Yn darllen pennod %1 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "Yn darllen pennod %1 o dudalen %2 ..."
+
+msgid "Reading local book metadata ..."
+msgstr "Yn darllen metadata lleol y llyfr ..."
+
+msgid "Reading page %1 ..."
+msgstr "Yn darllen tudalen %1 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "Yn darllen tudalen %1 o %2 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "Yn darllen tudalennau %1-%2 ..."
+
 msgid "Reading progress"
 msgstr "Cynnydd darllen"
+
+msgid "Reading the book outline ..."
+msgstr "Yn darllen amlinelliad y llyfr ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "Yn darllen tudalennau cyntaf y llyfr ..."
 
 msgid "Reasoning Option"
 msgstr "Opsiwn Rhesymu"
@@ -1263,6 +1373,7 @@ msgstr "Maint Ffont Testun Ateb"
 msgid "Right to Left"
 msgstr "Dde i'r Chwith"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "Rôl a Swyddogaeth"
@@ -1281,6 +1392,9 @@ msgstr ""
 "  ganddo wahanyddion geiriau, hyd at 8 nod.\n"
 "- Mae detholiadau byr yn agor y Geiriadur AI; mae detholiadau hirach yn\n"
 "  cael eu cyfieithu fel arfer."
+
+msgid "Running tool: %1 ..."
+msgstr "Yn rhedeg offer: %1 ..."
 
 msgid "Runtime"
 msgstr "Amser Rhedeg"
@@ -1312,26 +1426,23 @@ msgstr "Chwilio"
 msgid "Search Models"
 msgstr "Chwilio Modelau"
 
-msgid "Search keywords are empty."
-msgstr "Mae'r geiriau allweddol chwilio yn wag."
-
 msgid "Search tool data not initialized."
 msgstr "Nid yw data'r offeryn chwilio wedi'i ymgychwyn."
 
-msgid "Search tool not found."
-msgstr "Ni chafwyd hyd i'r offeryn chwilio."
-
-msgid "Search tool record must be a table."
-msgstr "Rhaid i gofnod yr offeryn chwilio fod yn dabl."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "Yn chwilio gyda %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "Yn chwilio yn y llyfr am: %1 ..."
 
 msgid "Select AI Note"
 msgstr "Dewis nodyn AI"
 
 msgid "Select a model:"
 msgstr "Dewiswch fodel:"
+
+msgid "Server record must be a table."
+msgstr "Rhaid i gofnod y gweinydd fod yn dabl."
+
+msgid "Server: %1"
+msgstr "Gweinydd: %1"
 
 msgid "Set"
 msgstr "Gosod"
@@ -1434,7 +1545,7 @@ msgstr "Tynnwch nodiadau cyflym a gaiff eu cadw yn eich Nodiadau AI."
 msgid "Tap a card to edit or remove it."
 msgstr "Tapiwch gerdyn i'w olygu neu ei ddileu."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "X-Ray Term"
 
@@ -1470,6 +1581,9 @@ msgstr "Nid oedd ymateb yr AI yn cynnwys data cardiau fflach dilys."
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "Bydd y weithred 'Cyfieithu' adeiledig yn cadw'r canlyniad fel anodiad ac yn ei ddangos mewn troshaen fach."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "Bydd y 'Cyfieithu' mewnol yn dangos ei ganlyniad mewn haen fach heb gadw anodiad."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "Ni chafwyd hyd i'r handler ar gyfer %1. Sicrhewch fod y handler yn bodoli yn y cyfeiriadur api_handlers."
@@ -1515,8 +1629,8 @@ msgstr "Mae'r cyfarwyddiad hwn yn dadansoddi gramadeg y testun sydd wedi'i amlyg
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "Mae'r cyfarwyddiad hwn yn dadansoddi geirfa'r testun sydd wedi'i amlygu, gan nodi geiriau cymhleth a darparu diffiniadau, cyfystyron, ac enghreifftiau o ddefnydd."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "Mae'r cyfarwyddiad hwn yn creu system strwythuredig ar gyfer cynhyrchu diffiniadau sy'n ymwybodol o gyd-destun o eiriau neu ymadroddion o lenyddiaeth drwy ddadansoddi'r term sydd wedi'i amlygu o fewn ei destun cyfagos i ddarparu esboniadau cynnil sy'n dal yr ystyr llythrennol a'r arwyddocâd cyd-destunol."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "Mae'r prompt hwn yn creu system strwythuredig i gynhyrchu diffiniadau sy'n ystyried y cyd-destun ar gyfer geiriau neu ymadroddion o lenyddiaeth, drwy ddefnyddio offer y llyfr i ddod o hyd i ddarnau perthnasol a darparu esboniadau cynnil."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "Mae'r cyfarwyddiad hwn yn esbonio'r testun sydd wedi'i amlygu fel pe bai i blentyn pum mlwydd oed, gan symleiddio cysyniadau cymhleth i dermau hawdd eu deall."
@@ -1571,11 +1685,26 @@ msgstr "Tasgau / Eitemau Gweithredu"
 msgid "Too many tool-call rounds; aborting."
 msgstr "Gormod o rowndiau o alwadau offer; yn rhoi'r gorau iddi."
 
+msgid "Tool Calls: %1"
+msgstr "Galwadau Offer: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "Mae paramedrau'r alwad offer yn annilys."
+
+msgid "Tool call did not include a name."
+msgstr "Nid oedd yr alwad offer yn cynnwys enw."
+
 msgid "Tool call did not include id."
 msgstr "Nid oedd y galwad offeryn yn cynnwys id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Nid oedd y galwad offeryn yn cynnwys geiriau allweddol chwilio."
+
+msgid "Tool call is not an object."
+msgstr "Nid yw'r alwad offer yn wrthrych."
+
+msgid "Tools: %1"
+msgstr "Offerynnau: %1"
 
 msgid "Translate"
 msgstr "Cyfieithu"
@@ -1602,14 +1731,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "Awdur Anhysbys"
 
+msgid "Unknown MCP error"
+msgstr "Gwall MCP anhysbys"
+
+msgid "Unknown MCP server: %1"
+msgstr "Gweinydd MCP anhysbys: %1"
+
 msgid "Unknown Title"
 msgstr "Teitl Anhysbys"
 
 msgid "Unknown error"
 msgstr "Gwall anhysbys"
-
-msgid "Unknown search tool: %1"
-msgstr "Offeryn chwilio anhysbys: %1"
 
 msgid "Unsupported API protocol."
 msgstr "Protocol API heb ei gefnogi."
@@ -1654,13 +1786,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "Defnyddio Cynorthwyydd AI ar gyfer 'Cyfieithu'"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "Defnyddio testun y llyfr ar gyfer X-Ray a Chrynodeb"
-
-msgid "Use web search"
-msgstr "Defnyddio chwiliad gwe"
-
 msgid "User:"
 msgstr "Defnyddiwr:"
 
@@ -1683,20 +1808,8 @@ msgstr "Yn aros am y model ..."
 msgid "Web Search"
 msgstr "Chwiliad Gwe"
 
-msgid "Web Search %1 %2"
-msgstr "Chwiliad Gwe %1 %2"
-
-msgid "WebSearch API"
-msgstr "API Chwilio'r We"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "Beth Yw"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "Pan gaiff ei alluogi, bydd nodweddion Crynodeb ac X-Ray yn cynnwys testun y llyfr hyd at eich safle darllen presennol fel cyd-destun yn awtomatig. Dim ond nodweddion lefel y llyfr y mae hyn yn effeithio arnynt, ac nid y promptiau yn y ddewislen amlygu, ac mae'n cynyddu'r defnydd o docynnau'n sylweddol."
+msgid "Web search unavailable: %1"
+msgstr "Chwiliad ar y we heb fod ar gael: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

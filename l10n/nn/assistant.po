@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,8 +36,15 @@ msgstr "%1-handterar støttar ikkje tilkoblingstesting"
 msgid "'Translate' as Annotation"
 msgstr "'Translate' som merknad"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "'Omset' i kompakt modus"
+
 msgid "(No response)"
 msgstr "(Ingen svar)"
+
+msgid "(empty MCP result)"
+msgstr "(tomt MCP-resultat)"
 
 msgid "(empty response body)"
 msgstr "(tom svar-kropp)"
@@ -92,9 +99,6 @@ msgstr "<b>API-et returnerte ein feil</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>API-et gav ikkje noko brukbart svar</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Analyserer bokkonteksten for Term X-Ray...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "API-nøkkel"
 msgid "API error: %1"
 msgstr "API-feil: %1"
 
-msgid "API key is required for %1."
-msgstr "API-nøkkel er påkravd for %1."
-
 msgid "API key is required."
 msgstr "API-nøkkel er påkravd."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "API-nøkkelen må ikkje innehalde mellomrom eller linjeskift for %1."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "API-nøkkelen må ikkje innehalde mellomrom eller linjeskift."
@@ -313,8 +311,8 @@ msgstr "Legg til %1-leverandør"
 msgid "Add Book Metadata as Context"
 msgstr "Legg til bokmetadata som kontekst"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "Legg til nærliggjande sidetekst som kontekst"
+msgid "Add MCP Server"
+msgstr "Legg til MCP-tenar"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "Lagt til <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "Lagt til i ordforrådsbyggjaren"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "Legg tilgjengelege bokmetadata (tittel, forfattar, leseposisjon, skildring og ei avgrensa innhaldsliste) til promptar og funksjonar som brukar boka. Boktekst vert henta på førespurnad med lokale verktøy. Prompt-knappar kan slå dette på eller av med use_book_context i konfigurasjonsfila."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Legg til kvart ord du slår opp i ordboka, i Vocabulary Builder så snart resultatet kjem fram."
@@ -389,9 +390,6 @@ msgstr "Be AI-en om å identifisere tittelen og forfattaren til den opne boka ut
 msgid "Assistant settings are not available."
 msgstr "Assistentinnstillingane er ikkje tilgjengelege."
 
-msgid "Attach Prior Text"
-msgstr "Legg ved tidlegare tekst"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "Legg svaret ved som eit boknotat til den aktive markeringa, og lukkar deretter dette vindauget"
 
@@ -414,9 +412,6 @@ msgstr "Lagre samtalar automatisk til AI-notat"
 
 msgid "Base URL"
 msgstr "Base-URL"
-
-msgid "Base URL is required for %1."
-msgstr "Base-URL er påkravd for %1."
 
 msgid "Base URL is required."
 msgstr "Base-URL er påkravd."
@@ -443,8 +438,8 @@ msgstr "Bokinformasjon"
 msgid "Book Insights"
 msgstr "Bokinnsikt"
 
-msgid "Book Summary & Recs"
-msgstr "Boksamandrag og tilrådingar"
+msgid "Book Profile"
+msgstr "Bokprofil"
 
 msgid "Book metadata updated."
 msgstr "Bokmetadata er oppdaterte."
@@ -461,16 +456,8 @@ msgstr "Bla gjennom modellar"
 msgid "Browse available models from the current provider"
 msgstr "Bla gjennom tilgjengelege modellar frå den noverande leverandøren"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"Innebygd søk nyttar det innebygde søkeverktøyet til leverandøren:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "Kallar %1 ..."
 
 msgid "Cancel"
 msgstr "Avbryt"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "Rollefigurar"
 
+msgid "Checking chapter information ..."
+msgstr "Sjekkar kapittelinformasjon ..."
+
 msgid "Checking for updates..."
 msgstr "Sjekkjer etter oppdateringar..."
+
+msgid "Checking the reading position ..."
+msgstr "Sjekkar leseposisjonen ..."
 
 msgid "Choose Definition Sections"
 msgstr "Vel definisjonsseksjonar"
@@ -517,6 +510,19 @@ msgstr "Konfigurer responsspråket til AI-LLM-en. Standard er grensesnittspråke
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "Den konfigurerte AI-notat-mappa er ikkje tilgjengeleg: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"Konfigurert i configuration.lua:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "Koplar til %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "Tilknytingstesten gjekk ikkje gjennom: %1"
 
 msgid "Connection test successful."
 msgstr "Tilkoplingstesten lukkast."
@@ -618,9 +624,6 @@ msgstr "Opprett eit AI-notat."
 msgid "Cultural Significance"
 msgstr "Kulturell tyding"
 
-msgid "Current Chapter Only"
-msgstr "Berre noverande kapittel"
-
 msgid "Current version:"
 msgstr "Gjeldande versjon:"
 
@@ -633,6 +636,9 @@ msgstr "Tilpassa prompt"
 
 msgid "Custom Prompts"
 msgstr "Egendefinerte promptar"
+
+msgid "Custom URL"
+msgstr "Eigen URL"
 
 msgid "Default"
 msgstr "Standard"
@@ -685,6 +691,9 @@ msgstr ""
 "Dette utvalet ser ut som eit ord eller ei kort fråse.\n"
 "\n"
 "Du kan endre dette seinare i Innstillingar > Andre innstillingar > Smart ordbokoppslag for «Omset»."
+
+msgid "Display Name"
+msgstr "Visingsnamn"
 
 msgid "Display name"
 msgstr "Visingsnamn"
@@ -795,6 +804,12 @@ msgstr "Finn fyrste"
 msgid "Find next"
 msgstr "Finn neste"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "Vertsbasert MCP frå Firecrawl på gratisnivået sitt (søk, skraping, tolking; rate-avgrensa, treng ingen API-nøkkel)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "Flashcard %1 manglar eit spørsmål eller eit svar."
 
@@ -839,6 +854,9 @@ msgstr "Sjanger"
 
 msgid "Grammar"
 msgstr "Grammatikk"
+
+msgid "HTTP Status %1"
+msgstr "HTTP-status %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "Handterar %1 er ikkje tilgjengeleg for leverandør: %2"
@@ -887,6 +905,9 @@ msgstr "Ugyldig AI-notat-oppføring."
 msgid "Invalid AI note filename."
 msgstr "Ugyldig filnamn for AI-notat."
 
+msgid "Invalid response from MCP server."
+msgstr "Ugyldig svar frå MCP-tenar."
+
 msgid "Justify"
 msgstr "Juster"
 
@@ -928,6 +949,69 @@ msgstr "Stader"
 
 msgid "Look Up"
 msgstr "Slå opp"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "MCP-tenar"
+
+msgid "MCP Server %1 %2"
+msgstr "MCP-tenar %1 %2"
+
+msgid "MCP URL"
+msgstr "MCP-URL"
+
+msgid "MCP URL is required."
+msgstr "MCP-URL-en er påkravd."
+
+msgid "MCP URL must include a host."
+msgstr "MCP-URL-en må innehalde ein vert."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "MCP-URL-en må ikkje innehalde legitimasjon; legg API-nøkkelen i spørjestrengen i staden."
+
+msgid "MCP URL must not contain spaces."
+msgstr "MCP-URL-en må ikkje innehalde mellomrom."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "MCP-URL-en må byrje med http:// eller https://"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "MCP-URL-en må bruke https:// (http:// er berre lov for lokale eller private adresser)."
+
+msgid "MCP error %1"
+msgstr "MCP-feil %1"
+
+msgid "MCP headers must be a table."
+msgstr "MCP-headerar må vere ein tabell."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "MCP-headerar må knyte gyldige headernamn til strengverdiar utan linjeskift."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "MCP-initialiseringa mislukkast (HTTP %1)."
+
+msgid "MCP server"
+msgstr "MCP-tenar"
+
+msgid "MCP server not found."
+msgstr "MCP-tenaren blei ikkje funnen."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "MCP-tenaren returnerte eit ugyldig initialiseringsresultat."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "MCP-tenaren returnerte ei ugyldig verktøyliste."
+
+msgid "MCP server returned no matching response."
+msgstr "MCP-tenaren returnerte ingen samsvarande respons."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "Allowlista for MCP-verktøy må vere ei liste med verktøynamn."
+
+msgid "MCP tool error: %1"
+msgstr "MCP-verktøyfeil: %1"
 
 msgid "Main Themes"
 msgstr "Hovudtema"
@@ -1065,12 +1149,11 @@ msgstr "OTA-oppdateringa mislukkast: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "OTA-oppdatering mislukkast: ugyldig inndata %1. Bruk ein branch, tag, user/repo eller user/repo@branch."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "Berre den innebygde 'Translate'-handlinga (den som blir erstatta av \"Use AI Assistant for 'Translate'\") følgjer denne brytaren: resultatet blir lagra som notatet til ei ny markering for utvalet og vist i eit lite flytande overlegg over det, i staden for resultatvindauget. Dei eigne Translate-knappane til assistenten opnar alltid resultatvindauget. Dersom lagringa mislykkast, opnar resultatvindauget som vanleg."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "Berre den innebygde 'Translate'-handlinga (den som blir erstatta av «Bruk AI-assistenten for 'Translate'») følgjer denne brytaren: resultatet av handlinga blir lagra som merknaden til ei ny utheving for utvalet og vist i eit lite svevande overlegg over utvalet, i staden for resultatvindaugaet. Assistenten sine eigne 'Translate'-knappar opnar alltid resultatvindaugaet. Dersom lagringen mislukkast, opnar resultatvindaugaet seg som vanleg. Dette alternativet og «'Translate' i kompaktmodus» er gjensidig utelukkande."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "Berre brukt av prompt som har bokkontekst slått på (som standard: Forklar, Historisk kontekst, Oppsummer, Hovudpunkt og ELI5). Når dette er slått på, blir teksten på den markerte sida og på dei tilstøytande sidene send til AI-en som bakgrunnsreferanse. Krev at tekst er markert, og aukar tokenbruken."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "Berre den innebygde 'Translate'-handlinga (den som blir erstatta av «Bruk AI-assistenten for 'Translate'») følgjer denne brytaren: resultatet blir vist i eit lite svevande overlegg over utvalet, i staden for resultatvindaugaet, utan at det blir lagra ei utheving eller ei merknad. Assistenten sine eigne 'Translate'-knappar opnar alltid resultatvindaugaet. Dette alternativet og «'Translate' som merknad» er gjensidig utelukkande."
 
 msgid "Open"
 msgstr "Opne"
@@ -1083,6 +1166,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "OpenAI-kompatibel Chat Completions API"
+
+msgid "Optional; defaults to the URL host"
+msgstr "Valfritt; standard er URL-verten"
 
 msgid "Other Settings"
 msgstr "Andre innstillingar"
@@ -1113,10 +1199,6 @@ msgstr "Handlingssamandrag"
 
 msgid "Plugin is not configured."
 msgstr "Programtillegget er ikkje konfigurert."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "Legg bokmetadata (tittel, forfattar og noverande leseposisjon inkl. kapittel) framfor prompt som har bokkontekst slått på (som standard: Forklar, Historisk kontekst, Oppsummer, Hovudpunkt og ELI5). Åtferda per prompt kan overstyrast med use_book_context i konfigurasjonsfila."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "Førehandsinnstilt liste over seksjonar i AI-ordboka."
@@ -1184,14 +1266,42 @@ msgstr "Snøggnotat"
 msgid "Quick note saved successfully"
 msgstr "Snøggnotatet vart lagra"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "Vurderingar og omtalar"
+
 msgid "Re-immersion"
 msgstr "Gjeninnleving"
 
 msgid "Reader settings are not available."
 msgstr "Innstillingar for lesaren er ikkje tilgjengelege."
 
+msgid "Reading chapter %1 ..."
+msgstr "Les kapittel %1 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "Les kapittel %1 frå side %2 ..."
+
+msgid "Reading local book metadata ..."
+msgstr "Les lokale bokmetadata ..."
+
+msgid "Reading page %1 ..."
+msgstr "Les side %1 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "Les side %1 av %2 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "Les sidene %1-%2 ..."
+
 msgid "Reading progress"
 msgstr "Leseframdrift"
+
+msgid "Reading the book outline ..."
+msgstr "Les disposisjonen til boka ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "Les dei fyrste sidene i boka ..."
 
 msgid "Reasoning Option"
 msgstr "Resonneringsval"
@@ -1259,6 +1369,7 @@ msgstr "Skriftstorleik for svartekst"
 msgid "Right to Left"
 msgstr "Høgre mot venstre"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "Rolle og funksjon"
@@ -1277,6 +1388,9 @@ msgstr ""
 "  ordskilje, opptil 8 teikn.\n"
 "- Korte utval opnar AI-ordboka; lengre utval blir\n"
 "  omsette som vanleg."
+
+msgid "Running tool: %1 ..."
+msgstr "Køyrer verktøy: %1 ..."
 
 msgid "Runtime"
 msgstr "Køyretid"
@@ -1308,26 +1422,23 @@ msgstr "Søk"
 msgid "Search Models"
 msgstr "Søk etter modellar"
 
-msgid "Search keywords are empty."
-msgstr "Søkeorda er tomme."
-
 msgid "Search tool data not initialized."
 msgstr "Søkeverktøydata er ikkje initialisert."
 
-msgid "Search tool not found."
-msgstr "Søkeverktøyet vart ikkje funne."
-
-msgid "Search tool record must be a table."
-msgstr "Søkeverktøy-oppføringa må vere ein tabell."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "Søkjer med %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "Søkjer i boka etter: %1 ..."
 
 msgid "Select AI Note"
 msgstr "Vel AI-notat"
 
 msgid "Select a model:"
 msgstr "Vel ein modell:"
+
+msgid "Server record must be a table."
+msgstr "Tenarposten må vere ei tabell."
+
+msgid "Server: %1"
+msgstr "Tenar: %1"
 
 msgid "Set"
 msgstr "Set"
@@ -1430,7 +1541,7 @@ msgstr "Ta raske notat som blir lagra i AI-notata dine."
 msgid "Tap a card to edit or remove it."
 msgstr "Trykk på eit kort for å redigere eller fjerne det."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "Term X-Ray"
 
@@ -1466,6 +1577,9 @@ msgstr "AI-svaret inneheldt ikkje gyldige flashkortdata."
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "Den innebygde 'Translate' lagrar resultatet sitt som ein merknad og viser det i eit lite overlegg."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "Den innebygde 'Translate'-funksjonen vil vise resultatet sitt i eit lite overlegg utan å lagre ein merknad."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "Fann ikkje handteraren for %1. Kontroller at handteraren finst i api_handlers-katalogen."
@@ -1511,8 +1625,8 @@ msgstr "Denne prompten analyserer grammatikken i den markerte teksten og gjev ei
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "Denne prompten analyserer vokabularet i den markerte teksten, identifiserer komplekse ord og gjev definisjonar, synonym og bruksdøme."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "Denne prompten lagar eit strukturert system for å generere kontekstbevisste definisjonar av ord eller uttrykk frå litteratur ved å analysere det markerte omgrepet i den omliggande teksten for å gje nyanserte forklaringar som fangar både den bokstavelege tydinga og den kontekstuelle tydinga."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "Dette promptet skaper eit strukturert system for å generere kontekstsensitive definisjonar av ord eller frasar frå litteratur ved å bruke bokverktøy til å finne relevante tekstpassasjar og gje nyanserte forklaringar."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "Denne prompten forklarer den markerte teksten som til ein femåring, og forenklar komplekse omgrep til lettforståelege termar."
@@ -1567,11 +1681,26 @@ msgstr "Gjeremål / tiltak"
 msgid "Too many tool-call rounds; aborting."
 msgstr "For mange runder med verktøykall; avbryt."
 
+msgid "Tool Calls: %1"
+msgstr "Verktøykall: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "Argumenta til verktøykallet er ugyldige."
+
+msgid "Tool call did not include a name."
+msgstr "Verktøykallet omfatta ikkje eit namn."
+
 msgid "Tool call did not include id."
 msgstr "Verktøykallet inneheldt ikkje nokon id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Verktøykallet inneheldt ikkje søkeord."
+
+msgid "Tool call is not an object."
+msgstr "Verktøykallet er ikkje eit objekt."
+
+msgid "Tools: %1"
+msgstr "Verktøy: %1"
 
 msgid "Translate"
 msgstr "Omset"
@@ -1598,14 +1727,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "Ukjend forfattar"
 
+msgid "Unknown MCP error"
+msgstr "Ukjend MCP-feil"
+
+msgid "Unknown MCP server: %1"
+msgstr "Ukjend MCP-server: %1"
+
 msgid "Unknown Title"
 msgstr "Ukjend tittel"
 
 msgid "Unknown error"
 msgstr "Ukjend feil"
-
-msgid "Unknown search tool: %1"
-msgstr "Ukjend søkeverktøy: %1"
 
 msgid "Unsupported API protocol."
 msgstr "Ustøtta API-protokoll."
@@ -1650,13 +1782,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "Bruk AI-assistenten for 'Omset'."
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "Bruk boktekst for X-Ray og oppsummering"
-
-msgid "Use web search"
-msgstr "Bruk nettsøk"
-
 msgid "User:"
 msgstr "Brukar:"
 
@@ -1679,20 +1804,8 @@ msgstr "Ventar på modellen ..."
 msgid "Web Search"
 msgstr "Nettsøk"
 
-msgid "Web Search %1 %2"
-msgstr "Nettsøk %1 %2"
-
-msgid "WebSearch API"
-msgstr "WebSearch API"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "Kva det er"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "Når dette er slått på, tek oppsummerings- og X-Ray-funksjonane automatisk med bokteksten fram til leseposisjonen din som kontekst. Dette påverkar berre funksjonar på bokenivå, ikkje promptane i markeringsmenyen, og aukar tokenbruken monaleg."
+msgid "Web search unavailable: %1"
+msgstr "Nettsøk ikkje tilgjengeleg: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

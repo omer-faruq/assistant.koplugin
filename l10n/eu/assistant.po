@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 03:15+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: Euskara (AI translation)\n"
@@ -36,8 +36,15 @@ msgstr "%1 kudeatzaileak ez du konexio-proba onartzen"
 msgid "'Translate' as Annotation"
 msgstr "'Itzuli' oharpen gisa"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "'Itzuli' modu konpaktuan"
+
 msgid "(No response)"
 msgstr "(Erantzunik ez)"
+
+msgid "(empty MCP result)"
+msgstr "(MCPren emaitza hutsa)"
 
 msgid "(empty response body)"
 msgstr "(erantzun-gorputz hutsa)"
@@ -92,9 +99,6 @@ msgstr "<b>APIak errore bat itzuli du</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>APIak ez du erantzun erabilgarririk itzuli</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Liburuaren testuingurua aztertzen Term X-Ray-rako...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "API gakoa"
 msgid "API error: %1"
 msgstr "API errorea: %1"
 
-msgid "API key is required for %1."
-msgstr "API gakoa beharrezkoa da %1rentzat."
-
 msgid "API key is required."
 msgstr "API gakoa beharrezkoa da."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "%1: API gakoak ez du zuriunerik edo lerro-jauzirik eduki behar."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "API gakoak ez du zuriunerik edo lerro-jauzirik eduki behar."
@@ -313,8 +311,8 @@ msgstr "Gehitu %1 hornitzailea"
 msgid "Add Book Metadata as Context"
 msgstr "Gehitu liburuaren metadatuak testuinguru gisa"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "Gehitu inguruko orriaren testua testuinguru gisa"
+msgid "Add MCP Server"
+msgstr "Gehitu MCP zerbitzaria"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "Gehitua <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "Hiztegi-eraikitzailean gehituta"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "Liburuaren metadatu erabilgarriak (izenburua, egilea, irakurketa-posizioa, deskribapena eta eduki-taula mugatua) gehitzen dizkie liburuaren testuingurua kontuan hartzen duten promptei eta funtzioei. Liburuaren testua behar denean berreskuratzen da tokiko tresnekin. Prompt botoiek konfigurazio-fitxategiko use_book_context aukeraren bidez parte hartzea ala ez hauta dezakete."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Hiztegian kontsultatzen duzun hitz bakoitza Hiztegi Eraikitzailean gehitzen du emaitza agertzen den bezain laster."
@@ -389,9 +390,6 @@ msgstr "Eskatu AIari irekitako liburuaren izenburua eta egilea hasierako testuti
 msgid "Assistant settings are not available."
 msgstr "Laguntzailearen ezarpenak ez daude eskuragarri."
 
-msgid "Attach Prior Text"
-msgstr "Erantsi aurreko testua"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "Erantzuna uneko nabarmenari eransten dio liburuko ohar gisa, eta ondoren leiho hau ixten du"
 
@@ -414,9 +412,6 @@ msgstr "Elkarrizketak automatikoki AI oharretan gorde"
 
 msgid "Base URL"
 msgstr "Oinarrizko URLa"
-
-msgid "Base URL is required for %1."
-msgstr "Oinarrizko URLa beharrezkoa da %1rentzat."
 
 msgid "Base URL is required."
 msgstr "Oinarrizko URLa beharrezkoa da."
@@ -443,8 +438,8 @@ msgstr "Liburuaren informazioa"
 msgid "Book Insights"
 msgstr "Liburuaren ikuspegiak"
 
-msgid "Book Summary & Recs"
-msgstr "Liburuaren laburpena eta gomendioak"
+msgid "Book Profile"
+msgstr "Liburuaren profila"
 
 msgid "Book metadata updated."
 msgstr "Liburuaren metadatuak eguneratu dira."
@@ -461,16 +456,8 @@ msgstr "Arakatu modeloak"
 msgid "Browse available models from the current provider"
 msgstr "Arakatu uneko hornitzailearen modelo erabilgarriak"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"Bilaketa integratuak hornitzailearen jatorrizko bilaketa-tresna erabiltzen du:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "%1 deitzen ..."
 
 msgid "Cancel"
 msgstr "Ezeztatu"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "Pertsonaiak"
 
+msgid "Checking chapter information ..."
+msgstr "Kapituluaren informazioa egiaztatzen ..."
+
 msgid "Checking for updates..."
 msgstr "Eguneraketak egiaztatzen..."
+
+msgid "Checking the reading position ..."
+msgstr "Irakurketa-posizioa egiaztatzen ..."
 
 msgid "Choose Definition Sections"
 msgstr "Aukeratu definizio-atalak"
@@ -517,6 +510,19 @@ msgstr "Konfiguratu AI LLMaren erantzun-hizkuntza. Lehenetsita, KOReader interfa
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "Konfiguratutako AI oharren karpeta ez dago eskuragarri: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"configuration.lua fitxategian konfiguratuta:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "%1-ra konektatzen ..."
+
+msgid "Connection test failed: %1"
+msgstr "Konexio-probak huts egin du: %1"
 
 msgid "Connection test successful."
 msgstr "Konexio-proba arrakastatsua izan da."
@@ -618,9 +624,6 @@ msgstr "Sortu AI ohar bat."
 msgid "Cultural Significance"
 msgstr "Garrantzi kulturala"
 
-msgid "Current Chapter Only"
-msgstr "Uneko kapitulua soilik"
-
 msgid "Current version:"
 msgstr "Uneko bertsioa:"
 
@@ -633,6 +636,9 @@ msgstr "Prompt pertsonalizatua"
 
 msgid "Custom Prompts"
 msgstr "Prompt pertsonalizatuak"
+
+msgid "Custom URL"
+msgstr "URL pertsonalizatua"
 
 msgid "Default"
 msgstr "Lehenetsia"
@@ -685,6 +691,9 @@ msgstr ""
 "Hautapen honek hitz bat edo esaldi labur bat dirudi.\n"
 "\n"
 "Hau geroago alda dezakezu: Ezarpenak > Beste ezarpenak > Hiztegi-kontsulta adimenduna 'Itzuli' funtziorako."
+
+msgid "Display Name"
+msgstr "Bistaratze-izena"
 
 msgid "Display name"
 msgstr "Bistaratze-izena"
@@ -795,6 +804,12 @@ msgstr "Bilatu lehenengoa"
 msgid "Find next"
 msgstr "Bilatu hurrengoa"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "Firecrawl-ek ostatutako MCPa bere doako mailan (bilatu, webeko edukia eskuratu eta parseatu; tasa-mugatua, ez da API gakorik behar)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "%1. flashtxartelean galdera edo erantzuna falta da."
 
@@ -839,6 +854,9 @@ msgstr "Generoa"
 
 msgid "Grammar"
 msgstr "Gramatika"
+
+msgid "HTTP Status %1"
+msgstr "HTTP egoera %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "%1 handlerra ez dago erabilgarri %2 hornitzailearentzat."
@@ -887,6 +905,9 @@ msgstr "AI ohar sarrera baliogabea."
 msgid "Invalid AI note filename."
 msgstr "AI oharraren fitxategi-izen baliogabea."
 
+msgid "Invalid response from MCP server."
+msgstr "MCP zerbitzariaren erantzuna baliogabea da."
+
 msgid "Justify"
 msgstr "Justifikatu"
 
@@ -928,6 +949,69 @@ msgstr "Lekuak"
 
 msgid "Look Up"
 msgstr "Bilatu"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "MCP zerbitzaria"
+
+msgid "MCP Server %1 %2"
+msgstr "MCP zerbitzaria %1 %2"
+
+msgid "MCP URL"
+msgstr "MCP URL"
+
+msgid "MCP URL is required."
+msgstr "MCP URL-a beharrezkoa da."
+
+msgid "MCP URL must include a host."
+msgstr "MCP URL-ak ostalari bat eduki behar du."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "MCP URL-ak ez du kredentzialik izan behar; horren ordez jarri API gakoa kontsulta-katean."
+
+msgid "MCP URL must not contain spaces."
+msgstr "MCP URL-ak ez du zuriunerik izan behar."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "MCP URL-ak http:// edo https://-rekin hasi behar du"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "MCP URL-ak https:// erabili behar du (http:// tokiko edo pribatuak diren helbideetarako soilik onartzen da)."
+
+msgid "MCP error %1"
+msgstr "MCP errorea %1"
+
+msgid "MCP headers must be a table."
+msgstr "MCP goiburukoak taula bat izan behar dira."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "MCP goiburukoek baliozko goiburuko-izenak lerro-jauzirik gabeko kate-balioei esleitu behar dizkiete."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "MCP hasieratzeak huts egin du (HTTP %1)."
+
+msgid "MCP server"
+msgstr "MCP zerbitzaria"
+
+msgid "MCP server not found."
+msgstr "MCP zerbitzaria ez da aurkitu."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "MCP zerbitzariak hasieratze-emaitza baliogabea itzuli du."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "MCP zerbitzariak tresna-zerrenda baliogabea itzuli du."
+
+msgid "MCP server returned no matching response."
+msgstr "MCP zerbitzariak ez du bat datorren erantzunik itzuli."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "MCP tresnen baimen-zerrendak tresna-izenen zerrenda izan behar du."
+
+msgid "MCP tool error: %1"
+msgstr "MCP tresnaren errorea: %1"
 
 msgid "Main Themes"
 msgstr "Gai nagusiak"
@@ -1065,12 +1149,11 @@ msgstr "OTA eguneratzeak huts egin du: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "OTA eguneratzeak huts egin du: %1 sarrera baliogabea. Erabili adar bat, etiketa bat, user/repo edo user/repo@branch."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "Etengailu honi integratutako 'Itzuli' ekintzak bakarrik jarraitzen dio (\"Erabili AI laguntzailea 'Itzuli'-rako\" aukerak ordezkatzen duenak): haren emaitza hautapenaren nabarmen berri baten ohar gisa gordetzen da eta haren gainean flotatzen duen gainjartze txiki batean erakusten da, emaitzen leihoaren ordez. Laguntzailearen Itzuli botoiek beti irekitzen dute emaitzen leihoa. Gordetzeak huts egiten duenean, emaitzen leihoa ohi bezala irekitzen da."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "Etengailu honek barneko 'Itzuli' ekintzari bakarrik eragiten dio (\"Erabili IA laguntzailea 'Itzuli'-rako\" aukerak ordezkatzen duena): haren emaitza hautapenaren nabarmendu berri baten ohar gisa gordetzen da eta haren gainean flotatzen duen gainjarpen txiki batean erakusten da, emaitzaren leihoaren ordez. Laguntzailearen beraren Itzuli botoiek beti emaitzaren leihoa irekitzen dute. Gordetzeak huts egiten duenean, emaitzaren leihoa ohiko moduan irekitzen da. Aukera hau eta \"'Itzuli' Modu Konpaktuan\" elkar baztertzaileak dira."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "Liburu-testuingurua gaituta duten promptek baino ez dute erabiltzen (lehenespenez: Azaldu, Testuinguru historikoa, Laburtu, Gako-puntuak eta ELI5). Gaituz gero, nabarmendutako orrialdearen eta alboko orrialdeen testua AIari bidaltzen zaio atzeko erreferentzia gisa. Testu-hautaketa bat behar du eta tokenen erabilera handitzen du."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "Etengailu honek barneko 'Itzuli' ekintzari bakarrik eragiten dio (\"Erabili IA laguntzailea 'Itzuli'-rako\" aukerak ordezkatzen duena): haren emaitza hautapenaren gainean flotatzen duen gainjarpen txiki batean erakusten da emaitzaren leihoaren ordez, nabarmendu bat edo ohar bat gorde gabe. Laguntzailearen beraren Itzuli botoiek beti emaitzaren leihoa irekitzen dute. Aukera hau eta \"'Itzuli' Ohar gisa\" elkar baztertzaileak dira."
 
 msgid "Open"
 msgstr "Ireki"
@@ -1083,6 +1166,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "OpenAIrekin bateragarria den Chat Completions API"
+
+msgid "Optional; defaults to the URL host"
+msgstr "Aukerakoa; lehenespenez URLaren ostalaria erabiltzen da"
 
 msgid "Other Settings"
 msgstr "Beste ezarpenak"
@@ -1113,10 +1199,6 @@ msgstr "Argumentuaren laburpena"
 
 msgid "Plugin is not configured."
 msgstr "Plugina ez dago konfiguratuta."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "Liburuaren metadatuak (izenburua, egilea eta uneko irakurketa-posizioa, kapitulua barne) gehitzen dizkie liburu-testuingurua gaituta duten promptei (lehenespenez: Azaldu, Testuinguru historikoa, Laburtu, Gako-puntuak eta ELI5). Prompt bakoitzaren portaera gainidatzi daiteke konfigurazio-fitxategiko use_book_context ezarpenarekin."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "AI hiztegiaren atalen zerrenda aurrez ezarria."
@@ -1184,14 +1266,42 @@ msgstr "Ohar azkarra"
 msgid "Quick note saved successfully"
 msgstr "Ohar azkarra behar bezala gorde da"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "Balorazioak eta iritziak"
+
 msgid "Re-immersion"
 msgstr "Berriro murgiltzea"
 
 msgid "Reader settings are not available."
 msgstr "Irakurlearen ezarpenak ez daude erabilgarri."
 
+msgid "Reading chapter %1 ..."
+msgstr "%1 kapitulua irakurtzen ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "%2 orrialdetik %1 kapitulua irakurtzen ..."
+
+msgid "Reading local book metadata ..."
+msgstr "Liburuaren metadatu lokalak irakurtzen ..."
+
+msgid "Reading page %1 ..."
+msgstr "%1 orrialdea irakurtzen ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "%1/%2 orrialdea irakurtzen ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "%1-%2 orrialdeak irakurtzen ..."
+
 msgid "Reading progress"
 msgstr "Irakurketa aurrerapena"
+
+msgid "Reading the book outline ..."
+msgstr "Liburuaren eskema irakurtzen ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "Liburuaren hasierako orrialdeak irakurtzen ..."
 
 msgid "Reasoning Option"
 msgstr "Arrazoiketa aukera"
@@ -1257,6 +1367,7 @@ msgstr "Erantzun Testuaren Letra-tamaina"
 msgid "Right to Left"
 msgstr "Eskuinetik ezkerrera"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "Eginkizuna eta funtzioa"
@@ -1275,6 +1386,9 @@ msgstr ""
 "  bereizlerik ez baitu, 8 karaktere arte.\n"
 "- Hautapen laburrek AI hiztegia irekitzen dute; hautapen luzeagoak\n"
 "  ohi bezala itzultzen dira."
+
+msgid "Running tool: %1 ..."
+msgstr "%1 tresna exekutatzen ..."
 
 msgid "Runtime"
 msgstr "Exekuzio-ingurunea"
@@ -1306,26 +1420,23 @@ msgstr "Bilatu"
 msgid "Search Models"
 msgstr "Bilatu ereduak"
 
-msgid "Search keywords are empty."
-msgstr "Bilaketa-hitzak hutsik daude."
-
 msgid "Search tool data not initialized."
 msgstr "Bilaketa-tresnaren datuak ez dira hasieratu."
 
-msgid "Search tool not found."
-msgstr "Ez da bilaketa-tresna aurkitu."
-
-msgid "Search tool record must be a table."
-msgstr "Bilaketa-tresnaren erregistroa taula bat izan behar da."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "Bilatzen %1-rekin ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "Liburuan %1 bilatzen ..."
 
 msgid "Select AI Note"
 msgstr "Hautatu AI oharra"
 
 msgid "Select a model:"
 msgstr "Hautatu eredu bat:"
+
+msgid "Server record must be a table."
+msgstr "Zerbitzariaren erregistroa taula bat izan behar da."
+
+msgid "Server: %1"
+msgstr "Zerbitzaria: %1"
 
 msgid "Set"
 msgstr "Ezarri"
@@ -1428,7 +1539,7 @@ msgstr "Hartu zure AI oharretan gordeko diren ohar azkarrak."
 msgid "Tap a card to edit or remove it."
 msgstr "Sakatu txartel bat editatzeko edo kentzeko."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "Term X-Ray"
 
@@ -1464,6 +1575,9 @@ msgstr "AIaren erantzunak ez zeukan txartel-datu baliagaberik."
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "'Itzuli' integratuak bere emaitza oharpen gisa gordeko du eta gainjartze txiki batean erakutsiko du."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "Barneko 'Translate' funtzioak emaitza gainjarpen txiki batean erakutsiko du, oharra gorde gabe."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "%1-rentzako handlerra ez da aurkitu. Ziurtatu handlerra api_handlers direktorioan dagoela."
@@ -1509,8 +1623,8 @@ msgstr "Prompt honek nabarmendutako testuaren gramatika aztertzen du, haren egit
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "Prompt honek nabarmendutako testuaren hiztegia aztertzen du, hitz konplexuak identifikatuz eta definizioak, sinonimoak eta erabilera-adibideak emanez."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "Prompt honek egitura sistematiko bat sortzen du literaturako hitz edo esaldien testuinguruaren araberako definizioak sortzeko, nabarmendutako terminoa inguruko testuan aztertuz, esanahi literala eta testuinguruaren garrantzia harrapatzen dituzten azalpen ñabarduak emateko."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "Prompt honek sistema egituratu bat sortzen du, literaturako hitz edo esaldien testuinguruari egokitutako definizioak sortzeko, liburuko tresnak erabiliz pasarte garrantzitsuak aurkitzeko eta azalpen xeheak emateko."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "Prompt honek nabarmendutako testua bost urteko ume bati bezala azaltzen du, kontzeptu konplexuak erraz ulertzeko moduko terminoetan sinplifikatuz."
@@ -1565,11 +1679,26 @@ msgstr "Egitekoak / Ekintza-zerrenda"
 msgid "Too many tool-call rounds; aborting."
 msgstr "Tresna-deialdi gehiegi izan dira; prozesua eten da."
 
+msgid "Tool Calls: %1"
+msgstr "Tresna-deiak: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "Tresna-deiaren argumentuak baliogabeak dira."
+
+msgid "Tool call did not include a name."
+msgstr "Tresna-deiak ez du izenik barne hartzen."
+
 msgid "Tool call did not include id."
 msgstr "Tresna-deiak ez du id barne hartzen."
 
 msgid "Tool call did not include search keywords."
 msgstr "Tresna-deiak ez du bilaketa-hitzik barne hartzen."
+
+msgid "Tool call is not an object."
+msgstr "Tresna-deia ez da objektu bat."
+
+msgid "Tools: %1"
+msgstr "Tresnak: %1"
 
 msgid "Translate"
 msgstr "Itzuli"
@@ -1596,14 +1725,17 @@ msgstr "URLa: %1"
 msgid "Unknown Author"
 msgstr "Egile ezezaguna"
 
+msgid "Unknown MCP error"
+msgstr "MCP errore ezezaguna"
+
+msgid "Unknown MCP server: %1"
+msgstr "MCP zerbitzari ezezaguna: %1"
+
 msgid "Unknown Title"
 msgstr "Izenburu ezezaguna"
 
 msgid "Unknown error"
 msgstr "Errore ezezaguna"
-
-msgid "Unknown search tool: %1"
-msgstr "Bilaketa-tresna ezezaguna: %1"
 
 msgid "Unsupported API protocol."
 msgstr "Onartzen ez den API protokoloa."
@@ -1648,13 +1780,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "Erabili AI laguntzailea 'Itzuli'rako"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "Erabili liburuaren testua X-Ray eta Laburpenerako"
-
-msgid "Use web search"
-msgstr "Erabili web bilaketa"
-
 msgid "User:"
 msgstr "Erabiltzailea:"
 
@@ -1677,20 +1802,8 @@ msgstr "Modeloaren zain ..."
 msgid "Web Search"
 msgstr "Web bilaketa"
 
-msgid "Web Search %1 %2"
-msgstr "Web bilaketa %1 %2"
-
-msgid "WebSearch API"
-msgstr "WebSearch API"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "Zer den"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "Gaituta dagoenean, Laburpen eta X-Ray funtzioek automatikoki gehitzen dute zure uneko irakurketa-posiziorainoko liburuaren testua testuinguru gisa. Honek liburu-mailako funtzioei bakarrik eragiten die, ez nabarmentze-menuko promptei, eta token-kontsumoa nabarmen handitzen du."
+msgid "Web search unavailable: %1"
+msgstr "Web bilaketa ez dago erabilgarri: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

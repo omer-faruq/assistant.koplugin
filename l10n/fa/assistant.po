@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 03:19+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: فارسی (AI translation)\n"
@@ -36,8 +36,15 @@ msgstr "مدیر %1 از آزمایش اتصال پشتیبانی نمیکند"
 msgid "'Translate' as Annotation"
 msgstr "'ترجمه' به‌عنوان یادداشت حاشیه‌ای"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "«ترجمه» در حالت فشرده"
+
 msgid "(No response)"
 msgstr "(پاسخی دریافت نشد)"
+
+msgid "(empty MCP result)"
+msgstr "(نتیجه MCP خالی)"
 
 msgid "(empty response body)"
 msgstr "(بدنه پاسخ خالی)"
@@ -92,9 +99,6 @@ msgstr "<b>API یک خطا برگرداند</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>API پاسخ قابلاستفادهای برنگرداند</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>در حال تحلیل زمینهٔ کتاب برای Term X-Ray...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "کلید API"
 msgid "API error: %1"
 msgstr "خطای API: %1"
 
-msgid "API key is required for %1."
-msgstr "کلید API برای %1 الزامی است."
-
 msgid "API key is required."
 msgstr "کلید API الزامی است."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "کلید API برای %1 نباید حاوی فاصله یا خط جدید باشد."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "کلید API نباید حاوی فاصله یا خط جدید باشد."
@@ -313,8 +311,8 @@ msgstr "افزودن ارائهدهنده %1"
 msgid "Add Book Metadata as Context"
 msgstr "افزودن فراداده کتاب بهعنوان زمینه"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "افزودن متن صفحات مجاور به عنوان زمینه"
+msgid "Add MCP Server"
+msgstr "افزودن سرور MCP"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "افزوده شد <b>[%1 (هوش مصنوعی)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "به واژه‌ساز افزوده شد"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "فراداده‌های در دسترس کتاب (عنوان، نویسنده، موقعیت مطالعه، شرح و فهرست مطالب محدود) به پرامپت‌ها و قابلیت‌های آگاه از کتاب افزوده می‌شوند. متن کتاب در صورت نیاز با ابزارهای محلی بازیابی می‌شود. دکمه‌های پرامپت می‌توانند با استفاده از use_book_context در فایل پیکربندی، این قابلیت را فعال یا غیرفعال کنند."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "هر واژهای را که در فرهنگ لغت جستوجو کنید، بهمحض ظاهرشدن نتیجه به واژهساز اضافه میکند."
@@ -389,9 +390,6 @@ msgstr "از هوش مصنوعی بخواهید عنوان و نویسندهٔ �
 msgid "Assistant settings are not available."
 msgstr "تنظیمات دستیار در دسترس نیست."
 
-msgid "Attach Prior Text"
-msgstr "ضمیمه کردن متن قبلی"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "پاسخ را به‌عنوان یادداشت کتاب به هایلایت فعلی الصاق می‌کند، سپس این پنجره را می‌بندد"
 
@@ -414,9 +412,6 @@ msgstr "ذخیره خودکار گفتگوها در یادداشت‌های هو
 
 msgid "Base URL"
 msgstr "URL پایه"
-
-msgid "Base URL is required for %1."
-msgstr "URL پایه برای %1 الزامی است."
 
 msgid "Base URL is required."
 msgstr "آدرس پایه الزامی است."
@@ -443,8 +438,8 @@ msgstr "اطلاعات کتاب"
 msgid "Book Insights"
 msgstr "تحلیلهای کتاب"
 
-msgid "Book Summary & Recs"
-msgstr "خلاصه کتاب و پیشنهادها"
+msgid "Book Profile"
+msgstr "پروفایل کتاب"
 
 msgid "Book metadata updated."
 msgstr "فرادادهٔ کتاب به‌روزرسانی شد."
@@ -461,16 +456,8 @@ msgstr "مرور مدلها"
 msgid "Browse available models from the current provider"
 msgstr "مرور مدلهای موجود از ارائهدهنده فعلی"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"جستجوی توکار از ابزار جستجوی بومی ارائه‌دهنده استفاده می‌کند:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "در حال فراخوانی %1 ..."
 
 msgid "Cancel"
 msgstr "لغو"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "شخصیت‌ها"
 
+msgid "Checking chapter information ..."
+msgstr "در حال بررسی اطلاعات فصل ..."
+
 msgid "Checking for updates..."
 msgstr "در حال بررسی به‌روزرسانی‌ها..."
+
+msgid "Checking the reading position ..."
+msgstr "در حال بررسی موقعیت مطالعه ..."
 
 msgid "Choose Definition Sections"
 msgstr "انتخاب بخش‌های تعریف"
@@ -517,6 +510,19 @@ msgstr "زبان پاسخ LLM هوش مصنوعی را پیکربندی کنید
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "پوشه یادداشت‌های هوش مصنوعی پیکربندی‌شده قابل دسترسی نیست: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"پیکربندی‌شده در configuration.lua:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "در حال اتصال به %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "آزمایش اتصال ناموفق بود: %1"
 
 msgid "Connection test successful."
 msgstr "آزمایش اتصال موفق بود."
@@ -618,9 +624,6 @@ msgstr "یک یادداشت هوش مصنوعی ایجاد کنید."
 msgid "Cultural Significance"
 msgstr "اهمیت فرهنگی"
 
-msgid "Current Chapter Only"
-msgstr "فقط فصل جاری"
-
 msgid "Current version:"
 msgstr "نسخهٔ کنونی:"
 
@@ -633,6 +636,9 @@ msgstr "پرامپت سفارشی"
 
 msgid "Custom Prompts"
 msgstr "پرامپتهای سفارشی"
+
+msgid "Custom URL"
+msgstr "URL سفارشی"
 
 msgid "Default"
 msgstr "پیشفرض"
@@ -685,6 +691,9 @@ msgstr ""
 "این گزینش شبیه یک واژه یا عبارت کوتاه است.\n"
 "\n"
 "می‌توانید این را بعداً در تنظیمات > تنظیمات دیگر > جست‌وجوی هوشمند واژه‌نامه برای «ترجمه» تغییر دهید."
+
+msgid "Display Name"
+msgstr "نام نمایشی"
 
 msgid "Display name"
 msgstr "نام نمایشی"
@@ -795,6 +804,12 @@ msgstr "یافتن اولین"
 msgid "Find next"
 msgstr "یافتن بعدی"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "MCP ارائه‌شده توسط Firecrawl در سطح رایگان آن (جستجو، استخراج از وب و تجزیه؛ محدودیت نرخ درخواست دارد و نیازی به کلید API نیست)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "فلش‌کارت %1 پرسش یا پاسخ ندارد."
 
@@ -839,6 +854,9 @@ msgstr "ژانر"
 
 msgid "Grammar"
 msgstr "دستور زبان"
+
+msgid "HTTP Status %1"
+msgstr "وضعیت HTTP %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "هندلر %1 برای ارائه‌دهنده %2 در دسترس نیست."
@@ -887,6 +905,9 @@ msgstr "ورودی یادداشت هوش مصنوعی نامعتبر است."
 msgid "Invalid AI note filename."
 msgstr "نام فایل یادداشت هوش مصنوعی نامعتبر است."
 
+msgid "Invalid response from MCP server."
+msgstr "پاسخ نامعتبر از سرور MCP."
+
 msgid "Justify"
 msgstr "همتراز"
 
@@ -928,6 +949,69 @@ msgstr "مکان‌ها"
 
 msgid "Look Up"
 msgstr "جستجو"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "سرور MCP"
+
+msgid "MCP Server %1 %2"
+msgstr "سرور MCP %1 %2"
+
+msgid "MCP URL"
+msgstr "URL MCP"
+
+msgid "MCP URL is required."
+msgstr "URL MCP الزامی است."
+
+msgid "MCP URL must include a host."
+msgstr "URL MCP باید یک نام میزبان داشته باشد."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "URL MCP نباید شامل اطلاعات ورود باشد؛ کلید API را به‌جای آن در رشتهٔ پرس‌وجو قرار دهید."
+
+msgid "MCP URL must not contain spaces."
+msgstr "URL MCP نباید شامل فاصله باشد."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "URL MCP باید با http:// یا https:// شروع شود"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "URL MCP باید از https:// استفاده کند (http:// فقط برای نشانی‌های محلی یا خصوصی مجاز است)."
+
+msgid "MCP error %1"
+msgstr "خطای MCP %1"
+
+msgid "MCP headers must be a table."
+msgstr "هدرهای MCP باید یک جدول باشند."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "هدرهای MCP باید نام‌های معتبر هدر را به مقادیر رشته‌ای بدون شکست خط نگاشت کنند."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "راه‌اندازی اولیهٔ MCP ناموفق بود (HTTP %1)."
+
+msgid "MCP server"
+msgstr "سرور MCP"
+
+msgid "MCP server not found."
+msgstr "سرور MCP پیدا نشد."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "سرور MCP نتیجهٔ initialize نامعتبری برگرداند."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "سرور MCP فهرست ابزار نامعتبری برگرداند."
+
+msgid "MCP server returned no matching response."
+msgstr "سرور MCP هیچ پاسخ متناظری برنگرداند."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "فهرست مجاز ابزارهای MCP باید فهرستی از نام ابزارها باشد."
+
+msgid "MCP tool error: %1"
+msgstr "خطای ابزار MCP: %1"
 
 msgid "Main Themes"
 msgstr "تم‌های اصلی"
@@ -1065,12 +1149,11 @@ msgstr "به‌روزرسانی OTA ناموفق بود: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "به‌روزرسانی OTA ناموفق بود: ورودی نامعتبر %1. از یک شاخه، برچسب، user/repo یا user/repo@branch استفاده کنید."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "فقط کنش توکار 'ترجمه' (همانی که با گزینه \"استفاده از دستیار هوش مصنوعی برای 'ترجمه'\" جایگزین شده است) از این کلید پیروی می‌کند: نتیجه آن به‌عنوان یادداشت یک هایلایت جدید برای متن انتخاب‌شده ذخیره می‌شود و به‌جای پنجره نتیجه، در یک پوشش شناور کوچک بالای آن نمایش داده می‌شود. دکمه‌های ترجمه خود دستیار همیشه پنجره نتیجه را باز می‌کنند. اگر ذخیره‌سازی ناموفق باشد، پنجره نتیجه طبق معمول باز می‌شود."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "فقط اقدام داخلی «ترجمه» (همان اقدامی که با «استفاده از دستیار هوش مصنوعی برای «ترجمه»» جایگزین می‌شود) از این گزینه پیروی می‌کند: نتیجه‌اش به‌عنوان یادداشتِ یک هایلایت جدید برای متن انتخاب‌شده ذخیره می‌شود و در یک پنجرهٔ شناور کوچک بالای آن، به‌جای پنجرهٔ نتیجه نشان داده می‌شود. دکمه‌های «ترجمه» در خودِ دستیار همیشه پنجرهٔ نتیجه را باز می‌کنند. اگر ذخیره‌سازی ناموفق باشد، پنجرهٔ نتیجه طبق معمول باز می‌شود. این گزینه و «ترجمه در حالت فشرده» با یکدیگر ناسازگارند."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "فقط توسط پرامپت‌هایی استفاده می‌شود که زمینهٔ کتاب را فعال کرده‌اند (به‌صورت پیش‌فرض: توضیح، زمینهٔ تاریخی، خلاصه‌سازی، نکات کلیدی و ELI5). وقتی فعال باشد، متن صفحهٔ برجسته‌شده و صفحه‌های مجاور به‌عنوان مرجع زمینه‌ای برای هوش مصنوعی ارسال می‌شود. نیازمند انتخاب متن است و مصرف توکن را افزایش می‌دهد."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "فقط اقدام داخلی «ترجمه» (همان اقدامی که با «استفاده از دستیار هوش مصنوعی برای «ترجمه»» جایگزین می‌شود) از این گزینه پیروی می‌کند: نتیجه‌اش در یک پنجرهٔ شناور کوچک بالای متن انتخاب‌شده، به‌جای پنجرهٔ نتیجه نشان داده می‌شود و هیچ هایلایت یا حاشیه‌نویسی ذخیره نمی‌شود. دکمه‌های «ترجمه» در خودِ دستیار همیشه پنجرهٔ نتیجه را باز می‌کنند. این گزینه و «ترجمه به‌عنوان حاشیه‌نویسی» با یکدیگر ناسازگارند."
 
 msgid "Open"
 msgstr "باز کردن"
@@ -1083,6 +1166,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "Chat Completions API سازگار با OpenAI"
+
+msgid "Optional; defaults to the URL host"
+msgstr "اختیاری؛ پیش‌فرض همان میزبان URL است"
 
 msgid "Other Settings"
 msgstr "تنظیمات دیگر"
@@ -1113,10 +1199,6 @@ msgstr "خلاصه داستان"
 
 msgid "Plugin is not configured."
 msgstr "افزونه پیکربندی نشده است."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "فرادادهٔ کتاب (عنوان، نویسنده و موقعیت فعلی مطالعه، شامل فصل) را به ابتدای پرامپت‌هایی که زمینهٔ کتاب را فعال کرده‌اند می‌افزاید (به‌صورت پیش‌فرض: توضیح، زمینهٔ تاریخی، خلاصه‌سازی، نکات کلیدی و ELI5). رفتار هر پرامپت را می‌توان با use_book_context در فایل پیکربندی تغییر داد."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "فهرست از پیش تعیین‌شده بخش‌های واژه‌نامه هوش مصنوعی."
@@ -1184,14 +1266,42 @@ msgstr "یادداشت سریع"
 msgid "Quick note saved successfully"
 msgstr "یادداشت سریع با موفقیت ذخیره شد"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "امتیازها و نقدوبررسی‌ها"
+
 msgid "Re-immersion"
 msgstr "بازغوطه‌وری"
 
 msgid "Reader settings are not available."
 msgstr "تنظیمات کتابخوان در دسترس نیست."
 
+msgid "Reading chapter %1 ..."
+msgstr "در حال خواندن فصل %1 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "در حال خواندن فصل %1 از صفحه %2 ..."
+
+msgid "Reading local book metadata ..."
+msgstr "در حال خواندن فراداده‌های محلی کتاب ..."
+
+msgid "Reading page %1 ..."
+msgstr "در حال خواندن صفحه %1 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "در حال خواندن صفحه %1 از %2 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "در حال خواندن صفحات %1-%2 ..."
+
 msgid "Reading progress"
 msgstr "پیشرفت مطالعه"
+
+msgid "Reading the book outline ..."
+msgstr "در حال خواندن ساختار کتاب ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "در حال خواندن صفحات آغازین کتاب ..."
 
 msgid "Reasoning Option"
 msgstr "گزینهٔ استدلال"
@@ -1259,6 +1369,7 @@ msgstr "اندازه قلم متن پاسخ"
 msgid "Right to Left"
 msgstr "راست به چپ"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "نقش و کارکرد"
@@ -1277,6 +1388,9 @@ msgstr ""
 "  ندارد، تا ۸ نویسه.\n"
 "- گزینش‌های کوتاه واژه‌نامه هوش مصنوعی را باز می‌کنند؛ گزینش‌های بلندتر\n"
 "  مانند معمول ترجمه می‌شوند."
+
+msgid "Running tool: %1 ..."
+msgstr "در حال اجرای ابزار: %1 ..."
 
 msgid "Runtime"
 msgstr "زمان اجرا"
@@ -1308,26 +1422,23 @@ msgstr "جستجو"
 msgid "Search Models"
 msgstr "جستجوی مدل‌ها"
 
-msgid "Search keywords are empty."
-msgstr "کلیدواژه‌های جستجو خالی هستند."
-
 msgid "Search tool data not initialized."
 msgstr "دادههای ابزار جستجو مقداردهی نشده است."
 
-msgid "Search tool not found."
-msgstr "ابزار جستجو یافت نشد."
-
-msgid "Search tool record must be a table."
-msgstr "رکورد ابزار جستجو باید یک جدول باشد."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "در حال جستجو با %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "در حال جست‌وجو در کتاب برای: %1 ..."
 
 msgid "Select AI Note"
 msgstr "انتخاب یادداشت هوش مصنوعی"
 
 msgid "Select a model:"
 msgstr "یک مدل انتخاب کنید:"
+
+msgid "Server record must be a table."
+msgstr "رکورد سرور باید یک جدول باشد."
+
+msgid "Server: %1"
+msgstr "سرور: %1"
 
 msgid "Set"
 msgstr "تنظیم"
@@ -1430,7 +1541,7 @@ msgstr "یادداشت‌برداری سریع کنید تا در یادداشت
 msgid "Tap a card to edit or remove it."
 msgstr "برای ویرایش یا حذف کارت، روی آن ضربه بزنید."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "X-Ray واژه"
 
@@ -1466,6 +1577,9 @@ msgstr "پاسخ هوش مصنوعی دادهٔ معتبر فلش‌کارت ن�
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "کنش توکار 'ترجمه' نتیجه خود را به‌عنوان یک یادداشت حاشیه‌ای ذخیره می‌کند و آن را در یک پوشش کوچک نمایش می‌دهد."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "گزینهٔ داخلی 'Translate' نتیجه‌اش را در یک پنجرهٔ کوچک رویی نشان می‌دهد، بدون اینکه حاشیه‌نویسی ذخیره کند."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "هندلر برای %1 یافت نشد. لطفاً مطمئن شوید هندلر در پوشه api_handlers وجود دارد."
@@ -1511,8 +1625,8 @@ msgstr "این پرامپت دستور زبان متن هایلایت‌شده �
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "این پرامپت واژگان متن هایلایت‌شده را تحلیل می‌کند، واژه‌های پیچیده را شناسایی کرده و تعاریف، مترادف‌ها و مثال‌های کاربردی ارائه می‌دهد."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "این پرامپت یک سیستم ساختاریافته برای تولید تعاریف مبتنی بر بافت از واژه‌ها یا عبارات ادبی ایجاد می‌کند؛ با تحلیل اصطلاح هایلایت‌شده در متن اطراف آن، توضیحاتی دقیق ارائه می‌دهد که هم معنای لغوی و هم اهمیت بافتی را در بر می‌گیرد."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "این پرامپت یک سامانهٔ ساخت‌یافته برای تولید تعریف‌های وابسته به بافتِ واژه‌ها یا عبارت‌های ادبی ایجاد می‌کند که با استفاده از ابزارهای کتاب بخش‌های مرتبط را می‌یابد و توضیح‌هایی دقیق و لایه‌مند ارائه می‌دهد."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "این پرامپت متن هایلایت‌شده را به‌گونه‌ای توضیح می‌دهد که گویی برای یک کودک پنج‌ساله است؛ مفاهیم پیچیده را به عبارات ساده و قابل فهم تبدیل می‌کند."
@@ -1567,11 +1681,26 @@ msgstr "کارها / اقدامات"
 msgid "Too many tool-call rounds; aborting."
 msgstr "تعداد دورهای فراخوانی ابزار بیش از حد است؛ در حال لغو."
 
+msgid "Tool Calls: %1"
+msgstr "فراخوانی‌های ابزار: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "آرگومان‌های فراخوانی ابزار نامعتبر هستند."
+
+msgid "Tool call did not include a name."
+msgstr "فراخوانی ابزار نامی نداشت."
+
 msgid "Tool call did not include id."
 msgstr "فراخوانی ابزار شامل id نبود."
 
 msgid "Tool call did not include search keywords."
 msgstr "فراخوانی ابزار شامل کلیدواژه‌های جستجو نبود."
+
+msgid "Tool call is not an object."
+msgstr "فراخوانی ابزار یک شیء نیست."
+
+msgid "Tools: %1"
+msgstr "ابزارها: %1"
 
 msgid "Translate"
 msgstr "ترجمه"
@@ -1598,14 +1727,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "نویسندهٔ ناشناس"
 
+msgid "Unknown MCP error"
+msgstr "خطای ناشناختهٔ MCP"
+
+msgid "Unknown MCP server: %1"
+msgstr "سرور ناشناختهٔ MCP: %1"
+
 msgid "Unknown Title"
 msgstr "عنوان ناشناس"
 
 msgid "Unknown error"
 msgstr "خطای ناشناخته"
-
-msgid "Unknown search tool: %1"
-msgstr "ابزار جستجوی ناشناخته: %1"
 
 msgid "Unsupported API protocol."
 msgstr "پروتکل API پشتیبانی نمی‌شود."
@@ -1650,13 +1782,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "استفاده از دستیار هوش مصنوعی برای «ترجمه»"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "استفاده از متن کتاب برای X-Ray و ریکپ"
-
-msgid "Use web search"
-msgstr "استفاده از جستجوی وب"
-
 msgid "User:"
 msgstr "کاربر:"
 
@@ -1679,20 +1804,8 @@ msgstr "در انتظار مدل ..."
 msgid "Web Search"
 msgstr "جستجوی وب"
 
-msgid "Web Search %1 %2"
-msgstr "جستجوی وب %1 %2"
-
-msgid "WebSearch API"
-msgstr "API جستجوی وب"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "چیستی"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "وقتی فعال باشد، ویژگیهای ریکپ و X-Ray بهطور خودکار متن کتاب را تا موقعیت مطالعهٔ کنونی شما به عنوان زمینه در نظر میگیرند. این تنظیم فقط بر ویژگیهای سطح کتاب اثر میگذارد، نه پرامپتهای منوی برجستهسازی، و مصرف توکن را بهطور چشمگیری افزایش میدهد."
+msgid "Web search unavailable: %1"
+msgstr "جست‌وجوی وب در دسترس نیست: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 03:45+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: Bahasa Indonesia (AI translation)\n"
@@ -36,8 +36,15 @@ msgstr "Penangan %1 tidak mendukung pengujian koneksi"
 msgid "'Translate' as Annotation"
 msgstr "'Translate' sebagai Anotasi"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "'Terjemahkan' dalam Mode Ringkas"
+
 msgid "(No response)"
 msgstr "(Tidak ada respons)"
+
+msgid "(empty MCP result)"
+msgstr "(hasil MCP kosong)"
 
 msgid "(empty response body)"
 msgstr "(isi respons kosong)"
@@ -92,9 +99,6 @@ msgstr "<b>API mengembalikan error</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>API tidak mengembalikan jawaban yang dapat digunakan</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Menganalisis konteks buku untuk Term X-Ray...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "Kunci API"
 msgid "API error: %1"
 msgstr "Error API: %1"
 
-msgid "API key is required for %1."
-msgstr "Kunci API diperlukan untuk %1."
-
 msgid "API key is required."
 msgstr "Kunci API wajib diisi."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "Kunci API tidak boleh berisi spasi atau jeda baris untuk %1."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "Kunci API tidak boleh berisi spasi atau jeda baris."
@@ -313,8 +311,8 @@ msgstr "Tambah Penyedia %1"
 msgid "Add Book Metadata as Context"
 msgstr "Tambahkan Metadata Buku sebagai Konteks"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "Tambahkan Teks Halaman Sekitar sebagai Konteks"
+msgid "Add MCP Server"
+msgstr "Tambahkan Server MCP"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "Ditambahkan <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "Ditambahkan ke pembuat kosakata"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "Menambahkan metadata buku yang tersedia (judul, penulis, posisi membaca, deskripsi, dan daftar isi yang dibatasi) ke prompt dan fitur yang menggunakan konteks buku. Teks buku diambil saat diperlukan menggunakan alat lokal. Tombol prompt dapat memilih untuk ikut serta atau tidak melalui use_book_context di file konfigurasi."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Menambahkan setiap kata yang Anda cari di kamus ke Vocabulary Builder begitu hasilnya muncul."
@@ -389,9 +390,6 @@ msgstr "Minta AI mengidentifikasi judul dan penulis buku yang sedang dibuka dari
 msgid "Assistant settings are not available."
 msgstr "Pengaturan asisten tidak tersedia."
 
-msgid "Attach Prior Text"
-msgstr "Lampirkan Teks Sebelumnya"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "Lampirkan jawaban sebagai catatan buku pada sorotan saat ini, lalu tutup jendela ini"
 
@@ -414,9 +412,6 @@ msgstr "Simpan Otomatis Percakapan ke Catatan AI"
 
 msgid "Base URL"
 msgstr "URL Dasar"
-
-msgid "Base URL is required for %1."
-msgstr "URL dasar diperlukan untuk %1."
 
 msgid "Base URL is required."
 msgstr "URL dasar wajib diisi."
@@ -443,8 +438,8 @@ msgstr "Informasi Buku"
 msgid "Book Insights"
 msgstr "Wawasan Buku"
 
-msgid "Book Summary & Recs"
-msgstr "Ringkasan Buku & Rekomendasi"
+msgid "Book Profile"
+msgstr "Profil Buku"
 
 msgid "Book metadata updated."
 msgstr "Metadata buku diperbarui."
@@ -461,16 +456,8 @@ msgstr "Jelajahi Model"
 msgid "Browse available models from the current provider"
 msgstr "Jelajahi model yang tersedia dari penyedia saat ini"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"Pencarian bawaan menggunakan alat pencarian native dari penyedia:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "Memanggil %1 ..."
 
 msgid "Cancel"
 msgstr "Batal"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "Tokoh"
 
+msgid "Checking chapter information ..."
+msgstr "Memeriksa informasi bab ..."
+
 msgid "Checking for updates..."
 msgstr "Memeriksa pembaruan..."
+
+msgid "Checking the reading position ..."
+msgstr "Memeriksa posisi membaca ..."
 
 msgid "Choose Definition Sections"
 msgstr "Pilih Bagian Definisi"
@@ -517,6 +510,19 @@ msgstr "Konfigurasikan bahasa respons dari AI LLM. Bawaan menggunakan bahasa ant
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "Folder Catatan AI yang dikonfigurasi tidak dapat diakses: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"Dikonfigurasi di configuration.lua:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "Menghubungkan ke %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "Pengujian koneksi gagal: %1"
 
 msgid "Connection test successful."
 msgstr "Uji koneksi berhasil."
@@ -618,9 +624,6 @@ msgstr "Buat catatan AI."
 msgid "Cultural Significance"
 msgstr "Signifikansi Budaya"
 
-msgid "Current Chapter Only"
-msgstr "Hanya Bab Saat Ini"
-
 msgid "Current version:"
 msgstr "Versi saat ini:"
 
@@ -633,6 +636,9 @@ msgstr "Prompt Kustom"
 
 msgid "Custom Prompts"
 msgstr "Prompt Kustom"
+
+msgid "Custom URL"
+msgstr "URL Kustom"
 
 msgid "Default"
 msgstr "Bawaan"
@@ -685,6 +691,9 @@ msgstr ""
 "Pilihan ini tampak seperti kata atau frasa pendek.\n"
 "\n"
 "Anda dapat mengubahnya nanti di Pengaturan > Pengaturan Lain > Pencarian Kamus Pintar untuk 'Terjemahkan'."
+
+msgid "Display Name"
+msgstr "Nama Tampilan"
 
 msgid "Display name"
 msgstr "Nama tampilan"
@@ -795,6 +804,12 @@ msgstr "Cari pertama"
 msgid "Find next"
 msgstr "Cari berikutnya"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "MCP yang dihosting Firecrawl pada tier gratisnya (pencarian, scraping, parsing; dibatasi laju, tidak memerlukan kunci API)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "Flashcard %1 tidak memiliki pertanyaan atau jawaban."
 
@@ -839,6 +854,9 @@ msgstr "Genre"
 
 msgid "Grammar"
 msgstr "Tata Bahasa"
+
+msgid "HTTP Status %1"
+msgstr "Status HTTP %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "Handler %1 tidak tersedia untuk penyedia: %2"
@@ -887,6 +905,9 @@ msgstr "Entri catatan AI tidak valid."
 msgid "Invalid AI note filename."
 msgstr "Nama berkas catatan AI tidak valid."
 
+msgid "Invalid response from MCP server."
+msgstr "Respons tidak valid dari server MCP."
+
 msgid "Justify"
 msgstr "Rata kanan-kiri"
 
@@ -927,6 +948,69 @@ msgstr "Lokasi"
 
 msgid "Look Up"
 msgstr "Cari"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "Server MCP"
+
+msgid "MCP Server %1 %2"
+msgstr "Server MCP %1 %2"
+
+msgid "MCP URL"
+msgstr "URL MCP"
+
+msgid "MCP URL is required."
+msgstr "URL MCP wajib diisi."
+
+msgid "MCP URL must include a host."
+msgstr "URL MCP harus menyertakan host."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "URL MCP tidak boleh berisi kredensial; masukkan kunci API di query string sebagai gantinya."
+
+msgid "MCP URL must not contain spaces."
+msgstr "URL MCP tidak boleh berisi spasi."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "URL MCP harus diawali dengan http:// atau https://"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "URL MCP harus menggunakan https:// (http:// hanya diizinkan untuk alamat lokal atau pribadi)."
+
+msgid "MCP error %1"
+msgstr "Kesalahan MCP %1"
+
+msgid "MCP headers must be a table."
+msgstr "Header MCP harus berupa tabel."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "Header MCP harus memetakan nama header yang valid ke nilai string tanpa jeda baris."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "Inisialisasi MCP gagal (HTTP %1)."
+
+msgid "MCP server"
+msgstr "Server MCP"
+
+msgid "MCP server not found."
+msgstr "Server MCP tidak ditemukan."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "Server MCP mengembalikan hasil inisialisasi yang tidak valid."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "Server MCP mengembalikan daftar tool yang tidak valid."
+
+msgid "MCP server returned no matching response."
+msgstr "Server MCP tidak mengembalikan respons yang cocok."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "Allowlist tool MCP harus berupa daftar nama tool."
+
+msgid "MCP tool error: %1"
+msgstr "Kesalahan tool MCP: %1"
 
 msgid "Main Themes"
 msgstr "Tema Utama"
@@ -1064,12 +1148,11 @@ msgstr "Pembaruan OTA gagal: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "Pembaruan OTA gagal: input %1 tidak valid. Gunakan branch, tag, user/repo, atau user/repo@branch."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "Hanya tindakan 'Translate' bawaan (yang digantikan oleh \"Use AI Assistant for 'Translate'\") yang mengikuti sakelar ini: hasilnya disimpan sebagai catatan dari sorotan baru untuk teks yang dipilih dan ditampilkan dalam overlay mengambang kecil di atasnya, bukan di jendela hasil. Tombol Translate milik Asisten selalu membuka jendela hasil. Jika penyimpanan gagal, jendela hasil akan terbuka seperti biasa."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "Hanya tindakan 'Terjemahkan' bawaan (yang digantikan oleh \"Gunakan Asisten AI untuk 'Terjemahkan'\") yang mengikuti sakelar ini: hasilnya disimpan sebagai catatan sorotan baru untuk teks yang dipilih dan ditampilkan dalam overlay melayang kecil di atas teks tersebut, bukan di jendela hasil. Tombol Terjemahkan milik Asisten sendiri selalu membuka jendela hasil. Jika penyimpanan gagal, jendela hasil akan terbuka seperti biasa. Opsi ini dan \"'Terjemahkan' dalam Mode Ringkas\" saling eksklusif."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "Hanya digunakan oleh prompt yang mengaktifkan konteks buku (secara bawaan: Jelaskan, Konteks Historis, Ringkas, Poin Penting, dan ELI5). Saat diaktifkan, teks halaman yang disorot beserta halaman di sekitarnya dikirim ke AI sebagai referensi latar belakang. Memerlukan pemilihan teks dan menambah penggunaan token."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "Hanya tindakan 'Terjemahkan' bawaan (yang digantikan oleh \"Gunakan Asisten AI untuk 'Terjemahkan'\") yang mengikuti sakelar ini: hasilnya ditampilkan dalam overlay melayang kecil di atas teks yang dipilih alih-alih jendela hasil, tanpa menyimpan sorotan atau anotasi. Tombol Terjemahkan milik Asisten sendiri selalu membuka jendela hasil. Opsi ini dan \"'Terjemahkan' sebagai Anotasi\" saling eksklusif."
 
 msgid "Open"
 msgstr "Buka"
@@ -1082,6 +1165,9 @@ msgstr "API Respons OpenAI"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "API Chat Completions yang kompatibel dengan OpenAI"
+
+msgid "Optional; defaults to the URL host"
+msgstr "Opsional; secara default menggunakan host URL"
 
 msgid "Other Settings"
 msgstr "Pengaturan Lain"
@@ -1112,10 +1198,6 @@ msgstr "Ringkasan Alur"
 
 msgid "Plugin is not configured."
 msgstr "Plugin belum dikonfigurasi."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "Menambahkan metadata buku (judul, penulis, dan posisi baca saat ini termasuk bab) di awal prompt yang mengaktifkan konteks buku (secara bawaan: Jelaskan, Konteks Historis, Ringkas, Poin Penting, dan ELI5). Perilaku tiap prompt dapat ditimpa dengan use_book_context di berkas konfigurasi."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "Daftar prasetel bagian Kamus AI."
@@ -1183,14 +1265,42 @@ msgstr "Catatan Cepat"
 msgid "Quick note saved successfully"
 msgstr "Catatan singkat berhasil disimpan"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "Peringkat dan Ulasan"
+
 msgid "Re-immersion"
 msgstr "Re-immersi"
 
 msgid "Reader settings are not available."
 msgstr "Pengaturan pembaca tidak tersedia."
 
+msgid "Reading chapter %1 ..."
+msgstr "Membaca bab %1 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "Membaca bab %1 dari halaman %2 ..."
+
+msgid "Reading local book metadata ..."
+msgstr "Membaca metadata buku lokal ..."
+
+msgid "Reading page %1 ..."
+msgstr "Membaca halaman %1 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "Membaca halaman %1 dari %2 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "Membaca halaman %1-%2 ..."
+
 msgid "Reading progress"
 msgstr "Progres membaca"
+
+msgid "Reading the book outline ..."
+msgstr "Membaca kerangka buku ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "Membaca halaman awal buku ..."
 
 msgid "Reasoning Option"
 msgstr "Opsi Penalaran"
@@ -1258,6 +1368,7 @@ msgstr "Ukuran Font Teks Respons"
 msgid "Right to Left"
 msgstr "Kanan ke Kiri"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "Peran & Fungsi"
@@ -1276,6 +1387,9 @@ msgstr ""
 "  pemisah kata, hingga 8 karakter.\n"
 "- Pilihan pendek membuka Kamus AI; pilihan yang lebih panjang\n"
 "  diterjemahkan seperti biasa."
+
+msgid "Running tool: %1 ..."
+msgstr "Menjalankan tool: %1 ..."
 
 msgid "Runtime"
 msgstr "Runtime"
@@ -1307,26 +1421,23 @@ msgstr "Cari"
 msgid "Search Models"
 msgstr "Cari Model"
 
-msgid "Search keywords are empty."
-msgstr "Kata kunci pencarian kosong."
-
 msgid "Search tool data not initialized."
 msgstr "Data alat pencarian belum diinisialisasi."
 
-msgid "Search tool not found."
-msgstr "Alat pencarian tidak ditemukan."
-
-msgid "Search tool record must be a table."
-msgstr "Rekaman alat pencarian harus berupa tabel."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "Mencari dengan %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "Mencari di buku untuk: %1 ..."
 
 msgid "Select AI Note"
 msgstr "Pilih Catatan AI"
 
 msgid "Select a model:"
 msgstr "Pilih model:"
+
+msgid "Server record must be a table."
+msgstr "Catatan server harus berupa tabel."
+
+msgid "Server: %1"
+msgstr "Server: %1"
 
 msgid "Set"
 msgstr "Setel"
@@ -1429,7 +1540,7 @@ msgstr "Buat catatan cepat yang akan disimpan ke Catatan AI Anda."
 msgid "Tap a card to edit or remove it."
 msgstr "Ketuk kartu untuk mengedit atau menghapusnya."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "Term X-Ray"
 
@@ -1465,6 +1576,9 @@ msgstr "Respons AI tidak berisi data kartu hafalan yang valid."
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "'Translate' bawaan akan menyimpan hasilnya sebagai anotasi dan menampilkannya dalam overlay kecil."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "Tindakan 'Terjemahkan' bawaan akan menampilkan hasilnya dalam overlay kecil tanpa menyimpan anotasi."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "Handler untuk %1 tidak ditemukan. Pastikan handler tersebut ada di direktori api_handlers."
@@ -1510,8 +1624,8 @@ msgstr "Prompt ini menganalisis tata bahasa dari teks yang disorot, memberikan p
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "Prompt ini menganalisis kosakata dari teks yang disorot, mengidentifikasi kata-kata sulit dan memberikan definisi, sinonim, serta contoh penggunaan."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "Prompt ini membuat sistem terstruktur untuk menghasilkan definisi kata atau frasa yang peka konteks dari karya sastra dengan menganalisis istilah yang disorot dalam teks di sekitarnya untuk memberikan penjelasan bernuansa yang menangkap makna harfiah dan signifikansi kontekstual."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "Prompt ini menciptakan sistem terstruktur untuk menghasilkan definisi kata atau frasa dari karya sastra yang sadar konteks dengan menggunakan tool buku guna menemukan kutipan yang relevan dan memberikan penjelasan yang bernuansa."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "Prompt ini menjelaskan teks yang disorot seolah-olah kepada anak berusia lima tahun, menyederhanakan konsep yang rumit menjadi istilah yang mudah dipahami."
@@ -1566,11 +1680,26 @@ msgstr "Tugas / Rencana Aksi"
 msgid "Too many tool-call rounds; aborting."
 msgstr "Terlalu banyak putaran pemanggilan alat; proses dibatalkan."
 
+msgid "Tool Calls: %1"
+msgstr "Panggilan Tool: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "Argumen panggilan tool tidak valid."
+
+msgid "Tool call did not include a name."
+msgstr "Panggilan alat tidak menyertakan nama."
+
 msgid "Tool call did not include id."
 msgstr "Panggilan alat tidak menyertakan id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Panggilan alat tidak menyertakan kata kunci pencarian."
+
+msgid "Tool call is not an object."
+msgstr "Panggilan alat bukan merupakan objek."
+
+msgid "Tools: %1"
+msgstr "Alat: %1"
 
 msgid "Translate"
 msgstr "Terjemahkan"
@@ -1597,14 +1726,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "Penulis Tidak Diketahui"
 
+msgid "Unknown MCP error"
+msgstr "Kesalahan MCP tidak dikenal"
+
+msgid "Unknown MCP server: %1"
+msgstr "Server MCP tidak dikenal: %1"
+
 msgid "Unknown Title"
 msgstr "Judul Tidak Diketahui"
 
 msgid "Unknown error"
 msgstr "Kesalahan tidak diketahui"
-
-msgid "Unknown search tool: %1"
-msgstr "Alat pencarian tidak dikenal: %1"
 
 msgid "Unsupported API protocol."
 msgstr "Protokol API tidak didukung."
@@ -1649,13 +1781,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "Gunakan Asisten AI untuk 'Terjemahan'"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "Gunakan Teks Buku untuk X-Ray dan Rekap"
-
-msgid "Use web search"
-msgstr "Gunakan pencarian web"
-
 msgid "User:"
 msgstr "Pengguna:"
 
@@ -1678,20 +1803,8 @@ msgstr "Menunggu model ..."
 msgid "Web Search"
 msgstr "Pencarian Web"
 
-msgid "Web Search %1 %2"
-msgstr "Pencarian Web %1 %2"
-
-msgid "WebSearch API"
-msgstr "API WebSearch"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "Apa Itu"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "Saat diaktifkan, fitur Rekap dan X-Ray otomatis menyertakan teks buku hingga posisi baca Anda saat ini sebagai konteks. Ini hanya memengaruhi fitur tingkat buku, bukan prompt di menu sorotan, dan secara signifikan meningkatkan penggunaan token."
+msgid "Web search unavailable: %1"
+msgstr "Pencarian web tidak tersedia: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 04:38+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: ภาษาไทย (AI translation)\n"
@@ -36,8 +36,15 @@ msgstr "%1 ตัวจัดการไม่รองรับการทด
 msgid "'Translate' as Annotation"
 msgstr "'Translate' เป็นคำอธิบายประกอบ"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "'แปล' ในโหมดกะทัดรัด"
+
 msgid "(No response)"
 msgstr "(ไม่มีคำตอบ)"
+
+msgid "(empty MCP result)"
+msgstr "(ผลลัพธ์ MCP ว่างเปล่า)"
 
 msgid "(empty response body)"
 msgstr "(เนื้อหาการตอบกลับว่างเปล่า)"
@@ -92,9 +99,6 @@ msgstr "<b>API ส่งคืนข้อผิดพลาด</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>API ไม่ส่งคำตอบที่ใช้งานได้กลับมา</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>กำลังวิเคราะห์บริบทของหนังสือสำหรับ Term X-Ray...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "คีย์ API"
 msgid "API error: %1"
 msgstr "ข้อผิดพลาด API: %1"
 
-msgid "API key is required for %1."
-msgstr "ต้องใช้คีย์ API สำหรับ %1"
-
 msgid "API key is required."
 msgstr "ต้องระบุ API key"
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "คีย์ API ต้องไม่มีช่องว่างหรือตัวขึ้นบรรทัดใหม่สำหรับ %1"
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "คีย์ API ต้องไม่มีช่องว่างหรือตัวขึ้นบรรทัดใหม่"
@@ -313,8 +311,8 @@ msgstr "เพิ่มผู้ให้บริการ %1"
 msgid "Add Book Metadata as Context"
 msgstr "เพิ่มเมทาดาทาของหนังสือเป็นบริบท"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "เพิ่มข้อความหน้าข้างเคียงเป็นบริบท"
+msgid "Add MCP Server"
+msgstr "เพิ่มเซิร์ฟเวอร์ MCP"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "เพิ่ม <b>[%1 (AI)]</b> แล้ว"
 
 msgid "Added to vocabulary builder"
 msgstr "เพิ่มลงในตัวสร้างคำศัพท์แล้ว"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "เพิ่มข้อมูลเมตาของหนังสือที่มีอยู่ (ชื่อเรื่อง ผู้เขียน ตำแหน่งการอ่าน คำอธิบาย และสารบัญที่มีขอบเขตจำกัด) ให้กับพรอมต์และฟีเจอร์ที่รับรู้บริบทของหนังสือ ข้อความของหนังสือจะถูกดึงมาเมื่อจำเป็นด้วยเครื่องมือในเครื่อง ปุ่มพรอมต์สามารถเลือกเปิดหรือปิดได้ด้วย use_book_context ในไฟล์การกำหนดค่า"
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "เพิ่มทุกคำที่คุณค้นในพจนานุกรมเข้า Vocabulary Builder ทันทีที่ผลลัพธ์ปรากฏขึ้น"
@@ -389,9 +390,6 @@ msgstr "ให้ AI ระบุชื่อเรื่องและผู�
 msgid "Assistant settings are not available."
 msgstr "ไม่มีการตั้งค่าผู้ช่วย"
 
-msgid "Attach Prior Text"
-msgstr "แนบข้อความก่อนหน้า"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "แนบคำตอบเป็นโน้ตหนังสือไว้กับไฮไลต์ปัจจุบัน แล้วปิดหน้าต่างนี้"
 
@@ -414,9 +412,6 @@ msgstr "บันทึกบทสนทนาลงโน้ต AI อัต�
 
 msgid "Base URL"
 msgstr "URL ฐาน"
-
-msgid "Base URL is required for %1."
-msgstr "ต้องใช้ Base URL สำหรับ %1"
 
 msgid "Base URL is required."
 msgstr "ต้องระบุ Base URL"
@@ -443,8 +438,8 @@ msgstr "ข้อมูลหนังสือ"
 msgid "Book Insights"
 msgstr "ข้อมูลเชิงลึกของหนังสือ"
 
-msgid "Book Summary & Recs"
-msgstr "สรุปหนังสือและคำแนะนำ"
+msgid "Book Profile"
+msgstr "โปรไฟล์หนังสือ"
 
 msgid "Book metadata updated."
 msgstr "อัปเดตข้อมูลเมตาของหนังสือแล้ว"
@@ -461,16 +456,8 @@ msgstr "เรียกดูโมเดล"
 msgid "Browse available models from the current provider"
 msgstr "เรียกดูโมเดลที่พร้อมใช้งานจากผู้ให้บริการปัจจุบัน"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"การค้นหาในตัวใช้เครื่องมือค้นหาเนทีฟของผู้ให้บริการ:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "กำลังเรียก %1 ..."
 
 msgid "Cancel"
 msgstr "ยกเลิก"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "ตัวละคร"
 
+msgid "Checking chapter information ..."
+msgstr "กำลังตรวจสอบข้อมูลบท ..."
+
 msgid "Checking for updates..."
 msgstr "กำลังตรวจสอบอัปเดต..."
+
+msgid "Checking the reading position ..."
+msgstr "กำลังตรวจสอบตำแหน่งการอ่าน ..."
 
 msgid "Choose Definition Sections"
 msgstr "เลือกส่วนของคำนิยาม"
@@ -517,6 +510,19 @@ msgstr "กำหนดภาษาสำหรับการตอบกลั
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "ไม่สามารถเข้าถึงโฟลเดอร์โน้ต AI ที่ตั้งค่าไว้: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"กำหนดค่าไว้ใน configuration.lua:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "กำลังเชื่อมต่อกับ %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "ทดสอบการเชื่อมต่อล้มเหลว: %1"
 
 msgid "Connection test successful."
 msgstr "การทดสอบการเชื่อมต่อสำเร็จ"
@@ -618,9 +624,6 @@ msgstr "สร้างโน้ต AI"
 msgid "Cultural Significance"
 msgstr "ความสำคัญทางวัฒนธรรม"
 
-msgid "Current Chapter Only"
-msgstr "เฉพาะบทปัจจุบัน"
-
 msgid "Current version:"
 msgstr "เวอร์ชันปัจจุบัน:"
 
@@ -633,6 +636,9 @@ msgstr "พรอมป์ต์ที่กำหนดเอง"
 
 msgid "Custom Prompts"
 msgstr "พรอมต์ที่กำหนดเอง"
+
+msgid "Custom URL"
+msgstr "URL กำหนดเอง"
 
 msgid "Default"
 msgstr "ค่าเริ่มต้น"
@@ -685,6 +691,9 @@ msgstr ""
 "ข้อความที่เลือกดูเหมือนเป็นคำหรือวลีสั้น ๆ\n"
 "\n"
 "คุณเปลี่ยนได้ภายหลังที่ การตั้งค่า > การตั้งค่าอื่น ๆ > การค้นหาพจนานุกรมอัจฉริยะสำหรับ 'แปล'"
+
+msgid "Display Name"
+msgstr "ชื่อที่แสดง"
 
 msgid "Display name"
 msgstr "ชื่อที่แสดง"
@@ -795,6 +804,12 @@ msgstr "ค้นหาตัวแรก"
 msgid "Find next"
 msgstr "ค้นหาถัดไป"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "MCP ที่ Firecrawl โฮสต์บนแพ็กเกจฟรี (ค้นหา สแครป แยกวิเคราะห์; มีการจำกัดอัตราการใช้งาน ไม่จำเป็นต้องใช้ API key)"
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "แฟลชการ์ด %1 ขาดคำถามหรือคำตอบ"
 
@@ -839,6 +854,9 @@ msgstr "แนว"
 
 msgid "Grammar"
 msgstr "ไวยากรณ์"
+
+msgid "HTTP Status %1"
+msgstr "สถานะ HTTP %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "Handler %1 ไม่พร้อมใช้งานสำหรับผู้ให้บริการ: %2"
@@ -887,6 +905,9 @@ msgstr "รายการโน้ต AI ไม่ถูกต้อง"
 msgid "Invalid AI note filename."
 msgstr "ชื่อไฟล์โน้ต AI ไม่ถูกต้อง"
 
+msgid "Invalid response from MCP server."
+msgstr "การตอบกลับจากเซิร์ฟเวอร์ MCP ไม่ถูกต้อง"
+
 msgid "Justify"
 msgstr "จัดชิดขอบ"
 
@@ -927,6 +948,69 @@ msgstr "สถานที่"
 
 msgid "Look Up"
 msgstr "ค้นหา"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "เซิร์ฟเวอร์ MCP"
+
+msgid "MCP Server %1 %2"
+msgstr "เซิร์ฟเวอร์ MCP %1 %2"
+
+msgid "MCP URL"
+msgstr "MCP URL"
+
+msgid "MCP URL is required."
+msgstr "จำเป็นต้องระบุ MCP URL."
+
+msgid "MCP URL must include a host."
+msgstr "MCP URL ต้องมีโฮสต์."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "MCP URL ต้องไม่มีข้อมูลยืนยันตัวตน ให้ใส่คีย์ API ใน query string แทน."
+
+msgid "MCP URL must not contain spaces."
+msgstr "MCP URL ต้องไม่มีช่องว่าง."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "MCP URL ต้องขึ้นต้นด้วย http:// หรือ https://"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "MCP URL ต้องใช้ https:// (http:// ใช้ได้เฉพาะกับที่อยู่ภายในเครื่องหรือที่อยู่ IP ส่วนตัวเท่านั้น)."
+
+msgid "MCP error %1"
+msgstr "ข้อผิดพลาด MCP %1"
+
+msgid "MCP headers must be a table."
+msgstr "headers ของ MCP ต้องเป็นตาราง."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "headers ของ MCP ต้องจับคู่ชื่อ header ที่ถูกต้องกับค่าสตริงโดยไม่มีตัวขึ้นบรรทัดใหม่."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "การเริ่มต้น MCP ล้มเหลว (HTTP %1)."
+
+msgid "MCP server"
+msgstr "เซิร์ฟเวอร์ MCP"
+
+msgid "MCP server not found."
+msgstr "ไม่พบเซิร์ฟเวอร์ MCP."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "เซิร์ฟเวอร์ MCP ส่งผลการเริ่มต้นที่ไม่ถูกต้องกลับมา."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "เซิร์ฟเวอร์ MCP ส่งรายการเครื่องมือที่ไม่ถูกต้องกลับมา."
+
+msgid "MCP server returned no matching response."
+msgstr "เซิร์ฟเวอร์ MCP ไม่ได้ส่งคำตอบที่ตรงกันกลับมา."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "รายการอนุญาตของเครื่องมือ MCP ต้องเป็นรายการชื่อเครื่องมือ."
+
+msgid "MCP tool error: %1"
+msgstr "ข้อผิดพลาดของเครื่องมือ MCP: %1"
 
 msgid "Main Themes"
 msgstr "แก่นเรื่องหลัก"
@@ -1064,12 +1148,11 @@ msgstr "การอัปเดต OTA ล้มเหลว: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "การอัปเดต OTA ล้มเหลว: อินพุต %1 ไม่ถูกต้อง โปรดใช้ branch, tag, user/repo หรือ user/repo@branch"
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "เฉพาะการดำเนินการ 'Translate' ในตัว (รายการที่ถูกแทนที่ด้วย \"Use AI Assistant for 'Translate'\") เท่านั้นที่จะทำตามสวิตช์นี้: ผลลัพธ์จะถูกบันทึกเป็นโน้ตของไฮไลต์ใหม่สำหรับข้อความที่เลือก และแสดงในโอเวอร์เลย์ลอยขนาดเล็กเหนือข้อความนั้นแทนหน้าต่างผลลัพธ์ ปุ่ม Translate ของผู้ช่วยจะเปิดหน้าต่างผลลัพธ์เสมอ หากบันทึกไม่สำเร็จ หน้าต่างผลลัพธ์จะเปิดขึ้นตามปกติ"
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "มีเพียงการดำเนินการ 'แปล' ในตัว (อันที่ถูกแทนที่ด้วย \"ใช้ AI Assistant สำหรับ 'แปล'\") เท่านั้นที่ปฏิบัติตามตัวเลือกนี้: ผลลัพธ์จะถูกบันทึกเป็นโน้ตของไฮไลต์ใหม่สำหรับข้อความที่เลือก และแสดงในโอเวอร์เลย์ลอยขนาดเล็กเหนือข้อความนั้นแทนหน้าต่างผลลัพธ์ ปุ่ม 'แปล' ของ AI Assistant เองจะเปิดหน้าต่างผลลัพธ์เสมอ หากการบันทึกไม่สำเร็จ หน้าต่างผลลัพธ์จะเปิดตามปกติ ตัวเลือกนี้และ \"'แปล' ในโหมดกะทัดรัด\" ไม่สามารถใช้ร่วมกันได้"
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "ใช้เฉพาะกับพรอมต์ที่เลือกใช้บริบทของหนังสือ (ค่าเริ่มต้น: อธิบาย, บริบททางประวัติศาสตร์, สรุป, ประเด็นสำคัญ และ ELI5) เมื่อเปิดใช้งาน ข้อความของหน้าที่ไฮไลต์และหน้าถัดไปจะถูกส่งไปยัง AI เพื่อใช้อ้างอิงเป็นข้อมูลพื้นหลัง ต้องมีการเลือกข้อความ และจะทำให้การใช้โทเคนเพิ่มขึ้น"
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "มีเพียงการดำเนินการ 'แปล' ในตัว (อันที่ถูกแทนที่ด้วย \"ใช้ AI Assistant สำหรับ 'แปล'\") เท่านั้นที่ปฏิบัติตามตัวเลือกนี้: ผลลัพธ์จะแสดงในโอเวอร์เลย์ลอยขนาดเล็กเหนือข้อความที่เลือกแทนหน้าต่างผลลัพธ์ โดยไม่บันทึกไฮไลต์หรือคำอธิบายประกอบ ปุ่ม 'แปล' ของ AI Assistant เองจะเปิดหน้าต่างผลลัพธ์เสมอ ตัวเลือกนี้และ \"'แปล' เป็นคำอธิบายประกอบ\" ไม่สามารถใช้ร่วมกันได้"
 
 msgid "Open"
 msgstr "เปิด"
@@ -1082,6 +1165,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "Chat Completions API ที่เข้ากันได้กับ OpenAI"
+
+msgid "Optional; defaults to the URL host"
+msgstr "ไม่บังคับ; ค่าเริ่มต้นคือโฮสต์ของ URL"
 
 msgid "Other Settings"
 msgstr "การตั้งค่าอื่น ๆ"
@@ -1112,10 +1198,6 @@ msgstr "บทสรุปเนื้อเรื่อง"
 
 msgid "Plugin is not configured."
 msgstr "ยังไม่ได้กำหนดค่าปลั๊กอิน"
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "เพิ่มข้อมูลเมตาของหนังสือ (ชื่อเรื่อง ผู้แต่ง และตำแหน่งการอ่านปัจจุบัน รวมถึงบท) ไว้ข้างหน้าพรอมต์ที่เลือกใช้บริบทของหนังสือ (ค่าเริ่มต้น: อธิบาย, บริบททางประวัติศาสตร์, สรุป, ประเด็นสำคัญ และ ELI5) สามารถแทนที่พฤติกรรมของพรอมต์แต่ละรายการได้ด้วย use_book_context ในไฟล์การตั้งค่า"
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "รายการส่วนของพจนานุกรม AI ที่ตั้งไว้ล่วงหน้า"
@@ -1183,14 +1265,42 @@ msgstr "โน้ตด่วน"
 msgid "Quick note saved successfully"
 msgstr "บันทึกย่อถูกบันทึกเรียบร้อยแล้ว"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "คะแนนและรีวิว"
+
 msgid "Re-immersion"
 msgstr "การกลับเข้าสู่เรื่องราว"
 
 msgid "Reader settings are not available."
 msgstr "การตั้งค่าโปรแกรมอ่านไม่พร้อมใช้งาน"
 
+msgid "Reading chapter %1 ..."
+msgstr "กำลังอ่านบทที่ %1 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "กำลังอ่านบทที่ %1 จากหน้า %2 ..."
+
+msgid "Reading local book metadata ..."
+msgstr "กำลังอ่านเมทาดาทาของหนังสือในเครื่อง ..."
+
+msgid "Reading page %1 ..."
+msgstr "กำลังอ่านหน้า %1 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "กำลังอ่านหน้า %1 จากทั้งหมด %2 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "กำลังอ่านหน้า %1-%2 ..."
+
 msgid "Reading progress"
 msgstr "ความคืบหน้าการอ่าน"
+
+msgid "Reading the book outline ..."
+msgstr "กำลังอ่านโครงร่างของหนังสือ ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "กำลังอ่านหน้าต้น ๆ ของหนังสือ ..."
 
 msgid "Reasoning Option"
 msgstr "ตัวเลือกการให้เหตุผล"
@@ -1258,6 +1368,7 @@ msgstr "ขนาดตัวอักษรข้อความตอบกล
 msgid "Right to Left"
 msgstr "ขวาไปซ้าย"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "บทบาทและหน้าที่"
@@ -1276,6 +1387,9 @@ msgstr ""
 "  ไม่เกิน 8 ตัวอักษร\n"
 "- ข้อความที่เลือกแบบสั้นจะเปิดพจนานุกรม AI; ข้อความที่เลือกยาวจะ\n"
 "  ถูกแปลตามปกติ"
+
+msgid "Running tool: %1 ..."
+msgstr "กำลังเรียกใช้เครื่องมือ: %1 ..."
 
 msgid "Runtime"
 msgstr "รันไทม์"
@@ -1307,26 +1421,23 @@ msgstr "ค้นหา"
 msgid "Search Models"
 msgstr "ค้นหาโมเดล"
 
-msgid "Search keywords are empty."
-msgstr "คำค้นหาว่างเปล่า"
-
 msgid "Search tool data not initialized."
 msgstr "ข้อมูลเครื่องมือค้นหายังไม่ได้เริ่มต้น"
 
-msgid "Search tool not found."
-msgstr "ไม่พบเครื่องมือค้นหา"
-
-msgid "Search tool record must be a table."
-msgstr "ข้อมูลเครื่องมือค้นหาต้องเป็นตาราง"
-
-msgid "Searching with %1 ... [%2]"
-msgstr "กำลังค้นหาด้วย %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "กำลังค้นหาในหนังสือ: %1 ..."
 
 msgid "Select AI Note"
 msgstr "เลือกโน้ต AI"
 
 msgid "Select a model:"
 msgstr "เลือกโมเดล:"
+
+msgid "Server record must be a table."
+msgstr "บันทึกของเซิร์ฟเวอร์ต้องเป็นตาราง"
+
+msgid "Server: %1"
+msgstr "เซิร์ฟเวอร์: %1"
 
 msgid "Set"
 msgstr "ตั้งค่า"
@@ -1429,7 +1540,7 @@ msgstr "จดบันทึกด่วนที่จะบันทึกไ
 msgid "Tap a card to edit or remove it."
 msgstr "แตะที่การ์ดเพื่อแก้ไขหรือลบ"
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "Term X-Ray"
 
@@ -1465,6 +1576,9 @@ msgstr "การตอบกลับของ AI ไม่มีข้อม�
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "'Translate' ในตัวจะบันทึกผลลัพธ์เป็นคำอธิบายประกอบและแสดงในโอเวอร์เลย์ขนาดเล็ก"
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "'แปล' ในตัวจะแสดงผลลัพธ์ในโอเวอร์เลย์ขนาดเล็กโดยไม่บันทึกคำอธิบายประกอบ"
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "ไม่พบ Handler สำหรับ %1 กรุณาตรวจสอบให้แน่ใจว่า Handler มีอยู่ในไดเรกทอรี api_handlers"
@@ -1510,8 +1624,8 @@ msgstr "พรอมต์นี้วิเคราะห์ไวยากร
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "พรอมต์นี้วิเคราะห์คำศัพท์ของข้อความที่ไฮไลต์ ระบุคำยาก และให้คำนิยาม คำพ้องความหมาย และตัวอย่างการใช้งาน"
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "พรอมต์นี้สร้างระบบที่มีโครงสร้างสำหรับการสร้างคำนิยามที่คำนึงถึงบริบทของคำหรือวลีจากวรรณกรรม โดยวิเคราะห์คำที่ไฮไลต์ภายในข้อความรอบข้าง เพื่อให้คำอธิบายที่ละเอียดอ่อนซึ่งครอบคลุมทั้งความหมายตามตัวอักษรและความสำคัญตามบริบท"
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "พรอมต์นี้สร้างระบบที่มีโครงสร้างสำหรับการสร้างคำนิยามตามบริบทของคำหรือวลีจากวรรณกรรม โดยใช้เครื่องมือเกี่ยวกับหนังสือเพื่อค้นหาข้อความที่เกี่ยวข้องและให้คำอธิบายที่ละเอียดรอบด้าน"
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "พรอมต์นี้อธิบายข้อความที่ไฮไลต์เหมือนกับอธิบายให้เด็กห้าขวบฟัง โดยทำให้แนวคิดซับซ้อนกลายเป็นคำที่เข้าใจง่าย"
@@ -1566,11 +1680,26 @@ msgstr "สิ่งที่ต้องทำ / รายการปฏิบ
 msgid "Too many tool-call rounds; aborting."
 msgstr "จำนวนรอบการเรียกใช้เครื่องมือมากเกินไป กำลังยกเลิก"
 
+msgid "Tool Calls: %1"
+msgstr "การเรียกใช้เครื่องมือ: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "อาร์กิวเมนต์ของการเรียกใช้เครื่องมือไม่ถูกต้อง"
+
+msgid "Tool call did not include a name."
+msgstr "การเรียกใช้เครื่องมือไม่ได้ระบุชื่อ"
+
 msgid "Tool call did not include id."
 msgstr "การเรียกใช้เครื่องมือ (tool call) ไม่มี id"
 
 msgid "Tool call did not include search keywords."
 msgstr "การเรียกใช้เครื่องมือ (tool call) ไม่มีคำค้นหา"
+
+msgid "Tool call is not an object."
+msgstr "การเรียกใช้เครื่องมือไม่ใช่อ็อบเจกต์"
+
+msgid "Tools: %1"
+msgstr "เครื่องมือ: %1"
 
 msgid "Translate"
 msgstr "แปล"
@@ -1597,14 +1726,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "ไม่ทราบผู้แต่ง"
 
+msgid "Unknown MCP error"
+msgstr "ข้อผิดพลาด MCP ที่ไม่ทราบสาเหตุ"
+
+msgid "Unknown MCP server: %1"
+msgstr "เซิร์ฟเวอร์ MCP ที่ไม่รู้จัก: %1"
+
 msgid "Unknown Title"
 msgstr "ไม่ทราบชื่อเรื่อง"
 
 msgid "Unknown error"
 msgstr "ข้อผิดพลาดที่ไม่ทราบสาเหตุ"
-
-msgid "Unknown search tool: %1"
-msgstr "ไม่รู้จักเครื่องมือค้นหา: %1"
 
 msgid "Unsupported API protocol."
 msgstr "ไม่รองรับโปรโตคอล API"
@@ -1649,13 +1781,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "ใช้ AI Assistant สำหรับ 'แปล'"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "ใช้ข้อความในหนังสือสำหรับ X-Ray และสรุปย้อนหลัง"
-
-msgid "Use web search"
-msgstr "ใช้การค้นหาเว็บ"
-
 msgid "User:"
 msgstr "ผู้ใช้:"
 
@@ -1678,20 +1803,8 @@ msgstr "กำลังรอโมเดล ..."
 msgid "Web Search"
 msgstr "การค้นหาเว็บ"
 
-msgid "Web Search %1 %2"
-msgstr "การค้นหาเว็บ %1 %2"
-
-msgid "WebSearch API"
-msgstr "WebSearch API"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "มันคืออะไร"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "เมื่อเปิดใช้งาน ฟีเจอร์สรุปย้อนหลังและ X-Ray จะนำข้อความในหนังสือตั้งแต่ต้นจนถึงตำแหน่งที่คุณอ่านอยู่ปัจจุบันมารวมเป็นบริบทโดยอัตโนมัติ ซึ่งมีผลกับเฉพาะฟีเจอร์ระดับหนังสือเท่านั้น ไม่รวมพรอมต์ในเมนูไฮไลต์ และจะเพิ่มปริมาณการใช้โทเคนอย่างมาก"
+msgid "Web search unavailable: %1"
+msgstr "การค้นหาเว็บไม่พร้อมใช้งาน: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

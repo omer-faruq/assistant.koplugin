@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: assistant.koplugin 1.22\n"
+"Project-Id-Version: assistant.koplugin 1.23.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 17:05+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -42,12 +42,6 @@ msgid "%1 handler does not support connection testing"
 msgstr ""
 
 msgid "<b>Testing connection...</b>"
-msgstr ""
-
-msgid "None"
-msgstr ""
-
-msgid "Model Built-In"
 msgstr ""
 
 #. @translators Button text: translates the book description with AI. Keep it short.
@@ -100,11 +94,41 @@ msgstr ""
 msgid "Wikipedia"
 msgstr ""
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr ""
 
 msgid "Dictionary"
+msgstr ""
+
+msgid "Invalid response from MCP server."
+msgstr ""
+
+msgid "MCP error %1"
+msgstr ""
+
+msgid "Unknown MCP error"
+msgstr ""
+
+msgid "HTTP Status %1"
+msgstr ""
+
+msgid "MCP server returned no matching response."
+msgstr ""
+
+msgid "MCP server returned an invalid initialize result."
+msgstr ""
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr ""
+
+msgid "MCP server returned an invalid tool list."
+msgstr ""
+
+msgid "(empty MCP result)"
+msgstr ""
+
+msgid "MCP tool error: %1"
 msgstr ""
 
 msgid "Meaning & Usage"
@@ -128,14 +152,10 @@ msgstr ""
 msgid "Word Origin"
 msgstr ""
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
 msgstr ""
 
 #. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr ""
-
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr ""
@@ -310,6 +330,10 @@ msgid "Publisher"
 msgstr ""
 
 msgid "Plot Summary"
+msgstr ""
+
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
 msgstr ""
 
 msgid "Historical and Cultural Context"
@@ -524,15 +548,6 @@ msgstr ""
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr ""
 
-msgid "Waiting for the model ..."
-msgstr ""
-
-msgid "Thinking ..."
-msgstr ""
-
-msgid "Composing answer ..."
-msgstr ""
-
 msgid ""
 "<b>API Error</b>\n"
 "%1\n"
@@ -555,6 +570,18 @@ msgstr ""
 msgid "Plugin is not configured."
 msgstr ""
 
+msgid "Composing answer ..."
+msgstr ""
+
+msgid "Web search unavailable: %1"
+msgstr ""
+
+msgid "Connecting to %1 ..."
+msgstr ""
+
+msgid "Request cancelled by user."
+msgstr ""
+
 msgid "Too many tool-call rounds; aborting."
 msgstr ""
 
@@ -565,9 +592,6 @@ msgid "Stream ended with no content and no tool calls."
 msgstr ""
 
 msgid "Request Cancelled by user."
-msgstr ""
-
-msgid "Request cancelled by user."
 msgstr ""
 
 msgid "No response received."
@@ -591,28 +615,58 @@ msgstr ""
 msgid "Stopped Reason: "
 msgstr ""
 
-msgid "Search tool record must be a table."
+msgid "Server record must be a table."
 msgstr ""
 
-msgid "Unknown search tool: %1"
+msgid "MCP URL is required."
 msgstr ""
 
-msgid "API key is required for %1."
+msgid "MCP URL must start with http:// or https://"
 msgstr ""
 
-msgid "API key must not contain spaces or line breaks for %1."
+msgid "MCP URL must not contain spaces."
 msgstr ""
 
-msgid "Base URL is required for %1."
+msgid "MCP URL must include a host."
 msgstr ""
 
-msgid "Search tool not found."
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr ""
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr ""
+
+msgid "MCP headers must be a table."
+msgstr ""
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr ""
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr ""
+
+msgid "Unknown MCP server: %1"
+msgstr ""
+
+msgid "MCP server not found."
 msgstr ""
 
 msgid "Search tool data not initialized."
 msgstr ""
 
-msgid "WebSearch API"
+msgid "Connection test failed: %1"
+msgstr ""
+
+msgid "MCP server"
+msgstr ""
+
+msgid "Server: %1"
+msgstr ""
+
+msgid "Tools: %1"
+msgstr ""
+
+msgid "Add MCP Server"
 msgstr ""
 
 msgid "%1 - choose an action"
@@ -621,16 +675,101 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "Firecrawl"
+msgstr ""
+
 msgid "Failed to save search tool."
 msgstr ""
 
-msgid "Search keywords are empty."
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr ""
 
-msgid "Searching with %1 ... [%2]"
+msgid "Custom URL"
+msgstr ""
+
+msgid "Model Built-In"
+msgstr ""
+
+msgid "MCP Server %1 %2"
+msgstr ""
+
+msgid ""
+"Improves response accuracy with real-time web results. \n"
+"Note: Higher token usage and additional API charges apply."
+msgstr ""
+
+msgid "MCP Server"
+msgstr ""
+
+msgid "Display Name"
+msgstr ""
+
+msgid "Optional; defaults to the URL host"
+msgstr ""
+
+msgid "MCP URL"
+msgstr ""
+
+msgid "Running tool: %1 ..."
+msgstr ""
+
+msgid "Searching the book for: %1 ..."
+msgstr ""
+
+msgid "Reading pages %1-%2 ..."
+msgstr ""
+
+msgid "Reading page %1 of %2 ..."
+msgstr ""
+
+msgid "Reading page %1 ..."
+msgstr ""
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr ""
+
+msgid "Reading chapter %1 ..."
+msgstr ""
+
+msgid "Reading the book outline ..."
+msgstr ""
+
+msgid "Reading local book metadata ..."
+msgstr ""
+
+msgid "Checking chapter information ..."
+msgstr ""
+
+msgid "Checking the reading position ..."
+msgstr ""
+
+msgid "Reading the opening pages of the book ..."
+msgstr ""
+
+msgid "MCP"
+msgstr ""
+
+msgid "Calling %1 ..."
+msgstr ""
+
+msgid "Tool call is not an object."
 msgstr ""
 
 msgid "Tool call did not include id."
+msgstr ""
+
+msgid "Tool call did not include a name."
+msgstr ""
+
+msgid "Tool call arguments are invalid."
 msgstr ""
 
 msgid "Tool call did not include search keywords."
@@ -677,6 +816,15 @@ msgid ""
 " Restart is required."
 msgstr ""
 
+msgid "Web Search"
+msgstr ""
+
+msgid "Copy to Clipboard"
+msgstr ""
+
+msgid "Enter a question before proceeding."
+msgstr ""
+
 msgid "AI Notes"
 msgstr ""
 
@@ -696,9 +844,6 @@ msgid "Select AI Note"
 msgstr ""
 
 msgid "Ask"
-msgstr ""
-
-msgid "Enter a question before proceeding."
 msgstr ""
 
 msgid "Ask a question about the highlighted text"
@@ -721,16 +866,11 @@ msgstr ""
 msgid "Ask anything..."
 msgstr ""
 
-msgid "Web Search"
+#. @translators button text, keep it short, like: Ask Another
+msgid "Ask Another Question"
 msgstr ""
 
-msgid "Copy to Clipboard"
-msgstr ""
-
-msgid "Attach Prior Text"
-msgstr ""
-
-msgid "Current Chapter Only"
+msgid "Type your question here"
 msgstr ""
 
 msgid "<b>Error:</b> No flashcards received"
@@ -749,9 +889,6 @@ msgid "Enter a word to look up..."
 msgstr ""
 
 msgid "Look Up"
-msgstr ""
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
 msgstr ""
 
 msgid "No word to add"
@@ -880,13 +1017,6 @@ msgstr ""
 msgid "Leave these fields blank to use the UI language: %1"
 msgstr ""
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-
 msgid "AI Wikipedia"
 msgstr ""
 
@@ -934,23 +1064,7 @@ msgstr ""
 msgid "Add Book Metadata as Context"
 msgstr ""
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr ""
-
-msgid "Add Nearby Page Text as Context"
-msgstr ""
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr ""
-
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr ""
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
 msgstr ""
 
 msgid "Response Settings"
@@ -1056,7 +1170,17 @@ msgstr ""
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr ""
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr ""
+
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr ""
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr ""
+
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
 msgstr ""
 
 msgid "Smart Dictionary Lookup for 'Translate'"
@@ -1165,18 +1289,10 @@ msgstr ""
 msgid "Provider %1 %2(%3)"
 msgstr ""
 
-msgid "Web Search %1 %2"
-msgstr ""
-
-msgid ""
-"Improves response accuracy with real-time web results. \n"
-"Note: Higher token usage and additional API charges apply."
-msgstr ""
-
 msgid "Book Insights"
 msgstr ""
 
-msgid "Book Summary & Recs"
+msgid "Book Profile"
 msgstr ""
 
 msgid "Summary of the book, author biography, historical context, and a list of similar book recommendations with descriptions."
@@ -1265,6 +1381,15 @@ msgstr ""
 msgid "Runtime"
 msgstr ""
 
+msgid "Waiting for the model ..."
+msgstr ""
+
+msgid "Thinking ..."
+msgstr ""
+
+msgid "Tool Calls: %1"
+msgstr ""
+
 msgid "Saved as Annotation"
 msgstr ""
 
@@ -1289,10 +1414,6 @@ msgstr ""
 msgid "Text copied to the clipboard"
 msgstr ""
 
-#. @translators button text, keep it short, like: Ask Another
-msgid "Ask Another Question"
-msgstr ""
-
 msgid "Save"
 msgstr ""
 
@@ -1309,12 +1430,6 @@ msgid "Book Analysis"
 msgstr ""
 
 msgid "General Conversation"
-msgstr ""
-
-msgid "Type your question here"
-msgstr ""
-
-msgid "Use web search"
 msgstr ""
 
 msgid "Copied to clipboard."

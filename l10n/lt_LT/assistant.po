@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,8 +36,15 @@ msgstr "%1 tvarkyklė nepalaiko ryšio tikrinimo"
 msgid "'Translate' as Annotation"
 msgstr "'Versti' kaip anotacija"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "„Versti“ kompaktiniame režime"
+
 msgid "(No response)"
 msgstr "(Nėra atsakymo)"
+
+msgid "(empty MCP result)"
+msgstr "(tuščias MCP rezultatas)"
 
 msgid "(empty response body)"
 msgstr "(tuščias atsakymo turinys)"
@@ -92,9 +99,6 @@ msgstr "<b>API grąžino klaidą</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>API negrąžino tinkamo atsakymo</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Analizuojamas knygos kontekstas, skirtas Term X-Ray...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "API raktas"
 msgid "API error: %1"
 msgstr "API klaida: %1"
 
-msgid "API key is required for %1."
-msgstr "API raktas reikalingas %1."
-
 msgid "API key is required."
 msgstr "API raktas yra privalomas."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "API raktas, skirtas %1, negali turėti tarpų ar eilučių lūžių."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "API raktas negali turėti tarpų ar eilučių lūžių."
@@ -313,8 +311,8 @@ msgstr "Pridėti %1 paslaugų teikėją"
 msgid "Add Book Metadata as Context"
 msgstr "Pridėti knygos metaduomenis kaip kontekstą"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "Pridėti gretimo puslapio tekstą kaip kontekstą"
+msgid "Add MCP Server"
+msgstr "Pridėti MCP serverį"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "Pridėta <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "Pridėta į žodyno kaupiklį"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "Prideda prie į knygos kontekstą atsižvelgiančių užklausų ir funkcijų prieinamą knygos metaduomenų informaciją (pavadinimą, autorių, skaitymo padėtį, aprašymą ir ribotos apimties turinį). Knygos tekstas pagal poreikį gaunamas naudojant vietinius įrankius. Užklausų mygtukuose šią parinktį galima įjungti arba išjungti konfigūracijos faile naudojant use_book_context."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Prideda kiekvieną žodyne ieškomą žodį į „Vocabulary Builder“ iškart, kai tik pasirodo rezultatas."
@@ -389,9 +390,6 @@ msgstr "Paprašyti AI atpažinti atidarytos knygos pavadinimą ir autorių iš j
 msgid "Assistant settings are not available."
 msgstr "Asistento nustatymai neprieinami."
 
-msgid "Attach Prior Text"
-msgstr "Pridėti ankstesnį tekstą"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "Prideda atsakymą kaip knygos pastabą prie dabartinio paryškinimo, tada uždaro šį langą"
 
@@ -414,9 +412,6 @@ msgstr "Automatiškai išsaugoti pokalbius į AI užrašus"
 
 msgid "Base URL"
 msgstr "Pagrindinis URL"
-
-msgid "Base URL is required for %1."
-msgstr "Bazinis URL reikalingas %1."
 
 msgid "Base URL is required."
 msgstr "Bazinis URL yra privalomas."
@@ -443,8 +438,8 @@ msgstr "Knygos informacija"
 msgid "Book Insights"
 msgstr "Knygos įžvalgos"
 
-msgid "Book Summary & Recs"
-msgstr "Knygos santrauka ir rekomendacijos"
+msgid "Book Profile"
+msgstr "Knygos profilis"
 
 msgid "Book metadata updated."
 msgstr "Knygos metaduomenys atnaujinti."
@@ -461,16 +456,8 @@ msgstr "Naršyti modelius"
 msgid "Browse available models from the current provider"
 msgstr "Naršyti galimus dabartinio teikėjo modelius"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"Integruota paieška naudoja paslaugų teikėjo savąjį paieškos įrankį:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "Iškviečiama %1 ..."
 
 msgid "Cancel"
 msgstr "Atšaukti"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "Veikėjai"
 
+msgid "Checking chapter information ..."
+msgstr "Tikrinama skyriaus informacija ..."
+
 msgid "Checking for updates..."
 msgstr "Tikrinama, ar yra naujinimų..."
+
+msgid "Checking the reading position ..."
+msgstr "Tikrinama skaitymo padėtis ..."
 
 msgid "Choose Definition Sections"
 msgstr "Pasirinkti apibrėžimų skyrius"
@@ -517,6 +510,19 @@ msgstr "Konfigūruoti AI LLM atsakymo kalbą. Pagal numatytuosius nustatymus nau
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "Nustatytas AI užrašų aplankas nepasiekiamas: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"Nustatyta faile configuration.lua:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "Jungiamasi prie %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "Ryšio testas nepavyko: %1"
 
 msgid "Connection test successful."
 msgstr "Ryšio testas sėkmingas."
@@ -618,9 +624,6 @@ msgstr "Sukurti AI užrašą."
 msgid "Cultural Significance"
 msgstr "Kultūrinė reikšmė"
 
-msgid "Current Chapter Only"
-msgstr "Tik dabartinis skyrius"
-
 msgid "Current version:"
 msgstr "Dabartinė versija:"
 
@@ -633,6 +636,9 @@ msgstr "Pasirinktinis raginimas"
 
 msgid "Custom Prompts"
 msgstr "Pasirinktiniai promptai"
+
+msgid "Custom URL"
+msgstr "Tinkintas URL"
 
 msgid "Default"
 msgstr "Numatytasis"
@@ -685,6 +691,9 @@ msgstr ""
 "Ši ištrauka atrodo kaip žodis ar trumpa frazė.\n"
 "\n"
 "Tai vėliau galite pakeisti Nustatymai > Kiti nustatymai > Išmanioji žodyno paieška, skirta „Versti“."
+
+msgid "Display Name"
+msgstr "Rodytinas pavadinimas"
 
 msgid "Display name"
 msgstr "Rodomas pavadinimas"
@@ -795,6 +804,12 @@ msgstr "Rasti pirmąjį"
 msgid "Find next"
 msgstr "Rasti kitą"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "Firecrawl siūlo talpinamą MCP pagal nemokamą planą (paieška, turinio rinkimas, analizė; taikomi dažnio apribojimai, API raktas nereikalingas)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "Kortelei %1 trūksta klausimo arba atsakymo."
 
@@ -839,6 +854,9 @@ msgstr "Žanras"
 
 msgid "Grammar"
 msgstr "Gramatika"
+
+msgid "HTTP Status %1"
+msgstr "HTTP statusas %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "Tvarkyklė %1 neprieinama teikėjui: %2"
@@ -887,6 +905,9 @@ msgstr "Neteisingas AI užrašo įrašas."
 msgid "Invalid AI note filename."
 msgstr "Neteisingas AI užrašo failo vardas."
 
+msgid "Invalid response from MCP server."
+msgstr "Netinkamas MCP serverio atsakymas."
+
 msgid "Justify"
 msgstr "Lygiuoti"
 
@@ -929,6 +950,69 @@ msgstr "Vietos"
 
 msgid "Look Up"
 msgstr "Ieškoti"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "MCP serveris"
+
+msgid "MCP Server %1 %2"
+msgstr "MCP serveris %1 %2"
+
+msgid "MCP URL"
+msgstr "MCP URL"
+
+msgid "MCP URL is required."
+msgstr "MCP URL yra privalomas."
+
+msgid "MCP URL must include a host."
+msgstr "MCP URL turi turėti hostą."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "MCP URL neturi turėti prisijungimo duomenų; vietoj to API raktą įrašykite į užklausos eilutę."
+
+msgid "MCP URL must not contain spaces."
+msgstr "MCP URL neturi turėti tarpų."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "MCP URL turi prasidėti http:// arba https://"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "MCP URL turi naudoti https:// (http:// leidžiamas tik vietiniams arba privatiems adresams)."
+
+msgid "MCP error %1"
+msgstr "MCP klaida: %1"
+
+msgid "MCP headers must be a table."
+msgstr "MCP antraštės turi būti lentelė."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "MCP antraštės turi susieti galiojančius antraščių pavadinimus su eilutės reikšmėmis be eilučių lūžių."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "MCP inicijavimas nepavyko (HTTP %1)."
+
+msgid "MCP server"
+msgstr "MCP serveris"
+
+msgid "MCP server not found."
+msgstr "MCP serveris nerastas."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "MCP serveris grąžino neteisingą inicijavimo rezultatą."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "MCP serveris grąžino neteisingą įrankių sąrašą."
+
+msgid "MCP server returned no matching response."
+msgstr "MCP serveris negrąžino jokio atitinkančio atsakymo."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "MCP leidžiamų įrankių sąrašas turi būti įrankių pavadinimų sąrašas."
+
+msgid "MCP tool error: %1"
+msgstr "MCP įrankio klaida: %1"
 
 msgid "Main Themes"
 msgstr "Pagrindinės temos"
@@ -1066,12 +1150,11 @@ msgstr "OTA naujinimas nepavyko: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "OTA atnaujinimas nepavyko: neteisinga įvestis %1. Naudokite šaką, žymą, user/repo arba user/repo@branch."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "Šio jungiklio paiso tik integruotasis veiksmas 'Versti' (tas, kurį pakeičia „Naudoti DI asistentą veiksmui 'Versti'\"): jo rezultatas įrašomas kaip naujo pasirinkto teksto paryškinimo pastaba ir rodomas mažoje plaukiojančioje perdangoje virš jo, o ne rezultatų lange. Paties Asistento mygtukai „Versti“ visada atveria rezultatų langą. Jei įrašyti nepavyksta, rezultatų langas atveriamas kaip įprasta."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "Į šį jungiklį atsižvelgia tik įmontuotas veiksmas „Versti“ (tas, kurį pakeičia „Naudoti AI padėjėją veiksmui ‚Versti‘“): jo rezultatas išsaugomas kaip naujo pasirinkto teksto paryškinimo pastaba ir parodomas nedidelėje plūduriuojančioje uždangoje virš jo, vietoj rezultatų lango. Paties AI padėjėjo mygtukai „Versti“ visada atveria rezultatų langą. Jei išsaugoti nepavyksta, rezultatų langas atveriamas kaip įprastai. Ši parinktis ir parinktis „Versti kompaktiškuoju režimu“ yra nesuderinamos."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "Naudojama tik tų promptų, kurie įtraukia knygos kontekstą (pagal numatytuosius nustatymus: Paaiškinti, Istorinis kontekstas, Apibendrinti, Pagrindiniai punktai ir ELI5). Kai įjungta, pažymėto puslapio ir gretimų puslapių tekstas siunčiamas AI kaip foninė informacija. Reikia pasirinkti tekstą ir tai padidina žetonų sunaudojimą."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "Į šį jungiklį atsižvelgia tik įmontuotas veiksmas „Versti“ (tas, kurį pakeičia „Naudoti AI padėjėją veiksmui ‚Versti‘“): jo rezultatas parodomas nedidelėje plūduriuojančioje uždangoje virš pasirinkto teksto, vietoj rezultatų lango, neišsaugant paryškinimo ar pastabos. Paties AI padėjėjo mygtukai „Versti“ visada atveria rezultatų langą. Ši parinktis ir parinktis „Versti kaip pastabą“ yra nesuderinamos."
 
 msgid "Open"
 msgstr "Atidaryti"
@@ -1084,6 +1167,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "Chat Completions API, suderinama su OpenAI"
+
+msgid "Optional; defaults to the URL host"
+msgstr "Neprivaloma; pagal numatytuosius nustatymus naudojama URL priegloba"
 
 msgid "Other Settings"
 msgstr "Kiti nustatymai"
@@ -1114,10 +1200,6 @@ msgstr "Siužeto santrauka"
 
 msgid "Plugin is not configured."
 msgstr "Priedas nesukonfigūruotas."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "Prideda knygos metaduomenis (pavadinimą, autorių ir dabartinę skaitymo vietą, įsk. skyrių) prie promptų, kurie įtraukia knygos kontekstą (pagal numatytuosius nustatymus: Paaiškinti, Istorinis kontekstas, Apibendrinti, Pagrindiniai punktai ir ELI5). Atskiro prompto elgseną galima pakeisti naudojant use_book_context konfigūracijos faile."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "Iš anksto nustatytas AI žodyno skilčių sąrašas."
@@ -1185,14 +1267,42 @@ msgstr "Greitas užrašas"
 msgid "Quick note saved successfully"
 msgstr "Greita pastaba sėkmingai išsaugota"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "Įvertinimai ir atsiliepimai"
+
 msgid "Re-immersion"
 msgstr "Pakartotinis įsitraukimas"
 
 msgid "Reader settings are not available."
 msgstr "Skaityklės nustatymai neprieinami."
 
+msgid "Reading chapter %1 ..."
+msgstr "Skaitomas %1 skyrius ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "Skaitomas %1 skyrius nuo %2 puslapio ..."
+
+msgid "Reading local book metadata ..."
+msgstr "Skaitomi vietiniai knygos metaduomenys ..."
+
+msgid "Reading page %1 ..."
+msgstr "Skaitomas %1 puslapis ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "Skaitomas %1 puslapis iš %2 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "Skaitomi %1-%2 puslapiai ..."
+
 msgid "Reading progress"
 msgstr "Skaitymo eiga"
+
+msgid "Reading the book outline ..."
+msgstr "Skaitomas knygos turinys ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "Skaitomi pradiniai knygos puslapiai ..."
 
 msgid "Reasoning Option"
 msgstr "Mąstymo parinktis"
@@ -1259,6 +1369,7 @@ msgstr "Atsakymo teksto šrifto dydis"
 msgid "Right to Left"
 msgstr "Iš dešinės į kairę"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "Vaidmuo ir funkcija"
@@ -1277,6 +1388,9 @@ msgstr ""
 "  skyriklių, – iki 8 ženklų.\n"
 "- Trumpos ištraukos atidaro AI žodyną; ilgesnės ištraukos verčiamos\n"
 "  kaip įprastai."
+
+msgid "Running tool: %1 ..."
+msgstr "Vykdomas įrankis: %1 ..."
 
 msgid "Runtime"
 msgstr "Vykdymo aplinka"
@@ -1308,26 +1422,23 @@ msgstr "Paieška"
 msgid "Search Models"
 msgstr "Ieškoti modelių"
 
-msgid "Search keywords are empty."
-msgstr "Paieškos raktiniai žodžiai tušti."
-
 msgid "Search tool data not initialized."
 msgstr "Paieškos įrankio duomenys neinicijuoti."
 
-msgid "Search tool not found."
-msgstr "Paieškos įrankis nerastas."
-
-msgid "Search tool record must be a table."
-msgstr "Paieškos įrankio įrašas turi būti lentelė."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "Ieškoma su %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "Ieškoma knygoje: %1 ..."
 
 msgid "Select AI Note"
 msgstr "Pasirinkti AI užrašą"
 
 msgid "Select a model:"
 msgstr "Pasirinkite modelį:"
+
+msgid "Server record must be a table."
+msgstr "Serverio įrašas turi būti lentelė."
+
+msgid "Server: %1"
+msgstr "Serveris: %1"
 
 msgid "Set"
 msgstr "Nustatyti"
@@ -1430,7 +1541,7 @@ msgstr "Užsirašykite greitus užrašus, kurie bus išsaugoti jūsų AI užraš
 msgid "Tap a card to edit or remove it."
 msgstr "Bakstelėkite kortelę, kad galėtumėte ją redaguoti arba pašalinti."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "Termino X-Ray"
 
@@ -1466,6 +1577,9 @@ msgstr "AI atsakyme nebuvo tinkamų mokymosi kortelių duomenų."
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "Integruotasis „Versti“ išsaugos savo rezultatą kaip anotaciją ir parodys jį mažoje perdangoje."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "Integruota funkcija „Translate“ rezultatą parodys mažame perdengime, neišsaugodama pastabos."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "Tvarkyklė, skirta %1, nebuvo rasta. Įsitikinkite, kad tvarkyklė yra api_handlers kataloge."
@@ -1511,8 +1625,8 @@ msgstr "Šis raginimas analizuoja paryškinto teksto gramatiką, pateikdamas iš
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "Šis raginimas analizuoja paryškinto teksto žodyną, nustato sudėtingus žodžius ir pateikia apibrėžimus, sinonimus bei vartojimo pavyzdžius."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "Šis raginimas sukuria struktūruotą sistemą, skirtą generuoti kontekstui pritaikytus žodžių ar frazių apibrėžimus iš literatūros, analizuojant paryškintą terminą jį supančiame tekste, kad būtų pateikti niuansuoti paaiškinimai, apimantys tiek tiesioginę, tiek kontekstinę reikšmę."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "Ši užklausa sukuria struktūruotą sistemą, skirtą generuoti kontekstui jautrius literatūros žodžių ar frazių apibrėžimus, naudojant knygos įrankius atitinkamoms ištraukoms rasti ir niuansuotiems paaiškinimams pateikti."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "Šis raginimas paaiškina paryškintą tekstą taip, tarsi kalbėtų su penkiamečiu, supaprastindamas sudėtingas sąvokas į lengvai suprantamus terminus."
@@ -1567,11 +1681,26 @@ msgstr "Užduotys / veiksmų punktai"
 msgid "Too many tool-call rounds; aborting."
 msgstr "Per daug įrankio iškvietimų ciklų; nutraukiama."
 
+msgid "Tool Calls: %1"
+msgstr "Įrankių iškvietimai: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "Įrankio iškvietimo argumentai negalioja."
+
+msgid "Tool call did not include a name."
+msgstr "Įrankio iškvietime nenurodytas pavadinimas."
+
 msgid "Tool call did not include id."
 msgstr "Įrankio iškvietime nenurodytas id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Įrankio iškvietime nenurodyti paieškos raktiniai žodžiai."
+
+msgid "Tool call is not an object."
+msgstr "Įrankio iškvietimas nėra objektas."
+
+msgid "Tools: %1"
+msgstr "Įrankiai: %1"
 
 msgid "Translate"
 msgstr "Versti"
@@ -1598,14 +1727,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "Nežinomas autorius"
 
+msgid "Unknown MCP error"
+msgstr "Nežinoma MCP klaida"
+
+msgid "Unknown MCP server: %1"
+msgstr "Nežinomas MCP serveris: %1"
+
 msgid "Unknown Title"
 msgstr "Nežinomas pavadinimas"
 
 msgid "Unknown error"
 msgstr "Nežinoma klaida"
-
-msgid "Unknown search tool: %1"
-msgstr "Nežinomas paieškos įrankis: %1"
 
 msgid "Unsupported API protocol."
 msgstr "Nepalaikomas API protokolas."
@@ -1650,13 +1782,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "Naudoti AI asistentą vertimui"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "Naudoti knygos tekstą X-Ray ir suvestinei"
-
-msgid "Use web search"
-msgstr "Naudoti interneto paiešką"
-
 msgid "User:"
 msgstr "Vartotojas:"
 
@@ -1679,20 +1804,8 @@ msgstr "Laukiama modelio ..."
 msgid "Web Search"
 msgstr "Interneto paieška"
 
-msgid "Web Search %1 %2"
-msgstr "Interneto paieška %1 %2"
-
-msgid "WebSearch API"
-msgstr "WebSearch API"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "Kas tai yra"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "Kai įjungta, suvestinės ir X-Ray funkcijos automatiškai įtraukia knygos tekstą iki jūsų dabartinės skaitymo vietos kaip kontekstą. Tai veikia tik knygos lygio funkcijas, o ne iš pažymėto teksto meniu paleidžiamas užklausas, ir žymiai padidina žetonų naudojimą."
+msgid "Web search unavailable: %1"
+msgstr "Žiniatinklio paieška nepasiekiama: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

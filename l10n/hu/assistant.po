@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,8 +36,15 @@ msgstr "%1 kezelő nem támogatja a kapcsolat tesztelését"
 msgid "'Translate' as Annotation"
 msgstr "'Fordítás' jegyzetként"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "„Fordítás” kompakt módban"
+
 msgid "(No response)"
 msgstr "(Nincs válasz)"
+
+msgid "(empty MCP result)"
+msgstr "(üres MCP-eredmény)"
 
 msgid "(empty response body)"
 msgstr "(üres választörzs)"
@@ -92,9 +99,6 @@ msgstr "<b>Az API hibát adott vissza</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>Az API nem adott használható választ</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>A könyv kontextusának elemzése a Term X-Ray funkcióhoz...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "API-kulcs"
 msgid "API error: %1"
 msgstr "API-hiba: %1"
 
-msgid "API key is required for %1."
-msgstr "API-kulcs szükséges a(z) %1 számára."
-
 msgid "API key is required."
 msgstr "API-kulcs megadása kötelező."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "A(z) %1 API-kulcsa nem tartalmazhat szóközt vagy sortörést."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "Az API-kulcs nem tartalmazhat szóközt vagy sortörést."
@@ -313,8 +311,8 @@ msgstr "%1 szolgáltató hozzáadása"
 msgid "Add Book Metadata as Context"
 msgstr "Könyv metaadatainak hozzáadása kontextusként"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "Szomszédos oldal szövegének hozzáadása kontextusként"
+msgid "Add MCP Server"
+msgstr "MCP-szerver hozzáadása"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "Hozzáadva: <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "Hozzáadva a szókincsbővítőhöz"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "Hozzáadja a rendelkezésre álló könyvmetaadatokat (cím, szerző, olvasási pozíció, leírás és egy korlátozott méretű tartalomjegyzék) a könyvre vonatkozó promptokhoz és funkciókhoz. A könyv szövege igény szerint helyi eszközökkel kérhető le. A promptgombok a konfigurációs fájl use_book_context beállításával kapcsolhatók be vagy ki."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Minden szót, amit a szótárban megkeresel, azonnal hozzáad a Szókincsépítőhöz, amint megjelenik az eredmény."
@@ -389,9 +390,6 @@ msgstr "Kérd meg az AI-t, hogy a megnyitott könyv nyitószövege alapján azon
 msgid "Assistant settings are not available."
 msgstr "Az asszisztens beállításai nem érhetők el."
 
-msgid "Attach Prior Text"
-msgstr "Előző szöveg csatolása"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "A választ könyvjegyzetként hozzáfűzi az aktuális kiemeléshez, majd bezárja ezt az ablakot"
 
@@ -414,9 +412,6 @@ msgstr "A beszélgetések automatikus mentése AI-jegyzetekbe"
 
 msgid "Base URL"
 msgstr "Alap URL"
-
-msgid "Base URL is required for %1."
-msgstr "Alap URL szükséges a(z) %1 számára."
 
 msgid "Base URL is required."
 msgstr "Az alap URL megadása kötelező."
@@ -443,8 +438,8 @@ msgstr "Könyv adatai"
 msgid "Book Insights"
 msgstr "Könyv betekintések"
 
-msgid "Book Summary & Recs"
-msgstr "Könyv összefoglaló és ajánlások"
+msgid "Book Profile"
+msgstr "Könyvprofil"
 
 msgid "Book metadata updated."
 msgstr "A könyv metaadatai frissítve."
@@ -461,16 +456,8 @@ msgstr "Modellek böngészése"
 msgid "Browse available models from the current provider"
 msgstr "Az aktuális szolgáltató elérhető modelljeinek böngészése"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"A beépített keresés a szolgáltató natív keresőeszközét használja:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "%1 hívása ..."
 
 msgid "Cancel"
 msgstr "Mégse"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "Szereplők"
 
+msgid "Checking chapter information ..."
+msgstr "Fejezetinformációk ellenőrzése ..."
+
 msgid "Checking for updates..."
 msgstr "Frissítések keresése..."
+
+msgid "Checking the reading position ..."
+msgstr "Az olvasási pozíció ellenőrzése ..."
 
 msgid "Choose Definition Sections"
 msgstr "Definíciós szakaszok kiválasztása"
@@ -517,6 +510,19 @@ msgstr "Az AI LLM válasznyelvének beállítása. Alapértelmezés szerint a KO
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "A beállított AI-jegyzetek mappa nem érhető el: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"A configuration.lua fájlban konfigurálva:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "Kapcsolódás a következőhöz: %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "A kapcsolatteszt sikertelen: %1"
 
 msgid "Connection test successful."
 msgstr "A kapcsolati teszt sikeres."
@@ -618,9 +624,6 @@ msgstr "AI-jegyzet létrehozása."
 msgid "Cultural Significance"
 msgstr "Kulturális jelentőség"
 
-msgid "Current Chapter Only"
-msgstr "Csak az aktuális fejezet"
-
 msgid "Current version:"
 msgstr "Jelenlegi verzió:"
 
@@ -633,6 +636,9 @@ msgstr "Egyéni prompt"
 
 msgid "Custom Prompts"
 msgstr "Egyéni promptok"
+
+msgid "Custom URL"
+msgstr "Egyéni URL"
 
 msgid "Default"
 msgstr "Alapértelmezett"
@@ -685,6 +691,9 @@ msgstr ""
 "Ez a kijelölés egy szónak vagy rövid kifejezésnek tűnik.\n"
 "\n"
 "Ezt később módosíthatja a Beállítások > Egyéb beállítások > Intelligens szótárkeresés a „Fordítás” funkcióhoz menüpontban."
+
+msgid "Display Name"
+msgstr "Megjelenítendő név"
 
 msgid "Display name"
 msgstr "Megjelenített név"
@@ -795,6 +804,12 @@ msgstr "Első keresése"
 msgid "Find next"
 msgstr "Következő keresése"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "A Firecrawl által az ingyenes csomagban üzemeltetett MCP (keresés, tartalomkinyerés, feldolgozás; korlátozott használattal, nincs szükség API-kulcsra)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "A %1. tanulókártyáról hiányzik a kérdés vagy a válasz."
 
@@ -839,6 +854,9 @@ msgstr "Műfaj"
 
 msgid "Grammar"
 msgstr "Nyelvtan"
+
+msgid "HTTP Status %1"
+msgstr "HTTP-állapot: %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "A(z) %1 kezelő nem érhető el a(z) %2 szolgáltatóhoz."
@@ -887,6 +905,9 @@ msgstr "Érvénytelen AI-jegyzet bejegyzés."
 msgid "Invalid AI note filename."
 msgstr "Érvénytelen AI-jegyzet fájlnév."
 
+msgid "Invalid response from MCP server."
+msgstr "Érvénytelen válasz az MCP-szervertől."
+
 msgid "Justify"
 msgstr "Sorkizárt"
 
@@ -928,6 +949,69 @@ msgstr "Helyszínek"
 
 msgid "Look Up"
 msgstr "Keresés"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "MCP-szerver"
+
+msgid "MCP Server %1 %2"
+msgstr "MCP-szerver %1 %2"
+
+msgid "MCP URL"
+msgstr "MCP URL"
+
+msgid "MCP URL is required."
+msgstr "Az MCP URL megadása kötelező."
+
+msgid "MCP URL must include a host."
+msgstr "Az MCP URL-nek tartalmaznia kell egy gazdagépet."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "Az MCP URL nem tartalmazhat hitelesítő adatokat; ehelyett helyezze az API-kulcsot a lekérdezési karakterláncba."
+
+msgid "MCP URL must not contain spaces."
+msgstr "Az MCP URL nem tartalmazhat szóközöket."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "Az MCP URL-nek http:// vagy https:// előtaggal kell kezdődnie"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "Az MCP URL-nek https:// protokollt kell használnia (a http:// csak helyi vagy privát címek esetén engedélyezett)."
+
+msgid "MCP error %1"
+msgstr "MCP hiba %1"
+
+msgid "MCP headers must be a table."
+msgstr "Az MCP fejléceknek táblázatnak kell lenniük."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "Az MCP fejléceknek érvényes fejlécneveket sortörés nélküli szövegértékekhez kell rendelniük."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "Az MCP inicializálása sikertelen (HTTP %1)."
+
+msgid "MCP server"
+msgstr "MCP-szerver"
+
+msgid "MCP server not found."
+msgstr "MCP-szerver nem található."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "Az MCP-szerver érvénytelen inicializálási eredményt adott vissza."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "Az MCP-szerver érvénytelen eszközlistát adott vissza."
+
+msgid "MCP server returned no matching response."
+msgstr "Az MCP-szerver nem adott vissza illeszkedő választ."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "Az MCP-eszközök engedélyező listájának az eszköznevek listájának kell lennie."
+
+msgid "MCP tool error: %1"
+msgstr "MCP eszköz hiba: %1"
 
 msgid "Main Themes"
 msgstr "Fő témák"
@@ -1065,12 +1149,11 @@ msgstr "OTA frissítés sikertelen: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "Az OTA-frissítés sikertelen: érvénytelen bemenet: %1. Használjon ágat, taget, felhasználó/tároló vagy felhasználó/tároló@ág formátumot."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "Csak a beépített 'Fordítás' művelet (amelyet az \"AI Asszisztens használata a 'Fordítás'-hoz\" helyettesít) követi ezt a kapcsolót: az eredménye a kijelöléshez tartozó új kiemelés jegyzeteként mentődik, és az eredményablak helyett egy felette megjelenő kis lebegő fedvényben látható. Az Asszisztens saját Fordítás gombjai mindig az eredményablakot nyitják meg. Ha a mentés sikertelen, az eredményablak a szokásos módon nyílik meg."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "Csak a beépített „Fordítás” művelet (amelyet az „AI-asszisztens használata a Fordítás művelethez” helyettesít) követi ezt a kapcsolót: az eredménye a kijelöléshez készült új kiemelés jegyzeteként mentődik el, és egy kis lebegő fedvényben jelenik meg fölötte, az eredményablak helyett. Az asszisztens saját Fordítás gombjai mindig megnyitják az eredményablakot. Ha a mentés sikertelen, az eredményablak nyílik meg a szokásos módon. Ez a lehetőség és a „Fordítás kompakt módban” kölcsönösen kizárják egymást."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "Csak azok a promptok használják, amelyek igénylik a könyvkontextust (alapértelmezés szerint: Magyarázat, Történelmi háttér, Összefoglalás, Kulcspontok és ELI5). Ha engedélyezve van, a kijelölt oldal és a szomszédos oldalak szövege háttérreferenciaként kerül elküldésre az AI-nak. Szövegkijelölést igényel, és növeli a tokenhasználatot."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "Csak a beépített „Fordítás” művelet (amelyet az „AI-asszisztens használata a Fordítás művelethez” helyettesít) követi ezt a kapcsolót: az eredménye egy kis lebegő fedvényben jelenik meg a kijelölés fölött az eredményablak helyett, kiemelés vagy széljegyzet mentése nélkül. Az asszisztens saját Fordítás gombjai mindig megnyitják az eredményablakot. Ez a lehetőség és a „Fordítás széljegyzetként” kölcsönösen kizárják egymást."
 
 msgid "Open"
 msgstr "Megnyitás"
@@ -1083,6 +1166,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "OpenAI-kompatibilis Chat Completions API"
+
+msgid "Optional; defaults to the URL host"
+msgstr "Nem kötelező; alapértelmezésként az URL hostja"
 
 msgid "Other Settings"
 msgstr "Egyéb beállítások"
@@ -1113,10 +1199,6 @@ msgstr "Cselekmény összefoglalása"
 
 msgid "Plugin is not configured."
 msgstr "A bővítmény nincs konfigurálva."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "A könyv metaadatait (cím, szerző és aktuális olvasási pozíció, beleértve a fejezetet) fűzi azon promptok elé, amelyek igénylik a könyvkontextust (alapértelmezés szerint: Magyarázat, Történelmi háttér, Összefoglalás, Kulcspontok és ELI5). A promptonkénti viselkedés felülbírálható a use_book_context beállítással a konfigurációs fájlban."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "Az AI-szótár szakaszainak előre beállított listája."
@@ -1184,14 +1266,42 @@ msgstr "Gyors jegyzet"
 msgid "Quick note saved successfully"
 msgstr "A gyorsjegyzet sikeresen elmentve"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "Értékelések és vélemények"
+
 msgid "Re-immersion"
 msgstr "Visszamerülés"
 
 msgid "Reader settings are not available."
 msgstr "Az olvasó beállításai nem érhetők el."
 
+msgid "Reading chapter %1 ..."
+msgstr "%1. fejezet olvasása ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "%1. fejezet olvasása a(z) %2. oldaltól ..."
+
+msgid "Reading local book metadata ..."
+msgstr "Helyi könyvmetaadatok olvasása ..."
+
+msgid "Reading page %1 ..."
+msgstr "%1. oldal olvasása ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "%1. oldal olvasása a(z) %2-ből ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "%1-%2. oldalak olvasása ..."
+
 msgid "Reading progress"
 msgstr "Olvasási előrehaladás"
+
+msgid "Reading the book outline ..."
+msgstr "A könyv tartalomjegyzékének olvasása ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "A könyv kezdőoldalainak olvasása ..."
 
 msgid "Reasoning Option"
 msgstr "Gondolkodási opció"
@@ -1259,6 +1369,7 @@ msgstr "Válasz szövegének betűmérete"
 msgid "Right to Left"
 msgstr "Jobbról balra"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "Szerep és funkció"
@@ -1277,6 +1388,9 @@ msgstr ""
 "  szöveg esetében legfeljebb 8 karakter.\n"
 "- A rövid kijelölések megnyitják az AI-szótárt; a hosszabbakat a\n"
 "  szokásos módon fordítja le."
+
+msgid "Running tool: %1 ..."
+msgstr "Eszköz futtatása: %1 ..."
 
 msgid "Runtime"
 msgstr "Futásidejű környezet"
@@ -1308,26 +1422,23 @@ msgstr "Keresés"
 msgid "Search Models"
 msgstr "Modellek keresése"
 
-msgid "Search keywords are empty."
-msgstr "A keresési kulcsszavak üresek."
-
 msgid "Search tool data not initialized."
 msgstr "A keresőeszköz adatai nincsenek inicializálva."
 
-msgid "Search tool not found."
-msgstr "A keresőeszköz nem található."
-
-msgid "Search tool record must be a table."
-msgstr "A keresőeszköz rekordjának táblának kell lennie."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "Keresés ezzel: %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "Keresés a könyvben: %1 ..."
 
 msgid "Select AI Note"
 msgstr "AI-jegyzet kiválasztása"
 
 msgid "Select a model:"
 msgstr "Válasszon modellt:"
+
+msgid "Server record must be a table."
+msgstr "A szerver rekordjának táblázatnak kell lennie."
+
+msgid "Server: %1"
+msgstr "Szerver: %1"
 
 msgid "Set"
 msgstr "Beállítás"
@@ -1430,7 +1541,7 @@ msgstr "Készíts gyorsjegyzeteket, amelyek az AI-jegyzeteidbe mentődnek."
 msgid "Tap a card to edit or remove it."
 msgstr "Koppintson egy kártyára a szerkesztéséhez vagy eltávolításához."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "Term X-Ray"
 
@@ -1466,6 +1577,9 @@ msgstr "Az AI válasza nem tartalmazott érvényes tanulókártya-adatokat."
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "A beépített 'Fordítás' az eredményét jegyzetként menti, és egy kis fedvényben jeleníti meg."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "A beépített 'Translate' kis felugró ablakban jeleníti meg az eredményt, anélkül, hogy jegyzetet mentene."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "A(z) %1 kezelő nem található. Győződjön meg róla, hogy a kezelő létezik az api_handlers könyvtárban."
@@ -1511,8 +1625,8 @@ msgstr "Ez a prompt elemzi a kiemelt szöveg nyelvtanát, részletes magyarázat
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "Ez a prompt elemzi a kiemelt szöveg szókincsét, azonosítja a bonyolult szavakat, és meghatározásokat, szinonimákat és használati példákat ad."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "Ez a prompt strukturált rendszert hoz létre irodalmi szavak vagy kifejezések kontextusfüggő meghatározásához, amely a kiemelt kifejezést a környező szövegben elemzi, hogy árnyalt magyarázatokat adjon, megragadva mind a szó szerinti jelentést, mind a kontextuális jelentőséget."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "Ez a prompt egy strukturált rendszert hoz létre, amely kontextusérzékeny definíciókat készít irodalmi szavakról vagy kifejezésekről úgy, hogy a könyv eszközeivel releváns szövegrészeket keres, és árnyalt magyarázatokat ad."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "Ez a prompt úgy magyarázza el a kiemelt szöveget, mintha egy ötévesnek szólna, leegyszerűsítve az összetett fogalmakat könnyen érthető kifejezésekké."
@@ -1567,11 +1681,26 @@ msgstr "Teendők / Feladatok"
 msgid "Too many tool-call rounds; aborting."
 msgstr "Túl sok eszközhívási kör; megszakítás."
 
+msgid "Tool Calls: %1"
+msgstr "Eszközhívások: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "Az eszközhívás argumentumai érvénytelenek."
+
+msgid "Tool call did not include a name."
+msgstr "Az eszközhívás nem tartalmazott nevet."
+
 msgid "Tool call did not include id."
 msgstr "Az eszközhívás nem tartalmazott id-t."
 
 msgid "Tool call did not include search keywords."
 msgstr "Az eszközhívás nem tartalmazott keresési kulcsszavakat."
+
+msgid "Tool call is not an object."
+msgstr "Az eszközhívás nem objektum."
+
+msgid "Tools: %1"
+msgstr "Eszközök: %1"
 
 msgid "Translate"
 msgstr "Fordítás"
@@ -1598,14 +1727,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "Ismeretlen szerző"
 
+msgid "Unknown MCP error"
+msgstr "Ismeretlen MCP-hiba"
+
+msgid "Unknown MCP server: %1"
+msgstr "Ismeretlen MCP-szerver: %1"
+
 msgid "Unknown Title"
 msgstr "Ismeretlen cím"
 
 msgid "Unknown error"
 msgstr "Ismeretlen hiba"
-
-msgid "Unknown search tool: %1"
-msgstr "Ismeretlen keresőeszköz: %1"
 
 msgid "Unsupported API protocol."
 msgstr "Nem támogatott API-protokoll."
@@ -1650,13 +1782,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "AI asszisztens használata a 'Fordítás' funkcióhoz"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "Könyv szövegének használata az X-Rayhez és az összefoglalóhoz"
-
-msgid "Use web search"
-msgstr "Webes keresés használata"
-
 msgid "User:"
 msgstr "Felhasználó:"
 
@@ -1679,20 +1804,8 @@ msgstr "Várakozás a modellre ..."
 msgid "Web Search"
 msgstr "Webes keresés"
 
-msgid "Web Search %1 %2"
-msgstr "Webes keresés %1 %2"
-
-msgid "WebSearch API"
-msgstr "WebSearch API"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "Mi ez"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "Ha engedélyezve van, az összefoglaló és az X-Ray funkciók automatikusan kontextusként használják a könyv szövegét az aktuális olvasási pozícióig. Ez csak a könyvszintű funkciókra van hatással, a kijelölés menüjében megjelenő promptokra nem, és jelentősen megnöveli a tokenhasználatot."
+msgid "Web search unavailable: %1"
+msgstr "Internetes keresés nem érhető el: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

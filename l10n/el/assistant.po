@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,8 +36,15 @@ msgstr "Ο χειριστής %1 δεν υποστηρίζει δοκιμή σύ
 msgid "'Translate' as Annotation"
 msgstr "'Μετάφραση' ως Σχολιασμός"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "'Μετάφραση' στη συμπαγή λειτουργία"
+
 msgid "(No response)"
 msgstr "(Καμία απάντηση)"
+
+msgid "(empty MCP result)"
+msgstr "(κενό αποτέλεσμα MCP)"
 
 msgid "(empty response body)"
 msgstr "(κενό σώμα απόκρισης)"
@@ -92,9 +99,6 @@ msgstr "<b>Το API επέστρεψε σφάλμα</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>Το API δεν επέστρεψε αξιοποιήσιμη απάντηση</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Ανάλυση του πλαισίου του βιβλίου για Term X-Ray...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "Κλειδί API"
 msgid "API error: %1"
 msgstr "Σφάλμα API: %1"
 
-msgid "API key is required for %1."
-msgstr "Το κλειδί API απαιτείται για %1."
-
 msgid "API key is required."
 msgstr "Το κλειδί API είναι υποχρεωτικό."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "Το κλειδί API δεν πρέπει να περιέχει κενά ή αλλαγές γραμμής για %1."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "Το κλειδί API δεν πρέπει να περιέχει κενά ή αλλαγές γραμμής."
@@ -313,8 +311,8 @@ msgstr "Προσθήκη παρόχου %1"
 msgid "Add Book Metadata as Context"
 msgstr "Προσθήκη Μεταδεδομένων Βιβλίου ως Πλαίσιο"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "Προσθήκη κειμένου διπλανής σελίδας ως πλαίσιο"
+msgid "Add MCP Server"
+msgstr "Προσθήκη διακομιστή MCP"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "Προστέθηκε <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "Προστέθηκε στο εργαλείο λεξιλογίου"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "Προσθέτει τα διαθέσιμα μεταδεδομένα του βιβλίου (τίτλος, συγγραφέας, θέση ανάγνωσης, περιγραφή και πίνακας περιεχομένων με περιορισμένο μέγεθος) στα prompts και τις λειτουργίες που λαμβάνουν υπόψη το βιβλίο. Το κείμενο του βιβλίου ανακτάται κατόπιν αιτήματος με τοπικά εργαλεία. Η ενεργοποίηση ή η απενεργοποίηση από τα κουμπιά prompt γίνεται μέσω του use_book_context στο αρχείο διαμόρφωσης."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Προσθέτει κάθε λέξη που αναζητάτε στο λεξικό στη Δόμηση Λεξιλογίου μόλις εμφανιστεί το αποτέλεσμα."
@@ -389,9 +390,6 @@ msgstr "Ζητήστε από την AI να αναγνωρίσει τον τί�
 msgid "Assistant settings are not available."
 msgstr "Οι ρυθμίσεις του βοηθού δεν είναι διαθέσιμες."
 
-msgid "Attach Prior Text"
-msgstr "Επισύναψη προηγούμενου κειμένου"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "Επισυνάπτει την απάντηση ως σημείωση βιβλίου στην τρέχουσα επισήμανση και στη συνέχεια κλείνει αυτό το παράθυρο"
 
@@ -414,9 +412,6 @@ msgstr "Αυτόματη αποθήκευση συνομιλιών στις Ση
 
 msgid "Base URL"
 msgstr "Βασικό URL"
-
-msgid "Base URL is required for %1."
-msgstr "Το βασικό URL απαιτείται για %1."
 
 msgid "Base URL is required."
 msgstr "Το βασικό URL είναι υποχρεωτικό."
@@ -443,8 +438,8 @@ msgstr "Πληροφορίες Βιβλίου"
 msgid "Book Insights"
 msgstr "Πληροφορίες Βιβλίου"
 
-msgid "Book Summary & Recs"
-msgstr "Περίληψη Βιβλίου & Προτάσεις"
+msgid "Book Profile"
+msgstr "Προφίλ βιβλίου"
 
 msgid "Book metadata updated."
 msgstr "Τα μεταδεδομένα του βιβλίου ενημερώθηκαν."
@@ -461,16 +456,8 @@ msgstr "Περιήγηση στα μοντέλα"
 msgid "Browse available models from the current provider"
 msgstr "Περιήγηση στα διαθέσιμα μοντέλα από τον τρέχοντα πάροχο"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"Η ενσωματωμένη αναζήτηση χρησιμοποιεί το εγγενές εργαλείο αναζήτησης του παρόχου:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "Κλήση %1 ..."
 
 msgid "Cancel"
 msgstr "Ακύρωση"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "Χαρακτήρες"
 
+msgid "Checking chapter information ..."
+msgstr "Έλεγχος των πληροφοριών του κεφαλαίου ..."
+
 msgid "Checking for updates..."
 msgstr "Έλεγχος για ενημερώσεις..."
+
+msgid "Checking the reading position ..."
+msgstr "Έλεγχος της θέσης ανάγνωσης ..."
 
 msgid "Choose Definition Sections"
 msgstr "Επιλογή ενοτήτων ορισμών"
@@ -517,6 +510,19 @@ msgstr "Διαμόρφωση της γλώσσας απόκρισης του AI 
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "Ο ρυθμισμένος φάκελος Σημειώσεων AI δεν είναι προσβάσιμος: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"Ρυθμίστηκε στο configuration.lua:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "Σύνδεση με %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "Η δοκιμή σύνδεσης απέτυχε: %1"
 
 msgid "Connection test successful."
 msgstr "Η δοκιμή σύνδεσης ήταν επιτυχής."
@@ -618,9 +624,6 @@ msgstr "Δημιουργία σημείωσης AI."
 msgid "Cultural Significance"
 msgstr "Πολιτιστική σημασία"
 
-msgid "Current Chapter Only"
-msgstr "Μόνο το τρέχον κεφάλαιο"
-
 msgid "Current version:"
 msgstr "Τρέχουσα έκδοση:"
 
@@ -633,6 +636,9 @@ msgstr "Προσαρμοσμένη Προτροπή"
 
 msgid "Custom Prompts"
 msgstr "Προσαρμοσμένα Prompts"
+
+msgid "Custom URL"
+msgstr "Προσαρμοσμένο URL"
 
 msgid "Default"
 msgstr "Προεπιλογή"
@@ -685,6 +691,9 @@ msgstr ""
 "Αυτή η επιλογή μοιάζει με λέξη ή σύντομη φράση.\n"
 "\n"
 "Μπορείτε να το αλλάξετε αργότερα στις Ρυθμίσεις > Άλλες ρυθμίσεις > Έξυπνη αναζήτηση λεξικού για 'Μετάφραση'."
+
+msgid "Display Name"
+msgstr "Όνομα εμφάνισης"
 
 msgid "Display name"
 msgstr "Εμφανιζόμενο όνομα"
@@ -795,6 +804,12 @@ msgstr "Εύρεση πρώτου"
 msgid "Find next"
 msgstr "Εύρεση επόμενου"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "Το φιλοξενούμενο MCP της Firecrawl στο δωρεάν επίπεδό της (αναζήτηση, scrape, ανάλυση· υπόκειται σε όρια ρυθμού, δεν χρειάζεται κλειδί API)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "Η κάρτα %1 δεν έχει ερώτηση ή απάντηση."
 
@@ -839,6 +854,9 @@ msgstr "Είδος"
 
 msgid "Grammar"
 msgstr "Γραμματική"
+
+msgid "HTTP Status %1"
+msgstr "Κατάσταση HTTP %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "Ο χειριστής %1 δεν είναι διαθέσιμος για τον πάροχο: %2"
@@ -887,6 +905,9 @@ msgstr "Μη έγκυρη καταχώριση σημείωσης AI."
 msgid "Invalid AI note filename."
 msgstr "Μη έγκυρο όνομα αρχείου σημείωσης AI."
 
+msgid "Invalid response from MCP server."
+msgstr "Μη έγκυρη απάντηση από τον διακομιστή MCP."
+
 msgid "Justify"
 msgstr "Πλήρης στοίχιση"
 
@@ -928,6 +949,69 @@ msgstr "Τοποθεσίες"
 
 msgid "Look Up"
 msgstr "Αναζήτηση"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "Διακομιστής MCP"
+
+msgid "MCP Server %1 %2"
+msgstr "Διακομιστής MCP %1 %2"
+
+msgid "MCP URL"
+msgstr "URL MCP"
+
+msgid "MCP URL is required."
+msgstr "Το URL MCP είναι υποχρεωτικό."
+
+msgid "MCP URL must include a host."
+msgstr "Το URL MCP πρέπει να περιλαμβάνει έναν host."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "Το URL MCP δεν πρέπει να περιέχει διαπιστευτήρια· τοποθετήστε αντί αυτού το κλειδί API στη συμβολοσειρά ερωτήματος."
+
+msgid "MCP URL must not contain spaces."
+msgstr "Το URL MCP δεν πρέπει να περιέχει κενά διαστήματα."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "Το URL MCP πρέπει να ξεκινά με http:// ή https://"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "Το URL MCP πρέπει να χρησιμοποιεί https:// (το http:// επιτρέπεται μόνο για τοπικές ή ιδιωτικές διευθύνσεις)."
+
+msgid "MCP error %1"
+msgstr "Σφάλμα MCP %1"
+
+msgid "MCP headers must be a table."
+msgstr "Οι επικεφαλίδες MCP πρέπει να είναι ένας πίνακας."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "Οι επικεφαλίδες MCP πρέπει να αντιστοιχίζουν έγκυρα ονόματα επικεφαλίδων σε τιμές συμβολοσειρών χωρίς αλλαγές γραμμής."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "Η αρχικοποίηση MCP απέτυχε (HTTP %1)."
+
+msgid "MCP server"
+msgstr "Διακομιστής MCP"
+
+msgid "MCP server not found."
+msgstr "Ο διακομιστής MCP δεν βρέθηκε."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "Ο διακομιστής MCP επέστρεψε μη έγκυρο αποτέλεσμα αρχικοποίησης."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "Ο διακομιστής MCP επέστρεψε μη έγκυρη λίστα εργαλείων."
+
+msgid "MCP server returned no matching response."
+msgstr "Ο διακομιστής MCP δεν επέστρεψε αντίστοιχη απάντηση."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "Η λίστα επιτρεπόμενων εργαλείων MCP πρέπει να είναι μια λίστα ονομάτων εργαλείων."
+
+msgid "MCP tool error: %1"
+msgstr "Σφάλμα εργαλείου MCP: %1"
 
 msgid "Main Themes"
 msgstr "Κύρια Θέματα"
@@ -1065,12 +1149,11 @@ msgstr "Η ενημέρωση OTA απέτυχε: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "Η ενημέρωση OTA απέτυχε: μη έγκυρη είσοδος %1. Χρησιμοποιήστε κλάδο, tag, user/repo ή user/repo@branch."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "Μόνο η ενσωματωμένη ενέργεια 'Μετάφραση' (αυτή που αντικαθίσταται από την επιλογή \"Χρήση Βοηθού AI για το 'Μετάφραση'\") ακολουθεί αυτόν τον διακόπτη: το αποτέλεσμά της αποθηκεύεται ως σημείωση μιας νέας επισήμανσης για την επιλογή και εμφανίζεται σε μια μικρή αιωρούμενη επικάλυψη πάνω από αυτήν, αντί για το παράθυρο αποτελεσμάτων. Τα κουμπιά Μετάφραση του ίδιου του Βοηθού ανοίγουν πάντα το παράθυρο αποτελεσμάτων. Όταν η αποθήκευση αποτύχει, το παράθυρο αποτελεσμάτων ανοίγει ως συνήθως."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "Μόνο η ενσωματωμένη ενέργεια 'Μετάφραση' (αυτή που αντικαθίσταται από την επιλογή \"Χρήση του Βοηθού AI για τη 'Μετάφραση'\") ακολουθεί αυτόν τον διακόπτη: το αποτέλεσμά της αποθηκεύεται ως σημείωση μιας νέας επισήμανσης για την επιλογή και εμφανίζεται σε μια μικρή αιωρούμενη επικάλυψη πάνω από αυτήν, αντί για το παράθυρο αποτελεσμάτων. Τα ίδια τα κουμπιά Μετάφρασης του Βοηθού ανοίγουν πάντα το παράθυρο αποτελεσμάτων. Όταν αποτυγχάνει η αποθήκευση, το παράθυρο αποτελεσμάτων ανοίγει όπως συνήθως. Αυτή η επιλογή και η επιλογή \"'Μετάφραση' σε Συμπαγή λειτουργία\" είναι αμοιβαία αποκλειόμενες."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "Χρησιμοποιείται μόνο από τις προτροπές που έχουν ενεργοποιήσει το πλαίσιο βιβλίου (από προεπιλογή: Εξήγηση, Ιστορικό Πλαίσιο, Σύνοψη, Βασικά Σημεία και ELI5). Όταν είναι ενεργό, το κείμενο της επισημασμένης σελίδας και των γειτονικών σελίδων αποστέλλεται στο AI ως υλικό αναφοράς. Απαιτεί επιλογή κειμένου και αυξάνει τη χρήση tokens."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "Μόνο η ενσωματωμένη ενέργεια 'Μετάφραση' (αυτή που αντικαθίσταται από την επιλογή \"Χρήση του Βοηθού AI για τη 'Μετάφραση'\") ακολουθεί αυτόν τον διακόπτη: το αποτέλεσμά της εμφανίζεται σε μια μικρή αιωρούμενη επικάλυψη πάνω από την επιλογή αντί για το παράθυρο αποτελεσμάτων, χωρίς να αποθηκεύσει επισήμανση ή σημείωση. Τα ίδια τα κουμπιά Μετάφρασης του Βοηθού ανοίγουν πάντα το παράθυρο αποτελεσμάτων. Αυτή η επιλογή και η επιλογή \"'Μετάφραση' ως Σημείωση\" είναι αμοιβαία αποκλειόμενες."
 
 msgid "Open"
 msgstr "Άνοιγμα"
@@ -1083,6 +1166,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "Chat Completions API συμβατό με OpenAI"
+
+msgid "Optional; defaults to the URL host"
+msgstr "Προαιρετικό· η προεπιλογή είναι το όνομα κεντρικού υπολογιστή του URL"
 
 msgid "Other Settings"
 msgstr "Άλλες ρυθμίσεις"
@@ -1113,10 +1199,6 @@ msgstr "Περίληψη Πλοκής"
 
 msgid "Plugin is not configured."
 msgstr "Το πρόσθετο δεν έχει ρυθμιστεί."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "Προσθέτει στην αρχή των προτροπών που έχουν ενεργοποιήσει το πλαίσιο βιβλίου τα μεταδεδομένα του βιβλίου (τίτλο, συγγραφέα και τρέχουσα θέση ανάγνωσης, συμπεριλαμβανομένου του κεφαλαίου) (από προεπιλογή: Εξήγηση, Ιστορικό Πλαίσιο, Σύνοψη, Βασικά Σημεία και ELI5). Η συμπεριφορά κάθε προτροπής μπορεί να παρακαμφθεί με το use_book_context στο αρχείο ρυθμίσεων."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "Προκαθορισμένη λίστα ενοτήτων του Λεξικού AI."
@@ -1184,14 +1266,42 @@ msgstr "Γρήγορη σημείωση"
 msgid "Quick note saved successfully"
 msgstr "Η γρήγορη σημείωση αποθηκεύτηκε επιτυχώς"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "Αξιολογήσεις και κριτικές"
+
 msgid "Re-immersion"
 msgstr "Επαναβύθιση"
 
 msgid "Reader settings are not available."
 msgstr "Οι ρυθμίσεις αναγνώστη δεν είναι διαθέσιμες."
 
+msgid "Reading chapter %1 ..."
+msgstr "Ανάγνωση του κεφαλαίου %1 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "Ανάγνωση του κεφαλαίου %1 από τη σελίδα %2 ..."
+
+msgid "Reading local book metadata ..."
+msgstr "Ανάγνωση των τοπικών μεταδεδομένων του βιβλίου ..."
+
+msgid "Reading page %1 ..."
+msgstr "Ανάγνωση της σελίδας %1 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "Ανάγνωση της σελίδας %1 από %2 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "Ανάγνωση των σελίδων %1-%2 ..."
+
 msgid "Reading progress"
 msgstr "Πρόοδος ανάγνωσης"
+
+msgid "Reading the book outline ..."
+msgstr "Ανάγνωση του περιγράμματος του βιβλίου ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "Ανάγνωση των πρώτων σελίδων του βιβλίου ..."
 
 msgid "Reasoning Option"
 msgstr "Επιλογή Συλλογισμού"
@@ -1258,6 +1368,7 @@ msgstr "Μέγεθος γραμματοσειράς κειμένου απόκρ�
 msgid "Right to Left"
 msgstr "Δεξιά προς αριστερά"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "Ρόλος & Λειτουργία"
@@ -1276,6 +1387,9 @@ msgstr ""
 "  διαχωριστικά λέξεων, έως 8 χαρακτήρες.\n"
 "- Οι σύντομες επιλογές ανοίγουν το Λεξικό AI· οι μεγαλύτερες επιλογές\n"
 "  μεταφράζονται ως συνήθως."
+
+msgid "Running tool: %1 ..."
+msgstr "Εκτέλεση εργαλείου: %1 ..."
 
 msgid "Runtime"
 msgstr "Περιβάλλον εκτέλεσης"
@@ -1307,26 +1421,23 @@ msgstr "Αναζήτηση"
 msgid "Search Models"
 msgstr "Αναζήτηση μοντέλων"
 
-msgid "Search keywords are empty."
-msgstr "Οι λέξεις-κλειδιά αναζήτησης είναι κενές."
-
 msgid "Search tool data not initialized."
 msgstr "Τα δεδομένα του εργαλείου αναζήτησης δεν έχουν αρχικοποιηθεί."
 
-msgid "Search tool not found."
-msgstr "Το εργαλείο αναζήτησης δεν βρέθηκε."
-
-msgid "Search tool record must be a table."
-msgstr "Η εγγραφή του εργαλείου αναζήτησης πρέπει να είναι πίνακας."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "Αναζήτηση με %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "Αναζήτηση στο βιβλίο για: %1 ..."
 
 msgid "Select AI Note"
 msgstr "Επιλογή σημείωσης AI"
 
 msgid "Select a model:"
 msgstr "Επιλέξτε ένα μοντέλο:"
+
+msgid "Server record must be a table."
+msgstr "Η εγγραφή διακομιστή πρέπει να είναι πίνακας."
+
+msgid "Server: %1"
+msgstr "Διακομιστής: %1"
 
 msgid "Set"
 msgstr "Ορισμός"
@@ -1429,7 +1540,7 @@ msgstr "Κρατήστε γρήγορες σημειώσεις που θα απ�
 msgid "Tap a card to edit or remove it."
 msgstr "Πατήστε μια κάρτα για να την επεξεργαστείτε ή να την αφαιρέσετε."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "X-Ray Όρου"
 
@@ -1465,6 +1576,9 @@ msgstr "Η απάντηση του AI δεν περιείχε έγκυρα δε�
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "Η ενσωματωμένη ενέργεια 'Μετάφραση' θα αποθηκεύσει το αποτέλεσμά της ως σχολιασμό και θα το εμφανίσει σε μια μικρή επικάλυψη."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "Η ενσωματωμένη λειτουργία 'Μετάφραση' θα εμφανίσει το αποτέλεσμά της σε μια μικρή επικάλυψη χωρίς να αποθηκεύσει σχόλιο."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "Ο χειριστής για το %1 δεν βρέθηκε. Βεβαιωθείτε ότι ο χειριστής υπάρχει στον κατάλογο api_handlers."
@@ -1510,8 +1624,8 @@ msgstr "Αυτό το prompt αναλύει τη γραμματική του ε�
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "Αυτό το prompt αναλύει το λεξιλόγιο του επισημασμένου κειμένου, εντοπίζοντας δύσκολες λέξεις και παρέχοντας ορισμούς, συνώνυμα και παραδείγματα χρήσης."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "Αυτό το prompt δημιουργεί ένα δομημένο σύστημα για τη δημιουργία ορισμών λέξεων ή φράσεων από τη λογοτεχνία με επίγνωση του συμφραζομένου, αναλύοντας τον επισημασμένο όρο μέσα στο περιβάλλον κείμενό του, ώστε να παρέχει λεπτομερείς εξηγήσεις που αποτυπώνουν τόσο την κυριολεκτική σημασία όσο και τη συμφραζόμενη σημασία."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "Αυτό το prompt δημιουργεί ένα δομημένο σύστημα για τη δημιουργία ορισμών με επίγνωση του πλαισίου για λέξεις ή φράσεις από τη λογοτεχνία, χρησιμοποιώντας τα εργαλεία του βιβλίου για την εύρεση σχετικών αποσπασμάτων και την παροχή λεπτομερών εξηγήσεων."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "Αυτό το prompt εξηγεί το επισημασμένο κείμενο σαν να απευθύνεται σε ένα πεντάχρονο, απλοποιώντας σύνθετες έννοιες σε εύκολα κατανοητούς όρους."
@@ -1566,11 +1680,26 @@ msgstr "Εργασίες / Σημεία Δράσης"
 msgid "Too many tool-call rounds; aborting."
 msgstr "Πάρα πολλοί γύροι κλήσεων εργαλείων· ματαίωση."
 
+msgid "Tool Calls: %1"
+msgstr "Κλήσεις εργαλείων: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "Τα ορίσματα της κλήσης εργαλείου δεν είναι έγκυρα."
+
+msgid "Tool call did not include a name."
+msgstr "Η κλήση εργαλείου δεν περιλάμβανε όνομα."
+
 msgid "Tool call did not include id."
 msgstr "Η κλήση εργαλείου δεν περιλάμβανε id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Η κλήση εργαλείου δεν περιλάμβανε λέξεις-κλειδιά αναζήτησης."
+
+msgid "Tool call is not an object."
+msgstr "Η κλήση εργαλείου δεν είναι αντικείμενο."
+
+msgid "Tools: %1"
+msgstr "Εργαλεία: %1"
 
 msgid "Translate"
 msgstr "Μετάφραση"
@@ -1597,14 +1726,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "Άγνωστος συγγραφέας"
 
+msgid "Unknown MCP error"
+msgstr "Άγνωστο σφάλμα MCP"
+
+msgid "Unknown MCP server: %1"
+msgstr "Άγνωστος διακομιστής MCP: %1"
+
 msgid "Unknown Title"
 msgstr "Άγνωστος τίτλος"
 
 msgid "Unknown error"
 msgstr "Άγνωστο σφάλμα"
-
-msgid "Unknown search tool: %1"
-msgstr "Άγνωστο εργαλείο αναζήτησης: %1"
 
 msgid "Unsupported API protocol."
 msgstr "Μη υποστηριζόμενο πρωτόκολλο API."
@@ -1649,13 +1781,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "Χρήση του AI Assistant για τη «Μετάφραση»"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "Χρήση κειμένου βιβλίου για X-Ray και Ανακεφαλαίωση"
-
-msgid "Use web search"
-msgstr "Χρήση αναζήτησης στο διαδίκτυο"
-
 msgid "User:"
 msgstr "Χρήστης:"
 
@@ -1678,20 +1803,8 @@ msgstr "Αναμονή για το μοντέλο ..."
 msgid "Web Search"
 msgstr "Αναζήτηση στο διαδίκτυο"
 
-msgid "Web Search %1 %2"
-msgstr "Αναζήτηση στο διαδίκτυο %1 %2"
-
-msgid "WebSearch API"
-msgstr "WebSearch API"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "Τι είναι"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "Όταν είναι ενεργοποιημένη, οι λειτουργίες Ανακεφαλαίωσης και X-Ray συμπεριλαμβάνουν αυτόματα το κείμενο του βιβλίου μέχρι την τρέχουσα θέση ανάγνωσης ως πλαίσιο. Αυτό επηρεάζει μόνο τις λειτουργίες σε επίπεδο βιβλίου, όχι τα prompts του μενού επισημάνσεων, και αυξάνει σημαντικά τη χρήση tokens."
+msgid "Web search unavailable: %1"
+msgstr "Η αναζήτηση στον ιστό δεν είναι διαθέσιμη: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,8 +36,15 @@ msgstr "%1 핸들러는 연결 테스트를 지원하지 않습니다"
 msgid "'Translate' as Annotation"
 msgstr "'Translate'를 주석으로"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "컴팩트 모드에서 '번역'"
+
 msgid "(No response)"
 msgstr "(응답 없음)"
+
+msgid "(empty MCP result)"
+msgstr "(MCP 결과가 비어 있음)"
 
 msgid "(empty response body)"
 msgstr "(빈 응답 본문)"
@@ -92,9 +99,6 @@ msgstr "<b>API에서 오류가 반환되었습니다</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>API가 사용 가능한 답변을 반환하지 않았습니다</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Term X-Ray를 위해 책 컨텍스트를 분석하는 중...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "API 키"
 msgid "API error: %1"
 msgstr "API 오류: %1"
 
-msgid "API key is required for %1."
-msgstr "%1에 API 키가 필요합니다."
-
 msgid "API key is required."
 msgstr "API 키는 필수입니다."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "%1의 API 키에는 공백이나 줄 바꿈이 포함될 수 없습니다."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "API 키에는 공백이나 줄 바꿈이 포함될 수 없습니다."
@@ -313,8 +311,8 @@ msgstr "%1 제공자 추가"
 msgid "Add Book Metadata as Context"
 msgstr "책 메타데이터를 컨텍스트로 추가"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "주변 페이지 텍스트를 컨텍스트로 추가"
+msgid "Add MCP Server"
+msgstr "MCP 서버 추가"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "추가됨 <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "단어장에 추가됨"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "사용 가능한 책 메타데이터(제목, 저자, 현재 읽는 위치, 설명, 범위 제한이 있는 목차)를 책 맥락을 반영하는 프롬프트와 기능에 추가합니다. 책 텍스트는 로컬 도구를 이용해 필요할 때마다 가져옵니다. 프롬프트 버튼 사용 여부는 설정 파일의 use_book_context로 켜거나 끌 수 있습니다."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "사전에서 찾아본 모든 단어를 결과가 표시되는 즉시 단어장에 추가합니다."
@@ -389,9 +390,6 @@ msgstr "AI에게 열린 책의 첫 부분 텍스트를 바탕으로 책 제목�
 msgid "Assistant settings are not available."
 msgstr "어시스턴트 설정을 사용할 수 없습니다."
 
-msgid "Attach Prior Text"
-msgstr "이전 텍스트 포함"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "답변을 현재 하이라이트의 도서 노트로 첨부한 후 이 창을 닫습니다"
 
@@ -414,9 +412,6 @@ msgstr "대화를 AI 노트에 자동 저장"
 
 msgid "Base URL"
 msgstr "기본 URL"
-
-msgid "Base URL is required for %1."
-msgstr "%1에 기본 URL이 필요합니다."
 
 msgid "Base URL is required."
 msgstr "기본 URL은 필수입니다."
@@ -443,8 +438,8 @@ msgstr "책 정보"
 msgid "Book Insights"
 msgstr "책 인사이트"
 
-msgid "Book Summary & Recs"
-msgstr "책 요약 및 추천"
+msgid "Book Profile"
+msgstr "책 프로필"
 
 msgid "Book metadata updated."
 msgstr "책 메타데이터가 업데이트되었습니다."
@@ -461,16 +456,8 @@ msgstr "모델 찾아보기"
 msgid "Browse available models from the current provider"
 msgstr "현재 공급자에서 사용 가능한 모델 찾아보기"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"내장 검색은 제공자 네이티브 검색 도구를 사용합니다:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "%1 호출 중 ..."
 
 msgid "Cancel"
 msgstr "취소"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "등장인물"
 
+msgid "Checking chapter information ..."
+msgstr "챕터 정보 확인 중 ..."
+
 msgid "Checking for updates..."
 msgstr "업데이트 확인 중..."
+
+msgid "Checking the reading position ..."
+msgstr "읽고 있는 위치 확인 중 ..."
 
 msgid "Choose Definition Sections"
 msgstr "정의 섹션 선택"
@@ -517,6 +510,19 @@ msgstr "AI LLM의 응답 언어를 설정합니다. 기본값은 KOReader 인터
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "설정된 AI 노트 폴더에 접근할 수 없습니다: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"configuration.lua에 설정됨:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "%1에 연결 중 ..."
+
+msgid "Connection test failed: %1"
+msgstr "연결 테스트 실패: %1"
 
 msgid "Connection test successful."
 msgstr "연결 테스트 성공."
@@ -618,9 +624,6 @@ msgstr "AI 노트를 만듭니다."
 msgid "Cultural Significance"
 msgstr "문화적 중요성"
 
-msgid "Current Chapter Only"
-msgstr "현재 챕터만"
-
 msgid "Current version:"
 msgstr "현재 버전:"
 
@@ -633,6 +636,9 @@ msgstr "사용자 지정 프롬프트"
 
 msgid "Custom Prompts"
 msgstr "사용자 정의 프롬프트"
+
+msgid "Custom URL"
+msgstr "사용자 지정 URL"
 
 msgid "Default"
 msgstr "기본값"
@@ -685,6 +691,9 @@ msgstr ""
 "이 선택 항목은 단어나 짧은 구문으로 보입니다.\n"
 "\n"
 "나중에 설정 > 기타 설정 > '번역'에 대한 스마트 사전 조회에서 변경할 수 있습니다."
+
+msgid "Display Name"
+msgstr "표시 이름"
 
 msgid "Display name"
 msgstr "표시 이름"
@@ -795,6 +804,12 @@ msgstr "첫 번째 찾기"
 msgid "Find next"
 msgstr "다음 찾기"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "Firecrawl이 무료 등급에서 제공하는 호스팅 MCP(검색, 스크레이핑, 파싱 포함; 요청 속도 제한 적용, API 키 필요 없음)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "플래시카드 %1에 질문이나 답변이 없습니다."
 
@@ -839,6 +854,9 @@ msgstr "장르"
 
 msgid "Grammar"
 msgstr "문법"
+
+msgid "HTTP Status %1"
+msgstr "HTTP 상태 %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "핸들러 %1은(는) 공급자 %2에서 사용할 수 없습니다."
@@ -887,6 +905,9 @@ msgstr "잘못된 AI 노트 항목입니다."
 msgid "Invalid AI note filename."
 msgstr "AI 노트 파일 이름이 잘못되었습니다."
 
+msgid "Invalid response from MCP server."
+msgstr "MCP 서버로부터 유효하지 않은 응답입니다."
+
 msgid "Justify"
 msgstr "양쪽 정렬"
 
@@ -927,6 +948,69 @@ msgstr "장소"
 
 msgid "Look Up"
 msgstr "찾기"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "MCP 서버"
+
+msgid "MCP Server %1 %2"
+msgstr "MCP 서버 %1 %2"
+
+msgid "MCP URL"
+msgstr "MCP URL"
+
+msgid "MCP URL is required."
+msgstr "MCP URL이 필요합니다."
+
+msgid "MCP URL must include a host."
+msgstr "MCP URL에 호스트가 포함되어야 합니다."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "MCP URL에 자격 증명이 포함되어서는 안 됩니다. 대신 API 키를 쿼리 문자열에 넣으세요."
+
+msgid "MCP URL must not contain spaces."
+msgstr "MCP URL에 공백이 포함되어서는 안 됩니다."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "MCP URL은 http:// 또는 https://로 시작해야 합니다"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "MCP URL은 https://를 사용해야 합니다. (http://는 로컬 또는 사설 주소에만 허용됩니다.)"
+
+msgid "MCP error %1"
+msgstr "MCP 오류 %1"
+
+msgid "MCP headers must be a table."
+msgstr "MCP 헤더는 테이블이어야 합니다."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "MCP 헤더는 유효한 헤더 이름을 줄바꿈이 없는 문자열 값에 매핑해야 합니다."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "MCP 초기화에 실패했습니다 (HTTP %1)."
+
+msgid "MCP server"
+msgstr "MCP 서버"
+
+msgid "MCP server not found."
+msgstr "MCP 서버를 찾을 수 없습니다."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "MCP 서버가 잘못된 초기화 결과를 반환했습니다."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "MCP 서버가 잘못된 도구 목록을 반환했습니다."
+
+msgid "MCP server returned no matching response."
+msgstr "MCP 서버가 일치하는 응답을 반환하지 않았습니다."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "MCP 도구 허용 목록은 도구 이름 목록이어야 합니다."
+
+msgid "MCP tool error: %1"
+msgstr "MCP 도구 오류: %1"
 
 msgid "Main Themes"
 msgstr "주요 주제"
@@ -1064,12 +1148,11 @@ msgstr "OTA 업데이트 실패: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "OTA 업데이트 실패: 잘못된 입력 %1입니다. 브랜치, 태그, user/repo 또는 user/repo@branch를 사용하세요."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "이 스위치는 내장 'Translate' 동작(\"Use AI Assistant for 'Translate'\"로 대체되는 동작)에만 적용됩니다. 결과 창 대신 선택 영역에 대한 새 하이라이트의 노트로 결과가 저장되어 그 위에 작은 플로팅 오버레이로 표시됩니다. 어시스턴트 자체의 Translate 버튼은 항상 결과 창을 엽니다. 저장에 실패하면 평소대로 결과 창이 열립니다."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "이 스위치를 따르는 것은 내장 '번역' 동작(\" '번역'에 AI Assistant 사용\"으로 대체되는 동작)뿐입니다: 그 결과는 선택한 텍스트에 대한 새 하이라이트의 메모로 저장되고 결과 창 대신 선택한 텍스트 위에 작은 부동 오버레이로 표시됩니다. Assistant 자체의 '번역' 버튼은 항상 결과 창을 엽니다. 저장이 실패하면 평소와 같이 결과 창이 열립니다. 이 옵션은 \"'번역' 컴팩트 모드\"와 상호 배타적입니다."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "책 컨텍스트를 사용하도록 설정된 프롬프트에서만 사용됩니다(기본값: 설명, 역사적 배경, 요약, 핵심 포인트, ELI5). 활성화하면 강조 표시된 페이지와 인접 페이지의 텍스트가 배경 참조 자료로 AI에 전송됩니다. 텍스트를 선택해야 하며 토큰 사용량이 증가합니다."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "이 스위치를 따르는 것은 내장 '번역' 동작(\" '번역'에 AI Assistant 사용\"으로 대체되는 동작)뿐입니다: 그 결과는 하이라이트나 주석을 저장하지 않고 결과 창 대신 선택한 텍스트 위에 작은 부동 오버레이로 표시됩니다. Assistant 자체의 '번역' 버튼은 항상 결과 창을 엽니다. 이 옵션은 \"주석으로 '번역'\"과 상호 배타적입니다."
 
 msgid "Open"
 msgstr "열기"
@@ -1082,6 +1165,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "OpenAI 호환 Chat Completions API"
+
+msgid "Optional; defaults to the URL host"
+msgstr "선택 사항; 기본값은 URL 호스트입니다."
 
 msgid "Other Settings"
 msgstr "기타 설정"
@@ -1112,10 +1198,6 @@ msgstr "줄거리 요약"
 
 msgid "Plugin is not configured."
 msgstr "플러그인이 구성되지 않았습니다."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "책 컨텍스트를 사용하도록 설정된 프롬프트 앞에 책 메타데이터(제목, 저자, 챕터를 포함한 현재 읽기 위치)를 추가합니다(기본값: 설명, 역사적 배경, 요약, 핵심 포인트, ELI5). 프롬프트별 동작은 구성 파일에서 use_book_context로 재정의할 수 있습니다."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "AI 사전 섹션의 사전 설정 목록입니다."
@@ -1183,14 +1265,42 @@ msgstr "빠른 메모"
 msgid "Quick note saved successfully"
 msgstr "빠른 메모가 성공적으로 저장되었습니다"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "평점 및 리뷰"
+
 msgid "Re-immersion"
 msgstr "재몰입"
 
 msgid "Reader settings are not available."
 msgstr "리더 설정을 사용할 수 없습니다."
 
+msgid "Reading chapter %1 ..."
+msgstr "챕터 %1 읽는 중 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "페이지 %2부터 챕터 %1 읽는 중 ..."
+
+msgid "Reading local book metadata ..."
+msgstr "로컬 책 메타데이터를 읽는 중 ..."
+
+msgid "Reading page %1 ..."
+msgstr "페이지 %1 읽는 중 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "%2페이지 중 %1페이지 읽는 중 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "페이지 %1-%2 읽는 중 ..."
+
 msgid "Reading progress"
 msgstr "읽기 진행률"
+
+msgid "Reading the book outline ..."
+msgstr "책 목차를 읽는 중 ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "책의 첫 페이지들을 읽는 중 ..."
 
 msgid "Reasoning Option"
 msgstr "추론 옵션"
@@ -1257,6 +1367,7 @@ msgstr "응답 텍스트 글꼴 크기"
 msgid "Right to Left"
 msgstr "오른쪽에서 왼쪽"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "역할 및 기능"
@@ -1275,6 +1386,9 @@ msgstr ""
 "  텍스트의 경우 최대 8자.\n"
 "- 짧은 선택 항목은 AI 사전을 열고, 더 긴 선택 항목은\n"
 "  평소처럼 번역됩니다."
+
+msgid "Running tool: %1 ..."
+msgstr "도구 실행 중: %1 ..."
 
 msgid "Runtime"
 msgstr "런타임"
@@ -1306,26 +1420,23 @@ msgstr "검색"
 msgid "Search Models"
 msgstr "모델 검색"
 
-msgid "Search keywords are empty."
-msgstr "검색 키워드가 비어 있습니다."
-
 msgid "Search tool data not initialized."
 msgstr "검색 도구 데이터가 초기화되지 않았습니다."
 
-msgid "Search tool not found."
-msgstr "검색 도구를 찾을 수 없습니다."
-
-msgid "Search tool record must be a table."
-msgstr "검색 도구 레코드는 테이블이어야 합니다."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "%1(으)로 검색 중 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "책에서 검색 중: %1 ..."
 
 msgid "Select AI Note"
 msgstr "AI 노트 선택"
 
 msgid "Select a model:"
 msgstr "모델 선택:"
+
+msgid "Server record must be a table."
+msgstr "서버 레코드는 테이블이어야 합니다."
+
+msgid "Server: %1"
+msgstr "서버: %1"
 
 msgid "Set"
 msgstr "설정"
@@ -1428,7 +1539,7 @@ msgstr "AI 노트에 저장할 빠른 메모를 작성하세요."
 msgid "Tap a card to edit or remove it."
 msgstr "카드를 탭하여 편집하거나 삭제하세요."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "용어 X-Ray"
 
@@ -1464,6 +1575,9 @@ msgstr "AI 응답에 유효한 플래시카드 데이터가 포함되어 있지 
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "내장 'Translate'는 결과를 주석으로 저장하고 작은 오버레이로 표시합니다."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "내장 '번역' 동작은 주석을 저장하지 않고 결과를 작은 오버레이에 표시합니다."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "%1에 대한 핸들러를 찾을 수 없습니다. api_handlers 디렉터리에 핸들러가 있는지 확인하세요."
@@ -1509,8 +1623,8 @@ msgstr "이 프롬프트는 강조 표시된 텍스트의 문법을 분석하여
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "이 프롬프트는 강조 표시된 텍스트의 어휘를 분석하여 어려운 단어를 찾아내고 정의, 동의어, 사용 예를 제공합니다."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "이 프롬프트는 문학 작품 속 단어나 구절에 대해 문맥을 고려한 정의를 생성하는 체계적인 시스템을 만듭니다. 강조 표시된 용어를 주변 텍스트 안에서 분석하여 문자 그대로의 의미와 맥락적 중요성을 모두 담아내는 세밀한 설명을 제공합니다."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "이 프롬프트는 책 도구를 사용해 관련 구절을 찾고 뉘앙스를 살린 설명을 제공함으로써 문학 작품의 단어와 구에 대한 문맥 인식 정의를 생성하는 구조화된 시스템을 만듭니다."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "이 프롬프트는 강조 표시된 텍스트를 다섯 살 아이에게 설명하듯 풀어서, 복잡한 개념을 이해하기 쉬운 용어로 단순화합니다."
@@ -1565,11 +1679,26 @@ msgstr "할 일 / 실행 항목"
 msgid "Too many tool-call rounds; aborting."
 msgstr "도구 호출 라운드가 너무 많아 중단합니다."
 
+msgid "Tool Calls: %1"
+msgstr "도구 호출: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "도구 호출 인수가 유효하지 않습니다."
+
+msgid "Tool call did not include a name."
+msgstr "도구 호출에 이름이 포함되지 않았습니다."
+
 msgid "Tool call did not include id."
 msgstr "도구 호출에 id가 포함되지 않았습니다."
 
 msgid "Tool call did not include search keywords."
 msgstr "도구 호출에 검색 키워드가 포함되지 않았습니다."
+
+msgid "Tool call is not an object."
+msgstr "도구 호출이 객체가 아닙니다."
+
+msgid "Tools: %1"
+msgstr "도구: %1"
 
 msgid "Translate"
 msgstr "번역"
@@ -1596,14 +1725,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "알 수 없는 저자"
 
+msgid "Unknown MCP error"
+msgstr "알 수 없는 MCP 오류"
+
+msgid "Unknown MCP server: %1"
+msgstr "알 수 없는 MCP 서버: %1"
+
 msgid "Unknown Title"
 msgstr "알 수 없는 제목"
 
 msgid "Unknown error"
 msgstr "알 수 없는 오류"
-
-msgid "Unknown search tool: %1"
-msgstr "알 수 없는 검색 도구: %1"
 
 msgid "Unsupported API protocol."
 msgstr "지원되지 않는 API 프로토콜입니다."
@@ -1648,13 +1780,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "'번역'에 AI 어시스턴트 사용"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "X-Ray 및 요약에 책 본문 사용"
-
-msgid "Use web search"
-msgstr "웹 검색 사용"
-
 msgid "User:"
 msgstr "사용자:"
 
@@ -1677,20 +1802,8 @@ msgstr "모델 대기 중 ..."
 msgid "Web Search"
 msgstr "웹 검색"
 
-msgid "Web Search %1 %2"
-msgstr "웹 검색 %1 %2"
-
-msgid "WebSearch API"
-msgstr "웹 검색 API"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "정의"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "활성화하면 요약 및 X-Ray 기능이 현재 읽기 위치까지의 책 본문을 자동으로 컨텍스트에 포함합니다. 이는 책 수준 기능에만 적용되며 하이라이트 메뉴 프롬프트에는 영향을 주지 않고, 토큰 사용량을 크게 증가시킵니다."
+msgid "Web search unavailable: %1"
+msgstr "웹 검색 사용 불가: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

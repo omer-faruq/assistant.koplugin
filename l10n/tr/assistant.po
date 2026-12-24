@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,8 +36,15 @@ msgstr "%1 işleyicisi bağlantı testini desteklemiyor"
 msgid "'Translate' as Annotation"
 msgstr "'Çevir' Açıklama Olarak"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "Kompakt Mod'da 'Çevir'"
+
 msgid "(No response)"
 msgstr "(Yanıt yok)"
+
+msgid "(empty MCP result)"
+msgstr "(boş MCP sonucu)"
 
 msgid "(empty response body)"
 msgstr "(boş yanıt gövdesi)"
@@ -92,9 +99,6 @@ msgstr "<b>API bir hata döndürdü</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>API kullanılabilir bir yanıt döndürmedi</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Terim X-Ray için kitap bağlamı analiz ediliyor...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "API Anahtarı"
 msgid "API error: %1"
 msgstr "API hatası: %1"
 
-msgid "API key is required for %1."
-msgstr "%1 için API anahtarı gereklidir."
-
 msgid "API key is required."
 msgstr "API anahtarı zorunludur."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "API anahtarı %1 için boşluk veya satır sonu içermemelidir."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "API anahtarı boşluk veya satır sonu içermemelidir."
@@ -313,8 +311,8 @@ msgstr "%1 Sağlayıcısı Ekle"
 msgid "Add Book Metadata as Context"
 msgstr "Kitap Üst Verisini Bağlam Olarak Ekle"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "Yakın Sayfa Metnini Bağlam Olarak Ekle"
+msgid "Add MCP Server"
+msgstr "MCP Sunucusu Ekle"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "Eklendi <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "Kelime dağarcığı oluşturucuya eklendi"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "Kitabın bağlamını dikkate alan prompt'lara ve özelliklere mevcut kitap üst verilerini (başlık, yazar, okuma konumu, açıklama ve sınırlı bir içindekiler tablosu) ekler. Kitap metni gerektiğinde yerel araçlarla alınır. Prompt düğmeleri, yapılandırma dosyasındaki use_book_context ayarı kullanılarak etkinleştirilebilir veya devre dışı bırakılabilir."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Sözlükte aradığınız her sözcüğü, sonuç görünür görünmez Kelime Hazinesi Oluşturucu'ya ekler."
@@ -389,9 +390,6 @@ msgstr "AI'dan açık kitabın başlığını ve yazarını açılış metninden
 msgid "Assistant settings are not available."
 msgstr "Asistan ayarları mevcut değil."
 
-msgid "Attach Prior Text"
-msgstr "Önceki Metni Ekle"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "Yanıtı mevcut vurguya kitap notu olarak ekler, ardından bu pencereyi kapatır"
 
@@ -414,9 +412,6 @@ msgstr "Sohbetleri AI Notlarına Otomatik Kaydet"
 
 msgid "Base URL"
 msgstr "Temel URL"
-
-msgid "Base URL is required for %1."
-msgstr "%1 için temel URL gereklidir."
 
 msgid "Base URL is required."
 msgstr "Temel URL zorunludur."
@@ -443,8 +438,8 @@ msgstr "Kitap Bilgisi"
 msgid "Book Insights"
 msgstr "Kitap İçgörüleri"
 
-msgid "Book Summary & Recs"
-msgstr "Kitap Özeti ve Öneriler"
+msgid "Book Profile"
+msgstr "Kitap Profili"
 
 msgid "Book metadata updated."
 msgstr "Kitap meta verisi güncellendi."
@@ -461,16 +456,8 @@ msgstr "Modellere Göz At"
 msgid "Browse available models from the current provider"
 msgstr "Geçerli sağlayıcıdan kullanılabilir modellere göz atın"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"Yerleşik arama, sağlayıcının kendi yerel arama aracını kullanır:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "%1 çağrılıyor ..."
 
 msgid "Cancel"
 msgstr "İptal"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "Karakterler"
 
+msgid "Checking chapter information ..."
+msgstr "Bölüm bilgileri kontrol ediliyor ..."
+
 msgid "Checking for updates..."
 msgstr "Güncellemeler kontrol ediliyor..."
+
+msgid "Checking the reading position ..."
+msgstr "Okuma konumu kontrol ediliyor ..."
 
 msgid "Choose Definition Sections"
 msgstr "Tanım Bölümlerini Seçin"
@@ -517,6 +510,19 @@ msgstr "Yapay zeka LLM'inin yanıt dilini yapılandırın. Varsayılan olarak KO
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "Yapılandırılmış AI Notları klasörüne erişilemiyor: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"configuration.lua dosyasında yapılandırıldı:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "%1 ile bağlantı kuruluyor ..."
+
+msgid "Connection test failed: %1"
+msgstr "Bağlantı testi başarısız oldu: %1"
 
 msgid "Connection test successful."
 msgstr "Bağlantı testi başarılı."
@@ -618,9 +624,6 @@ msgstr "Bir AI notu oluştur."
 msgid "Cultural Significance"
 msgstr "Kültürel Önem"
 
-msgid "Current Chapter Only"
-msgstr "Yalnızca Mevcut Bölüm"
-
 msgid "Current version:"
 msgstr "Geçerli sürüm:"
 
@@ -633,6 +636,9 @@ msgstr "Özel İstem"
 
 msgid "Custom Prompts"
 msgstr "Özel İstemler"
+
+msgid "Custom URL"
+msgstr "Özel URL"
 
 msgid "Default"
 msgstr "Varsayılan"
@@ -685,6 +691,9 @@ msgstr ""
 "Bu seçim bir kelime veya kısa bir ifade gibi görünüyor.\n"
 "\n"
 "Bunu daha sonra Ayarlar > Diğer Ayarlar > 'Çevir' için Akıllı Sözlük Araması bölümünden değiştirebilirsiniz."
+
+msgid "Display Name"
+msgstr "Görüntülenecek Ad"
 
 msgid "Display name"
 msgstr "Görünen ad"
@@ -795,6 +804,12 @@ msgstr "İlkini bul"
 msgid "Find next"
 msgstr "Sonrakini bul"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "Ücretsiz katmanında Firecrawl tarafından barındırılan MCP (arama, kazıma, ayrıştırma; hız sınırlı, API anahtarı gerekmez)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "Bilgi kartı %1'de soru veya cevap eksik."
 
@@ -839,6 +854,9 @@ msgstr "Tür"
 
 msgid "Grammar"
 msgstr "Dil Bilgisi"
+
+msgid "HTTP Status %1"
+msgstr "HTTP Durumu %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "İşleyici %1, sağlayıcı %2 için kullanılamıyor."
@@ -887,6 +905,9 @@ msgstr "Geçersiz AI notu girdisi."
 msgid "Invalid AI note filename."
 msgstr "Geçersiz yapay zeka notu dosya adı."
 
+msgid "Invalid response from MCP server."
+msgstr "MCP sunucusundan geçersiz yanıt."
+
 msgid "Justify"
 msgstr "İki yana yasla"
 
@@ -928,6 +949,69 @@ msgstr "Mekânlar"
 
 msgid "Look Up"
 msgstr "Ara"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "MCP Sunucusu"
+
+msgid "MCP Server %1 %2"
+msgstr "MCP Sunucusu %1 %2"
+
+msgid "MCP URL"
+msgstr "MCP URL"
+
+msgid "MCP URL is required."
+msgstr "MCP URL'si zorunludur."
+
+msgid "MCP URL must include a host."
+msgstr "MCP URL'si bir host içermelidir."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "MCP URL'si kimlik bilgileri içermemelidir; bunun yerine API anahtarını sorgu dizesine koyun."
+
+msgid "MCP URL must not contain spaces."
+msgstr "MCP URL'si boşluk içermemelidir."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "MCP URL'si http:// veya https:// ile başlamalıdır"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "MCP URL'si https:// kullanmalıdır (http:// yalnızca yerel veya özel adresler için izin verilir)."
+
+msgid "MCP error %1"
+msgstr "MCP hatası: %1"
+
+msgid "MCP headers must be a table."
+msgstr "MCP başlıkları bir tablo olmalıdır."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "MCP başlıkları, geçerli başlık adlarını satır sonu içermeyen dize değerlerine eşlemelidir."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "MCP başlatma işlemi başarısız oldu (HTTP %1)."
+
+msgid "MCP server"
+msgstr "MCP sunucusu"
+
+msgid "MCP server not found."
+msgstr "MCP sunucusu bulunamadı."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "MCP sunucusu geçersiz bir başlatma sonucu döndürdü."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "MCP sunucusu geçersiz bir araç listesi döndürdü."
+
+msgid "MCP server returned no matching response."
+msgstr "MCP sunucusu eşleşen bir yanıt döndürmedi."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "MCP araç izin listesi, araç adlarından oluşan bir liste olmalıdır."
+
+msgid "MCP tool error: %1"
+msgstr "MCP araç hatası: %1"
 
 msgid "Main Themes"
 msgstr "Ana Temalar"
@@ -1065,12 +1149,11 @@ msgstr "OTA güncellemesi başarısız oldu: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "OTA güncellemesi başarısız oldu: geçersiz giriş %1. Bir dal, etiket, kullanıcı/depo veya kullanıcı/depo@dal kullanın."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "Yalnızca yerleşik 'Çevir' eylemi (\"'Çevir' için Yapay Zekâ Asistanını Kullan\" ile değiştirilen) bu anahtarı izler: sonucu, sonuç penceresi yerine seçili metin için yeni bir vurgulamanın notu olarak kaydedilir ve üzerinde küçük yüzen bir katmanda gösterilir. Asistanın kendi Çevir düğmeleri her zaman sonuç penceresini açar. Kaydetme başarısız olursa sonuç penceresi her zamanki gibi açılır."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "Yalnızca yerleşik 'Çevir' eylemi (\"'Çevir' için AI Asistanını Kullan\" ile değiştirilen eylem) bu anahtarı izler: sonucu sonuç penceresi yerine, seçime ait yeni bir vurgunun notu olarak kaydedilir ve üzerinde küçük bir kayan pencerede gösterilir. Asistanın kendi Çevir düğmeleri her zaman sonuç penceresini açar. Kaydetme başarısız olursa sonuç penceresi her zamanki gibi açılır. Bu seçenek ile \"Kompakt Modda 'Çevir'\" seçeneği birbirini dışlar."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "Yalnızca kitap bağlamını kullanmayı seçen istemler tarafından kullanılır (varsayılan olarak: Açıkla, Tarihsel Bağlam, Özetle, Önemli Noktalar ve ELI5). Etkinleştirildiğinde, vurgulanan sayfanın ve komşu sayfaların metni arka plan referansı olarak yapay zekâya gönderilir. Bir metin seçimi gerektirir ve token kullanımını artırır."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "Yalnızca yerleşik 'Çevir' eylemi (\"'Çevir' için AI Asistanını Kullan\" ile değiştirilen eylem) bu anahtarı izler: sonucu, bir vurgu veya açıklama kaydetmeden, sonuç penceresi yerine seçimin üzerinde küçük bir kayan pencerede gösterilir. Asistanın kendi Çevir düğmeleri her zaman sonuç penceresini açar. Bu seçenek ile \"Açıklama Olarak 'Çevir'\" seçeneği birbirini dışlar."
 
 msgid "Open"
 msgstr "Aç"
@@ -1083,6 +1166,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "OpenAI uyumlu Chat Completions API"
+
+msgid "Optional; defaults to the URL host"
+msgstr "İsteğe bağlı; varsayılan olarak URL ana bilgisayarı kullanılır"
 
 msgid "Other Settings"
 msgstr "Diğer Ayarlar"
@@ -1113,10 +1199,6 @@ msgstr "Konu Özeti"
 
 msgid "Plugin is not configured."
 msgstr "Eklenti yapılandırılmamış."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "Kitap bağlamını kullanmayı seçen istemlerin başına kitap meta verilerini (başlık, yazar ve bölüm dahil geçerli okuma konumu) ekler (varsayılan olarak: Açıkla, Tarihsel Bağlam, Özetle, Önemli Noktalar ve ELI5). İstem bazında davranış, yapılandırma dosyasındaki use_book_context ile geçersiz kılınabilir."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "AI Sözlüğü bölümlerinin hazır listesi."
@@ -1184,14 +1266,42 @@ msgstr "Hızlı Not"
 msgid "Quick note saved successfully"
 msgstr "Hızlı not başarıyla kaydedildi"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "Puanlamalar ve İncelemeler"
+
 msgid "Re-immersion"
 msgstr "Hikâyeye Yeniden Dalış"
 
 msgid "Reader settings are not available."
 msgstr "Okuyucu ayarları kullanılamıyor."
 
+msgid "Reading chapter %1 ..."
+msgstr "Bölüm %1 okunuyor ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "Sayfa %2'den Bölüm %1 okunuyor ..."
+
+msgid "Reading local book metadata ..."
+msgstr "Yerel kitap meta verileri okunuyor ..."
+
+msgid "Reading page %1 ..."
+msgstr "Sayfa %1 okunuyor ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "Sayfa %1 / %2 okunuyor ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "Sayfa %1-%2 okunuyor ..."
+
 msgid "Reading progress"
 msgstr "Okuma ilerlemesi"
+
+msgid "Reading the book outline ..."
+msgstr "Kitabın ana hatları okunuyor ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "Kitabın ilk sayfaları okunuyor ..."
 
 msgid "Reasoning Option"
 msgstr "Muhakeme Seçeneği"
@@ -1258,6 +1368,7 @@ msgstr "Yanıt Metni Yazı Boyutu"
 msgid "Right to Left"
 msgstr "Sağdan Sola"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "Rolü ve İşlevi"
@@ -1276,6 +1387,9 @@ msgstr ""
 "  CJK metinler için en fazla 8 karakter.\n"
 "- Kısa seçimler AI Sözlüğü'nü açar; daha uzun seçimler\n"
 "  normal şekilde çevrilir."
+
+msgid "Running tool: %1 ..."
+msgstr "Araç çalıştırılıyor: %1 ..."
 
 msgid "Runtime"
 msgstr "Çalışma Zamanı"
@@ -1307,26 +1421,23 @@ msgstr "Ara"
 msgid "Search Models"
 msgstr "Modelleri Ara"
 
-msgid "Search keywords are empty."
-msgstr "Arama anahtar kelimeleri boş."
-
 msgid "Search tool data not initialized."
 msgstr "Arama aracı verileri başlatılmadı."
 
-msgid "Search tool not found."
-msgstr "Arama aracı bulunamadı."
-
-msgid "Search tool record must be a table."
-msgstr "Arama aracı kaydı bir tablo olmalıdır."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "%1 ile aranıyor ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "Kitapta aranıyor: %1 ..."
 
 msgid "Select AI Note"
 msgstr "Yapay Zeka Notu Seç"
 
 msgid "Select a model:"
 msgstr "Bir model seçin:"
+
+msgid "Server record must be a table."
+msgstr "Sunucu kaydı bir tablo olmak zorundadır."
+
+msgid "Server: %1"
+msgstr "Sunucu: %1"
 
 msgid "Set"
 msgstr "Ayarla"
@@ -1429,7 +1540,7 @@ msgstr "Yapay Zeka Notlarınıza kaydedilecek hızlı notlar alın."
 msgid "Tap a card to edit or remove it."
 msgstr "Düzenlemek veya kaldırmak için bir karta dokunun."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "Terim X-Ray"
 
@@ -1465,6 +1576,9 @@ msgstr "AI yanıtı geçerli bilgi kartı verisi içermiyordu."
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "Yerleşik 'Çevir', sonucunu bir açıklama olarak kaydedip küçük bir katmanda gösterir."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "Yerleşik 'Translate' özelliği, sonucu bir açıklama kaydetmeden küçük bir üst katmanda gösterir."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "%1 için işleyici bulunamadı. Lütfen işleyicinin api_handlers dizininde mevcut olduğundan emin olun."
@@ -1510,8 +1624,8 @@ msgstr "Bu istem, vurgulanan metnin dil bilgisini analiz eder; yapısının ve v
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "Bu istem, vurgulanan metnin kelime bilgisini analiz eder; karmaşık kelimeleri belirler ve tanımlar, eş anlamlılar ve kullanım örnekleri sunar."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "Bu istem, vurgulanan terimi çevresindeki metin içinde analiz ederek edebiyattan kelimelerin veya ifadelerin bağlama duyarlı tanımlarını üretmek için yapılandırılmış bir sistem oluşturur; böylece hem gerçek anlamı hem de bağlamsal önemi yakalayan ayrıntılı açıklamalar sağlar."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "Bu prompt, kitap araçlarını kullanarak ilgili metin parçalarını bulmak ve edebiyattaki kelime ya da ifadeler için bağlama duyarlı, incelikli açıklamalar sunmak üzere yapılandırılmış bir sistem oluşturur."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "Bu istem, vurgulanan metni beş yaşındaki bir çocuğa anlatır gibi açıklar; karmaşık kavramları kolayca anlaşılır terimlere sadeleştirir."
@@ -1566,11 +1680,26 @@ msgstr "Yapılacaklar / Eylem Maddeleri"
 msgid "Too many tool-call rounds; aborting."
 msgstr "Çok fazla araç çağrısı turu; iptal ediliyor."
 
+msgid "Tool Calls: %1"
+msgstr "Araç Çağrıları: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "Araç çağrısı argümanları geçersiz."
+
+msgid "Tool call did not include a name."
+msgstr "Araç çağrısında bir ad belirtilmemiş."
+
 msgid "Tool call did not include id."
 msgstr "Araç çağrısı kimlik içermiyor."
 
 msgid "Tool call did not include search keywords."
 msgstr "Araç çağrısı arama anahtar kelimeleri içermiyor."
+
+msgid "Tool call is not an object."
+msgstr "Araç çağrısı bir nesne değildir."
+
+msgid "Tools: %1"
+msgstr "Araçlar: %1"
 
 msgid "Translate"
 msgstr "Çevir"
@@ -1597,14 +1726,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "Bilinmeyen Yazar"
 
+msgid "Unknown MCP error"
+msgstr "Bilinmeyen MCP hatası"
+
+msgid "Unknown MCP server: %1"
+msgstr "Bilinmeyen MCP sunucusu: %1"
+
 msgid "Unknown Title"
 msgstr "Bilinmeyen Başlık"
 
 msgid "Unknown error"
 msgstr "Bilinmeyen hata"
-
-msgid "Unknown search tool: %1"
-msgstr "Bilinmeyen arama aracı: %1"
 
 msgid "Unsupported API protocol."
 msgstr "Desteklenmeyen API protokolü."
@@ -1649,13 +1781,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "'Çevir' için AI Asistanını Kullan"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "X-Ray ve Özet için Kitap Metnini Kullan"
-
-msgid "Use web search"
-msgstr "Web aramasını kullan"
-
 msgid "User:"
 msgstr "Kullanıcı:"
 
@@ -1678,20 +1803,8 @@ msgstr "Model bekleniyor ..."
 msgid "Web Search"
 msgstr "Web Araması"
 
-msgid "Web Search %1 %2"
-msgstr "Web Araması %1 %2"
-
-msgid "WebSearch API"
-msgstr "Web Arama API'si"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "Ne Olduğu"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "Etkinleştirildiğinde, Özet ve X-Ray özellikleri, geçerli okuma konumunuza kadar olan kitap metnini otomatik olarak bağlam olarak ekler. Bu yalnızca kitap düzeyindeki özellikleri etkiler, vurgu menüsü istemlerini etkilemez ve token kullanımını önemli ölçüde artırır."
+msgid "Web search unavailable: %1"
+msgstr "Web araması kullanılamıyor: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

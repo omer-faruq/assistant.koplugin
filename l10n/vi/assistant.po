@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,8 +36,15 @@ msgstr "Trình xử lý %1 không hỗ trợ kiểm tra kết nối"
 msgid "'Translate' as Annotation"
 msgstr "'Translate' dưới dạng chú thích"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "'Dịch' ở chế độ thu gọn"
+
 msgid "(No response)"
 msgstr "(Không có phản hồi)"
+
+msgid "(empty MCP result)"
+msgstr "(kết quả MCP trống)"
 
 msgid "(empty response body)"
 msgstr "(nội dung phản hồi trống)"
@@ -92,9 +99,6 @@ msgstr "<b>API trả về lỗi</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>API không trả về câu trả lời khả dụng</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Đang phân tích ngữ cảnh sách cho Term X-Ray...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "Khóa API"
 msgid "API error: %1"
 msgstr "Lỗi API: %1"
 
-msgid "API key is required for %1."
-msgstr "Cần có khóa API cho %1."
-
 msgid "API key is required."
 msgstr "Khóa API là bắt buộc."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "Khóa API không được chứa dấu cách hoặc ngắt dòng đối với %1."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "Khóa API không được chứa dấu cách hoặc ngắt dòng."
@@ -313,8 +311,8 @@ msgstr "Thêm nhà cung cấp %1"
 msgid "Add Book Metadata as Context"
 msgstr "Thêm siêu dữ liệu sách làm ngữ cảnh"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "Thêm văn bản trang lân cận làm ngữ cảnh"
+msgid "Add MCP Server"
+msgstr "Thêm máy chủ MCP"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "Đã thêm <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "Đã thêm vào trình tạo từ vựng"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "Thêm siêu dữ liệu sách hiện có (tiêu đề, tác giả, vị trí đọc, mô tả và mục lục có giới hạn) vào các prompt và tính năng dùng ngữ cảnh sách. Nội dung sách được truy xuất khi cần bằng các công cụ cục bộ. Các nút prompt có thể bật hoặc tắt tùy chọn này bằng use_book_context trong tệp cấu hình."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Tự động thêm mọi từ bạn tra trong từ điển vào Sổ từ vựng ngay khi kết quả xuất hiện."
@@ -389,9 +390,6 @@ msgstr "Yêu cầu AI xác định tiêu đề và tác giả của sách đang 
 msgid "Assistant settings are not available."
 msgstr "Không có sẵn cài đặt trợ lý."
 
-msgid "Attach Prior Text"
-msgstr "Đính kèm văn bản trước đó"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "Gắn câu trả lời dưới dạng ghi chú sách vào đoạn tô sáng hiện tại, sau đó đóng cửa sổ này"
 
@@ -414,9 +412,6 @@ msgstr "Tự động lưu hội thoại vào Ghi chú AI"
 
 msgid "Base URL"
 msgstr "URL gốc"
-
-msgid "Base URL is required for %1."
-msgstr "Cần có URL gốc cho %1."
 
 msgid "Base URL is required."
 msgstr "URL gốc là bắt buộc."
@@ -443,8 +438,8 @@ msgstr "Thông tin sách"
 msgid "Book Insights"
 msgstr "Thông tin sách"
 
-msgid "Book Summary & Recs"
-msgstr "Tóm tắt sách & Gợi ý"
+msgid "Book Profile"
+msgstr "Hồ sơ sách"
 
 msgid "Book metadata updated."
 msgstr "Đã cập nhật siêu dữ liệu sách."
@@ -461,16 +456,8 @@ msgstr "Duyệt mô hình"
 msgid "Browse available models from the current provider"
 msgstr "Duyệt các mô hình khả dụng từ nhà cung cấp hiện tại"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"Tìm kiếm tích hợp sử dụng công cụ tìm kiếm gốc của nhà cung cấp:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "Đang gọi %1 ..."
 
 msgid "Cancel"
 msgstr "Hủy"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "Nhân vật"
 
+msgid "Checking chapter information ..."
+msgstr "Đang kiểm tra thông tin chương ..."
+
 msgid "Checking for updates..."
 msgstr "Đang kiểm tra cập nhật..."
+
+msgid "Checking the reading position ..."
+msgstr "Đang kiểm tra vị trí đọc ..."
 
 msgid "Choose Definition Sections"
 msgstr "Chọn mục định nghĩa"
@@ -517,6 +510,19 @@ msgstr "Định cấu hình ngôn ngữ phản hồi của AI LLM. Mặc định
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "Thư mục Ghi chú AI đã cấu hình không thể truy cập: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"Đã cấu hình trong configuration.lua:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "Đang kết nối đến %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "Kiểm tra kết nối thất bại: %1"
 
 msgid "Connection test successful."
 msgstr "Kiểm tra kết nối thành công."
@@ -618,9 +624,6 @@ msgstr "Tạo ghi chú AI."
 msgid "Cultural Significance"
 msgstr "Ý nghĩa văn hóa"
 
-msgid "Current Chapter Only"
-msgstr "Chỉ chương hiện tại"
-
 msgid "Current version:"
 msgstr "Phiên bản hiện tại:"
 
@@ -633,6 +636,9 @@ msgstr "Lời nhắc tùy chỉnh"
 
 msgid "Custom Prompts"
 msgstr "Prompt tùy chỉnh"
+
+msgid "Custom URL"
+msgstr "URL tùy chỉnh"
 
 msgid "Default"
 msgstr "Mặc định"
@@ -685,6 +691,9 @@ msgstr ""
 "Đoạn bạn chọn có vẻ là một từ hoặc cụm từ ngắn.\n"
 "\n"
 "Bạn có thể thay đổi sau trong Cài đặt > Cài đặt khác > Tra từ điển thông minh cho 'Dịch'."
+
+msgid "Display Name"
+msgstr "Tên hiển thị"
 
 msgid "Display name"
 msgstr "Tên hiển thị"
@@ -795,6 +804,12 @@ msgstr "Tìm đầu tiên"
 msgid "Find next"
 msgstr "Tìm tiếp theo"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "MCP do Firecrawl lưu trữ trên gói miễn phí của họ (tìm kiếm, thu thập dữ liệu, phân tích; giới hạn tốc độ, không cần khóa API)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "Thẻ ghi nhớ %1 thiếu câu hỏi hoặc câu trả lời."
 
@@ -839,6 +854,9 @@ msgstr "Thể loại"
 
 msgid "Grammar"
 msgstr "Ngữ pháp"
+
+msgid "HTTP Status %1"
+msgstr "Trạng thái HTTP %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "Trình xử lý %1 không khả dụng cho nhà cung cấp: %2"
@@ -887,6 +905,9 @@ msgstr "Mục ghi chú AI không hợp lệ."
 msgid "Invalid AI note filename."
 msgstr "Tên tệp ghi chú AI không hợp lệ."
 
+msgid "Invalid response from MCP server."
+msgstr "Phản hồi không hợp lệ từ máy chủ MCP."
+
 msgid "Justify"
 msgstr "Căn đều"
 
@@ -927,6 +948,69 @@ msgstr "Địa điểm"
 
 msgid "Look Up"
 msgstr "Tra cứu"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "Máy chủ MCP"
+
+msgid "MCP Server %1 %2"
+msgstr "Máy chủ MCP %1 %2"
+
+msgid "MCP URL"
+msgstr "URL MCP"
+
+msgid "MCP URL is required."
+msgstr "URL MCP là bắt buộc."
+
+msgid "MCP URL must include a host."
+msgstr "URL MCP phải bao gồm một tên máy chủ."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "URL MCP không được chứa thông tin xác thực; hãy đặt khóa API trong chuỗi truy vấn thay thế."
+
+msgid "MCP URL must not contain spaces."
+msgstr "URL MCP không được chứa khoảng trắng."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "URL MCP phải bắt đầu bằng http:// hoặc https://"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "URL MCP phải dùng https:// (http:// chỉ được phép dùng cho địa chỉ cục bộ hoặc riêng tư)."
+
+msgid "MCP error %1"
+msgstr "Lỗi MCP %1"
+
+msgid "MCP headers must be a table."
+msgstr "Các header MCP phải là một bảng."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "Các header MCP phải ánh xạ tên header hợp lệ tới các giá trị chuỗi không chứa dấu xuống dòng."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "Khởi tạo MCP thất bại (HTTP %1)."
+
+msgid "MCP server"
+msgstr "Máy chủ MCP"
+
+msgid "MCP server not found."
+msgstr "Không tìm thấy máy chủ MCP."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "Máy chủ MCP đã trả về kết quả khởi tạo không hợp lệ."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "Máy chủ MCP đã trả về danh sách công cụ không hợp lệ."
+
+msgid "MCP server returned no matching response."
+msgstr "Máy chủ MCP không trả về phản hồi khớp nào."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "Danh sách cho phép công cụ MCP phải là một danh sách tên công cụ."
+
+msgid "MCP tool error: %1"
+msgstr "Lỗi công cụ MCP: %1"
 
 msgid "Main Themes"
 msgstr "Chủ đề chính"
@@ -1064,12 +1148,11 @@ msgstr "Cập nhật OTA thất bại: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "Cập nhật OTA thất bại: đầu vào không hợp lệ %1. Hãy dùng một nhánh, tag, user/repo hoặc user/repo@branch."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "Chỉ hành động 'Translate' tích hợp sẵn (hành động được thay thế bởi \"Sử dụng Trợ lý AI cho 'Translate'\") tuân theo công tắc này: kết quả của nó được lưu làm ghi chú của đoạn tô sáng mới cho vùng chọn và hiển thị trong lớp phủ nổi nhỏ phía trên, thay vì cửa sổ kết quả. Các nút Dịch riêng của Trợ lý luôn mở cửa sổ kết quả. Khi lưu thất bại, cửa sổ kết quả sẽ mở như bình thường."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "Chỉ hành động 'Translate' tích hợp sẵn (hành động được thay thế bởi \"Use AI Assistant for 'Translate'\") mới tuân theo tùy chọn này: kết quả của nó được lưu dưới dạng ghi chú của một điểm đánh dấu mới cho vùng được chọn và hiển thị trong một lớp phủ nổi nhỏ phía trên vùng đó, thay vì cửa sổ kết quả. Các nút Translate riêng của Assistant luôn mở cửa sổ kết quả. Khi việc lưu không thành công, cửa sổ kết quả sẽ mở như thường lệ. Tùy chọn này và \"'Translate' in Compact Mode\" loại trừ lẫn nhau."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "Chỉ được dùng bởi các prompt có bật ngữ cảnh sách (mặc định: Giải thích, Bối cảnh lịch sử, Tóm tắt, Điểm chính và ELI5). Khi bật, văn bản của trang được tô sáng và các trang liền kề sẽ được gửi tới AI làm tham chiếu nền. Yêu cầu phải chọn văn bản và làm tăng lượng token sử dụng."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "Chỉ hành động 'Translate' tích hợp sẵn (hành động được thay thế bởi \"Use AI Assistant for 'Translate'\") mới tuân theo tùy chọn này: kết quả của nó được hiển thị trong một lớp phủ nổi nhỏ phía trên vùng được chọn thay vì cửa sổ kết quả, mà không lưu điểm đánh dấu hay ghi chú. Các nút Translate riêng của Assistant luôn mở cửa sổ kết quả. Tùy chọn này và \"'Translate' as Annotation\" loại trừ lẫn nhau."
 
 msgid "Open"
 msgstr "Mở"
@@ -1082,6 +1165,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "API Chat Completions tương thích với OpenAI"
+
+msgid "Optional; defaults to the URL host"
+msgstr "Không bắt buộc; mặc định là máy chủ của URL"
 
 msgid "Other Settings"
 msgstr "Cài đặt khác"
@@ -1112,10 +1198,6 @@ msgstr "Tóm tắt cốt truyện"
 
 msgid "Plugin is not configured."
 msgstr "Plugin chưa được cấu hình."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "Thêm siêu dữ liệu sách (tiêu đề, tác giả và vị trí đọc hiện tại, bao gồm cả chương) vào đầu các prompt có bật ngữ cảnh sách (mặc định: Giải thích, Bối cảnh lịch sử, Tóm tắt, Điểm chính và ELI5). Có thể ghi đè hành vi của từng prompt bằng use_book_context trong tệp cấu hình."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "Danh sách mục từ điển AI có sẵn."
@@ -1183,14 +1265,42 @@ msgstr "Ghi chú nhanh"
 msgid "Quick note saved successfully"
 msgstr "Đã lưu ghi chú nhanh thành công"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "Đánh giá và Nhận xét"
+
 msgid "Re-immersion"
 msgstr "Tái hòa nhập"
 
 msgid "Reader settings are not available."
 msgstr "Cài đặt trình đọc không khả dụng."
 
+msgid "Reading chapter %1 ..."
+msgstr "Đang đọc chương %1 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "Đang đọc chương %1 từ trang %2 ..."
+
+msgid "Reading local book metadata ..."
+msgstr "Đang đọc siêu dữ liệu cục bộ của sách ..."
+
+msgid "Reading page %1 ..."
+msgstr "Đang đọc trang %1 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "Đang đọc trang %1 trên tổng số %2 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "Đang đọc các trang %1-%2 ..."
+
 msgid "Reading progress"
 msgstr "Tiến độ đọc"
+
+msgid "Reading the book outline ..."
+msgstr "Đang đọc mục lục của sách ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "Đang đọc các trang đầu tiên của sách ..."
 
 msgid "Reasoning Option"
 msgstr "Tùy chọn Lập luận"
@@ -1257,6 +1367,7 @@ msgstr "Cỡ chữ văn bản phản hồi"
 msgid "Right to Left"
 msgstr "Phải sang trái"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "Vai trò & Chức năng"
@@ -1275,6 +1386,9 @@ msgstr ""
 "  phân cách từ, tối đa 8 ký tự.\n"
 "- Đoạn chọn ngắn sẽ mở Từ điển AI; đoạn chọn dài hơn sẽ\n"
 "  được dịch như bình thường."
+
+msgid "Running tool: %1 ..."
+msgstr "Đang chạy công cụ: %1 ..."
 
 msgid "Runtime"
 msgstr "Thời gian chạy"
@@ -1306,26 +1420,23 @@ msgstr "Tìm kiếm"
 msgid "Search Models"
 msgstr "Tìm kiếm mô hình"
 
-msgid "Search keywords are empty."
-msgstr "Từ khóa tìm kiếm trống."
-
 msgid "Search tool data not initialized."
 msgstr "Dữ liệu công cụ tìm kiếm chưa được khởi tạo."
 
-msgid "Search tool not found."
-msgstr "Không tìm thấy công cụ tìm kiếm."
-
-msgid "Search tool record must be a table."
-msgstr "Bản ghi công cụ tìm kiếm phải là một bảng."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "Đang tìm kiếm với %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "Đang tìm kiếm trong sách: %1 ..."
 
 msgid "Select AI Note"
 msgstr "Chọn ghi chú AI"
 
 msgid "Select a model:"
 msgstr "Chọn mô hình:"
+
+msgid "Server record must be a table."
+msgstr "Bản ghi máy chủ phải là một bảng."
+
+msgid "Server: %1"
+msgstr "Máy chủ: %1"
 
 msgid "Set"
 msgstr "Đặt"
@@ -1428,7 +1539,7 @@ msgstr "Ghi chú nhanh sẽ được lưu vào Ghi chú AI của bạn."
 msgid "Tap a card to edit or remove it."
 msgstr "Chạm vào một thẻ để sửa hoặc xóa thẻ đó."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "Thuật ngữ X-Ray"
 
@@ -1464,6 +1575,9 @@ msgstr "Phản hồi của AI không chứa dữ liệu thẻ ghi nhớ hợp l�
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "'Translate' tích hợp sẵn sẽ lưu kết quả thành chú thích và hiển thị trong lớp phủ nhỏ."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "Hành động 'Translate' tích hợp sẵn sẽ hiển thị kết quả trong một lớp phủ nhỏ mà không lưu ghi chú."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "Không tìm thấy trình xử lý cho %1. Vui lòng đảm bảo trình xử lý tồn tại trong thư mục api_handlers."
@@ -1509,8 +1623,8 @@ msgstr "Lời nhắc này phân tích ngữ pháp của văn bản được tô 
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "Lời nhắc này phân tích từ vựng của văn bản được tô sáng, xác định các từ phức tạp và cung cấp định nghĩa, từ đồng nghĩa cũng như ví dụ sử dụng."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "Lời nhắc này tạo ra một hệ thống có cấu trúc để tạo định nghĩa theo ngữ cảnh cho các từ hoặc cụm từ trong văn học bằng cách phân tích thuật ngữ được tô sáng trong văn bản xung quanh nó, nhằm cung cấp các giải thích sắc thái bao gồm cả nghĩa đen lẫn ý nghĩa ngữ cảnh."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "Prompt này thiết lập một hệ thống có cấu trúc nhằm tạo ra các định nghĩa phù hợp với ngữ cảnh cho các từ hoặc cụm từ trong văn học, bằng cách sử dụng các công cụ truy xuất sách để tìm các đoạn liên quan và đưa ra những giải thích tinh tế, thấu đáo."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "Lời nhắc này giải thích văn bản được tô sáng như thể đang nói với một đứa trẻ năm tuổi, đơn giản hóa các khái niệm phức tạp thành những thuật ngữ dễ hiểu."
@@ -1565,11 +1679,26 @@ msgstr "Việc cần làm / Mục hành động"
 msgid "Too many tool-call rounds; aborting."
 msgstr "Quá nhiều vòng gọi công cụ; đang hủy bỏ."
 
+msgid "Tool Calls: %1"
+msgstr "Các lệnh gọi công cụ: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "Các đối số của lệnh gọi công cụ không hợp lệ."
+
+msgid "Tool call did not include a name."
+msgstr "Lệnh gọi công cụ không kèm theo tên."
+
 msgid "Tool call did not include id."
 msgstr "Lệnh gọi công cụ không bao gồm id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Lệnh gọi công cụ không bao gồm từ khóa tìm kiếm."
+
+msgid "Tool call is not an object."
+msgstr "Lệnh gọi công cụ không phải là một đối tượng."
+
+msgid "Tools: %1"
+msgstr "Công cụ: %1"
 
 msgid "Translate"
 msgstr "Dịch"
@@ -1596,14 +1725,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "Tác giả không rõ"
 
+msgid "Unknown MCP error"
+msgstr "Lỗi MCP không xác định"
+
+msgid "Unknown MCP server: %1"
+msgstr "Máy chủ MCP không xác định: %1"
+
 msgid "Unknown Title"
 msgstr "Tiêu đề không rõ"
 
 msgid "Unknown error"
 msgstr "Lỗi không xác định"
-
-msgid "Unknown search tool: %1"
-msgstr "Công cụ tìm kiếm không xác định: %1"
 
 msgid "Unsupported API protocol."
 msgstr "Giao thức API không được hỗ trợ."
@@ -1648,13 +1780,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "Sử dụng Trợ lý AI cho 'Dịch'"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "Dùng nội dung sách cho X-Ray và Tóm tắt"
-
-msgid "Use web search"
-msgstr "Sử dụng tìm kiếm web"
-
 msgid "User:"
 msgstr "Người dùng:"
 
@@ -1677,20 +1802,8 @@ msgstr "Đang chờ mô hình ..."
 msgid "Web Search"
 msgstr "Tìm kiếm web"
 
-msgid "Web Search %1 %2"
-msgstr "Tìm kiếm web %1 %2"
-
-msgid "WebSearch API"
-msgstr "API Tìm kiếm web"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "Nó là gì"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "Khi được bật, tính năng Tóm tắt và X-Ray sẽ tự động đưa nội dung sách tính đến vị trí đọc hiện tại của bạn vào làm ngữ cảnh. Điều này chỉ ảnh hưởng đến các tính năng ở cấp sách, không ảnh hưởng đến các lệnh trong menu đánh dấu, và làm tăng đáng kể lượng token sử dụng."
+msgid "Web search unavailable: %1"
+msgstr "Tìm kiếm trên web không khả dụng: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

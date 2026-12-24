@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,8 +36,15 @@ msgstr "%1 pritraktilo ne subtenas testadon de konekto"
 msgid "'Translate' as Annotation"
 msgstr "'Traduki' kiel anotaĵo"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "'Traduki' en Kompakta Reĝimo"
+
 msgid "(No response)"
 msgstr "(Neniu respondo)"
+
+msgid "(empty MCP result)"
+msgstr "(malplena MCP-rezulto)"
 
 msgid "(empty response body)"
 msgstr "(malplena responda korpo)"
@@ -92,9 +99,6 @@ msgstr "<b>API redonis eraron</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>API redonis neniun uzeblan respondon</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Analizas libran kuntekston por Term X-Ray...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "API-ŝlosilo"
 msgid "API error: %1"
 msgstr "API-eraro: %1"
 
-msgid "API key is required for %1."
-msgstr "API-ŝlosilo estas postulata por %1."
-
 msgid "API key is required."
 msgstr "API-ŝlosilo estas deviga."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "API-ŝlosilo ne rajtas enhavi spacojn aŭ linisaltojn por %1."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "API-ŝlosilo ne rajtas enhavi spacojn aŭ linisaltojn."
@@ -313,8 +311,8 @@ msgstr "Aldoni %1-provizanton"
 msgid "Add Book Metadata as Context"
 msgstr "Aldoni librajn metadatumojn kiel kuntekston"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "Aldoni apudpaĝan tekston kiel kuntekston"
+msgid "Add MCP Server"
+msgstr "Aldoni MCP-servilon"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "Aldonita <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "Aldonita al la vortkonstruilo"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "Aldonas disponeblajn libro-metadatumojn (titolo, aŭtoro, legpozicio, priskribo kaj limigita enhavtabelo) al librokonsciaj promptoj kaj funkcioj. La libroteksto estas alportata laŭbezone per lokaj iloj. Prompt-butonoj povas akcepti aŭ rifuzi tion per use_book_context en la agord-dosiero."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Aldonas ĉiun vorton, kiun vi serĉas en la vortaro, al la Vortprovizo-Konstruilo tuj kiam la rezulto aperas."
@@ -389,9 +390,6 @@ msgstr "Petu la AI identigi la titolon kaj aŭtoron de la malfermita libro laŭ 
 msgid "Assistant settings are not available."
 msgstr "La agordoj de la asistanto ne disponeblas."
 
-msgid "Attach Prior Text"
-msgstr "Alkroĉi antaŭan tekston"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "Aldonas la respondon kiel libran noton al la aktuala markaĵo, poste fermas ĉi tiun fenestron"
 
@@ -414,9 +412,6 @@ msgstr "Aŭtomate konservi konversaciojn al AI-notoj"
 
 msgid "Base URL"
 msgstr "Baza URL"
-
-msgid "Base URL is required for %1."
-msgstr "Baza URL estas postulata por %1."
 
 msgid "Base URL is required."
 msgstr "Baza URL estas deviga."
@@ -443,8 +438,8 @@ msgstr "Libra Informo"
 msgid "Book Insights"
 msgstr "Libro-Enrigardoj"
 
-msgid "Book Summary & Recs"
-msgstr "Libro-resumo kaj rekomendoj"
+msgid "Book Profile"
+msgstr "Libroprofilo"
 
 msgid "Book metadata updated."
 msgstr "La metadatumoj de la libro estis ĝisdatigitaj."
@@ -461,16 +456,8 @@ msgstr "Foliumi modelojn"
 msgid "Browse available models from the current provider"
 msgstr "Foliumi haveblajn modelojn de la nuna provizanto"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"Enkonstruita serĉo uzas la denaskan serĉilon de la provizanto:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "Vokante %1 ..."
 
 msgid "Cancel"
 msgstr "Nuligi"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "Roluloj"
 
+msgid "Checking chapter information ..."
+msgstr "Kontrollante ĉapitrajn informojn ..."
+
 msgid "Checking for updates..."
 msgstr "Kontrolante ĝisdatigojn..."
+
+msgid "Checking the reading position ..."
+msgstr "Kontrollante la legpozicion ..."
 
 msgid "Choose Definition Sections"
 msgstr "Elekti difinsekciojn"
@@ -517,6 +510,19 @@ msgstr "Agordi la respondlingvon de la AI-LLM. Defaŭlte ĝi uzas la interfaclin
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "La agordita dosierujo de AI-notoj ne estas alirebla: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"Agordita en configuration.lua:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "Konektiĝante al %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "La konekto-testo malsukcesis: %1"
 
 msgid "Connection test successful."
 msgstr "Konekta testo sukcesis."
@@ -618,9 +624,6 @@ msgstr "Krei AI-noton."
 msgid "Cultural Significance"
 msgstr "Kultura Signifo"
 
-msgid "Current Chapter Only"
-msgstr "Nur la nuna ĉapitro"
-
 msgid "Current version:"
 msgstr "Nuna versio:"
 
@@ -633,6 +636,9 @@ msgstr "Propra Prompto"
 
 msgid "Custom Prompts"
 msgstr "Propraj Promptoj"
+
+msgid "Custom URL"
+msgstr "Propra URL"
 
 msgid "Default"
 msgstr "Defaŭlta"
@@ -685,6 +691,9 @@ msgstr ""
 "Ĉi tiu elekto ŝajnas esti vorto aŭ mallonga frazo.\n"
 "\n"
 "Vi povas ŝanĝi tion poste en Agordoj > Aliaj agordoj > Saĝa vortara serĉo por 'Traduki'."
+
+msgid "Display Name"
+msgstr "Montra nomo"
 
 msgid "Display name"
 msgstr "Montrata nomo"
@@ -795,6 +804,12 @@ msgstr "Serĉi unuan"
 msgid "Find next"
 msgstr "Serĉi sekvan"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "MCP gastigita de Firecrawl en ĝia senpaga plano (serĉado, skrapado, analizado; limigita rapideco, API-ŝlosilo ne necesas)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "Al memorkarto %1 mankas demando aŭ respondo."
 
@@ -839,6 +854,9 @@ msgstr "Ĝenro"
 
 msgid "Grammar"
 msgstr "Gramatiko"
+
+msgid "HTTP Status %1"
+msgstr "HTTP-stato %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "Traktilo %1 ne disponeblas por provizanto: %2"
@@ -887,6 +905,9 @@ msgstr "Nevalida enskribo de AI-noto."
 msgid "Invalid AI note filename."
 msgstr "Nevalida dosiernomo de AI-noto."
 
+msgid "Invalid response from MCP server."
+msgstr "Nevalida respondo de la MCP-servilo."
+
 msgid "Justify"
 msgstr "Ĝisrandigi"
 
@@ -928,6 +949,69 @@ msgstr "Lokoj"
 
 msgid "Look Up"
 msgstr "Konsulti"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "MCP-servilo"
+
+msgid "MCP Server %1 %2"
+msgstr "MCP-servilo %1 %2"
+
+msgid "MCP URL"
+msgstr "MCP URL"
+
+msgid "MCP URL is required."
+msgstr "MCP URL estas necesa."
+
+msgid "MCP URL must include a host."
+msgstr "MCP URL devas inkluzivi gastiganton."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "MCP URL ne devas enhavi akreditaĵojn; metu la API-ŝlosilon en la demandĉenon anstataŭe."
+
+msgid "MCP URL must not contain spaces."
+msgstr "MCP URL ne devas enhavi spacojn."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "MCP URL devas komenciĝi per http:// aŭ https://"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "MCP URL devas uzi https:// (http:// estas permesita nur por lokaj aŭ privataj adresoj)."
+
+msgid "MCP error %1"
+msgstr "MCP-eraro %1"
+
+msgid "MCP headers must be a table."
+msgstr "MCP-kaplinioj devas esti tabelo."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "MCP-kaplinioj devas asocii validajn kapliniajn nomojn al ĉenvaloroj sen linifinoj."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "MCP-inicialigo malsukcesis (HTTP %1)."
+
+msgid "MCP server"
+msgstr "MCP-servilo"
+
+msgid "MCP server not found."
+msgstr "La MCP-servilo ne estis trovita."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "La MCP-servilo redonis nevalidan inicialigan rezulton."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "La MCP-servilo redonis nevalidan il-liston."
+
+msgid "MCP server returned no matching response."
+msgstr "La MCP-servilo ne redonis kongruan respondon."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "La MCP-permeslisto de iloj devas esti listo de ilnomoj."
+
+msgid "MCP tool error: %1"
+msgstr "MCP-il-eraro: %1"
 
 msgid "Main Themes"
 msgstr "Ĉefaj temoj"
@@ -1065,12 +1149,11 @@ msgstr "OTA-ĝisdatigo malsukcesis: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "Malsukcesis OTA-ĝisdatigo: malvalidaj enigoj %1. Uzu branĉon, etikedon, uzanto/repo aŭ uzanto/repo@branĉo."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "Nur la enkonstruita ago 'Traduki' (tiu anstataŭigita de \"Uzi AI-asistanton por 'Traduki'\") sekvas ĉi tiun ŝaltilon: ĝia rezulto estas konservata kiel la noto de nova markaĵo por la elektita teksto kaj montrata en malgranda ŝveba surmetaĵo super ĝi, anstataŭ la rezulto-fenestro. La propraj Traduki-butonoj de la Asistanto ĉiam malfermas la rezulto-fenestron. Kiam la konservado malsukcesas, la rezulto-fenestro malfermiĝas kiel kutime."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "Nur la enkonstruita ago 'Traduki' (tiu, kiun anstataŭas \"Uzi la AI-Asistanton por 'Traduki'\") sekvas ĉi tiun ŝaltilon: ĝia rezulto estas konservata kiel noto de nova elstarigo por la selektita teksto kaj montrata en malgranda flosanta fenestreto super la selektita teksto, anstataŭ en la rezultfenestro. La Traduki-butonoj de la Asistanto mem ĉiam malfermas la rezultfenestron. Se la konservado malsukcesas, la rezultfenestro malfermiĝas kiel kutime. Ĉi tiu opcio kaj \"'Traduki' en Kompakta Modo\" estas reciproke ekskluzivaj."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "Uzata nur de promptoj, kiuj elektas uzi libro-kuntekston (defaŭlte: Klarigu, Historia kunteksto, Resumu, Ĉefaj punktoj kaj Klarigu por 5-jarulo). Kiam ebligite, la teksto de la elstarigita paĝo kaj de la apudaj paĝoj estas sendata al la AI kiel fona referenco. Postulas tekstan elekton kaj pliigas la uzon de tokenoj."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "Nur la enkonstruita ago 'Traduki' (tiu, kiun anstataŭas \"Uzi la AI-Asistanton por 'Traduki'\") sekvas ĉi tiun ŝaltilon: ĝia rezulto montriĝas en malgranda flosanta fenestreto super la selektita teksto anstataŭ en la rezultfenestro, sen konservi elstarigon aŭ anotacion. La Traduki-butonoj de la Asistanto mem ĉiam malfermas la rezultfenestron. Ĉi tiu opcio kaj \"'Traduki' kiel Anotacio\" estas reciproke ekskluzivaj."
 
 msgid "Open"
 msgstr "Malfermi"
@@ -1083,6 +1166,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "OpenAI-kongruebla Chat Completions API"
+
+msgid "Optional; defaults to the URL host"
+msgstr "Laŭvola; defaŭlte estas la gastiganto de la URL"
 
 msgid "Other Settings"
 msgstr "Aliaj agordoj"
@@ -1113,10 +1199,6 @@ msgstr "Resumo de la intrigo"
 
 msgid "Plugin is not configured."
 msgstr "La kromprogramo ne estas agordita."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "Antaŭmetas libro-metadatumojn (titolo, aŭtoro kaj nuna legpozicio inkluzive de ĉapitro) al promptoj, kiuj elektas uzi libro-kuntekston (defaŭlte: Klarigu, Historia kunteksto, Resumu, Ĉefaj punktoj kaj Klarigu por 5-jarulo). La konduto por ĉiu prompto povas esti superregata per use_book_context en la konfigura dosiero."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "Antaŭdifinita listo de sekcioj de la AI-vortaro."
@@ -1184,14 +1266,42 @@ msgstr "Rapida Noto"
 msgid "Quick note saved successfully"
 msgstr "Rapida noto sukcese konservita"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "Taksadoj kaj recenzoj"
+
 msgid "Re-immersion"
 msgstr "Replonĝo"
 
 msgid "Reader settings are not available."
 msgstr "Legilaj agordoj ne disponeblas."
 
+msgid "Reading chapter %1 ..."
+msgstr "Legante ĉapitron %1 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "Legante ĉapitron %1 ekde paĝo %2 ..."
+
+msgid "Reading local book metadata ..."
+msgstr "Legante lokajn metadatumojn de la libro ..."
+
+msgid "Reading page %1 ..."
+msgstr "Legante paĝon %1 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "Legante paĝon %1 el %2 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "Legante paĝojn %1-%2 ..."
+
 msgid "Reading progress"
 msgstr "Legprogreso"
+
+msgid "Reading the book outline ..."
+msgstr "Legante la skizon de la libro ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "Legante la komencajn paĝojn de la libro ..."
 
 msgid "Reasoning Option"
 msgstr "Rezona opcio"
@@ -1257,6 +1367,7 @@ msgstr "Tipara Grandeco de Responda Teksto"
 msgid "Right to Left"
 msgstr "De dekstre maldekstren"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "Rolo kaj Funkcio"
@@ -1275,6 +1386,9 @@ msgstr ""
 "  vortdisigilojn, ĝis 8 signoj.\n"
 "- Mallongaj elektoj malfermas la AI-vortaron; pli longaj elektoj estas\n"
 "  tradukataj kiel kutime."
+
+msgid "Running tool: %1 ..."
+msgstr "Ruligante ilon: %1 ..."
 
 msgid "Runtime"
 msgstr "Rultempo"
@@ -1306,26 +1420,23 @@ msgstr "Serĉi"
 msgid "Search Models"
 msgstr "Serĉi modelojn"
 
-msgid "Search keywords are empty."
-msgstr "Serĉaj ŝlosilvortoj estas malplenaj."
-
 msgid "Search tool data not initialized."
 msgstr "Serĉilaj datumoj ne inicialigitaj."
 
-msgid "Search tool not found."
-msgstr "Serĉilo ne trovita."
-
-msgid "Search tool record must be a table."
-msgstr "Serĉila rekordo devas esti tabelo."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "Serĉante per %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "Serĉante en la libro: %1 ..."
 
 msgid "Select AI Note"
 msgstr "Elekti AI-noton"
 
 msgid "Select a model:"
 msgstr "Elektu modelon:"
+
+msgid "Server record must be a table."
+msgstr "La servila registro devas esti tabelo."
+
+msgid "Server: %1"
+msgstr "Servilo: %1"
 
 msgid "Set"
 msgstr "Agordi"
@@ -1428,7 +1539,7 @@ msgstr "Faru rapidajn notojn, kiuj estos konservitaj en viaj AI-notoj."
 msgid "Tap a card to edit or remove it."
 msgstr "Frapetu karton por redakti aŭ forigi ĝin."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "Termina X-Ray"
 
@@ -1464,6 +1575,9 @@ msgstr "La AI-respondo ne enhavis validajn lernkartajn datumojn."
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "La enkonstruita 'Traduki' konservos sian rezulton kiel anotaĵon kaj montros ĝin en malgranda surmetaĵo."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "La enkonstruita 'Traduki' montros sian rezulton en malgranda surfenestro, sen konservi marginan noton."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "La traktilo por %1 ne troviĝis. Bonvolu certigi, ke la traktilo ekzistas en la dosierujo api_handlers."
@@ -1509,8 +1623,8 @@ msgstr "Ĉi tiu prompto analizas la gramatikon de la markita teksto, donante det
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "Ĉi tiu prompto analizas la vortprovizon de la markita teksto, identigante kompleksajn vortojn kaj donante difinojn, sinonimojn kaj uzajn ekzemplojn."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "Ĉi tiu prompto kreas strukturitan sistemon por generi kuntekstajn difinojn de vortoj aŭ frazoj el literaturo, analizante la markitan terminon en ĝia ĉirkaŭa teksto por doni nuancitajn klarigojn, kiuj kaptas kaj la laŭvortan signifon kaj la kuntekstan gravecon."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "Ĉi tiu prompto kreas strukturitan sistemon por generi kontekstokonsciajn difinojn de vortoj aŭ frazoj el literaturo, uzante la ilojn de la libro por trovi koncernajn pasaĵojn kaj doni nuancajn klarigojn."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "Ĉi tiu prompto klarigas la markitan tekston kvazaŭ al kvinjarulo, simpligante kompleksajn konceptojn en facile kompreneblajn terminojn."
@@ -1565,11 +1679,26 @@ msgstr "Taskoj / Agaj eroj"
 msgid "Too many tool-call rounds; aborting."
 msgstr "Tro da ilvokaj rondoj; ĉesigante."
 
+msgid "Tool Calls: %1"
+msgstr "Ilovokoj: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "La argumentoj de la ilovoko estas nevalidaj."
+
+msgid "Tool call did not include a name."
+msgstr "La ilovoko ne inkludis nomon."
+
 msgid "Tool call did not include id."
 msgstr "Ilo-voko ne inkluzivis identigilon."
 
 msgid "Tool call did not include search keywords."
 msgstr "Ilo-voko ne inkluzivis serĉajn ŝlosilvortojn."
+
+msgid "Tool call is not an object."
+msgstr "La ilovoko ne estas objekto."
+
+msgid "Tools: %1"
+msgstr "Iloj: %1"
 
 msgid "Translate"
 msgstr "Traduki"
@@ -1596,14 +1725,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "Nekonata aŭtoro"
 
+msgid "Unknown MCP error"
+msgstr "Nekonata MCP-eraro"
+
+msgid "Unknown MCP server: %1"
+msgstr "Nekonata MCP-servilo: %1"
+
 msgid "Unknown Title"
 msgstr "Nekonata titolo"
 
 msgid "Unknown error"
 msgstr "Nekonata eraro"
-
-msgid "Unknown search tool: %1"
-msgstr "Nekonata serĉilo: %1"
 
 msgid "Unsupported API protocol."
 msgstr "Nesubtenata API-protokolo."
@@ -1648,13 +1780,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "Uzi AI-Asistanton por 'Traduki'"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "Uzi libran tekston por X-Ray kaj Rekapitulo"
-
-msgid "Use web search"
-msgstr "Uzu retserĉon"
-
 msgid "User:"
 msgstr "Uzanto:"
 
@@ -1677,20 +1802,8 @@ msgstr "Atendante la modelon ..."
 msgid "Web Search"
 msgstr "Retserĉo"
 
-msgid "Web Search %1 %2"
-msgstr "Retserĉo %1 %2"
-
-msgid "WebSearch API"
-msgstr "WebSearch API"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "Kio ĝi estas"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "Kiam ebligita, la funkcioj Rekapitulo kaj X-Ray aŭtomate inkluzivas la libran tekston ĝis via nuna legopozicio kiel kuntekston. Ĉi tio efikas nur al libro-nivelaj funkcioj, ne al la instrukioj de la emfaza menuo, kaj signife pliigas la uzadon de tokenoj."
+msgid "Web search unavailable: %1"
+msgstr "Interreta serĉo ne disponeblas: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

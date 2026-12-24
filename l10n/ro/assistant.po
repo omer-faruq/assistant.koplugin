@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,8 +36,15 @@ msgstr "Handler-ul %1 nu acceptă testarea conexiunii"
 msgid "'Translate' as Annotation"
 msgstr "'Translate' ca adnotare"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "'Traduce' în modul compact"
+
 msgid "(No response)"
 msgstr "(Fără răspuns)"
+
+msgid "(empty MCP result)"
+msgstr "(rezultat MCP gol)"
 
 msgid "(empty response body)"
 msgstr "(corp de răspuns gol)"
@@ -92,9 +99,6 @@ msgstr "<b>API-ul a returnat o eroare</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>API-ul nu a returnat niciun răspuns utilizabil</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Se analizează contextul cărții pentru Term X-Ray...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "Cheie API"
 msgid "API error: %1"
 msgstr "Eroare API: %1"
 
-msgid "API key is required for %1."
-msgstr "Cheia API este necesară pentru %1."
-
 msgid "API key is required."
 msgstr "Cheia API este obligatorie."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "Cheia API nu poate conține spații sau caractere de linie nouă pentru %1."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "Cheia API nu poate conține spații sau caractere de linie nouă."
@@ -313,8 +311,8 @@ msgstr "Adaugă furnizorul %1"
 msgid "Add Book Metadata as Context"
 msgstr "Adăugați metadatele cărții ca context"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "Adăugați textul paginii învecinate ca context"
+msgid "Add MCP Server"
+msgstr "Adăugare server MCP"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "Adăugat <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "Adăugat în constructorul de vocabular"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "Adaugă metadatele disponibile ale cărții (titlu, autor, poziția de citire, descriere și un cuprins limitat) la prompturile și funcțiile care folosesc contextul cărții. Textul cărții este preluat la cerere cu instrumente locale. Butoanele de prompt pot activa sau dezactiva opțiunea folosind use_book_context în fișierul de configurare."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Adaugă în Constructorul de vocabular fiecare cuvânt căutat în dicționar, imediat ce apare rezultatul."
@@ -389,9 +390,6 @@ msgstr "Cere AI-ului să identifice titlul și autorul cărții deschise din tex
 msgid "Assistant settings are not available."
 msgstr "Setările asistentului nu sunt disponibile."
 
-msgid "Attach Prior Text"
-msgstr "Atașează textul anterior"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "Atașează răspunsul ca notă de carte la evidențierea curentă, apoi închide această fereastră"
 
@@ -414,9 +412,6 @@ msgstr "Salvează automat conversațiile în Notițe AI"
 
 msgid "Base URL"
 msgstr "URL de bază"
-
-msgid "Base URL is required for %1."
-msgstr "URL-ul de bază este necesar pentru %1."
 
 msgid "Base URL is required."
 msgstr "URL-ul de bază este obligatoriu."
@@ -443,8 +438,8 @@ msgstr "Informații despre carte"
 msgid "Book Insights"
 msgstr "Perspective asupra cărții"
 
-msgid "Book Summary & Recs"
-msgstr "Rezumatul cărții și recomandări"
+msgid "Book Profile"
+msgstr "Profilul cărții"
 
 msgid "Book metadata updated."
 msgstr "Metadatele cărții au fost actualizate."
@@ -461,16 +456,8 @@ msgstr "Răsfoiește modelele"
 msgid "Browse available models from the current provider"
 msgstr "Răsfoiește modelele disponibile de la furnizorul curent"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"Căutarea integrată folosește instrumentul de căutare nativ al furnizorului:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "Se apelează %1 ..."
 
 msgid "Cancel"
 msgstr "Anulare"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "Personaje"
 
+msgid "Checking chapter information ..."
+msgstr "Se verifică informațiile despre capitol ..."
+
 msgid "Checking for updates..."
 msgstr "Se verifică actualizările..."
+
+msgid "Checking the reading position ..."
+msgstr "Se verifică poziția de citire ..."
 
 msgid "Choose Definition Sections"
 msgstr "Alege secțiunile de definiții"
@@ -517,6 +510,19 @@ msgstr "Configurați limba răspunsului AI LLM. Implicit este limba interfeței 
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "Folderul Notițe AI configurat nu este accesibil: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"Configurat în configuration.lua:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "Se conectează la %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "Testul de conexiune a eșuat: %1"
 
 msgid "Connection test successful."
 msgstr "Testul de conexiune a reușit."
@@ -618,9 +624,6 @@ msgstr "Creează o notă AI."
 msgid "Cultural Significance"
 msgstr "Semnificație culturală"
 
-msgid "Current Chapter Only"
-msgstr "Doar capitolul curent"
-
 msgid "Current version:"
 msgstr "Versiunea curentă:"
 
@@ -633,6 +636,9 @@ msgstr "Prompt personalizat"
 
 msgid "Custom Prompts"
 msgstr "Prompturi personalizate"
+
+msgid "Custom URL"
+msgstr "URL personalizat"
 
 msgid "Default"
 msgstr "Implicit"
@@ -685,6 +691,9 @@ msgstr ""
 "Această selecție pare a fi un cuvânt sau o expresie scurtă.\n"
 "\n"
 "Poți modifica acest lucru mai târziu în Setări > Alte setări > Căutare inteligentă în dicționar pentru „Traducere”."
+
+msgid "Display Name"
+msgstr "Nume de afișare"
 
 msgid "Display name"
 msgstr "Nume afișat"
@@ -795,6 +804,12 @@ msgstr "Găsește primul"
 msgid "Find next"
 msgstr "Găsește următorul"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "MCP găzduit de Firecrawl în planul său gratuit (căutare, scraping, parsare; număr limitat de solicitări, nu este necesară o cheie API)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "Flashcardului %1 îi lipsește întrebarea sau răspunsul."
 
@@ -839,6 +854,9 @@ msgstr "Gen"
 
 msgid "Grammar"
 msgstr "Gramatică"
+
+msgid "HTTP Status %1"
+msgstr "Stare HTTP %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "Handlerul %1 nu este disponibil pentru furnizorul: %2"
@@ -887,6 +905,9 @@ msgstr "Intrare de notă AI nevalidă."
 msgid "Invalid AI note filename."
 msgstr "Nume de fișier pentru nota AI nevalid."
 
+msgid "Invalid response from MCP server."
+msgstr "Răspuns nevalid de la serverul MCP."
+
 msgid "Justify"
 msgstr "Justificat"
 
@@ -929,6 +950,69 @@ msgstr "Locații"
 
 msgid "Look Up"
 msgstr "Caută"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "Server MCP"
+
+msgid "MCP Server %1 %2"
+msgstr "Server MCP %1 %2"
+
+msgid "MCP URL"
+msgstr "URL MCP"
+
+msgid "MCP URL is required."
+msgstr "URL-ul MCP este necesar."
+
+msgid "MCP URL must include a host."
+msgstr "URL-ul MCP trebuie să includă un host."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "URL-ul MCP nu trebuie să conțină date de autentificare; pune în schimb cheia API în șirul de interogare."
+
+msgid "MCP URL must not contain spaces."
+msgstr "URL-ul MCP nu trebuie să conțină spații."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "URL-ul MCP trebuie să înceapă cu http:// sau https://"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "URL-ul MCP trebuie să utilizeze https:// (http:// este permis doar pentru adrese locale sau private)."
+
+msgid "MCP error %1"
+msgstr "Eroare MCP %1"
+
+msgid "MCP headers must be a table."
+msgstr "Headerele MCP trebuie să fie un tabel."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "Headerele MCP trebuie să asocieze nume de headere valide cu valori de tip șir, fără întreruperi de linie."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "Inițializarea MCP a eșuat (HTTP %1)."
+
+msgid "MCP server"
+msgstr "Server MCP"
+
+msgid "MCP server not found."
+msgstr "Serverul MCP nu a fost găsit."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "Serverul MCP a returnat un rezultat de inițializare invalid."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "Serverul MCP a returnat o listă de instrumente invalidă."
+
+msgid "MCP server returned no matching response."
+msgstr "Serverul MCP nu a returnat niciun răspuns corespunzător."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "Lista de permisiuni a instrumentelor MCP trebuie să fie o listă de nume de instrumente."
+
+msgid "MCP tool error: %1"
+msgstr "Eroare a instrumentului MCP: %1"
 
 msgid "Main Themes"
 msgstr "Teme principale"
@@ -1066,12 +1150,11 @@ msgstr "Actualizarea OTA a eșuat: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "Actualizarea OTA a eșuat: intrare nevalidă %1. Folosiți un branch, un tag, user/repo sau user/repo@branch."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "Doar acțiunea încorporată 'Translate' (cea înlocuită de \"Use AI Assistant for 'Translate'\") urmează acest comutator: rezultatul său este salvat ca nota unei noi evidențieri pentru selecție și afișat într-o mică suprapunere flotantă deasupra acesteia, în locul ferestrei de rezultate. Butoanele proprii de Traducere ale Asistentului deschid întotdeauna fereastra de rezultate. Când salvarea eșuează, fereastra de rezultate se deschide ca de obicei."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "Doar acțiunea încorporată 'Translate' (cea înlocuită de \"Use AI Assistant for 'Translate'\") respectă acest comutator: rezultatul ei este salvat ca notă a unei evidențieri noi pentru selecție și este afișat într-o mică suprapunere plutitoare deasupra acesteia, în loc de fereastra cu rezultate. Propriile butoane 'Translate' ale asistentului deschid întotdeauna fereastra cu rezultate. Când salvarea eșuează, fereastra cu rezultate se deschide ca de obicei. Această opțiune și \"'Translate' in Compact Mode\" se exclud reciproc."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "Folosit doar de prompturile care optează pentru contextul cărții (implicit: Explică, Context istoric, Rezumă, Puncte cheie și ELI5). Când este activat, textul paginii evidențiate și al paginilor adiacente este trimis către AI ca referință de context. Necesită o selecție de text și crește consumul de tokenuri."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "Doar acțiunea încorporată 'Translate' (cea înlocuită de \"Use AI Assistant for 'Translate'\") respectă acest comutator: rezultatul ei este afișat într-o mică suprapunere plutitoare deasupra selecției, în loc de fereastra cu rezultate, fără a salva o evidențiere sau o adnotare. Propriile butoane 'Translate' ale asistentului deschid întotdeauna fereastra cu rezultate. Această opțiune și \"'Translate' as Annotation\" se exclud reciproc."
 
 msgid "Open"
 msgstr "Deschide"
@@ -1084,6 +1167,9 @@ msgstr "API OpenAI Responses"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "API Chat Completions compatibil cu OpenAI"
+
+msgid "Optional; defaults to the URL host"
+msgstr "Opțional; implicit se folosește gazda URL-ului"
 
 msgid "Other Settings"
 msgstr "Alte setări"
@@ -1114,10 +1200,6 @@ msgstr "Rezumatul acțiunii"
 
 msgid "Plugin is not configured."
 msgstr "Pluginul nu este configurat."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "Adaugă metadatele cărții (titlu, autor și poziția curentă de lectură, inclusiv capitolul) la începutul prompturilor care optează pentru contextul cărții (implicit: Explică, Context istoric, Rezumă, Puncte cheie și ELI5). Comportamentul pentru fiecare prompt poate fi suprascris cu use_book_context în fișierul de configurare."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "Listă prestabilită de secțiuni pentru dicționarul AI."
@@ -1185,14 +1267,42 @@ msgstr "Notă rapidă"
 msgid "Quick note saved successfully"
 msgstr "Nota rapidă a fost salvată cu succes."
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "Evaluări și recenzii"
+
 msgid "Re-immersion"
 msgstr "Reimersiune"
 
 msgid "Reader settings are not available."
 msgstr "Setările cititorului nu sunt disponibile."
 
+msgid "Reading chapter %1 ..."
+msgstr "Se citește capitolul %1 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "Se citește capitolul %1 de la pagina %2 ..."
+
+msgid "Reading local book metadata ..."
+msgstr "Se citesc metadatele locale ale cărții ..."
+
+msgid "Reading page %1 ..."
+msgstr "Se citește pagina %1 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "Se citește pagina %1 din %2 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "Se citesc paginile %1-%2 ..."
+
 msgid "Reading progress"
 msgstr "Progresul lecturii"
+
+msgid "Reading the book outline ..."
+msgstr "Se citește cuprinsul cărții ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "Se citesc primele pagini ale cărții ..."
 
 msgid "Reasoning Option"
 msgstr "Opțiune de raționament"
@@ -1260,6 +1370,7 @@ msgstr "Dimensiunea fontului pentru textul de răspuns"
 msgid "Right to Left"
 msgstr "De la dreapta la stânga"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "Rol și funcție"
@@ -1278,6 +1389,9 @@ msgstr ""
 "  separatori de cuvinte, până la 8 caractere.\n"
 "- Selecțiile scurte deschid dicționarul AI; selecțiile mai lungi sunt\n"
 "  traduse ca de obicei."
+
+msgid "Running tool: %1 ..."
+msgstr "Se rulează instrumentul: %1 ..."
 
 msgid "Runtime"
 msgstr "Runtime"
@@ -1309,26 +1423,23 @@ msgstr "Căutare"
 msgid "Search Models"
 msgstr "Caută modele"
 
-msgid "Search keywords are empty."
-msgstr "Cuvintele cheie de căutare sunt goale."
-
 msgid "Search tool data not initialized."
 msgstr "Datele instrumentului de căutare nu au fost inițializate."
 
-msgid "Search tool not found."
-msgstr "Instrumentul de căutare nu a fost găsit."
-
-msgid "Search tool record must be a table."
-msgstr "Înregistrarea instrumentului de căutare trebuie să fie un tabel."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "Se caută cu %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "Se caută în carte: %1 ..."
 
 msgid "Select AI Note"
 msgstr "Selectați nota AI"
 
 msgid "Select a model:"
 msgstr "Selectează un model:"
+
+msgid "Server record must be a table."
+msgstr "Înregistrarea serverului trebuie să fie un tabel."
+
+msgid "Server: %1"
+msgstr "Server: %1"
 
 msgid "Set"
 msgstr "Setează"
@@ -1431,7 +1542,7 @@ msgstr "Luați note rapide care vor fi salvate în notele dvs. AI."
 msgid "Tap a card to edit or remove it."
 msgstr "Atingeți un card pentru a-l edita sau elimina."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "Termen X-Ray"
 
@@ -1467,6 +1578,9 @@ msgstr "Răspunsul AI nu a conținut date valide pentru carduri."
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "Funcția încorporată 'Translate' își va salva rezultatul ca adnotare și îl va afișa într-o mică suprapunere."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "Funcția încorporată 'Translate' va afișa rezultatul într-o suprapunere mică, fără a salva o adnotare."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "Handlerul pentru %1 nu a fost găsit. Asigurați-vă că handlerul există în directorul api_handlers."
@@ -1512,8 +1626,8 @@ msgstr "Acest prompt analizează gramatica textului evidențiat, oferind o expli
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "Acest prompt analizează vocabularul textului evidențiat, identificând cuvintele complexe și oferind definiții, sinonime și exemple de utilizare."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "Acest prompt creează un sistem structurat pentru generarea de definiții sensibile la context ale cuvintelor sau expresiilor din literatură, analizând termenul evidențiat în textul înconjurător pentru a oferi explicații nuanțate care surprind atât sensul literal, cât și semnificația contextuală."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "Acest prompt creează un sistem structurat pentru generarea de definiții conștiente de context pentru cuvinte sau expresii din literatură, folosind instrumentele cărții pentru a găsi pasaje relevante și a oferi explicații nuanțate."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "Acest prompt explică textul evidențiat ca unui copil de cinci ani, simplificând conceptele complexe în termeni ușor de înțeles."
@@ -1568,11 +1682,26 @@ msgstr "De făcut / Acțiuni"
 msgid "Too many tool-call rounds; aborting."
 msgstr "Prea multe runde de apeluri de instrumente; se întrerupe."
 
+msgid "Tool Calls: %1"
+msgstr "Apeluri de instrumente: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "Argumentele apelului de instrument sunt invalide."
+
+msgid "Tool call did not include a name."
+msgstr "Apelul de instrument nu a inclus un nume."
+
 msgid "Tool call did not include id."
 msgstr "Apelul de instrument nu a inclus id-ul."
 
 msgid "Tool call did not include search keywords."
 msgstr "Apelul de instrument nu a inclus cuvintele cheie de căutare."
+
+msgid "Tool call is not an object."
+msgstr "Apelul de instrument nu este un obiect."
+
+msgid "Tools: %1"
+msgstr "Instrumente: %1"
 
 msgid "Translate"
 msgstr "Tradu"
@@ -1599,14 +1728,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "Autor necunoscut"
 
+msgid "Unknown MCP error"
+msgstr "Eroare MCP necunoscută"
+
+msgid "Unknown MCP server: %1"
+msgstr "Server MCP necunoscut: %1"
+
 msgid "Unknown Title"
 msgstr "Titlu necunoscut"
 
 msgid "Unknown error"
 msgstr "Eroare necunoscută"
-
-msgid "Unknown search tool: %1"
-msgstr "Instrument de căutare necunoscut: %1"
 
 msgid "Unsupported API protocol."
 msgstr "Protocol API neacceptat."
@@ -1651,13 +1783,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "Folosește Asistentul AI pentru „Traducere”"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "Folosește textul cărții pentru X-Ray și Recap"
-
-msgid "Use web search"
-msgstr "Utilizează căutarea web"
-
 msgid "User:"
 msgstr "Utilizator:"
 
@@ -1680,20 +1805,8 @@ msgstr "Se așteaptă modelul ..."
 msgid "Web Search"
 msgstr "Căutare web"
 
-msgid "Web Search %1 %2"
-msgstr "Căutare web %1 %2"
-
-msgid "WebSearch API"
-msgstr "API WebSearch"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "Ce este"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "Când este activat, funcțiile Recap și X-Ray includ automat ca context textul cărții până la poziția dvs. curentă de lectură. Acest lucru afectează doar funcțiile la nivel de carte, nu prompturile din meniul de evidențieri, și crește semnificativ consumul de tokenuri."
+msgid "Web search unavailable: %1"
+msgstr "Căutare web indisponibilă: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 04:09+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: Македонски (AI translation)\n"
@@ -36,8 +36,15 @@ msgstr "%1 обработувачот не поддржува тестирање
 msgid "'Translate' as Annotation"
 msgstr "'Translate' како забелешка"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "'Преведи' во компактен режим"
+
 msgid "(No response)"
 msgstr "(Нема одговор)"
+
+msgid "(empty MCP result)"
+msgstr "(празен MCP резултат)"
 
 msgid "(empty response body)"
 msgstr "(празно тело на одговорот)"
@@ -92,9 +99,6 @@ msgstr "<b>API врати грешка</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>API-то не врати употреблив одговор</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Анализирање на контекстот на книгата за Term X-Ray...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "API клуч"
 msgid "API error: %1"
 msgstr "Грешка во API: %1"
 
-msgid "API key is required for %1."
-msgstr "Потребен е API клуч за %1."
-
 msgid "API key is required."
 msgstr "Потребен е API клуч."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "API клучот не смее да содржи празни места или нови редови за %1."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "API клучот не смее да содржи празни места или нови редови."
@@ -313,8 +311,8 @@ msgstr "Додади %1 провајдер"
 msgid "Add Book Metadata as Context"
 msgstr "Додај ги метаподатоците на книгата како контекст"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "Додај го текстот од соседните страници како контекст"
+msgid "Add MCP Server"
+msgstr "Додај MCP сервер"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "Додадено <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "Додадено во градителот на вокабулар"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "Додава достапни метаподатоци за книгата (наслов, автор, позиција на читање, опис и ограничена содржина) во промптовите и функциите што ја земаат предвид книгата. Текстот на книгата се презема по потреба со локални алатки. Копчињата за промптови може да се вклучат или исклучат преку use_book_context во конфигурациската датотека."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Го додава секој збор што ќе го побарате во речникот во Градителот на вокабулар штом ќе се појави резултатот."
@@ -389,9 +390,6 @@ msgstr "Побарајте од AI да ги идентификува насло
 msgid "Assistant settings are not available."
 msgstr "Поставките за асистентот не се достапни."
 
-msgid "Attach Prior Text"
-msgstr "Прикачи претходен текст"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "Го додава одговорот како забелешка на книгата кон тековното обележување, а потоа го затвора овој прозорец"
 
@@ -414,9 +412,6 @@ msgstr "Автоматско зачувување на разговорите в
 
 msgid "Base URL"
 msgstr "Основна URL адреса"
-
-msgid "Base URL is required for %1."
-msgstr "Потребна е основна URL за %1."
 
 msgid "Base URL is required."
 msgstr "Потребна е основна URL адреса."
@@ -443,8 +438,8 @@ msgstr "Информации за книгата"
 msgid "Book Insights"
 msgstr "Увид во книгата"
 
-msgid "Book Summary & Recs"
-msgstr "Резиме на книга и препораки"
+msgid "Book Profile"
+msgstr "Профил на книгата"
 
 msgid "Book metadata updated."
 msgstr "Метаподатоците за книгата се ажурирани."
@@ -461,16 +456,8 @@ msgstr "Прегледај модели"
 msgid "Browse available models from the current provider"
 msgstr "Прегледај ги достапните модели од тековниот провајдер"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"Вграденото пребарување ја користи нативната алатка за пребарување на провајдерот:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "Се повикува %1 ..."
 
 msgid "Cancel"
 msgstr "Откажи"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "Ликови"
 
+msgid "Checking chapter information ..."
+msgstr "Се проверуваат информациите за поглавјето ..."
+
 msgid "Checking for updates..."
 msgstr "Проверка за ажурирања..."
+
+msgid "Checking the reading position ..."
+msgstr "Се проверува позицијата на читање ..."
 
 msgid "Choose Definition Sections"
 msgstr "Изберете секции за дефиниции"
@@ -517,6 +510,19 @@ msgstr "Поставете го јазикот на одговорите на AI
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "Конфигурираната папка за AI белешки не е достапна: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"Конфигурирано во configuration.lua:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "Се поврзува со %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "Тестот за поврзување не успеа: %1"
 
 msgid "Connection test successful."
 msgstr "Тестот за поврзување е успешен."
@@ -618,9 +624,6 @@ msgstr "Создајте AI белешка."
 msgid "Cultural Significance"
 msgstr "Културно значење"
 
-msgid "Current Chapter Only"
-msgstr "Само тековно поглавје"
-
 msgid "Current version:"
 msgstr "Тековна верзија:"
 
@@ -633,6 +636,9 @@ msgstr "Прилагоден промпт"
 
 msgid "Custom Prompts"
 msgstr "Прилагодени промпти"
+
+msgid "Custom URL"
+msgstr "Прилагодена URL-адреса"
 
 msgid "Default"
 msgstr "Стандардно"
@@ -685,6 +691,9 @@ msgstr ""
 "Овој избор личи на збор или кратка фраза.\n"
 "\n"
 "Ова можете да го промените подоцна во Поставки > Други поставки > Паметно пребарување во речник за „Преведи“."
+
+msgid "Display Name"
+msgstr "Име за приказ"
 
 msgid "Display name"
 msgstr "Име за приказ"
@@ -795,6 +804,12 @@ msgstr "Пронајди прво"
 msgid "Find next"
 msgstr "Пронајди следно"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "MCP хостиран од Firecrawl на неговиот бесплатен план (пребарување, извлекување содржина од веб и парсирање; со ограничена стапка на барања, не е потребен API-клуч)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "На флеш-картичката %1 ѝ недостига прашање или одговор."
 
@@ -839,6 +854,9 @@ msgstr "Жанр"
 
 msgid "Grammar"
 msgstr "Граматика"
+
+msgid "HTTP Status %1"
+msgstr "HTTP-статус %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "Ракувачот %1 не е достапен за провајдерот: %2"
@@ -887,6 +905,9 @@ msgstr "Неважечки запис за AI белешка."
 msgid "Invalid AI note filename."
 msgstr "Невалидно име на датотека за AI белешка."
 
+msgid "Invalid response from MCP server."
+msgstr "Невалиден одговор од MCP серверот."
+
 msgid "Justify"
 msgstr "Двострано порамнување"
 
@@ -928,6 +949,69 @@ msgstr "Локации"
 
 msgid "Look Up"
 msgstr "Побарај"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "MCP сервер"
+
+msgid "MCP Server %1 %2"
+msgstr "MCP сервер %1 %2"
+
+msgid "MCP URL"
+msgstr "MCP URL"
+
+msgid "MCP URL is required."
+msgstr "Потребна е MCP URL адреса."
+
+msgid "MCP URL must include a host."
+msgstr "MCP URL адресата мора да вклучува хост."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "MCP URL адресата не смее да содржи акредитиви; наместо тоа, ставете го API клучот во query string."
+
+msgid "MCP URL must not contain spaces."
+msgstr "MCP URL адресата не смее да содржи празни места."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "MCP URL адресата мора да започнува со http:// или https://"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "MCP URL адресата мора да користи https:// (http:// е дозволен само за локални или приватни адреси)."
+
+msgid "MCP error %1"
+msgstr "Грешка на MCP: %1"
+
+msgid "MCP headers must be a table."
+msgstr "MCP заглавијата мора да бидат табела."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "MCP заглавијата мора да ги мапираат важечките имиња на заглавија на текстуални вредности без прекини на редови."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "Иницијализацијата на MCP не успеа (HTTP %1)."
+
+msgid "MCP server"
+msgstr "MCP сервер"
+
+msgid "MCP server not found."
+msgstr "MCP серверот не е пронајден."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "MCP серверот врати неважечки резултат за иницијализација."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "MCP серверот врати неважечки список на алатки."
+
+msgid "MCP server returned no matching response."
+msgstr "MCP серверот не врати соодветен одговор."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "Листата со дозволени MCP алатки мора да биде список на имиња на алатки."
+
+msgid "MCP tool error: %1"
+msgstr "Грешка на MCP алатката: %1"
 
 msgid "Main Themes"
 msgstr "Главни теми"
@@ -1065,12 +1149,11 @@ msgstr "OTA ажурирањето не успеа: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "OTA ажурирањето не успеа: невалиден внес %1. Користете гранка, ознака, user/repo или user/repo@branch."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "Само вградената акција 'Translate' (онаа заменета со \"Use AI Assistant for 'Translate'\") го следи овој прекинувач: нејзиниот резултат се зачувува како забелешка на ново обележување за изборот и се прикажува во мал лебдечки слој над него, наместо во прозорецот со резултати. Сопствените копчиња Translate на Асистентот секогаш го отвораат прозорецот со резултати. Кога зачувувањето не успее, прозорецот со резултати се отвора како обично."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "Само вградената акција 'Преведи' (онаа што е заменета со \"Користи AI Асистент за 'Преведи'\") го следи овој прекинувач: нејзиниот резултат се зачувува како белешка на ново обележување за избраниот текст и се прикажува во мала пловечка обвивка над него, наместо во прозорецот со резултатот. Копчињата 'Преведи' на самиот Асистент секогаш го отвораат прозорецот со резултатот. Кога зачувавањето не успева, прозорецот со резултатот се отвора како и обично. Оваа опција и \"'Преведи' во компактен режим\" меѓусебно се исклучуваат."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "Се користат само од промпти што го вклучуваат контекстот на книгата (стандардно: Објасни, Историски контекст, Резимирај, Клучни точки и ELI5). Кога е овозможено, текстот на означената страница и соседните страници се испраќа до AI како позадинска референца. Бара избор на текст и ја зголемува потрошувачката на токени."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "Само вградената акција 'Преведи' (онаа што е заменета со \"Користи AI Асистент за 'Преведи'\") го следи овој прекинувач: нејзиниот резултат се прикажува во мала пловечка обвивка над избраниот текст, наместо во прозорецот со резултатот, без зачувување на обележување или анотација. Копчињата 'Преведи' на самиот Асистент секогаш го отвораат прозорецот со резултатот. Оваа опција и \"'Преведи' како анотација\" меѓусебно се исклучуваат."
 
 msgid "Open"
 msgstr "Отвори"
@@ -1083,6 +1166,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "OpenAI-компатибилен Chat Completions API"
+
+msgid "Optional; defaults to the URL host"
+msgstr "Незадолжително; стандардно се користи хостот на URL-адресата"
 
 msgid "Other Settings"
 msgstr "Други поставки"
@@ -1113,10 +1199,6 @@ msgstr "Резиме на заплетот"
 
 msgid "Plugin is not configured."
 msgstr "Приклучокот не е конфигуриран."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "Додава метаподатоци за книгата (наслов, автор и тековна позиција за читање, вкл. поглавје) на почетокот на промптите што го вклучуваат контекстот на книгата (стандардно: Објасни, Историски контекст, Резимирај, Клучни точки и ELI5). Однесувањето за секој промпт може да се надмине со use_book_context во конфигурациската датотека."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "Однапред зададена листа на секции на AI речникот."
@@ -1184,14 +1266,42 @@ msgstr "Брза белешка"
 msgid "Quick note saved successfully"
 msgstr "Брзата белешка е успешно зачувана"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "Оценки и рецензии"
+
 msgid "Re-immersion"
 msgstr "Повторно потопување"
 
 msgid "Reader settings are not available."
 msgstr "Поставките за читачот не се достапни."
 
+msgid "Reading chapter %1 ..."
+msgstr "Читање на поглавје %1 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "Читање на поглавје %1 од страница %2 ..."
+
+msgid "Reading local book metadata ..."
+msgstr "Читање на локалните метаподатоци на книгата ..."
+
+msgid "Reading page %1 ..."
+msgstr "Читање на страница %1 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "Читање на страница %1 од %2 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "Читање на страници %1-%2 ..."
+
 msgid "Reading progress"
 msgstr "Напредок во читањето"
+
+msgid "Reading the book outline ..."
+msgstr "Читање на структурата на книгата ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "Читање на воведните страници на книгата ..."
 
 msgid "Reasoning Option"
 msgstr "Опција за расудување"
@@ -1259,6 +1369,7 @@ msgstr "Големина на фонтот на текстот на одгово
 msgid "Right to Left"
 msgstr "Од десно кон лево"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "Улога и функција"
@@ -1277,6 +1388,9 @@ msgstr ""
 "  разделувачи на зборови, до 8 знаци.\n"
 "- Кратките избори го отвораат AI речникот; подолгите избори се\n"
 "  преведуваат како и обично."
+
+msgid "Running tool: %1 ..."
+msgstr "Извршување на алатка: %1 ..."
 
 msgid "Runtime"
 msgstr "Runtime"
@@ -1308,26 +1422,23 @@ msgstr "Пребарај"
 msgid "Search Models"
 msgstr "Пребарај модели"
 
-msgid "Search keywords are empty."
-msgstr "Клучните зборови за пребарување се празни."
-
 msgid "Search tool data not initialized."
 msgstr "Податоците на алатката за пребарување не се иницијализирани."
 
-msgid "Search tool not found."
-msgstr "Алатката за пребарување не е пронајдена."
-
-msgid "Search tool record must be a table."
-msgstr "Записот на алатката за пребарување мора да биде табела."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "Пребарување со %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "Пребарување во книгата за: %1 ..."
 
 msgid "Select AI Note"
 msgstr "Изберете AI белешка"
 
 msgid "Select a model:"
 msgstr "Изберете модел:"
+
+msgid "Server record must be a table."
+msgstr "Записот за серверот мора да биде табела."
+
+msgid "Server: %1"
+msgstr "Сервер: %1"
 
 msgid "Set"
 msgstr "Постави"
@@ -1430,7 +1541,7 @@ msgstr "Забележувајте брзи белешки што ќе се за
 msgid "Tap a card to edit or remove it."
 msgstr "Допрете картичка за да ја уредите или отстраните."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "X-Ray на поим"
 
@@ -1466,6 +1577,9 @@ msgstr "Одговорот на AI не содржеше валидни пода
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "Вградената акција 'Translate' ќе го зачува својот резултат како забелешка и ќе го прикаже во мал лебдечки слој."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "Вградениот 'Translate' ќе го прикаже својот резултат во мал прозорец што се појавува над содржината без да зачува анотација."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "Ракувачот за %1 не е пронајден. Ве молиме проверете дали ракувачот постои во директориумот api_handlers."
@@ -1511,8 +1625,8 @@ msgstr "Овој промпт ја анализира граматиката н�
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "Овој промпт го анализира вокабуларот на означениот текст, идентификувајќи сложени зборови и обезбедувајќи дефиниции, синоними и примери за употреба."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "Овој промпт создава структуриран систем за генерирање дефиниции на зборови или фрази од литературата што се свесни за контекстот, со анализа на означениот поим во неговиот опкружувачки текст, за да обезбеди нијансирани објаснувања што ја опфаќаат и буквалната смисла и контекстуалното значење."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "Овој промпт создава структуриран систем за генерирање дефиниции на зборови или фрази од литературата кои се прилагодени на контекстот, со користење на алатките за книги за пронаоѓање релевантни пасуси и давање нијансирани објаснувања."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "Овој промпт го објаснува означениот текст како на петгодишно дете, поедноставувајќи ги сложените концепти во лесно разбирливи поими."
@@ -1567,11 +1681,26 @@ msgstr "Задачи / Акциони точки"
 msgid "Too many tool-call rounds; aborting."
 msgstr "Премногу рунди на повикување алатки; прекинувам."
 
+msgid "Tool Calls: %1"
+msgstr "Повици на алатки: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "Аргументите на повикот на алатка се неважечки."
+
+msgid "Tool call did not include a name."
+msgstr "Повикот на алатка не вклучуваше име."
+
 msgid "Tool call did not include id."
 msgstr "Повикот на алатката не вклучува id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Повикот на алатката не вклучува клучни зборови за пребарување."
+
+msgid "Tool call is not an object."
+msgstr "Повикот на алатка не е објект."
+
+msgid "Tools: %1"
+msgstr "Алатки: %1"
 
 msgid "Translate"
 msgstr "Преведи"
@@ -1598,14 +1727,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "Непознат автор"
 
+msgid "Unknown MCP error"
+msgstr "Непозната грешка на MCP"
+
+msgid "Unknown MCP server: %1"
+msgstr "Непознат MCP сервер: %1"
+
 msgid "Unknown Title"
 msgstr "Непознат наслов"
 
 msgid "Unknown error"
 msgstr "Непозната грешка"
-
-msgid "Unknown search tool: %1"
-msgstr "Непозната алатка за пребарување: %1"
 
 msgid "Unsupported API protocol."
 msgstr "Неподдржан API протокол."
@@ -1650,13 +1782,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "Користи ВИ асистент за „Преведи“"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "Користи текст од книгата за X-Ray и Рекапитулација"
-
-msgid "Use web search"
-msgstr "Користи веб-пребарување"
-
 msgid "User:"
 msgstr "Корисник:"
 
@@ -1679,20 +1804,8 @@ msgstr "Се чека моделот ..."
 msgid "Web Search"
 msgstr "Веб-пребарување"
 
-msgid "Web Search %1 %2"
-msgstr "Веб-пребарување %1 %2"
-
-msgid "WebSearch API"
-msgstr "WebSearch API"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "Што е тоа"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "Кога е овозможено, функциите Рекапитулација и X-Ray автоматски го вклучуваат текстот од книгата до вашата моментална позиција за читање како контекст. Ова влијае само на функциите на ниво на книга, а не на промптите од менито за означен текст, и значително ја зголемува употребата на токени."
+msgid "Web search unavailable: %1"
+msgstr "Пребарувањето на вебот не е достапно: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 02:46+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: Afrikaans (AI translation)\n"
@@ -36,8 +36,15 @@ msgstr "%1 hanteerder ondersteun nie verbindingstoetsing nie"
 msgid "'Translate' as Annotation"
 msgstr "'Translate' as Aantekening"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "'Vertaal' in Kompakte Modus"
+
 msgid "(No response)"
 msgstr "(Geen antwoord)"
+
+msgid "(empty MCP result)"
+msgstr "(leë MCP-resultaat)"
 
 msgid "(empty response body)"
 msgstr "(leë reaksieliggaam)"
@@ -92,9 +99,6 @@ msgstr "<b>API het 'n fout teruggegee</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>API het geen bruikbare antwoord teruggegee nie</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Ontleed boekkonteks vir Term X-Ray...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "API-sleutel"
 msgid "API error: %1"
 msgstr "API-fout: %1"
 
-msgid "API key is required for %1."
-msgstr "API-sleutel word vir %1 vereis."
-
 msgid "API key is required."
 msgstr "API-sleutel is verpligtend."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "API-sleutel mag nie spasies of reëlbreuke bevat vir %1 nie."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "API-sleutel mag nie spasies of reëlbreuke bevat nie."
@@ -313,8 +311,8 @@ msgstr "Voeg %1-verskaffer by"
 msgid "Add Book Metadata as Context"
 msgstr "Voeg boekmetadata as konteks by"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "Voeg nabygeleë bladsyteks as konteks by"
+msgid "Add MCP Server"
+msgstr "Voeg MCP-bediener by"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "Bygevoeg <b>[%1 (KI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "Bygevoeg by woordeskatbouer"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "Voeg beskikbare boekmetadata (titel, skrywer, leesposisie, beskrywing en 'n beperkte inhoudsopgawe) by boekbewuste prompts en kenmerke. Boekteks word op aanvraag met plaaslike gereedskap opgehaal. Promptknoppies kan in- of uitsluit met use_book_context in die konfigurasielêer."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Voeg elke woord wat jy in die woordeboek naslaan by die Vocabulary Builder by sodra die resultaat verskyn."
@@ -389,9 +390,6 @@ msgstr "Vra die KI om die oop boek se titel en outeur uit sy aanvangsteks te ide
 msgid "Assistant settings are not available."
 msgstr "Assistent-instellings is nie beskikbaar nie."
 
-msgid "Attach Prior Text"
-msgstr "Heg Vorige Teks Aan"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "Heg die antwoord as 'n boeknota aan die huidige uitligting en sluit dan hierdie venster"
 
@@ -414,9 +412,6 @@ msgstr "Stoor gesprekke outomaties in KI-notas"
 
 msgid "Base URL"
 msgstr "Basis-URL"
-
-msgid "Base URL is required for %1."
-msgstr "Basis-URL word vir %1 vereis."
 
 msgid "Base URL is required."
 msgstr "Basis-URL is verpligtend."
@@ -443,8 +438,8 @@ msgstr "Boekinligting"
 msgid "Book Insights"
 msgstr "Boek-insigte"
 
-msgid "Book Summary & Recs"
-msgstr "Boekopsomming en aanbevelings"
+msgid "Book Profile"
+msgstr "Boekprofiel"
 
 msgid "Book metadata updated."
 msgstr "Boekmetadata opgedateer."
@@ -461,16 +456,8 @@ msgstr "Blaai deur modelle"
 msgid "Browse available models from the current provider"
 msgstr "Blaai deur beskikbare modelle van die huidige verskaffer"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"Ingeboude soektog gebruik die verskaffer se eie soektoginstrument:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "Roep %1 aan ..."
 
 msgid "Cancel"
 msgstr "Kanselleer"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "Karakters"
 
+msgid "Checking chapter information ..."
+msgstr "Kontroleer hoofstukbesonderhede ..."
+
 msgid "Checking for updates..."
 msgstr "Kyk vir opdaterings..."
+
+msgid "Checking the reading position ..."
+msgstr "Kontroleer die leesposisie ..."
 
 msgid "Choose Definition Sections"
 msgstr "Kies definisie-afdelings"
@@ -517,6 +510,19 @@ msgstr "Stel die antwoordtaal van die AI-LLM in. Die verstek is die KOReader-kop
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "Gekonfigureerde KI-notas-gids is nie toeganklik nie: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"Gekonfigureer in configuration.lua:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "Verbind aan %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "Verbindingstoets het misluk: %1"
 
 msgid "Connection test successful."
 msgstr "Verbindingstoets suksesvol."
@@ -618,9 +624,6 @@ msgstr "Skep 'n KI-nota."
 msgid "Cultural Significance"
 msgstr "Kulturele betekenis"
 
-msgid "Current Chapter Only"
-msgstr "Slegs Huidige Hoofstuk"
-
 msgid "Current version:"
 msgstr "Huidige weergawe:"
 
@@ -633,6 +636,9 @@ msgstr "Aangepaste opdrag"
 
 msgid "Custom Prompts"
 msgstr "Pasgemaakte opdragte"
+
+msgid "Custom URL"
+msgstr "Pasgemaakte URL"
 
 msgid "Default"
 msgstr "Verstek"
@@ -685,6 +691,9 @@ msgstr ""
 "Hierdie seleksie lyk soos 'n woord of kort frase.\n"
 "\n"
 "Jy kan dit later verander in Instellings > Ander instellings > Slim woordeboek-soektog vir 'Vertaal'."
+
+msgid "Display Name"
+msgstr "Vertoonnaam"
 
 msgid "Display name"
 msgstr "Vertoonnaam"
@@ -795,6 +804,12 @@ msgstr "Soek eerste"
 msgid "Find next"
 msgstr "Soek volgende"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "Firecrawl-aangebode MCP op sy gratis vlak (soek, skrap, ontleed; spoedbeperk, geen API-sleutel nodig nie)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "Flitskaart %1 kort 'n vraag of antwoord."
 
@@ -839,6 +854,9 @@ msgstr "Genre"
 
 msgid "Grammar"
 msgstr "Grammatika"
+
+msgid "HTTP Status %1"
+msgstr "HTTP-status %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "Hanteerder %1 is nie beskikbaar vir verskaffer: %2 nie."
@@ -887,6 +905,9 @@ msgstr "Ongeldige KI-nota-inskrywing."
 msgid "Invalid AI note filename."
 msgstr "Ongeldige KI-notalêernaam."
 
+msgid "Invalid response from MCP server."
+msgstr "Ongeldige antwoord van MCP-bediener."
+
 msgid "Justify"
 msgstr "Regverdig"
 
@@ -928,6 +949,69 @@ msgstr "Plekke"
 
 msgid "Look Up"
 msgstr "Soek op"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "MCP-bediener"
+
+msgid "MCP Server %1 %2"
+msgstr "MCP-bediener %1 %2"
+
+msgid "MCP URL"
+msgstr "MCP URL"
+
+msgid "MCP URL is required."
+msgstr "MCP URL is verpligtend."
+
+msgid "MCP URL must include a host."
+msgstr "MCP URL moet 'n gasheer bevat."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "MCP URL mag nie aanmeldbesonderhede bevat nie; plaas die API-sleutel eerder in die navraagstring."
+
+msgid "MCP URL must not contain spaces."
+msgstr "MCP URL mag nie spasies bevat nie."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "MCP URL moet met http:// of https:// begin"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "MCP URL moet https:// gebruik (http:// word slegs vir plaaslike of private adresse toegelaat)."
+
+msgid "MCP error %1"
+msgstr "MCP-fout %1"
+
+msgid "MCP headers must be a table."
+msgstr "MCP-opskrifte moet 'n tabel wees."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "MCP-opskrifte moet geldige opskrifname aan stringwaardes sonder reëlbreke koppel."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "MCP-inisialisering het misluk (HTTP %1)."
+
+msgid "MCP server"
+msgstr "MCP-server"
+
+msgid "MCP server not found."
+msgstr "MCP-server nie gevind nie."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "MCP-server het 'n ongeldige inisialiseringsresultaat teruggestuur."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "MCP-server het 'n ongeldige lys van gereedskap teruggestuur."
+
+msgid "MCP server returned no matching response."
+msgstr "MCP-server het geen ooreenstemmende antwoord teruggestuur nie."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "Die MCP-gereedskaptoelaatlys moet 'n lys van gereedskapname wees."
+
+msgid "MCP tool error: %1"
+msgstr "MCP-gereedskapfout: %1"
 
 msgid "Main Themes"
 msgstr "Hoof-temas"
@@ -1065,12 +1149,11 @@ msgstr "OTA-opdatering het misluk: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "OTA-opdatering het misluk: ongeldige invoer %1. Gebruik 'n tak, etiket, user/repo of user/repo@tak."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "Slegs die ingeboude 'Translate'-aksie (die een wat deur \"Use AI Assistant for 'Translate'\" vervang word) volg hierdie skakelaar: sy resultaat word as die nota van 'n nuwe uitligting vir die seleksie gestoor en in 'n klein swewende oorleg daarbo gewys, in plaas van die resultaatvenster. Die Assistent se eie Translate-knoppies maak altyd die resultaatvenster oop. Wanneer stoor misluk, maak die resultaatvenster soos gewoonlik oop."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "Net die ingeboude aksie 'Vertaal' (die een wat vervang word deur \"Gebruik AI-assistent vir 'Vertaal'\") volg hierdie skakelaar: die resultaat daarvan word as die nota van 'n nuwe uitlig vir die seleksie gestoor en in 'n klein drywende oorleg bokant dit gewys, in plaas van die resultaatvenster. Die Assistent se eie Vertaal-knoppies open altyd die resultaatvenster. Wanneer die stoor misluk, open die resultaatvenster soos gewoonlik. Hierdie opsie en \"'Vertaal' in kompakte modus\" sluit mekaar uit."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "Word slegs gebruik deur prompts wat by boekkonteks aansluit (by verstek: Verduidelik, Historiese Konteks, Opsom, Sleutelpunte en ELI5). Wanneer dit geaktiveer is, word die teks van die uitgeligte bladsy en die aangrensende bladsye as agtergrondverwysing aan die KI gestuur. Vereis 'n tekskeuse en verhoog token-verbruik."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "Net die ingeboude aksie 'Vertaal' (die een wat vervang word deur \"Gebruik AI-assistent vir 'Vertaal'\") volg hierdie skakelaar: die resultaat daarvan word in 'n klein drywende oorleg bokant die seleksie gewys in plaas van die resultaatvenster, sonder om 'n uitlig of aantekening te stoor. Die Assistent se eie Vertaal-knoppies open altyd die resultaatvenster. Hierdie opsie en \"'Vertaal' as aantekening\" sluit mekaar uit."
 
 msgid "Open"
 msgstr "Open"
@@ -1083,6 +1166,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "OpenAI-versoenbare Chat Completions API"
+
+msgid "Optional; defaults to the URL host"
+msgstr "Opsioneel; verstekwaarde is die URL-gasheer"
 
 msgid "Other Settings"
 msgstr "Ander instellings"
@@ -1113,10 +1199,6 @@ msgstr "Plotopsomming"
 
 msgid "Plugin is not configured."
 msgstr "Die inprop is nie gekonfigureer nie."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "Voeg boekmetadata (titel, skrywer en huidige leesposisie, insluitend hoofstuk) vooraan by prompts wat by boekkonteks aansluit (by verstek: Verduidelik, Historiese Konteks, Opsom, Sleutelpunte en ELI5). Die gedrag per prompt kan met use_book_context in die konfigurasielêer oorskryf word."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "Voorafbepaalde lys van KI-woordeboek-afdelings."
@@ -1184,14 +1266,42 @@ msgstr "Vinnige nota"
 msgid "Quick note saved successfully"
 msgstr "Vinnige nota suksesvol gestoor"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "Graderings en resensies"
+
 msgid "Re-immersion"
 msgstr "Heronderdompeling"
 
 msgid "Reader settings are not available."
 msgstr "Leserinstellings is nie beskikbaar nie."
 
+msgid "Reading chapter %1 ..."
+msgstr "Lees hoofstuk %1 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "Lees hoofstuk %1 vanaf bladsy %2 ..."
+
+msgid "Reading local book metadata ..."
+msgstr "Lees plaaslike boekmetadata ..."
+
+msgid "Reading page %1 ..."
+msgstr "Lees bladsy %1 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "Lees bladsy %1 van %2 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "Lees bladsye %1-%2 ..."
+
 msgid "Reading progress"
 msgstr "Leesvordering"
+
+msgid "Reading the book outline ..."
+msgstr "Lees die boek se inhoudsopgawe ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "Lees die openingsbladsye van die boek ..."
 
 msgid "Reasoning Option"
 msgstr "Redeneringsopsie"
@@ -1259,6 +1369,7 @@ msgstr "Reaksieteks-fontgrootte"
 msgid "Right to Left"
 msgstr "Regs na Links"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "Rol en funksie"
@@ -1277,6 +1388,9 @@ msgstr ""
 "  skeiders het nie, tot 8 karakters.\n"
 "- Kort seleksies open die KI-woordeboek; langer seleksies word\n"
 "  soos gewoonlik vertaal."
+
+msgid "Running tool: %1 ..."
+msgstr "Voer gereedskap uit: %1 ..."
 
 msgid "Runtime"
 msgstr "Looptyd"
@@ -1308,26 +1422,23 @@ msgstr "Soek"
 msgid "Search Models"
 msgstr "Soek modelle"
 
-msgid "Search keywords are empty."
-msgstr "Soektrefwoorde is leeg."
-
 msgid "Search tool data not initialized."
 msgstr "Soekinstrument-data is nie geïnisialiseer nie."
 
-msgid "Search tool not found."
-msgstr "Soekinstrument nie gevind nie."
-
-msgid "Search tool record must be a table."
-msgstr "Soekinstrument-rekord moet 'n tabel wees."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "Soek met %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "Soek in die boek na: %1 ..."
 
 msgid "Select AI Note"
 msgstr "Kies KI-nota"
 
 msgid "Select a model:"
 msgstr "Kies 'n model:"
+
+msgid "Server record must be a table."
+msgstr "Bedienerrekord moet 'n tabel wees."
+
+msgid "Server: %1"
+msgstr "Bediener: %1"
 
 msgid "Set"
 msgstr "Stel"
@@ -1430,7 +1541,7 @@ msgstr "Maak vinnige notas wat in jou KI-notas gestoor sal word."
 msgid "Tap a card to edit or remove it."
 msgstr "Tik op 'n kaart om dit te wysig of te verwyder."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "Term X-Ray"
 
@@ -1466,6 +1577,9 @@ msgstr "Die KI-antwoord het geen geldige flitskaartdata bevat nie."
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "Die ingeboude 'Translate' sal sy resultaat as 'n aantekening stoor en dit in 'n klein oorleg wys."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "Die ingeboude 'Translate' sal sy resultaat in 'n klein oorlegvenster wys sonder om 'n aantekening te stoor."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "Die hanteerder vir %1 is nie gevind nie. Maak asseblief seker dat die hanteerder in die api_handlers-gids bestaan."
@@ -1511,8 +1625,8 @@ msgstr "Hierdie prompt ontleed die grammatika van die uitgeligte teks en verskaf
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "Hierdie prompt ontleed die woordeskat van die uitgeligte teks, identifiseer komplekse woorde en verskaf definisies, sinonieme en gebruiksvoorbeelde."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "Hierdie prompt skep 'n gestruktureerde stelsel vir die generering van konteksbewuste definisies van woorde of frases uit literatuur deur die uitgeligte term binne die omringende teks te ontleed om genuanseerde verduidelikings te bied wat beide die letterlike betekenis en kontekstuele betekenis vasvang."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "Hierdie prompt skep 'n gestruktureerde stelsel vir die generering van konteksbewuste definisies van woorde of frases uit literatuur deur die boek se gereedskap te gebruik om relevante gedeeltes te vind en genuanseerde verduidelikings te verskaf."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "Hierdie prompt verduidelik die uitgeligte teks asof aan 'n vyfjarige, en vereenvoudig komplekse konsepte tot maklik verstaanbare terme."
@@ -1567,11 +1681,26 @@ msgstr "Doenlys / Aksiepunte"
 msgid "Too many tool-call rounds; aborting."
 msgstr "Te veel gereedskapoproep-rondtes; besig om te staak."
 
+msgid "Tool Calls: %1"
+msgstr "Gereedskapoproepe: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "Die argumente van die gereedskapoproep is ongeldig."
+
+msgid "Tool call did not include a name."
+msgstr "Die gereedskapoproep het nie 'n naam ingesluit nie."
+
 msgid "Tool call did not include id."
 msgstr "Gereedskapoproep het nie 'n id ingesluit nie."
 
 msgid "Tool call did not include search keywords."
 msgstr "Gereedskapoproep het nie soektrefwoorde ingesluit nie."
+
+msgid "Tool call is not an object."
+msgstr "Die gereedskapoproep is nie 'n objek nie."
+
+msgid "Tools: %1"
+msgstr "Gereedskap: %1"
 
 msgid "Translate"
 msgstr "Vertaal"
@@ -1598,14 +1727,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "Onbekende outeur"
 
+msgid "Unknown MCP error"
+msgstr "Onbekende MCP-fout"
+
+msgid "Unknown MCP server: %1"
+msgstr "Onbekende MCP-bediener: %1"
+
 msgid "Unknown Title"
 msgstr "Onbekende titel"
 
 msgid "Unknown error"
 msgstr "Onbekende fout"
-
-msgid "Unknown search tool: %1"
-msgstr "Onbekende soekinstrument: %1"
 
 msgid "Unsupported API protocol."
 msgstr "API-protokol word nie ondersteun nie."
@@ -1650,13 +1782,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "Gebruik AI-assistent vir 'Vertaal'"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "Gebruik boekteks vir X-Ray en opsomming"
-
-msgid "Use web search"
-msgstr "Gebruik websoektog"
-
 msgid "User:"
 msgstr "Gebruiker:"
 
@@ -1679,20 +1804,8 @@ msgstr "Wag vir die model ..."
 msgid "Web Search"
 msgstr "Websoektog"
 
-msgid "Web Search %1 %2"
-msgstr "Websoektog %1 %2"
-
-msgid "WebSearch API"
-msgstr "WebSoek-API"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "Wat dit is"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "Wanneer dit geaktiveer is, sluit die Opsomming- en X-Ray-funksies outomaties die boekteks tot by jou huidige leesposisie as konteks in. Dit raak slegs funksies op boekvlak, nie die opdragte in die uitligkieslys nie, en verhoog die tokenverbruik aansienlik."
+msgid "Web search unavailable: %1"
+msgstr "Websoek nie beskikbaar nie: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

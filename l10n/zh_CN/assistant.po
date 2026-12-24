@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 02:44+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: 简体中文 (AI translation)\n"
@@ -37,8 +37,15 @@ msgstr "%1 处理器不支持连接测试"
 msgid "'Translate' as Annotation"
 msgstr "“翻译”存为标注"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "紧凑模式下的“翻译”"
+
 msgid "(No response)"
 msgstr "（无回答）"
+
+msgid "(empty MCP result)"
+msgstr "(MCP 结果为空)"
 
 msgid "(empty response body)"
 msgstr "（空响应体）"
@@ -93,9 +100,6 @@ msgstr "<b>API 返回错误</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>API 未返回可用的回答</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>正在为 Term X-Ray 分析书籍上下文...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -281,14 +285,8 @@ msgstr "API 密钥"
 msgid "API error: %1"
 msgstr "API 错误：%1"
 
-msgid "API key is required for %1."
-msgstr "%1 需要 API 密钥。"
-
 msgid "API key is required."
 msgstr "API 密钥必填。"
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "%1 的 API 密钥不能包含空格或换行符。"
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "API 密钥不能包含空格或换行符。"
@@ -314,8 +312,8 @@ msgstr "添加 %1 服务商"
 msgid "Add Book Metadata as Context"
 msgstr "将书籍元数据作为上下文"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "添加邻近页面文本作为上下文"
+msgid "Add MCP Server"
+msgstr "添加 MCP 服务器"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -329,6 +327,9 @@ msgstr "已添加 <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "已添加到生词本"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "将可用的书籍元数据（标题、作者、阅读位置、简介以及限定范围的目录）添加到支持书籍上下文的提示词和功能中。书籍文本会通过本地工具按需获取。提示词按钮可通过配置文件中的 use_book_context 选择启用或停用。"
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "只要查询结果一出现，就将你在词典中查询的每个单词添加到生词本。"
@@ -390,9 +391,6 @@ msgstr "让 AI 根据开头文本识别当前打开书籍的标题和作者。"
 msgid "Assistant settings are not available."
 msgstr "助手设置不可用。"
 
-msgid "Attach Prior Text"
-msgstr "附加上文"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "将答案作为笔记附加到当前高亮，然后关闭此窗口"
 
@@ -415,9 +413,6 @@ msgstr "自动将对话保存到 AI 笔记"
 
 msgid "Base URL"
 msgstr "基础 URL"
-
-msgid "Base URL is required for %1."
-msgstr "%1 需要基础 URL。"
 
 msgid "Base URL is required."
 msgstr "基础 URL 必填。"
@@ -444,8 +439,8 @@ msgstr "书籍信息"
 msgid "Book Insights"
 msgstr "书籍洞察"
 
-msgid "Book Summary & Recs"
-msgstr "书籍摘要与推荐"
+msgid "Book Profile"
+msgstr "书籍档案"
 
 msgid "Book metadata updated."
 msgstr "书籍元数据已更新。"
@@ -462,16 +457,8 @@ msgstr "浏览模型"
 msgid "Browse available models from the current provider"
 msgstr "浏览当前服务商提供的可用模型"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"内置搜索使用提供商的原生搜索工具：\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses（OpenAI Responses API）\n"
+msgid "Calling %1 ..."
+msgstr "正在调用 %1 ..."
 
 msgid "Cancel"
 msgstr "取消"
@@ -489,8 +476,14 @@ msgstr ""
 msgid "Characters"
 msgstr "角色"
 
+msgid "Checking chapter information ..."
+msgstr "正在检查章节信息 ..."
+
 msgid "Checking for updates..."
 msgstr "正在检查更新..."
+
+msgid "Checking the reading position ..."
+msgstr "正在检查阅读位置 ..."
 
 msgid "Choose Definition Sections"
 msgstr "选择释义部分"
@@ -518,6 +511,19 @@ msgstr "配置 AI 大语言模型的回复语言。默认使用 KOReader 界面�
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "配置的 AI 笔记文件夹无法访问：%1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"已在 configuration.lua 中配置：\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "正在连接到 %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "连接测试失败：%1"
 
 msgid "Connection test successful."
 msgstr "连接测试成功。"
@@ -619,9 +625,6 @@ msgstr "创建 AI 笔记。"
 msgid "Cultural Significance"
 msgstr "文化意义"
 
-msgid "Current Chapter Only"
-msgstr "仅当前章节"
-
 msgid "Current version:"
 msgstr "当前版本："
 
@@ -634,6 +637,9 @@ msgstr "自定义提示词"
 
 msgid "Custom Prompts"
 msgstr "自定义提示词"
+
+msgid "Custom URL"
+msgstr "自定义 URL"
 
 msgid "Default"
 msgstr "默认"
@@ -686,6 +692,9 @@ msgstr ""
 "所选内容看起来是一个单词或短语。\n"
 "\n"
 "稍后可在 设置 > 其他设置 > 针对“翻译”的智能词典查询 中更改。"
+
+msgid "Display Name"
+msgstr "显示名称"
 
 msgid "Display name"
 msgstr "显示名称"
@@ -796,6 +805,12 @@ msgstr "查找第一个"
 msgid "Find next"
 msgstr "查找下一个"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "Firecrawl 托管的 MCP 免费套餐（搜索、抓取、解析；受速率限制，无需 API 密钥）。"
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "闪卡 %1 缺少问题或答案。"
 
@@ -840,6 +855,9 @@ msgstr "体裁"
 
 msgid "Grammar"
 msgstr "语法"
+
+msgid "HTTP Status %1"
+msgstr "HTTP 状态 %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "处理程序 %1 不适用于提供商：%2"
@@ -888,6 +906,9 @@ msgstr "无效的 AI 笔记条目。"
 msgid "Invalid AI note filename."
 msgstr "无效的 AI 笔记文件名。"
 
+msgid "Invalid response from MCP server."
+msgstr "MCP 服务器返回的响应无效。"
+
 msgid "Justify"
 msgstr "两端对齐"
 
@@ -928,6 +949,69 @@ msgstr "地点"
 
 msgid "Look Up"
 msgstr "查询"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "MCP 服务器"
+
+msgid "MCP Server %1 %2"
+msgstr "MCP 服务器 %1 %2"
+
+msgid "MCP URL"
+msgstr "MCP URL"
+
+msgid "MCP URL is required."
+msgstr "MCP URL 为必填项。"
+
+msgid "MCP URL must include a host."
+msgstr "MCP URL 必须包含主机名。"
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "MCP URL 不能包含凭据；请将 API 密钥放在查询字符串中。"
+
+msgid "MCP URL must not contain spaces."
+msgstr "MCP URL 不能包含空格。"
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "MCP URL 必须以 http:// 或 https:// 开头"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "MCP URL 必须使用 https://（仅允许本地或私有地址使用 http://）。"
+
+msgid "MCP error %1"
+msgstr "MCP 错误 %1"
+
+msgid "MCP headers must be a table."
+msgstr "MCP 请求头必须为表。"
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "MCP 请求头必须将有效的头名称映射为不含换行符的字符串值。"
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "MCP 初始化失败（HTTP %1）。"
+
+msgid "MCP server"
+msgstr "MCP 服务器"
+
+msgid "MCP server not found."
+msgstr "未找到 MCP 服务器。"
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "MCP 服务器返回的初始化结果无效。"
+
+msgid "MCP server returned an invalid tool list."
+msgstr "MCP 服务器返回的工具列表无效。"
+
+msgid "MCP server returned no matching response."
+msgstr "MCP 服务器未返回匹配的响应。"
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "MCP 工具允许列表必须是工具名称列表。"
+
+msgid "MCP tool error: %1"
+msgstr "MCP 工具错误：%1"
 
 msgid "Main Themes"
 msgstr "主要主题"
@@ -1065,12 +1149,11 @@ msgstr "OTA 更新失败：%1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "OTA 更新失败：输入无效 %1。请使用分支、标签、user/repo 或 user/repo@branch。"
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "只有内置的“翻译”操作（即被“将 AI 助手用于‘翻译’”取代的那个）遵循此开关：其结果将保存为所选内容新建高亮的笔记，并显示在上方的小型悬浮窗中，而不是结果窗口。助手自带的翻译按钮始终会打开结果窗口。保存失败时，将照常打开结果窗口。"
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "只有内置的‘翻译’操作（即被“使用 AI 助手进行‘翻译’”替换的操作）遵循此开关：其结果会保存为所选内容新高亮的备注，并以小型悬浮窗形式显示在选区上方，而不是打开结果窗口。助手自身的‘翻译’按钮始终打开结果窗口。保存失败时，结果窗口将照常打开。此选项与“‘翻译’紧凑模式”互斥。"
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "仅由启用了书籍上下文的提示词使用（默认包括：解释、历史背景、总结、要点和 ELI5）。启用后，高亮所在页面及其相邻页面的文本会作为背景参考发送给 AI。需要先选中文本，并且会增加 token 消耗。"
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "只有内置的‘翻译’操作（即被“使用 AI 助手进行‘翻译’”替换的操作）遵循此开关：其结果仅以小型悬浮窗形式显示在选区上方，而不是打开结果窗口，不保存高亮或批注。助手自身的‘翻译’按钮始终打开结果窗口。此选项与“‘翻译’作为批注”互斥。"
 
 msgid "Open"
 msgstr "打开"
@@ -1083,6 +1166,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "OpenAI 兼容的 Chat Completions API"
+
+msgid "Optional; defaults to the URL host"
+msgstr "可选；默认为 URL 主机名"
 
 msgid "Other Settings"
 msgstr "其他设置"
@@ -1113,10 +1199,6 @@ msgstr "情节摘要"
 
 msgid "Plugin is not configured."
 msgstr "插件未配置。"
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "为启用了书籍上下文的提示词前置添加书籍元数据（书名、作者以及当前阅读位置，包括章节）（默认包括：解释、历史背景、总结、要点和 ELI5）。可在配置文件中通过 use_book_context 覆盖单个提示词的行为。"
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "AI 词典部分的预设列表。"
@@ -1184,14 +1266,42 @@ msgstr "快速笔记"
 msgid "Quick note saved successfully"
 msgstr "快速笔记保存成功"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "评分与评价"
+
 msgid "Re-immersion"
 msgstr "重新沉浸"
 
 msgid "Reader settings are not available."
 msgstr "阅读设置不可用。"
 
+msgid "Reading chapter %1 ..."
+msgstr "正在读取第 %1 章 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "正在读取第 %1 章（从第 %2 页开始）..."
+
+msgid "Reading local book metadata ..."
+msgstr "正在读取本地书籍元数据 ..."
+
+msgid "Reading page %1 ..."
+msgstr "正在读取第 %1 页 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "正在读取第 %1 页（共 %2 页）..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "正在读取第 %1-%2 页 ..."
+
 msgid "Reading progress"
 msgstr "阅读进度"
+
+msgid "Reading the book outline ..."
+msgstr "正在读取本书大纲 ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "正在读取本书的开篇部分 ..."
 
 msgid "Reasoning Option"
 msgstr "推理选项"
@@ -1259,6 +1369,7 @@ msgstr "回复文本字号"
 msgid "Right to Left"
 msgstr "从右到左"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "角色与功能"
@@ -1277,6 +1388,9 @@ msgstr ""
 "  CJK 文本，最多 8 个字符。\n"
 "- 短内容会打开 AI 词典；较长的内容\n"
 "  照常翻译。"
+
+msgid "Running tool: %1 ..."
+msgstr "正在运行工具：%1 ..."
 
 msgid "Runtime"
 msgstr "运行时"
@@ -1308,26 +1422,23 @@ msgstr "搜索"
 msgid "Search Models"
 msgstr "搜索模型"
 
-msgid "Search keywords are empty."
-msgstr "搜索关键词为空。"
-
 msgid "Search tool data not initialized."
 msgstr "搜索工具数据未初始化。"
 
-msgid "Search tool not found."
-msgstr "未找到搜索工具。"
-
-msgid "Search tool record must be a table."
-msgstr "搜索工具记录必须是表格。"
-
-msgid "Searching with %1 ... [%2]"
-msgstr "正在使用 %1 搜索 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "正在本书中搜索：%1 ..."
 
 msgid "Select AI Note"
 msgstr "选择 AI 笔记"
 
 msgid "Select a model:"
 msgstr "选择模型："
+
+msgid "Server record must be a table."
+msgstr "服务器记录必须是表格。"
+
+msgid "Server: %1"
+msgstr "服务器：%1"
 
 msgid "Set"
 msgstr "设置"
@@ -1430,7 +1541,7 @@ msgstr "快速记录笔记，将保存到你的 AI 笔记中。"
 msgid "Tap a card to edit or remove it."
 msgstr "点击卡片即可编辑或移除它。"
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "术语 X-Ray"
 
@@ -1466,6 +1577,9 @@ msgstr "AI 响应中不包含有效的闪卡数据。"
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "内置的“翻译”会将其结果保存为标注，并显示在小型悬浮窗中。"
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "内置的‘翻译’将以小型悬浮窗显示结果，不保存批注。"
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "未找到 %1 的处理程序。请确保处理程序存在于 api_handlers 目录中。"
@@ -1511,8 +1625,8 @@ msgstr "此提示词分析高亮文本的语法，详细解释其结构及任何
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "此提示词分析高亮文本的词汇，识别复杂词语并提供定义、同义词和用法示例。"
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "此提示词构建了一个结构化系统，通过分析高亮词语在周围文本中的用法，为文学作品中的词语或短语生成结合上下文的定义，从而提供既包含字面含义又包含语境意义的细致解释。"
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "该提示词构建了一个结构化系统，利用书籍工具查找相关片段，为文学文本中的单词或短语生成贴合语境的释义，并提供细致入微的解释。"
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "此提示词以向五岁小孩解释的方式讲解高亮文本，将复杂概念简化为易于理解的表述。"
@@ -1567,11 +1681,26 @@ msgstr "待办/行动事项"
 msgid "Too many tool-call rounds; aborting."
 msgstr "工具调用轮数过多，正在中止。"
 
+msgid "Tool Calls: %1"
+msgstr "工具调用：%1"
+
+msgid "Tool call arguments are invalid."
+msgstr "工具调用参数无效。"
+
+msgid "Tool call did not include a name."
+msgstr "工具调用未包含名称。"
+
 msgid "Tool call did not include id."
 msgstr "工具调用未包含 id。"
 
 msgid "Tool call did not include search keywords."
 msgstr "工具调用未包含搜索关键词。"
+
+msgid "Tool call is not an object."
+msgstr "工具调用不是对象。"
+
+msgid "Tools: %1"
+msgstr "工具：%1"
 
 msgid "Translate"
 msgstr "翻译"
@@ -1598,14 +1727,17 @@ msgstr "URL：%1"
 msgid "Unknown Author"
 msgstr "未知作者"
 
+msgid "Unknown MCP error"
+msgstr "未知 MCP 错误"
+
+msgid "Unknown MCP server: %1"
+msgstr "未知 MCP 服务器：%1"
+
 msgid "Unknown Title"
 msgstr "未知标题"
 
 msgid "Unknown error"
 msgstr "未知错误"
-
-msgid "Unknown search tool: %1"
-msgstr "未知搜索工具：%1"
 
 msgid "Unsupported API protocol."
 msgstr "不支持的 API 协议。"
@@ -1650,13 +1782,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "使用 AI 助手进行“翻译”"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "将图书正文用于 X-Ray 和回顾"
-
-msgid "Use web search"
-msgstr "使用网络搜索"
-
 msgid "User:"
 msgstr "用户："
 
@@ -1679,20 +1804,8 @@ msgstr "正在等待模型……"
 msgid "Web Search"
 msgstr "网络搜索"
 
-msgid "Web Search %1 %2"
-msgstr "网络搜索 %1 %2"
-
-msgid "WebSearch API"
-msgstr "WebSearch API"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "它是什么"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "启用后，回顾和 X-Ray 功能会自动将截至当前阅读进度的图书正文作为上下文一并加入。此设置仅影响图书级功能，不影响高亮菜单中的提示词，并会显著增加 token 用量。"
+msgid "Web search unavailable: %1"
+msgstr "网络搜索不可用：%1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

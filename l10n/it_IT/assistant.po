@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 17:05+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,8 +36,15 @@ msgstr "Il gestore %1 non supporta il test della connessione"
 msgid "'Translate' as Annotation"
 msgstr "'Traduci' come annotazione"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "'Traduci' in modalità compatta"
+
 msgid "(No response)"
 msgstr "(Nessuna risposta)"
+
+msgid "(empty MCP result)"
+msgstr "(risultato MCP vuoto)"
 
 msgid "(empty response body)"
 msgstr "(corpo della risposta vuoto)"
@@ -92,9 +99,6 @@ msgstr "<b>L'API ha restituito un errore</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>L'API non ha restituito una risposta utilizzabile</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Analisi del contesto del libro per Term X-Ray...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "Chiave API"
 msgid "API error: %1"
 msgstr "Errore API: %1"
 
-msgid "API key is required for %1."
-msgstr "La chiave API è obbligatoria per %1."
-
 msgid "API key is required."
 msgstr "La chiave API è obbligatoria."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "La chiave API non deve contenere spazi o interruzioni di riga per %1."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "La chiave API non deve contenere spazi o interruzioni di riga."
@@ -313,8 +311,8 @@ msgstr "Aggiungi provider %1"
 msgid "Add Book Metadata as Context"
 msgstr "Aggiungi i metadati del libro come contesto"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "Aggiungi il testo delle pagine vicine come contesto"
+msgid "Add MCP Server"
+msgstr "Aggiungi server MCP"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "Aggiunto <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "Aggiunto al costruttore di vocabolario"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "Aggiunge i metadati del libro disponibili (titolo, autore, posizione di lettura, descrizione e un indice limitato) ai prompt e alle funzionalità sensibili al libro. Il testo del libro viene recuperato su richiesta con strumenti locali. I pulsanti dei prompt possono attivare o disattivare questa opzione con use_book_context nel file di configurazione."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Aggiunge ogni parola cercata nel dizionario al Costruttore di vocabolario non appena il risultato appare."
@@ -389,9 +390,6 @@ msgstr "Chiedi all'IA di identificare titolo e autore del libro aperto dal suo t
 msgid "Assistant settings are not available."
 msgstr "Le impostazioni dell'assistente non sono disponibili."
 
-msgid "Attach Prior Text"
-msgstr "Allega testo precedente"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "Allega la risposta come nota del libro all'evidenziazione corrente, quindi chiude questa finestra"
 
@@ -414,9 +412,6 @@ msgstr "Salva automaticamente le conversazioni nelle note AI"
 
 msgid "Base URL"
 msgstr "URL di base"
-
-msgid "Base URL is required for %1."
-msgstr "L'URL di base è obbligatorio per %1."
 
 msgid "Base URL is required."
 msgstr "L'URL di base è obbligatorio."
@@ -443,8 +438,8 @@ msgstr "Informazioni sul libro"
 msgid "Book Insights"
 msgstr "Approfondimenti sul libro"
 
-msgid "Book Summary & Recs"
-msgstr "Riepilogo del libro e consigli"
+msgid "Book Profile"
+msgstr "Profilo del libro"
 
 msgid "Book metadata updated."
 msgstr "Metadati del libro aggiornati."
@@ -461,16 +456,8 @@ msgstr "Sfoglia modelli"
 msgid "Browse available models from the current provider"
 msgstr "Sfoglia i modelli disponibili del provider corrente"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"La ricerca integrata utilizza lo strumento di ricerca nativo del provider:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "Chiamata a %1 ..."
 
 msgid "Cancel"
 msgstr "Annulla"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "Personaggi"
 
+msgid "Checking chapter information ..."
+msgstr "Controllo delle informazioni sul capitolo ..."
+
 msgid "Checking for updates..."
 msgstr "Verifica degli aggiornamenti in corso..."
+
+msgid "Checking the reading position ..."
+msgstr "Controllo della posizione di lettura ..."
 
 msgid "Choose Definition Sections"
 msgstr "Scegli le sezioni della definizione"
@@ -517,6 +510,19 @@ msgstr "Configura la lingua di risposta dell'AI LLM. Per impostazione predefinit
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "La cartella delle note AI configurata non è accessibile: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"Configurato in configuration.lua:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "Connessione a %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "Test di connessione non riuscito: %1"
 
 msgid "Connection test successful."
 msgstr "Test di connessione riuscito."
@@ -618,9 +624,6 @@ msgstr "Crea una nota AI."
 msgid "Cultural Significance"
 msgstr "Significato culturale"
 
-msgid "Current Chapter Only"
-msgstr "Solo capitolo corrente"
-
 msgid "Current version:"
 msgstr "Versione attuale:"
 
@@ -633,6 +636,9 @@ msgstr "Prompt personalizzato"
 
 msgid "Custom Prompts"
 msgstr "Prompt personalizzati"
+
+msgid "Custom URL"
+msgstr "URL personalizzato"
 
 msgid "Default"
 msgstr "Predefinito"
@@ -685,6 +691,9 @@ msgstr ""
 "Questa selezione sembra una parola o una breve frase.\n"
 "\n"
 "Puoi modificarla in seguito in Impostazioni > Altre impostazioni > Ricerca intelligente nel dizionario per 'Traduci'."
+
+msgid "Display Name"
+msgstr "Nome visualizzato"
 
 msgid "Display name"
 msgstr "Nome visualizzato"
@@ -795,6 +804,12 @@ msgstr "Trova il primo"
 msgid "Find next"
 msgstr "Trova il successivo"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "MCP ospitato da Firecrawl nel suo livello gratuito (ricerca, scraping, parsing; con limiti di richieste, nessuna chiave API necessaria)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "Alla flashcard %1 manca la domanda o la risposta."
 
@@ -839,6 +854,9 @@ msgstr "Genere"
 
 msgid "Grammar"
 msgstr "Grammatica"
+
+msgid "HTTP Status %1"
+msgstr "Stato HTTP %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "Handler %1 non disponibile per il provider: %2"
@@ -887,6 +905,9 @@ msgstr "Voce della nota AI non valida."
 msgid "Invalid AI note filename."
 msgstr "Nome del file della nota AI non valido."
 
+msgid "Invalid response from MCP server."
+msgstr "Risposta non valida dal server MCP."
+
 msgid "Justify"
 msgstr "Giustifica"
 
@@ -928,6 +949,69 @@ msgstr "Luoghi"
 
 msgid "Look Up"
 msgstr "Cerca"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "Server MCP"
+
+msgid "MCP Server %1 %2"
+msgstr "Server MCP %1 %2"
+
+msgid "MCP URL"
+msgstr "URL MCP"
+
+msgid "MCP URL is required."
+msgstr "L'URL MCP è obbligatorio."
+
+msgid "MCP URL must include a host."
+msgstr "L'URL MCP deve includere un host."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "L'URL MCP non deve contenere credenziali; inserisci invece la chiave API nella query string."
+
+msgid "MCP URL must not contain spaces."
+msgstr "L'URL MCP non deve contenere spazi."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "L'URL MCP deve iniziare con http:// o https://"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "L'URL MCP deve usare https:// (http:// è consentito solo per indirizzi locali o privati)."
+
+msgid "MCP error %1"
+msgstr "Errore MCP %1"
+
+msgid "MCP headers must be a table."
+msgstr "Gli header MCP devono essere una tabella."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "Gli header MCP devono associare nomi di header validi a valori di tipo stringa senza interruzioni di riga."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "Inizializzazione MCP non riuscita (HTTP %1)."
+
+msgid "MCP server"
+msgstr "server MCP"
+
+msgid "MCP server not found."
+msgstr "Server MCP non trovato."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "Il server MCP ha restituito un risultato di inizializzazione non valido."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "Il server MCP ha restituito un elenco di strumenti non valido."
+
+msgid "MCP server returned no matching response."
+msgstr "Il server MCP non ha restituito alcuna risposta corrispondente."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "L'allowlist degli strumenti MCP deve essere un elenco di nomi di strumenti."
+
+msgid "MCP tool error: %1"
+msgstr "Errore dello strumento MCP: %1"
 
 msgid "Main Themes"
 msgstr "Temi principali"
@@ -1065,12 +1149,11 @@ msgstr "Aggiornamento OTA non riuscito: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "Aggiornamento OTA non riuscito: input non valido %1. Usa un branch, un tag, utente/repo o utente/repo@branch."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "Solo l'azione integrata 'Traduci' (quella sostituita da \"Usa l'Assistente AI per 'Traduci'\") segue questa opzione: il suo risultato viene salvato come nota di una nuova evidenziazione per la selezione e mostrato in un piccolo overlay mobile sopra di essa, invece che nella finestra dei risultati. I pulsanti Traduci dell'Assistente aprono sempre la finestra dei risultati. Se il salvataggio non riesce, la finestra dei risultati si apre come al solito."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "Solo l'azione incorporata 'Traduci' (quella sostituita da \"Usa Assistente AI per 'Traduci'\") segue questa impostazione: il risultato viene salvato come nota di una nuova evidenziazione della selezione e mostrato in un piccolo overlay fluttuante sopra di essa, invece della finestra dei risultati. I pulsanti Traduci dell'Assistente aprono sempre la finestra dei risultati. In caso di errore durante il salvataggio, la finestra dei risultati si apre come di consueto. Questa opzione e \"'Traduci' in modalità compatta\" si escludono a vicenda."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "Utilizzato solo dai prompt che includono il contesto del libro (per impostazione predefinita: Spiega, Contesto storico, Riassumi, Punti chiave e ELI5). Quando è abilitato, il testo della pagina evidenziata e delle pagine adiacenti viene inviato all'IA come riferimento di contesto. Richiede una selezione di testo e aumenta il consumo di token."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "Solo l'azione incorporata 'Traduci' (quella sostituita da \"Usa Assistente AI per 'Traduci'\") segue questa impostazione: il risultato viene mostrato in un piccolo overlay fluttuante sopra la selezione, invece della finestra dei risultati, senza salvare un'evidenziazione o un'annotazione. I pulsanti Traduci dell'Assistente aprono sempre la finestra dei risultati. Questa opzione e \"'Traduci' come annotazione\" si escludono a vicenda."
 
 msgid "Open"
 msgstr "Apri"
@@ -1083,6 +1166,9 @@ msgstr "API delle risposte OpenAI"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "API Chat Completions compatibile con OpenAI"
+
+msgid "Optional; defaults to the URL host"
+msgstr "Facoltativo; per impostazione predefinita viene usato l'host dell'URL"
 
 msgid "Other Settings"
 msgstr "Altre impostazioni"
@@ -1113,10 +1199,6 @@ msgstr "Riassunto della trama"
 
 msgid "Plugin is not configured."
 msgstr "Il plugin non è configurato."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "Antepone i metadati del libro (titolo, autore e posizione di lettura corrente, incluso il capitolo) ai prompt che includono il contesto del libro (per impostazione predefinita: Spiega, Contesto storico, Riassumi, Punti chiave e ELI5). Il comportamento per singolo prompt può essere sovrascritto con use_book_context nel file di configurazione."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "Elenco preimpostato delle sezioni del dizionario AI."
@@ -1184,14 +1266,42 @@ msgstr "Nota rapida"
 msgid "Quick note saved successfully"
 msgstr "Nota rapida salvata correttamente"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "Valutazioni e recensioni"
+
 msgid "Re-immersion"
 msgstr "Re-immersione"
 
 msgid "Reader settings are not available."
 msgstr "Le impostazioni del lettore non sono disponibili."
 
+msgid "Reading chapter %1 ..."
+msgstr "Lettura del capitolo %1 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "Lettura del capitolo %1 dalla pagina %2 ..."
+
+msgid "Reading local book metadata ..."
+msgstr "Lettura dei metadati locali del libro ..."
+
+msgid "Reading page %1 ..."
+msgstr "Lettura della pagina %1 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "Lettura della pagina %1 di %2 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "Lettura delle pagine %1-%2 ..."
+
 msgid "Reading progress"
 msgstr "Avanzamento di lettura"
+
+msgid "Reading the book outline ..."
+msgstr "Lettura dell'indice del libro ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "Lettura delle pagine iniziali del libro ..."
 
 msgid "Reasoning Option"
 msgstr "Opzione di ragionamento"
@@ -1259,6 +1369,7 @@ msgstr "Dimensione del carattere del testo di risposta"
 msgid "Right to Left"
 msgstr "Da destra a sinistra"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "Ruolo e funzione"
@@ -1277,6 +1388,9 @@ msgstr ""
 "  separatori di parola, fino a 8 caratteri.\n"
 "- Le selezioni brevi aprono il dizionario AI; le selezioni più lunghe vengono\n"
 "  tradotte come al solito."
+
+msgid "Running tool: %1 ..."
+msgstr "Esecuzione dello strumento: %1 ..."
 
 msgid "Runtime"
 msgstr "Runtime"
@@ -1308,26 +1422,23 @@ msgstr "Cerca"
 msgid "Search Models"
 msgstr "Cerca modelli"
 
-msgid "Search keywords are empty."
-msgstr "Le parole chiave di ricerca sono vuote."
-
 msgid "Search tool data not initialized."
 msgstr "Dati dello strumento di ricerca non inizializzati."
 
-msgid "Search tool not found."
-msgstr "Strumento di ricerca non trovato."
-
-msgid "Search tool record must be a table."
-msgstr "Il record dello strumento di ricerca deve essere una tabella."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "Ricerca con %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "Ricerca nel libro: %1 ..."
 
 msgid "Select AI Note"
 msgstr "Seleziona nota AI"
 
 msgid "Select a model:"
 msgstr "Seleziona un modello:"
+
+msgid "Server record must be a table."
+msgstr "Il record del server deve essere una tabella."
+
+msgid "Server: %1"
+msgstr "Server: %1"
 
 msgid "Set"
 msgstr "Imposta"
@@ -1430,7 +1541,7 @@ msgstr "Prendi appunti rapidi che verranno salvati nelle tue note AI."
 msgid "Tap a card to edit or remove it."
 msgstr "Tocca una carta per modificarla o rimuoverla."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "Term X-Ray"
 
@@ -1466,6 +1577,9 @@ msgstr "La risposta dell'IA non conteneva dati validi delle flashcard."
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "L'azione integrata 'Traduci' salverà il risultato come annotazione e lo mostrerà in un piccolo overlay."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "L'azione 'Traduci' incorporata mostrerà il risultato in un piccolo overlay, senza salvare un'annotazione."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "L'handler per %1 non è stato trovato. Assicurati che l'handler esista nella directory api_handlers."
@@ -1511,8 +1625,8 @@ msgstr "Questo prompt analizza la grammatica del testo evidenziato, fornendo una
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "Questo prompt analizza il vocabolario del testo evidenziato, identificando le parole complesse e fornendo definizioni, sinonimi ed esempi d'uso."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "Questo prompt crea un sistema strutturato per generare definizioni sensibili al contesto di parole o frasi della letteratura, analizzando il termine evidenziato nel testo circostante per fornire spiegazioni articolate che colgano sia il significato letterale sia il significato contestuale."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "Questo prompt crea un sistema strutturato per generare definizioni contestuali di parole o espressioni della letteratura, utilizzando gli strumenti del libro per trovare i passaggi pertinenti e fornire spiegazioni sfumate."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "Questo prompt spiega il testo evidenziato come a un bambino di cinque anni, semplificando i concetti complessi in termini facilmente comprensibili."
@@ -1567,11 +1681,26 @@ msgstr "Da fare / Azioni"
 msgid "Too many tool-call rounds; aborting."
 msgstr "Troppi cicli di chiamate agli strumenti; interruzione."
 
+msgid "Tool Calls: %1"
+msgstr "Chiamate agli strumenti: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "Gli argomenti della chiamata allo strumento non sono validi."
+
+msgid "Tool call did not include a name."
+msgstr "La chiamata allo strumento non includeva un nome."
+
 msgid "Tool call did not include id."
 msgstr "La chiamata allo strumento non includeva l'id."
 
 msgid "Tool call did not include search keywords."
 msgstr "La chiamata allo strumento non includeva le parole chiave di ricerca."
+
+msgid "Tool call is not an object."
+msgstr "La chiamata allo strumento non è un oggetto."
+
+msgid "Tools: %1"
+msgstr "Strumenti: %1"
 
 msgid "Translate"
 msgstr "Traduci"
@@ -1598,14 +1727,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "Autore sconosciuto"
 
+msgid "Unknown MCP error"
+msgstr "Errore MCP sconosciuto"
+
+msgid "Unknown MCP server: %1"
+msgstr "Server MCP sconosciuto: %1"
+
 msgid "Unknown Title"
 msgstr "Titolo sconosciuto"
 
 msgid "Unknown error"
 msgstr "Errore sconosciuto"
-
-msgid "Unknown search tool: %1"
-msgstr "Strumento di ricerca sconosciuto: %1"
 
 msgid "Unsupported API protocol."
 msgstr "Protocollo API non supportato."
@@ -1650,13 +1782,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "Usa l'assistente IA per 'Traduci'"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "Usa il testo del libro per X-Ray e Recap"
-
-msgid "Use web search"
-msgstr "Usa la ricerca web"
-
 msgid "User:"
 msgstr "Utente:"
 
@@ -1679,20 +1804,8 @@ msgstr "In attesa del modello ..."
 msgid "Web Search"
 msgstr "Ricerca web"
 
-msgid "Web Search %1 %2"
-msgstr "Ricerca web %1 %2"
-
-msgid "WebSearch API"
-msgstr "API di ricerca Web"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "Cos'è"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "Se abilitata, le funzioni Recap e X-Ray includono automaticamente come contesto il testo del libro fino alla posizione di lettura corrente. Questo influisce solo sulle funzioni a livello di libro, non sui prompt del menu delle evidenziazioni, e aumenta notevolmente il consumo di token."
+msgid "Web search unavailable: %1"
+msgstr "Ricerca web non disponibile: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

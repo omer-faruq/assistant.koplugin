@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,8 +36,15 @@ msgstr "%1 obravnavalec ne podpira testiranja povezave"
 msgid "'Translate' as Annotation"
 msgstr "'Prevajdi' kot opomba"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "»Prevedi« v kompaktnem načinu"
+
 msgid "(No response)"
 msgstr "(Ni odgovora)"
+
+msgid "(empty MCP result)"
+msgstr "(prazen rezultat MCP)"
 
 msgid "(empty response body)"
 msgstr "(prazno telo odgovora)"
@@ -92,9 +99,6 @@ msgstr "<b>API je vrnil napako</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>API ni vrnil uporabnega odgovora</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Analiziranje konteksta knjige za Term X-Ray...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "API ključ"
 msgid "API error: %1"
 msgstr "Napaka API: %1"
 
-msgid "API key is required for %1."
-msgstr "API ključ je obvezen za %1."
-
 msgid "API key is required."
 msgstr "API ključ je obvezen."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "API ključ ne sme vsebovati presledkov ali prelomov vrstic za %1."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "API ključ ne sme vsebovati presledkov ali prelomov vrstic."
@@ -313,8 +311,8 @@ msgstr "Dodaj ponudnika %1"
 msgid "Add Book Metadata as Context"
 msgstr "Dodaj metapodatke knjige kot kontekst"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "Dodaj besedilo sosednjih strani kot kontekst"
+msgid "Add MCP Server"
+msgstr "Dodaj strežnik MCP"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "Dodano <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "Dodano v graditelj besedišča"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "Doda razpoložljive metapodatke knjige (naslov, avtor, položaj branja, opis in omejeno kazalo vsebine) promptom in funkcijam, ki upoštevajo knjigo. Besedilo knjige se pridobi na zahtevo z lokalnimi orodji. Z nastavitvijo use_book_context v konfiguracijski datoteki lahko gumbi promptov vklopijo ali izklopijo uporabo konteksta knjige."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Vsako besedo, ki jo poiščete v slovarju, doda v Graditelj besedišča takoj, ko se prikaže rezultat."
@@ -389,9 +390,6 @@ msgstr "Prosi AI, naj iz uvodnega besedila prepozna naslov in avtorja odprte knj
 msgid "Assistant settings are not available."
 msgstr "Nastavitve asistenta niso na voljo."
 
-msgid "Attach Prior Text"
-msgstr "Priloži predhodno besedilo"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "Odgovor priloži kot knjižno opombo k trenutni označbi, nato zapre to okno"
 
@@ -414,9 +412,6 @@ msgstr "Samodejno shranjuj pogovore v AI beležke"
 
 msgid "Base URL"
 msgstr "Osnovni URL"
-
-msgid "Base URL is required for %1."
-msgstr "Osnovni URL je obvezen za %1."
 
 msgid "Base URL is required."
 msgstr "Osnovni URL je obvezen."
@@ -443,8 +438,8 @@ msgstr "Informacije o knjigi"
 msgid "Book Insights"
 msgstr "Vpogledi v knjigo"
 
-msgid "Book Summary & Recs"
-msgstr "Povzetek knjige in priporočila"
+msgid "Book Profile"
+msgstr "Profil knjige"
 
 msgid "Book metadata updated."
 msgstr "Metapodatki knjige posodobljeni."
@@ -461,16 +456,8 @@ msgstr "Prebrskaj modele"
 msgid "Browse available models from the current provider"
 msgstr "Prebrskaj razpoložljive modele trenutnega ponudnika"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"Vgrajeno iskanje uporablja ponudnikovo nativno iskalno orodje:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "Klicanje %1 ..."
 
 msgid "Cancel"
 msgstr "Prekliči"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "Liki"
 
+msgid "Checking chapter information ..."
+msgstr "Preverjanje informacij o poglavju ..."
+
 msgid "Checking for updates..."
 msgstr "Preverjanje posodobitev..."
+
+msgid "Checking the reading position ..."
+msgstr "Preverjanje položaja branja ..."
 
 msgid "Choose Definition Sections"
 msgstr "Izberite razdelke definicij"
@@ -517,6 +510,19 @@ msgstr "Nastavite jezik odgovorov AI LLM. Privzeto se uporabi jezik vmesnika KOR
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "Nastavljena mapa AI beležk ni dostopna: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"Konfigurirano v configuration.lua:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "Povezovanje z %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "Preizkus povezave ni uspel: %1"
 
 msgid "Connection test successful."
 msgstr "Preizkus povezave je uspel."
@@ -618,9 +624,6 @@ msgstr "Ustvari AI beležko."
 msgid "Cultural Significance"
 msgstr "Kulturni pomen"
 
-msgid "Current Chapter Only"
-msgstr "Samo trenutno poglavje"
-
 msgid "Current version:"
 msgstr "Trenutna različica:"
 
@@ -633,6 +636,9 @@ msgstr "Prilagojeni poziv"
 
 msgid "Custom Prompts"
 msgstr "Pozivi po meri"
+
+msgid "Custom URL"
+msgstr "URL po meri"
 
 msgid "Default"
 msgstr "Privzeto"
@@ -685,6 +691,9 @@ msgstr ""
 "Ta izbor je videti kot beseda ali kratka fraza.\n"
 "\n"
 "To lahko pozneje spremenite v Nastavitve > Druge nastavitve > Pametno iskanje po slovarju za 'Prevedi'."
+
+msgid "Display Name"
+msgstr "Prikazno ime"
 
 msgid "Display name"
 msgstr "Prikazano ime"
@@ -795,6 +804,12 @@ msgstr "Najdi prvo"
 msgid "Find next"
 msgstr "Najdi naslednje"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "MCP, ki ga gosti Firecrawl, na brezplačnem paketu (iskanje, zajemanje vsebine, razčlenjevanje; omejena hitrost, ni potreben ključ API)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "Kartici %1 manjka vprašanje ali odgovor."
 
@@ -839,6 +854,9 @@ msgstr "Žanr"
 
 msgid "Grammar"
 msgstr "Slovnica"
+
+msgid "HTTP Status %1"
+msgstr "Status HTTP %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "Upravljalnik %1 ni na voljo za ponudnika: %2"
@@ -887,6 +905,9 @@ msgstr "Neveljaven vnos AI beležke."
 msgid "Invalid AI note filename."
 msgstr "Neveljavno ime datoteke AI zapiska."
 
+msgid "Invalid response from MCP server."
+msgstr "Neveljaven odgovor strežnika MCP."
+
 msgid "Justify"
 msgstr "Obojestransko"
 
@@ -930,6 +951,69 @@ msgstr "Kraji"
 
 msgid "Look Up"
 msgstr "Poišči"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "Strežnik MCP"
+
+msgid "MCP Server %1 %2"
+msgstr "Strežnik MCP %1 %2"
+
+msgid "MCP URL"
+msgstr "URL MCP"
+
+msgid "MCP URL is required."
+msgstr "URL MCP je obvezen."
+
+msgid "MCP URL must include a host."
+msgstr "URL MCP mora vsebovati gostitelja."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "URL MCP ne sme vsebovati poverilnic; namesto tega v niz poizvedbe vnesite ključ API."
+
+msgid "MCP URL must not contain spaces."
+msgstr "URL MCP ne sme vsebovati presledkov."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "URL MCP se mora začeti s http:// ali https://"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "URL MCP mora uporabljati https:// (http:// je dovoljen le za lokalne ali zasebne naslove)."
+
+msgid "MCP error %1"
+msgstr "Napaka MCP %1"
+
+msgid "MCP headers must be a table."
+msgstr "Glave MCP morajo biti tabela."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "Glave MCP morajo veljavna imena glav preslikati v nizovne vrednosti brez prelomov vrstic."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "Inicializacija MCP ni uspela (HTTP %1)."
+
+msgid "MCP server"
+msgstr "strežnik MCP"
+
+msgid "MCP server not found."
+msgstr "Strežnik MCP ni bil najden."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "Strežnik MCP je vrnil neveljaven rezultat inicializacije."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "Strežnik MCP je vrnil neveljaven seznam orodij."
+
+msgid "MCP server returned no matching response."
+msgstr "Strežnik MCP ni vrnil nobenega ujemajočega se odgovora."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "Seznam dovoljenih orodij MCP mora biti seznam imen orodij."
+
+msgid "MCP tool error: %1"
+msgstr "Napaka orodja MCP: %1"
 
 msgid "Main Themes"
 msgstr "Glavne teme"
@@ -1067,12 +1151,11 @@ msgstr "Posodobitev OTA ni uspela: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "Posodobitev OTA ni uspela: neveljaven vnos %1. Uporabite vejo, oznako, user/repo ali user/repo@branch."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "Samo vgrajeno dejanje 'Prevajdi' (tisto, ki ga nadomesti \"Uporabi AI pomočnika za 'Prevajdi'\") upošteva to stikalo: njegov rezultat se shrani kot opomba nove označbe za izbor in prikaže v majhnem lebdečem oknu nad njo, namesto v oknu z rezultatom. Lastni gumbi 'Prevajdi' v Pomočniku vedno odprejo okno z rezultatom. Če shranjevanje ne uspe, se okno z rezultatom odpre kot običajno."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "To stikalo upošteva le vgrajeno dejanje 'Prevedi' (tisto, ki ga nadomešča \"Uporabi AI pomočnika za 'Prevedi'\"): njegov rezultat se shrani kot opomba nove označbe za izbrano besedilo in se prikaže v majhnem lebdečem prekrivnem oknu nad izbranim besedilom namesto okna z rezultatom. Gumbi 'Prevedi' v samem Pomočniku vedno odprejo okno z rezultatom. Če shranjevanje ne uspe, se kot običajno odpre okno z rezultatom. Ta možnost in \"'Prevedi' v kompaktnem načinu\" se medsebojno izključujeta."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "Uporabljajo ga samo pozivi, ki vključijo kontekst knjige (privzeto: Razloži, Zgodovinski kontekst, Povzemi, Ključne točke in ELI5). Ko je omogočeno, se besedilo označene strani in sosednjih strani kot referenca v ozadju pošlje AI. Zahteva izbrano besedilo in poveča porabo žetonov."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "To stikalo upošteva le vgrajeno dejanje 'Prevedi' (tisto, ki ga nadomešča \"Uporabi AI pomočnika za 'Prevedi'\"): njegov rezultat se prikaže v majhnem lebdečem prekrivnem oknu nad izbranim besedilom namesto okna z rezultatom, brez shranjevanja označbe ali opombe. Gumbi 'Prevedi' v samem Pomočniku vedno odprejo okno z rezultatom. Ta možnost in \"'Prevedi' kot opomba\" se medsebojno izključujeta."
 
 msgid "Open"
 msgstr "Odpri"
@@ -1085,6 +1168,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "OpenAI-združljiv Chat Completions API"
+
+msgid "Optional; defaults to the URL host"
+msgstr "Izbirno; privzeto je gostitelj URL-ja"
 
 msgid "Other Settings"
 msgstr "Druge nastavitve"
@@ -1115,10 +1201,6 @@ msgstr "Povzetek zgodbe"
 
 msgid "Plugin is not configured."
 msgstr "Vtičnik ni konfiguriran."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "Na začetek pozivov, ki vključijo kontekst knjige, doda metapodatke knjige (naslov, avtorja in trenutno bralno mesto, vključno s poglavjem) (privzeto: Razloži, Zgodovinski kontekst, Povzemi, Ključne točke in ELI5). Vedenje posameznega poziva je mogoče prepisati z use_book_context v konfiguracijski datoteki."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "Vnaprej nastavljen seznam razdelkov AI slovarja."
@@ -1186,14 +1268,42 @@ msgstr "Hitra opomba"
 msgid "Quick note saved successfully"
 msgstr "Hitra opomba je bila uspešno shranjena."
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "Ocene in recenzije"
+
 msgid "Re-immersion"
 msgstr "Ponovna potopitev"
 
 msgid "Reader settings are not available."
 msgstr "Nastavitve bralnika niso na voljo."
 
+msgid "Reading chapter %1 ..."
+msgstr "Branje poglavja %1 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "Branje poglavja %1 od strani %2 ..."
+
+msgid "Reading local book metadata ..."
+msgstr "Branje lokalnih metapodatkov knjige ..."
+
+msgid "Reading page %1 ..."
+msgstr "Branje strani %1 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "Branje strani %1 od %2 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "Branje strani %1-%2 ..."
+
 msgid "Reading progress"
 msgstr "Napredek branja"
+
+msgid "Reading the book outline ..."
+msgstr "Branje kazala knjige ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "Branje uvodnih strani knjige ..."
 
 msgid "Reasoning Option"
 msgstr "Možnost sklepanja"
@@ -1261,6 +1371,7 @@ msgstr "Velikost pisave odgovora"
 msgid "Right to Left"
 msgstr "Od desne proti levi"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "Vloga in funkcija"
@@ -1279,6 +1390,9 @@ msgstr ""
 "  ločil med besedami, do 8 znakov.\n"
 "- Kratki izbori odprejo AI slovar; daljši izbori se\n"
 "  prevedejo kot običajno."
+
+msgid "Running tool: %1 ..."
+msgstr "Zagon orodja: %1 ..."
 
 msgid "Runtime"
 msgstr "Izvajalno okolje"
@@ -1310,26 +1424,23 @@ msgstr "Išči"
 msgid "Search Models"
 msgstr "Išči modele"
 
-msgid "Search keywords are empty."
-msgstr "Iskalne ključne besede so prazne."
-
 msgid "Search tool data not initialized."
 msgstr "Podatki orodja za iskanje niso inicializirani."
 
-msgid "Search tool not found."
-msgstr "Orodje za iskanje ni bilo najdeno."
-
-msgid "Search tool record must be a table."
-msgstr "Zapis orodja za iskanje mora biti tabela."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "Iskanje z %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "Iskanje v knjigi za: %1 ..."
 
 msgid "Select AI Note"
 msgstr "Izberi AI zapisek"
 
 msgid "Select a model:"
 msgstr "Izberi model:"
+
+msgid "Server record must be a table."
+msgstr "Zapis strežnika mora biti tabela."
+
+msgid "Server: %1"
+msgstr "Strežnik: %1"
 
 msgid "Set"
 msgstr "Nastavi"
@@ -1432,7 +1543,7 @@ msgstr "Zapisujte si hitre zapiske, ki bodo shranjeni v vaše AI zapiske."
 msgid "Tap a card to edit or remove it."
 msgstr "Dotaknite se kartice, da jo uredite ali odstranite."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "X-Ray pojma"
 
@@ -1468,6 +1579,9 @@ msgstr "Odziv AI ni vseboval veljavnih podatkov za kartice."
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "Vgrajena funkcija 'Prevajdi' bo rezultat shranila kot opombo in ga prikazala v majhnem prekrivnem oknu."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "Vgrajeni 'Prevajdi' bo svoj rezultat prikazal v majhnem prekrivnem oknu, ne da bi shranil označbo."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "Upravljalnik za %1 ni bil najden. Prepričajte se, da upravljalnik obstaja v imeniku api_handlers."
@@ -1513,8 +1627,8 @@ msgstr "Ta poziv analizira slovnico označenega besedila ter poda podrobno razla
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "Ta poziv analizira besedišče označenega besedila, prepozna zahtevne besede ter ponudi definicije, sopomenke in primere uporabe."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "Ta poziv ustvari strukturiran sistem za ustvarjanje kontekstualnih definicij besed ali besednih zvez iz literature z analizo označenega izraza v njegovem okoliškem besedilu, da zagotovi niansirane razlage, ki zajamejo tako dobesedni pomen kot kontekstualni pomen."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "Ta prompt ustvari strukturiran sistem za ustvarjanje definicij besed ali besednih zvez iz literature, ki upoštevajo kontekst, z uporabo orodij za knjige za iskanje ustreznih odlomkov in zagotavljanje niansiranih razlag."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "Ta poziv razloži označeno besedilo, kot da bi ga razlagali petletniku, ter poenostavi zapletene koncepte v lahko razumljive izraze."
@@ -1569,11 +1683,26 @@ msgstr "Opravki / Akcijske točke"
 msgid "Too many tool-call rounds; aborting."
 msgstr "Preveč krogov klicanja orodij; prekinjam."
 
+msgid "Tool Calls: %1"
+msgstr "Klici orodij: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "Argumenti klica orodja so neveljavni."
+
+msgid "Tool call did not include a name."
+msgstr "Klic orodja ni vseboval imena."
+
 msgid "Tool call did not include id."
 msgstr "Klic orodja ni vseboval ID-ja."
 
 msgid "Tool call did not include search keywords."
 msgstr "Klic orodja ni vseboval iskalnih ključnih besed."
+
+msgid "Tool call is not an object."
+msgstr "Klic orodja ni objekt."
+
+msgid "Tools: %1"
+msgstr "Orodja: %1"
 
 msgid "Translate"
 msgstr "Prevedi"
@@ -1600,14 +1729,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "Neznan avtor"
 
+msgid "Unknown MCP error"
+msgstr "Neznana napaka MCP"
+
+msgid "Unknown MCP server: %1"
+msgstr "Neznan strežnik MCP: %1"
+
 msgid "Unknown Title"
 msgstr "Neznan naslov"
 
 msgid "Unknown error"
 msgstr "Neznana napaka"
-
-msgid "Unknown search tool: %1"
-msgstr "Neznano orodje za iskanje: %1"
 
 msgid "Unsupported API protocol."
 msgstr "Nepodprt API protokol."
@@ -1652,13 +1784,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "Uporabi AI pomočnika za »Prevajanje«"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "Uporabi besedilo knjige za X-Ray in povzetek"
-
-msgid "Use web search"
-msgstr "Uporabi spletno iskanje"
-
 msgid "User:"
 msgstr "Uporabnik:"
 
@@ -1681,20 +1806,8 @@ msgstr "Čakanje na model ..."
 msgid "Web Search"
 msgstr "Spletno iskanje"
 
-msgid "Web Search %1 %2"
-msgstr "Spletno iskanje %1 %2"
-
-msgid "WebSearch API"
-msgstr "API za spletno iskanje"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "Kaj je to"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "Če je omogočeno, funkciji Povzetek in X-Ray samodejno vključita besedilo knjige do vašega trenutnega bralnega položaja kot kontekst. To vpliva le na funkcije na ravni knjige, ne pa na pozive v meniju za označevanje, in znatno poveča porabo žetonov."
+msgid "Web search unavailable: %1"
+msgstr "Spletno iskanje ni na voljo: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

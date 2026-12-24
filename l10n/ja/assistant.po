@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,8 +36,15 @@ msgstr "%1 ハンドラーは接続テストに対応していません"
 msgid "'Translate' as Annotation"
 msgstr "「翻訳」を注釈として"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "コンパクトモードの「翻訳」"
+
 msgid "(No response)"
 msgstr "（応答なし）"
+
+msgid "(empty MCP result)"
+msgstr "(MCPの結果が空です)"
 
 msgid "(empty response body)"
 msgstr "（空のレスポンス本文）"
@@ -92,9 +99,6 @@ msgstr "<b>APIがエラーを返しました</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>APIから有効な回答が返されませんでした</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Term X-Rayのため、書籍のコンテキストを分析中...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "APIキー"
 msgid "API error: %1"
 msgstr "APIエラー: %1"
 
-msgid "API key is required for %1."
-msgstr "%1にはAPIキーが必要です。"
-
 msgid "API key is required."
 msgstr "APIキーは必須です。"
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "%1 のAPIキーにはスペースや改行を含めることはできません。"
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "APIキーにはスペースや改行を含めることはできません。"
@@ -313,8 +311,8 @@ msgstr "%1プロバイダーを追加"
 msgid "Add Book Metadata as Context"
 msgstr "書籍メタデータをコンテキストとして追加"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "周辺ページのテキストをコンテキストとして追加"
+msgid "Add MCP Server"
+msgstr "MCPサーバーを追加"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "<b>[%1 (AI)]</b> を追加しました"
 
 msgid "Added to vocabulary builder"
 msgstr "単語帳に追加しました"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "利用可能な書籍メタデータ（タイトル、著者、読書位置、説明、および制限付きの目次）を、書籍対応のプロンプトや機能に追加します。書籍の本文はローカルツールを使って必要に応じて取得されます。プロンプトボタンは設定ファイルの use_book_context で有効化／無効化できます。"
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "辞書で調べたすべての単語を、結果が表示され次第すぐに語彙ビルダーに追加します。"
@@ -389,9 +390,6 @@ msgstr "開いている本の冒頭テキストからタイトルと著者をAI�
 msgid "Assistant settings are not available."
 msgstr "アシスタント設定を利用できません。"
 
-msgid "Attach Prior Text"
-msgstr "前のテキストを添付"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "回答を現在のハイライトへの書籍メモとして添付し、このウィンドウを閉じます"
 
@@ -414,9 +412,6 @@ msgstr "会話をAIノートに自動保存"
 
 msgid "Base URL"
 msgstr "ベースURL"
-
-msgid "Base URL is required for %1."
-msgstr "%1にはベースURLが必要です。"
 
 msgid "Base URL is required."
 msgstr "ベースURLは必須です。"
@@ -443,8 +438,8 @@ msgstr "書籍情報"
 msgid "Book Insights"
 msgstr "ブックインサイト"
 
-msgid "Book Summary & Recs"
-msgstr "書籍の要約とおすすめ"
+msgid "Book Profile"
+msgstr "書籍プロファイル"
 
 msgid "Book metadata updated."
 msgstr "本のメタデータを更新しました。"
@@ -461,16 +456,8 @@ msgstr "モデルを参照"
 msgid "Browse available models from the current provider"
 msgstr "現在のプロバイダーから利用可能なモデルを参照します"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"組み込み検索はプロバイダーのネイティブ検索ツールを使用します：\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "%1 を呼び出し中 ..."
 
 msgid "Cancel"
 msgstr "キャンセル"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "登場人物"
 
+msgid "Checking chapter information ..."
+msgstr "章情報を確認中 ..."
+
 msgid "Checking for updates..."
 msgstr "更新を確認中..."
+
+msgid "Checking the reading position ..."
+msgstr "読書位置を確認中 ..."
 
 msgid "Choose Definition Sections"
 msgstr "定義セクションを選択"
@@ -517,6 +510,19 @@ msgstr "AI LLMの応答言語を設定します。デフォルトはKOReaderの�
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "設定されたAIノートフォルダにアクセスできません: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"configuration.lua で設定済み:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "%1 に接続中 ..."
+
+msgid "Connection test failed: %1"
+msgstr "接続テストに失敗しました: %1"
 
 msgid "Connection test successful."
 msgstr "接続テストに成功しました。"
@@ -618,9 +624,6 @@ msgstr "AIノートを作成します。"
 msgid "Cultural Significance"
 msgstr "文化的意義"
 
-msgid "Current Chapter Only"
-msgstr "現在の章のみ"
-
 msgid "Current version:"
 msgstr "現在のバージョン:"
 
@@ -633,6 +636,9 @@ msgstr "カスタムプロンプト"
 
 msgid "Custom Prompts"
 msgstr "カスタムプロンプト"
+
+msgid "Custom URL"
+msgstr "カスタムURL"
 
 msgid "Default"
 msgstr "デフォルト"
@@ -685,6 +691,9 @@ msgstr ""
 "この選択範囲は単語または短いフレーズのようです。\n"
 "\n"
 "これは後で設定 > その他の設定 > 「翻訳」のスマート辞書検索から変更できます。"
+
+msgid "Display Name"
+msgstr "表示名"
 
 msgid "Display name"
 msgstr "表示名"
@@ -795,6 +804,12 @@ msgstr "最初を検索"
 msgid "Find next"
 msgstr "次を検索"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "Firecrawlの無料プランでホストされるMCP（検索、スクレイピング、解析；レート制限あり、APIキー不要）。"
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "フラッシュカード %1 に問題または解答がありません。"
 
@@ -839,6 +854,9 @@ msgstr "ジャンル"
 
 msgid "Grammar"
 msgstr "文法"
+
+msgid "HTTP Status %1"
+msgstr "HTTPステータス %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "ハンドラー %1 はプロバイダー %2 では利用できません。"
@@ -887,6 +905,9 @@ msgstr "無効なAIノートエントリです。"
 msgid "Invalid AI note filename."
 msgstr "AIノートのファイル名が無効です。"
 
+msgid "Invalid response from MCP server."
+msgstr "MCPサーバーからの応答が無効です。"
+
 msgid "Justify"
 msgstr "両端揃え"
 
@@ -927,6 +948,69 @@ msgstr "場所"
 
 msgid "Look Up"
 msgstr "調べる"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "MCP サーバー"
+
+msgid "MCP Server %1 %2"
+msgstr "MCP サーバー %1 %2"
+
+msgid "MCP URL"
+msgstr "MCP URL"
+
+msgid "MCP URL is required."
+msgstr "MCP URL が必要です。"
+
+msgid "MCP URL must include a host."
+msgstr "MCP URL にはホストを含める必要があります。"
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "MCP URL に認証情報を含めることはできません。代わりに API キーをクエリ文字列に入れてください。"
+
+msgid "MCP URL must not contain spaces."
+msgstr "MCP URL に空白を含めることはできません。"
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "MCP URL は http:// または https:// で始まる必要があります"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "MCP URL には https:// を使用する必要があります（http:// が許可されるのはローカルアドレスまたはプライベートアドレスの場合のみです）。"
+
+msgid "MCP error %1"
+msgstr "MCP エラー %1"
+
+msgid "MCP headers must be a table."
+msgstr "MCP ヘッダーはテーブルである必要があります。"
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "MCP ヘッダーは、有効なヘッダー名を改行を含まない文字列値に対応付ける必要があります。"
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "MCP の初期化に失敗しました（HTTP %1）。"
+
+msgid "MCP server"
+msgstr "MCP サーバー"
+
+msgid "MCP server not found."
+msgstr "MCP サーバーが見つかりません。"
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "MCP サーバーが無効な初期化結果を返しました。"
+
+msgid "MCP server returned an invalid tool list."
+msgstr "MCP サーバーが無効なツール一覧を返しました。"
+
+msgid "MCP server returned no matching response."
+msgstr "MCP サーバーから一致する応答が返されませんでした。"
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "MCP ツール許可リストはツール名のリストである必要があります。"
+
+msgid "MCP tool error: %1"
+msgstr "MCP ツールエラー: %1"
 
 msgid "Main Themes"
 msgstr "主要テーマ"
@@ -1064,12 +1148,11 @@ msgstr "OTAアップデートに失敗しました: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "OTAアップデートに失敗しました: 入力 %1 が無効です。ブランチ、タグ、user/repo、または user/repo@branch を指定してください。"
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "このスイッチに従うのは、内蔵の「翻訳」アクション（\"Use AI Assistant for 'Translate'\"で置き換えられるもの）のみです。その結果は結果ウィンドウの代わりに、選択範囲の新しいハイライトのメモとして保存され、その上に小さなフローティングオーバーレイで表示されます。アシスタント独自の翻訳ボタンは常に結果ウィンドウを開きます。保存に失敗した場合は、通常どおり結果ウィンドウが開きます。"
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "このスイッチに従うのは、組み込みの「Translate」アクション（「Use AI Assistant for 'Translate'」で置き換えられるもの）だけです。その結果は結果ウィンドウではなく、選択範囲に対する新しいハイライトのメモとして保存され、その上に小さなフローティングオーバーレイで表示されます。アシスタント自体の Translate ボタンは常に結果ウィンドウを開きます。保存に失敗した場合は、通常どおり結果ウィンドウが開きます。このオプションと「'Translate' in Compact Mode」は排他的であり、同時に有効にはできません。"
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "書籍コンテキストを有効にしたプロンプトでのみ使用されます（デフォルト：解説、歴史的背景、要約、重要ポイント、ELI5）。有効にすると、ハイライトされたページと隣接ページのテキストが背景情報としてAIに送信されます。テキストの選択が必要で、トークン使用量が増加します。"
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "このスイッチに従うのは、組み込みの「Translate」アクション（「Use AI Assistant for 'Translate'」で置き換えられるもの）だけです。その結果は、ハイライトや注釈を保存せずに、結果ウィンドウではなく選択範囲の上に小さなフローティングオーバーレイで表示されます。アシスタント自体の Translate ボタンは常に結果ウィンドウを開きます。このオプションと「'Translate' as Annotation」は排他的であり、同時に有効にはできません。"
 
 msgid "Open"
 msgstr "開く"
@@ -1082,6 +1165,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "OpenAI互換のChat Completions API"
+
+msgid "Optional; defaults to the URL host"
+msgstr "任意；未指定時は URL のホスト名がデフォルトです"
 
 msgid "Other Settings"
 msgstr "その他の設定"
@@ -1112,10 +1198,6 @@ msgstr "あらすじ"
 
 msgid "Plugin is not configured."
 msgstr "プラグインが設定されていません。"
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "書籍コンテキストを有効にしたプロンプト（デフォルト：解説、歴史的背景、要約、重要ポイント、ELI5）の先頭に書籍のメタデータ（タイトル、著者、章を含む現在の読書位置）を付加します。プロンプトごとの動作は、設定ファイルの use_book_context で上書きできます。"
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "AI辞書のセクションのプリセットリスト。"
@@ -1183,14 +1265,42 @@ msgstr "クイックノート"
 msgid "Quick note saved successfully"
 msgstr "クイックノートを保存しました。"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "評価とレビュー"
+
 msgid "Re-immersion"
 msgstr "再没入"
 
 msgid "Reader settings are not available."
 msgstr "リーダー設定は利用できません。"
 
+msgid "Reading chapter %1 ..."
+msgstr "第%1章を読み込んでいます ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "第%1章を%2ページから読み込んでいます ..."
+
+msgid "Reading local book metadata ..."
+msgstr "ローカル書籍のメタデータを読み込んでいます ..."
+
+msgid "Reading page %1 ..."
+msgstr "%1ページを読み込んでいます ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "全%2ページ中、%1ページを読み込んでいます ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "%1-%2ページを読み込んでいます ..."
+
 msgid "Reading progress"
 msgstr "読書の進捗"
+
+msgid "Reading the book outline ..."
+msgstr "書籍のアウトラインを読み込んでいます ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "本の冒頭ページを読み込んでいます ..."
 
 msgid "Reasoning Option"
 msgstr "推論オプション"
@@ -1257,6 +1367,7 @@ msgstr "応答テキストのフォントサイズ"
 msgid "Right to Left"
 msgstr "右から左"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "役割と機能"
@@ -1275,6 +1386,9 @@ msgstr ""
 "  最大8文字。\n"
 "- 短い選択範囲はAI辞書を開き、長い選択範囲は通常どおり\n"
 "  翻訳されます。"
+
+msgid "Running tool: %1 ..."
+msgstr "ツール %1 を実行しています ..."
 
 msgid "Runtime"
 msgstr "ランタイム"
@@ -1306,26 +1420,23 @@ msgstr "検索"
 msgid "Search Models"
 msgstr "モデルを検索"
 
-msgid "Search keywords are empty."
-msgstr "検索キーワードが空です。"
-
 msgid "Search tool data not initialized."
 msgstr "検索ツールのデータが初期化されていません。"
 
-msgid "Search tool not found."
-msgstr "検索ツールが見つかりません。"
-
-msgid "Search tool record must be a table."
-msgstr "検索ツールのレコードはテーブルである必要があります。"
-
-msgid "Searching with %1 ... [%2]"
-msgstr "%1 で検索中 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "本の中を検索しています: %1 ..."
 
 msgid "Select AI Note"
 msgstr "AIノートを選択"
 
 msgid "Select a model:"
 msgstr "モデルを選択:"
+
+msgid "Server record must be a table."
+msgstr "サーバーレコードはテーブルである必要があります。"
+
+msgid "Server: %1"
+msgstr "サーバー: %1"
 
 msgid "Set"
 msgstr "設定"
@@ -1428,7 +1539,7 @@ msgstr "クイックノートを作成すると、AIノートに保存されま�
 msgid "Tap a card to edit or remove it."
 msgstr "カードをタップすると編集または削除できます。"
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "用語X-Ray"
 
@@ -1464,6 +1575,9 @@ msgstr "AIの応答に有効なフラッシュカードデータが含まれて�
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "内蔵の「翻訳」は結果を注釈として保存し、小さなオーバーレイで表示します。"
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "組み込みの「Translate」は、注釈を保存せずに小さなオーバーレイで結果を表示します。"
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "%1 のハンドラーが見つかりませんでした。api_handlers ディレクトリにハンドラーが存在することを確認してください。"
@@ -1509,8 +1623,8 @@ msgstr "このプロンプトは、選択したテキストの文法を分析し
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "このプロンプトは、選択したテキストの語彙を分析し、難しい単語を特定して、定義、類義語、使用例を提供します。"
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "このプロンプトは、選択した語句を周囲のテキスト内で分析し、文字通りの意味と文脈上の重要性の両方を捉えたニュアンスのある説明を提供することで、文学作品の語句に対する文脈を考慮した定義を生成するための構造化されたシステムを作成します。"
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "このプロンプトは、書籍ツールを使用して関連する箇所を見つけ、文学作品中の単語やフレーズの文脈に応じた定義を生成し、ニュアンス豊かな説明を提供するための構造化されたシステムを作成します。"
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "このプロンプトは、選択したテキストを5歳児に説明するように、複雑な概念をわかりやすい言葉に単純化して説明します。"
@@ -1565,11 +1679,26 @@ msgstr "やること / アクション項目"
 msgid "Too many tool-call rounds; aborting."
 msgstr "ツール呼び出しのラウンドが多すぎるため、中止します。"
 
+msgid "Tool Calls: %1"
+msgstr "ツール呼び出し: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "ツール呼び出しの引数が無効です。"
+
+msgid "Tool call did not include a name."
+msgstr "ツール呼び出しに名前が含まれていません。"
+
 msgid "Tool call did not include id."
 msgstr "ツール呼び出しにIDが含まれていません。"
 
 msgid "Tool call did not include search keywords."
 msgstr "ツール呼び出しに検索キーワードが含まれていません。"
+
+msgid "Tool call is not an object."
+msgstr "ツール呼び出しはオブジェクトではありません。"
+
+msgid "Tools: %1"
+msgstr "ツール: %1"
 
 msgid "Translate"
 msgstr "翻訳"
@@ -1596,14 +1725,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "著者不明"
 
+msgid "Unknown MCP error"
+msgstr "不明な MCP エラー"
+
+msgid "Unknown MCP server: %1"
+msgstr "不明な MCP サーバー: %1"
+
 msgid "Unknown Title"
 msgstr "タイトル不明"
 
 msgid "Unknown error"
 msgstr "不明なエラー"
-
-msgid "Unknown search tool: %1"
-msgstr "不明な検索ツール: %1"
 
 msgid "Unsupported API protocol."
 msgstr "サポートされていないAPIプロトコルです。"
@@ -1648,13 +1780,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "「翻訳」にAIアシスタントを使用"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "X-Rayとあらすじに本文を使用"
-
-msgid "Use web search"
-msgstr "Web検索を使用"
-
 msgid "User:"
 msgstr "ユーザー:"
 
@@ -1677,20 +1802,8 @@ msgstr "モデルを待機中..."
 msgid "Web Search"
 msgstr "Web検索"
 
-msgid "Web Search %1 %2"
-msgstr "Web検索 %1 %2"
-
-msgid "WebSearch API"
-msgstr "Web検索API"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "それは何か"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "有効にすると、あらすじとX-Ray機能は、現在の読書位置までの本文をコンテキストとして自動的に含めます。これは本全体を対象とする機能にのみ影響し、ハイライトメニューのプロンプトには影響しません。また、トークン使用量が大幅に増加します。"
+msgid "Web search unavailable: %1"
+msgstr "Web検索を利用できません: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

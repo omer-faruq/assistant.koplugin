@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 02:53+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: বাংলা (AI translation)\n"
@@ -36,8 +36,15 @@ msgstr "%1 হ্যান্ডলার সংযোগ পরীক্ষা 
 msgid "'Translate' as Annotation"
 msgstr "'Translate' অ্যানোটেশন হিসেবে"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "কমপ্যাক্ট মোডে 'অনুবাদ'"
+
 msgid "(No response)"
 msgstr "(কোনো প্রতিক্রিয়া নেই)"
+
+msgid "(empty MCP result)"
+msgstr "(খালি MCP ফলাফল)"
 
 msgid "(empty response body)"
 msgstr "(খালি প্রতিক্রিয়া বডি)"
@@ -92,9 +99,6 @@ msgstr "<b>API একটি ত্রুটি ফিরিয়েছে</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>API কোনো ব্যবহারযোগ্য উত্তর দেয়নি</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Term X-Ray-এর জন্য বইয়ের প্রসঙ্গ বিশ্লেষণ করা হচ্ছে...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "API কী"
 msgid "API error: %1"
 msgstr "API ত্রুটি: %1"
 
-msgid "API key is required for %1."
-msgstr "%1-এর জন্য API কী প্রয়োজন।"
-
 msgid "API key is required."
 msgstr "API কী প্রয়োজন।"
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "%1-এর জন্য API কী-তে কোনো স্পেস বা লাইন ব্রেক থাকা চলবে না।"
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "API কী-তে কোনো স্পেস বা লাইন ব্রেক থাকা চলবে না।"
@@ -313,8 +311,8 @@ msgstr "%1 প্রদানকারী যোগ করুন"
 msgid "Add Book Metadata as Context"
 msgstr "বইয়ের মেটাডেটা প্রসঙ্গ হিসেবে যোগ করুন"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "সংলগ্ন পৃষ্ঠার পাঠ্য প্রসঙ্গ হিসেবে যোগ করুন"
+msgid "Add MCP Server"
+msgstr "MCP সার্ভার যোগ করুন"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "<b>[%1 (AI)]</b> যোগ করা হয়েছে"
 
 msgid "Added to vocabulary builder"
 msgstr "শব্দভাণ্ডার বিল্ডারে যোগ করা হয়েছে"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "উপলব্ধ বইয়ের মেটাডেটা (শিরোনাম, লেখক, পড়ার অবস্থান, বর্ণনা এবং সীমিত সূচিপত্র) বই-সচেতন প্রম্পট ও ফিচারগুলোতে যোগ করে। বইয়ের লেখা স্থানীয় টুল দিয়ে চাহিদা অনুযায়ী পুনরুদ্ধার করা হয়। কনফিগারেশন ফাইলের use_book_context দিয়ে প্রম্পট বোতামগুলো অপ্ট-ইন বা অপ্ট-আউট করতে পারে।"
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "অভিধানে আপনি যে শব্দ খোঁজেন, ফলাফল প্রকাশিত হওয়ামাত্র সেটি Vocabulary Builder-এ যোগ করে।"
@@ -389,9 +390,6 @@ msgstr "খোলা বইয়ের শুরুর লেখা থেক�
 msgid "Assistant settings are not available."
 msgstr "সহায়ক সেটিংস উপলব্ধ নেই।"
 
-msgid "Attach Prior Text"
-msgstr "পূর্ববর্তী লেখা সংযুক্ত করুন"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "উত্তরটি বর্তমান হাইলাইটে বইয়ের নোট হিসেবে সংযুক্ত করে, তারপর এই উইন্ডোটি বন্ধ করে"
 
@@ -414,9 +412,6 @@ msgstr "কথোপকথন AI নোটে স্বয়ংক্রিয�
 
 msgid "Base URL"
 msgstr "বেস URL"
-
-msgid "Base URL is required for %1."
-msgstr "%1-এর জন্য বেস URL প্রয়োজন।"
 
 msgid "Base URL is required."
 msgstr "বেস URL প্রয়োজন।"
@@ -443,8 +438,8 @@ msgstr "বইয়ের তথ্য"
 msgid "Book Insights"
 msgstr "বইয়ের অন্তর্দৃষ্টি"
 
-msgid "Book Summary & Recs"
-msgstr "বইয়ের সারসংক্ষেপ ও সুপারিশ"
+msgid "Book Profile"
+msgstr "বইয়ের প্রোফাইল"
 
 msgid "Book metadata updated."
 msgstr "বইয়ের মেটাডেটা হালনাগাদ করা হয়েছে।"
@@ -461,16 +456,8 @@ msgstr "মডেল ব্রাউজ করুন"
 msgid "Browse available models from the current provider"
 msgstr "বর্তমান প্রদানকারী থেকে উপলব্ধ মডেল ব্রাউজ করুন"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"বিল্ট-ইন অনুসন্ধান প্রোভাইডারের নেটিভ অনুসন্ধান টুল ব্যবহার করে:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "%1 কল করা হচ্ছে ..."
 
 msgid "Cancel"
 msgstr "বাতিল"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "চরিত্র"
 
+msgid "Checking chapter information ..."
+msgstr "অধ্যায়ের তথ্য যাচাই করা হচ্ছে ..."
+
 msgid "Checking for updates..."
 msgstr "আপডেটের জন্য চেক করা হচ্ছে..."
+
+msgid "Checking the reading position ..."
+msgstr "পড়ার অবস্থান যাচাই করা হচ্ছে ..."
 
 msgid "Choose Definition Sections"
 msgstr "সংজ্ঞার বিভাগগুলি নির্বাচন করুন"
@@ -517,6 +510,19 @@ msgstr "AI LLM-এর প্রতিক্রিয়া ভাষা কন�
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "কনফিগার করা AI নোট ফোল্ডার অ্যাক্সেসযোগ্য নয়: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"configuration.lua-তে কনফিগার করা হয়েছে:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "%1-এ সংযোগ করা হচ্ছে ..."
+
+msgid "Connection test failed: %1"
+msgstr "সংযোগ পরীক্ষা ব্যর্থ হয়েছে: %1"
 
 msgid "Connection test successful."
 msgstr "সংযোগ পরীক্ষা সফল হয়েছে।"
@@ -618,9 +624,6 @@ msgstr "একটি AI নোট তৈরি করুন।"
 msgid "Cultural Significance"
 msgstr "সাংস্কৃতিক তাৎপর্য"
 
-msgid "Current Chapter Only"
-msgstr "শুধুমাত্র বর্তমান অধ্যায়"
-
 msgid "Current version:"
 msgstr "বর্তমান সংস্করণ:"
 
@@ -633,6 +636,9 @@ msgstr "কাস্টম প্রম্পট"
 
 msgid "Custom Prompts"
 msgstr "কাস্টম প্রম্পট"
+
+msgid "Custom URL"
+msgstr "কাস্টম URL"
 
 msgid "Default"
 msgstr "ডিফল্ট"
@@ -685,6 +691,9 @@ msgstr ""
 "এই নির্বাচনটি একটি শব্দ বা ছোট বাক্যাংশের মতো দেখাচ্ছে।\n"
 "\n"
 "আপনি পরে সেটিংস > অন্যান্য সেটিংস > 'Translate'-এর জন্য স্মার্ট অভিধান অনুসন্ধান-এ এটি পরিবর্তন করতে পারেন।"
+
+msgid "Display Name"
+msgstr "প্রদর্শনের নাম"
 
 msgid "Display name"
 msgstr "প্রদর্শনের নাম"
@@ -795,6 +804,12 @@ msgstr "প্রথমটি খুঁজুন"
 msgid "Find next"
 msgstr "পরবর্তীটি খুঁজুন"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "Firecrawl-এর ফ্রি টায়ারে হোস্ট করা MCP (অনুসন্ধান, স্ক্র্যাপ, পার্স; রেট-সীমিত, কোনো API কী প্রয়োজন নেই)।"
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "ফ্ল্যাশকার্ড %1-এ একটি প্রশ্ন বা উত্তর অনুপস্থিত।"
 
@@ -839,6 +854,9 @@ msgstr "ধারা"
 
 msgid "Grammar"
 msgstr "ব্যাকরণ"
+
+msgid "HTTP Status %1"
+msgstr "HTTP স্ট্যাটাস %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "প্রোভাইডার %2-এর জন্য হ্যান্ডলার %1 উপলব্ধ নয়।"
@@ -887,6 +905,9 @@ msgstr "অবৈধ AI নোট এন্ট্রি।"
 msgid "Invalid AI note filename."
 msgstr "অবৈধ AI নোট ফাইলের নাম।"
 
+msgid "Invalid response from MCP server."
+msgstr "MCP সার্ভার থেকে অবৈধ প্রতিক্রিয়া।"
+
 msgid "Justify"
 msgstr "জাস্টিফাই"
 
@@ -928,6 +949,69 @@ msgstr "অবস্থান"
 
 msgid "Look Up"
 msgstr "খুঁজুন"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "MCP সার্ভার"
+
+msgid "MCP Server %1 %2"
+msgstr "MCP সার্ভার %1 %2"
+
+msgid "MCP URL"
+msgstr "MCP URL"
+
+msgid "MCP URL is required."
+msgstr "MCP URL আবশ্যক।"
+
+msgid "MCP URL must include a host."
+msgstr "MCP URL-এ একটি হোস্ট থাকতে হবে।"
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "MCP URL-এ ক্রেডেনশিয়াল থাকা যাবে না; পরিবর্তে API কীটি কোয়েরি স্ট্রিংয়ে রাখুন।"
+
+msgid "MCP URL must not contain spaces."
+msgstr "MCP URL-এ স্পেস থাকা যাবে না।"
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "MCP URL অবশ্যই http:// অথবা https:// দিয়ে শুরু হতে হবে"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "MCP URL-এ অবশ্যই https:// ব্যবহার করতে হবে (http:// শুধুমাত্র স্থানীয় বা ব্যক্তিগত ঠিকানার জন্য অনুমোদিত)।"
+
+msgid "MCP error %1"
+msgstr "MCP ত্রুটি %1"
+
+msgid "MCP headers must be a table."
+msgstr "MCP হেডার অবশ্যই একটি টেবিল হতে হবে।"
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "MCP হেডারগুলোতে অবশ্যই বৈধ হেডারের নামের সঙ্গে লাইন বিরতি ছাড়া স্ট্রিং মান ম্যাপ করা থাকতে হবে।"
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "MCP ইনিশিয়ালাইজেশন ব্যর্থ হয়েছে (HTTP %1)।"
+
+msgid "MCP server"
+msgstr "MCP সার্ভার"
+
+msgid "MCP server not found."
+msgstr "MCP সার্ভার পাওয়া যায়নি।"
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "MCP সার্ভার একটি অবৈধ ইনিশিয়ালাইজ ফলাফল ফেরত দিয়েছে।"
+
+msgid "MCP server returned an invalid tool list."
+msgstr "MCP সার্ভার একটি অবৈধ টুল তালিকা ফেরত দিয়েছে।"
+
+msgid "MCP server returned no matching response."
+msgstr "MCP সার্ভার মিলিত কোনো প্রতিক্রিয়া ফেরত দেয়নি।"
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "MCP টুল অনুমোদিত তালিকা অবশ্যই টুলের নামের একটি তালিকা হতে হবে।"
+
+msgid "MCP tool error: %1"
+msgstr "MCP টুল ত্রুটি: %1"
 
 msgid "Main Themes"
 msgstr "মূল থিম"
@@ -1065,12 +1149,11 @@ msgstr "OTA আপডেট ব্যর্থ হয়েছে: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "OTA আপডেট ব্যর্থ হয়েছে: অবৈধ ইনপুট %1। একটি ব্র্যাঞ্চ, ট্যাগ, user/repo অথবা user/repo@branch ব্যবহার করুন।"
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "শুধুমাত্র বিল্ট-ইন 'Translate' অ্যাকশনটি (যেটি \"Use AI Assistant for 'Translate'\" দ্বারা প্রতিস্থাপিত হয়েছে) এই সুইচটি মেনে চলে: এর ফলাফল নির্বাচিত অংশের জন্য নতুন হাইলাইটের নোট হিসেবে সংরক্ষণ করা হয় এবং ফলাফল উইন্ডোর পরিবর্তে এর উপরে একটি ছোট ভাসমান ওভারলেতে দেখানো হয়। অ্যাসিস্ট্যান্টের নিজস্ব Translate বোতামগুলো সবসময় ফলাফল উইন্ডো খোলে। সংরক্ষণ ব্যর্থ হলে যথারীতি ফলাফল উইন্ডো খুলবে।"
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "শুধুমাত্র অন্তর্নির্মিত 'অনুবাদ' অ্যাকশনটি (যেটি \"'অনুবাদ'-এর জন্য AI অ্যাসিস্ট্যান্ট ব্যবহার করুন\" দ্বারা প্রতিস্থাপিত হয়) এই সুইচটি অনুসরণ করে: এর ফলাফল নির্বাচনের জন্য নতুন একটি হাইলাইটের নোট হিসেবে সংরক্ষণ করা হয় এবং ফলাফলের উইন্ডোর পরিবর্তে এর উপরে একটি ছোট ভাসমান ওভারলেতে দেখানো হয়। অ্যাসিস্ট্যান্টের নিজস্ব অনুবাদ বোতামগুলো সবসময় ফলাফলের উইন্ডোটি খোলে। সংরক্ষণ ব্যর্থ হলে ফলাফলের উইন্ডোটি যথারীতি খোলে। এই বিকল্পটি এবং \"'অনুবাদ' কমপ্যাক্ট মোডে\" একসঙ্গে সক্রিয় করা যাবে না।"
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "শুধু যেসব প্রম্পট বইয়ের প্রসঙ্গে অপ্ট-ইন করে সেগুলোতে ব্যবহৃত হয় (ডিফল্ট: ব্যাখ্যা, ঐতিহাসিক প্রেক্ষাপট, সারসংক্ষেপ, মূল পয়েন্ট এবং ELI5)। চালু থাকলে, হাইলাইট করা পৃষ্ঠা ও তার পাশের পৃষ্ঠাগুলোর লেখা AI-কে পটভূমির রেফারেন্স হিসেবে পাঠানো হয়। এটির জন্য টেক্সট নির্বাচন প্রয়োজন এবং টোকেন ব্যবহার বাড়ায়।"
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "শুধুমাত্র অন্তর্নির্মিত 'অনুবাদ' অ্যাকশনটি (যেটি \"'অনুবাদ'-এর জন্য AI অ্যাসিস্ট্যান্ট ব্যবহার করুন\" দ্বারা প্রতিস্থাপিত হয়) এই সুইচটি অনুসরণ করে: এর ফলাফল কোনো হাইলাইট বা টীকা সংরক্ষণ না করেই ফলাফলের উইন্ডোর পরিবর্তে নির্বাচনের উপরে একটি ছোট ভাসমান ওভারলেতে দেখানো হয়। অ্যাসিস্ট্যান্টের নিজস্ব অনুবাদ বোতামগুলো সবসময় ফলাফলের উইন্ডোটি খোলে। এই বিকল্পটি এবং \"'অনুবাদ' টীকা হিসেবে\" একসঙ্গে সক্রিয় করা যাবে না।"
 
 msgid "Open"
 msgstr "খুলুন"
@@ -1083,6 +1166,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "OpenAI-সামঞ্জস্যপূর্ণ Chat Completions API"
+
+msgid "Optional; defaults to the URL host"
+msgstr "ঐচ্ছিক; ডিফল্ট হিসেবে URL হোস্ট ব্যবহৃত হয়"
 
 msgid "Other Settings"
 msgstr "অন্যান্য সেটিংস"
@@ -1113,10 +1199,6 @@ msgstr "প্লট সারসংক্ষেপ"
 
 msgid "Plugin is not configured."
 msgstr "প্লাগইন কনফিগার করা হয়নি।"
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "যেসব প্রম্পট বইয়ের প্রসঙ্গে অপ্ট-ইন করে, সেগুলোর শুরুতে বইয়ের মেটাডেটা (শিরোনাম, লেখক এবং অধ্যায়সহ বর্তমান পাঠ অবস্থান) যোগ করে (ডিফল্ট: ব্যাখ্যা, ঐতিহাসিক প্রেক্ষাপট, সারসংক্ষেপ, মূল পয়েন্ট এবং ELI5)। কনফিগারেশন ফাইলে use_book_context দিয়ে প্রতি-প্রম্পট আচরণ ওভাররাইড করা যেতে পারে।"
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "AI অভিধানের বিভাগগুলির প্রিসেট তালিকা।"
@@ -1184,14 +1266,42 @@ msgstr "দ্রুত নোট"
 msgid "Quick note saved successfully"
 msgstr "দ্রুত নোট সফলভাবে সংরক্ষিত হয়েছে"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "রেটিং ও রিভিউ"
+
 msgid "Re-immersion"
 msgstr "পুনঃনিমগ্নতা"
 
 msgid "Reader settings are not available."
 msgstr "রিডার সেটিংস উপলব্ধ নয়।"
 
+msgid "Reading chapter %1 ..."
+msgstr "অধ্যায় %1 পড়া হচ্ছে ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "%2 পৃষ্ঠা থেকে অধ্যায় %1 পড়া হচ্ছে ..."
+
+msgid "Reading local book metadata ..."
+msgstr "স্থানীয় বইয়ের মেটাডেটা পড়া হচ্ছে ..."
+
+msgid "Reading page %1 ..."
+msgstr "পৃষ্ঠা %1 পড়া হচ্ছে ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "মোট %2 পৃষ্ঠার মধ্যে পৃষ্ঠা %1 পড়া হচ্ছে ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "পৃষ্ঠা %1-%2 পড়া হচ্ছে ..."
+
 msgid "Reading progress"
 msgstr "পড়ার অগ্রগতি"
+
+msgid "Reading the book outline ..."
+msgstr "বইয়ের রূপরেখা পড়া হচ্ছে ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "বইয়ের শুরুর পৃষ্ঠাগুলো পড়া হচ্ছে ..."
 
 msgid "Reasoning Option"
 msgstr "যুক্তি বিকল্প"
@@ -1258,6 +1368,7 @@ msgstr "উত্তরের পাঠ্য ফন্টের আকার"
 msgid "Right to Left"
 msgstr "ডান থেকে বামে"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "ভূমিকা ও কার্যকারিতা"
@@ -1276,6 +1387,9 @@ msgstr ""
 "  বিভাজক নেই, সর্বাধিক ৮টি অক্ষর।\n"
 "- ছোট নির্বাচন AI অভিধান খোলে; বড় নির্বাচন যথারীতি\n"
 "  অনুবাদ করা হয়।"
+
+msgid "Running tool: %1 ..."
+msgstr "টুল চালানো হচ্ছে: %1 ..."
 
 msgid "Runtime"
 msgstr "রানটাইম"
@@ -1307,26 +1421,23 @@ msgstr "অনুসন্ধান"
 msgid "Search Models"
 msgstr "মডেল খুঁজুন"
 
-msgid "Search keywords are empty."
-msgstr "অনুসন্ধানের কীওয়ার্ড খালি।"
-
 msgid "Search tool data not initialized."
 msgstr "সার্চ টুলের ডেটা আরম্ভ করা হয়নি।"
 
-msgid "Search tool not found."
-msgstr "সার্চ টুল পাওয়া যায়নি।"
-
-msgid "Search tool record must be a table."
-msgstr "সার্চ টুল রেকর্ড অবশ্যই একটি টেবিল হতে হবে।"
-
-msgid "Searching with %1 ... [%2]"
-msgstr "%1 দিয়ে অনুসন্ধান করা হচ্ছে ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "বইয়ে খোঁজা হচ্ছে: %1 ..."
 
 msgid "Select AI Note"
 msgstr "AI নোট নির্বাচন করুন"
 
 msgid "Select a model:"
 msgstr "একটি মডেল নির্বাচন করুন:"
+
+msgid "Server record must be a table."
+msgstr "সার্ভার রেকর্ড অবশ্যই একটি টেবিল হতে হবে।"
+
+msgid "Server: %1"
+msgstr "সার্ভার: %1"
 
 msgid "Set"
 msgstr "সেট করুন"
@@ -1429,7 +1540,7 @@ msgstr "দ্রুত নোট নিন যা আপনার AI নোট�
 msgid "Tap a card to edit or remove it."
 msgstr "সম্পাদনা বা মুছে ফেলার জন্য একটি কার্ডে ট্যাপ করুন।"
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "টার্ম X-Ray"
 
@@ -1465,6 +1576,9 @@ msgstr "AI প্রতিক্রিয়ায় বৈধ ফ্ল্য�
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "বিল্ট-ইন 'Translate' এর ফলাফল অ্যানোটেশন হিসেবে সংরক্ষণ করবে এবং ছোট ওভারলেতে দেখাবে।"
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "অন্তর্নির্মিত 'Translate' টীকা হিসেবে সংরক্ষণ না করে একটি ছোট ওভারলেতে তার ফলাফল দেখাবে।"
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "%1-এর জন্য হ্যান্ডলার পাওয়া যায়নি। অনুগ্রহ করে নিশ্চিত করুন যে হ্যান্ডলারটি api_handlers ডিরেক্টরিতে আছে।"
@@ -1510,8 +1624,8 @@ msgstr "এই প্রম্পটটি হাইলাইট করা প�
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "এই প্রম্পটটি হাইলাইট করা পাঠ্যের শব্দভাণ্ডার বিশ্লেষণ করে, জটিল শব্দ চিহ্নিত করে এবং সংজ্ঞা, সমার্থক শব্দ ও ব্যবহারের উদাহরণ প্রদান করে।"
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "এই প্রম্পটটি সাহিত্যের শব্দ বা বাক্যাংশের প্রসঙ্গ-সচেতন সংজ্ঞা তৈরি করার জন্য একটি কাঠামোবদ্ধ ব্যবস্থা তৈরি করে, হাইলাইট করা শব্দটিকে তার পারিপার্শ্বিক পাঠ্যের মধ্যে বিশ্লেষণ করে এমন সূক্ষ্ম ব্যাখ্যা প্রদান করে যা আক্ষরিক অর্থ এবং প্রাসঙ্গিক তাৎপর্য উভয়ই ধারণ করে।"
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "এই প্রম্পটটি বইয়ের টুল ব্যবহার করে প্রাসঙ্গিক অনুচ্ছেদ খুঁজে এবং সূক্ষ্ম ব্যাখ্যা দিয়ে সাহিত্যের শব্দ বা বাক্যাংশের প্রসঙ্গ-সচেতন সংজ্ঞা তৈরি করার একটি কাঠামোবদ্ধ ব্যবস্থা তৈরি করে।"
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "এই প্রম্পটটি হাইলাইট করা পাঠ্যটিকে পাঁচ বছরের শিশুকে বোঝানোর মতো করে ব্যাখ্যা করে, জটিল ধারণাগুলোকে সহজে বোধগম্য ভাষায় সরল করে।"
@@ -1566,11 +1680,26 @@ msgstr "করণীয় / কর্মপদক্ষেপ"
 msgid "Too many tool-call rounds; aborting."
 msgstr "টুল-কলের ধাপ অনেক বেশি; বাতিল করা হচ্ছে।"
 
+msgid "Tool Calls: %1"
+msgstr "টুল কল: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "টুল কলের আর্গুমেন্টগুলি অবৈধ।"
+
+msgid "Tool call did not include a name."
+msgstr "টুল কলে কোনো নাম অন্তর্ভুক্ত ছিল না।"
+
 msgid "Tool call did not include id."
 msgstr "টুল কলটিতে id অন্তর্ভুক্ত ছিল না।"
 
 msgid "Tool call did not include search keywords."
 msgstr "টুল কলটিতে অনুসন্ধানের কীওয়ার্ড অন্তর্ভুক্ত ছিল না।"
+
+msgid "Tool call is not an object."
+msgstr "টুল কলটি একটি অবজেক্ট নয়।"
+
+msgid "Tools: %1"
+msgstr "টুলসমূহ: %1"
 
 msgid "Translate"
 msgstr "অনুবাদ"
@@ -1597,14 +1726,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "অজানা লেখক"
 
+msgid "Unknown MCP error"
+msgstr "অজানা MCP ত্রুটি"
+
+msgid "Unknown MCP server: %1"
+msgstr "অজানা MCP সার্ভার: %1"
+
 msgid "Unknown Title"
 msgstr "অজানা শিরোনাম"
 
 msgid "Unknown error"
 msgstr "অজানা ত্রুটি"
-
-msgid "Unknown search tool: %1"
-msgstr "অজানা সার্চ টুল: %1"
 
 msgid "Unsupported API protocol."
 msgstr "অসমর্থিত API প্রোটোকল।"
@@ -1649,13 +1781,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "'অনুবাদ'-এর জন্য AI সহকারী ব্যবহার করুন"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "X-Ray ও রিক্যাপের জন্য বইয়ের টেক্সট ব্যবহার করুন"
-
-msgid "Use web search"
-msgstr "ওয়েব অনুসন্ধান ব্যবহার করুন"
-
 msgid "User:"
 msgstr "ব্যবহারকারী:"
 
@@ -1678,20 +1803,8 @@ msgstr "মডেলের জন্য অপেক্ষা করা হচ�
 msgid "Web Search"
 msgstr "ওয়েব অনুসন্ধান"
 
-msgid "Web Search %1 %2"
-msgstr "ওয়েব অনুসন্ধান %1 %2"
-
-msgid "WebSearch API"
-msgstr "ওয়েব সার্চ API"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "এটি কী"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "সক্রিয় থাকলে, রিক্যাপ ও X-Ray বৈশিষ্ট্যগুলি আপনার বর্তমান পাঠ-অবস্থান পর্যন্ত বইয়ের টেক্সট স্বয়ংক্রিয়ভাবে প্রসঙ্গ হিসেবে অন্তর্ভুক্ত করে। এটি কেবল বই-স্তরের বৈশিষ্ট্যগুলিতে প্রভাব ফেলে, হাইলাইট-মেনুর প্রম্পটগুলিতে নয়, এবং টোকেন ব্যবহার উল্লেখযোগ্যভাবে বাড়ায়।"
+msgid "Web search unavailable: %1"
+msgstr "ওয়েব অনুসন্ধান উপলব্ধ নয়: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

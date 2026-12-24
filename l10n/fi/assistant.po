@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,8 +36,15 @@ msgstr "%1-käsittelijä ei tue yhteyden testausta"
 msgid "'Translate' as Annotation"
 msgstr "'Käännä' merkintänä"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "'Käännä' kompaktissa tilassa"
+
 msgid "(No response)"
 msgstr "(Ei vastausta)"
+
+msgid "(empty MCP result)"
+msgstr "(tyhjä MCP-tulos)"
 
 msgid "(empty response body)"
 msgstr "(tyhjä vastausteksti)"
@@ -92,9 +99,6 @@ msgstr "<b>API palautti virheen</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>API ei palauttanut käyttökelpoista vastausta</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Analysoidaan kirjan kontekstia Term X-Ray -toimintoa varten...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "API-avain"
 msgid "API error: %1"
 msgstr "API-virhe: %1"
 
-msgid "API key is required for %1."
-msgstr "API-avain vaaditaan palvelulle %1."
-
 msgid "API key is required."
 msgstr "API-avain on pakollinen."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "API-avain ei saa sisältää välilyöntejä tai rivinvaihtoja kohteelle %1."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "API-avain ei saa sisältää välilyöntejä tai rivinvaihtoja."
@@ -313,8 +311,8 @@ msgstr "Lisää %1-palveluntarjoaja"
 msgid "Add Book Metadata as Context"
 msgstr "Lisää kirjan metatiedot kontekstiksi"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "Lisää läheisen sivun teksti kontekstiksi"
+msgid "Add MCP Server"
+msgstr "Lisää MCP-palvelin"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "Lisätty <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "Lisätty sanaston kartuttajaan"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "Lisää saatavilla olevat kirjan metatiedot (otsikko, tekijä, lukupaikka, kuvaus ja rajallinen sisällysluettelo) kirjan huomioon ottaviin kehotteisiin ja ominaisuuksiin. Kirjan teksti haetaan tarvittaessa paikallisilla työkaluilla. Kehotepainikkeet voidaan ottaa mukaan tai jättää pois määritystiedoston asetuksella use_book_context."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Lisää jokaisen sanakirjasta hakemasi sanan Sanastokirjaan heti, kun tulos ilmestyy."
@@ -389,9 +390,6 @@ msgstr "Pyydä tekoälyä tunnistamaan avoinna olevan kirjan nimi ja tekijä sen
 msgid "Assistant settings are not available."
 msgstr "Assistentin asetukset eivät ole käytettävissä."
 
-msgid "Attach Prior Text"
-msgstr "Liitä aiempi teksti"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "Liittää vastauksen kirjamuistiinpanona nykyiseen korostukseen ja sulkee sitten tämän ikkunan"
 
@@ -414,9 +412,6 @@ msgstr "Tallenna keskustelut automaattisesti AI-muistiinpanoihin"
 
 msgid "Base URL"
 msgstr "Perus-URL"
-
-msgid "Base URL is required for %1."
-msgstr "Perus-URL vaaditaan palvelulle %1."
 
 msgid "Base URL is required."
 msgstr "Perus-URL on pakollinen."
@@ -443,8 +438,8 @@ msgstr "Kirjan tiedot"
 msgid "Book Insights"
 msgstr "Kirjan oivallukset"
 
-msgid "Book Summary & Recs"
-msgstr "Kirjan tiivistelmä ja suositukset"
+msgid "Book Profile"
+msgstr "Kirjaprofiili"
 
 msgid "Book metadata updated."
 msgstr "Kirjan metatiedot päivitetty."
@@ -461,16 +456,8 @@ msgstr "Selaa malleja"
 msgid "Browse available models from the current provider"
 msgstr "Selaa nykyisen palveluntarjoajan saatavilla olevia malleja"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"Sisäänrakennettu haku käyttää palveluntarjoajan natiivihakutyökalua:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "Kutsutaan %1 ..."
 
 msgid "Cancel"
 msgstr "Peruuta"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "Hahmot"
 
+msgid "Checking chapter information ..."
+msgstr "Tarkistetaan luvun tietoja ..."
+
 msgid "Checking for updates..."
 msgstr "Tarkistetaan päivityksiä..."
+
+msgid "Checking the reading position ..."
+msgstr "Tarkistetaan lukupaikkaa ..."
 
 msgid "Choose Definition Sections"
 msgstr "Valitse määritelmäosiot"
@@ -517,6 +510,19 @@ msgstr "Määritä tekoäly-LLM:n vastauskieli. Oletuksena KOReaderin käyttöli
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "Määritetty AI-muistiinpanojen kansio ei ole käytettävissä: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"Määritetty tiedostossa configuration.lua:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "Yhdistetään kohteeseen %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "Yhteystesti epäonnistui: %1"
 
 msgid "Connection test successful."
 msgstr "Yhteyden testaus onnistui."
@@ -618,9 +624,6 @@ msgstr "Luo AI-muistiinpano."
 msgid "Cultural Significance"
 msgstr "Kulttuurinen merkitys"
 
-msgid "Current Chapter Only"
-msgstr "Vain nykyinen luku"
-
 msgid "Current version:"
 msgstr "Nykyinen versio:"
 
@@ -633,6 +636,9 @@ msgstr "Mukautettu kehote"
 
 msgid "Custom Prompts"
 msgstr "Mukautetut kehotteet"
+
+msgid "Custom URL"
+msgstr "Mukautettu URL-osoite"
 
 msgid "Default"
 msgstr "Oletus"
@@ -685,6 +691,9 @@ msgstr ""
 "Tämä valinta näyttää sanalta tai lyhyeltä ilmaukselta.\n"
 "\n"
 "Voit muuttaa tämän myöhemmin kohdassa Asetukset > Muut asetukset > Älykäs sanakirjahaku 'Käännä'-toiminnolle."
+
+msgid "Display Name"
+msgstr "Näyttönimi"
 
 msgid "Display name"
 msgstr "Näyttönimi"
@@ -795,6 +804,12 @@ msgstr "Etsi ensimmäinen"
 msgid "Find next"
 msgstr "Etsi seuraava"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "Firecrawlin isännöimä MCP sen ilmaistasossa (haku, raaputus, jäsentäminen; nopeusrajoitettu, API-avainta ei tarvita)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "Kortilta %1 puuttuu kysymys tai vastaus."
 
@@ -839,6 +854,9 @@ msgstr "Genre"
 
 msgid "Grammar"
 msgstr "Kielioppi"
+
+msgid "HTTP Status %1"
+msgstr "HTTP-tila %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "Käsittelijä %1 ei ole käytettävissä palveluntarjoajalle: %2"
@@ -887,6 +905,9 @@ msgstr "Virheellinen AI-muistiinpanomerkintä."
 msgid "Invalid AI note filename."
 msgstr "Virheellinen AI-muistiinpanon tiedostonimi."
 
+msgid "Invalid response from MCP server."
+msgstr "Virheellinen vastaus MCP-palvelimelta."
+
 msgid "Justify"
 msgstr "Tasattu"
 
@@ -928,6 +949,69 @@ msgstr "Paikat"
 
 msgid "Look Up"
 msgstr "Hae"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "MCP-palvelin"
+
+msgid "MCP Server %1 %2"
+msgstr "MCP-palvelin %1 %2"
+
+msgid "MCP URL"
+msgstr "MCP-URL"
+
+msgid "MCP URL is required."
+msgstr "MCP-URL vaaditaan."
+
+msgid "MCP URL must include a host."
+msgstr "MCP-URL:ssä on oltava isäntä."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "MCP-URL ei saa sisältää tunnistetietoja; aseta API-avain sen sijaan kyselyjonoon."
+
+msgid "MCP URL must not contain spaces."
+msgstr "MCP-URL ei saa sisältää välilyöntejä."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "MCP-URL:n on alettava joko http:// tai https://"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "MCP-URL:ssä on käytettävä https://-muotoa (http:// on sallittu vain paikallisille tai yksityisille osoitteille)."
+
+msgid "MCP error %1"
+msgstr "MCP-virhe %1"
+
+msgid "MCP headers must be a table."
+msgstr "MCP-otsikoiden on oltava taulukko."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "MCP-otsikoiden on yhdistettävä kelvolliset otsikkonimet merkkijonoarvoihin, joissa ei ole rivinvaihtoja."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "MCP:n alustus epäonnistui (HTTP %1)."
+
+msgid "MCP server"
+msgstr "MCP-palvelin"
+
+msgid "MCP server not found."
+msgstr "MCP-palvelinta ei löytynyt."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "MCP-palvelin palautti virheellisen alustustuloksen."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "MCP-palvelin palautti virheellisen työkalulistan."
+
+msgid "MCP server returned no matching response."
+msgstr "MCP-palvelin ei palauttanut vastaavaa vastausta."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "MCP-työkalujen sallittujen luettelon on oltava työkalujen nimien luettelo."
+
+msgid "MCP tool error: %1"
+msgstr "MCP-työkaluvirhe: %1"
 
 msgid "Main Themes"
 msgstr "Pääteemat"
@@ -1065,12 +1149,11 @@ msgstr "OTA-päivitys epäonnistui: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "OTA-päivitys epäonnistui: virheellinen syöte %1. Käytä haaraa, tagia, user/repo tai user/repo@branch."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "Vain sisäänrakennettu 'Käännä'-toiminto (se, jonka asetus \"Käytä tekoälyavustajaa 'Käännä'-toiminnolle\" korvaa) noudattaa tätä asetusta: sen tulos tallennetaan valinnan uuden korostuksen muistiinpanoksi ja näytetään sen yläpuolella pienessä kelluvassa ikkunassa tulosikkunan sijaan. Avustajan omat Käännä-painikkeet avaavat aina tulosikkunan. Jos tallennus epäonnistuu, tulosikkuna avataan normaalisti."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "Vain sisäänrakennettu 'Käännä'-toiminto (se, joka korvataan vaihtoehdolla \"Käytä tekoälyavustajaa 'Käännä'-toiminnolle\") noudattaa tätä asetusta: sen tulos tallennetaan valintaa varten luodun uuden korostuksen huomautukseksi ja näytetään pienessä kelluvassa päällekkäisikkunassa sen yläpuolella tulosikkunan sijaan. Avustajan omat Kääntä-painikkeet avaavat aina tulosikkunan. Jos tallentaminen epäonnistuu, tulosikkuna avautuu tavalliseen tapaan. Tämä vaihtoehto ja \"'Käännä' kompaktitilassa\" ovat toisensa poissulkevia."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "Käytetään vain kehotteissa, jotka ottavat kirjakontekstin käyttöön (oletuksena: Selitä, Historiallinen konteksti, Tiivistä, Keskeiset kohdat ja ELI5). Kun tämä on käytössä, korostetun sivun ja viereisten sivujen teksti lähetetään tekoälylle taustatiedoksi. Vaatii tekstivalinnan ja lisää tokenien käyttöä."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "Vain sisäänrakennettu 'Käännä'-toiminto (se, joka korvataan vaihtoehdolla \"Käytä tekoälyavustajaa 'Käännä'-toiminnolle\") noudattaa tätä asetusta: sen tulos näytetään pienessä kelluvassa päällekkäisikkunassa valinnan yläpuolella tulosikkunan sijaan, tallentamatta korostusta tai huomautusta. Avustajan omat Kääntä-painikkeet avaavat aina tulosikkunan. Tämä vaihtoehto ja \"'Käännä' huomautuksena\" ovat toisensa poissulkevia."
 
 msgid "Open"
 msgstr "Avaa"
@@ -1083,6 +1166,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "OpenAI-yhteensopiva Chat Completions API"
+
+msgid "Optional; defaults to the URL host"
+msgstr "Valinnainen; oletuksena käytetään URL:n isäntää"
 
 msgid "Other Settings"
 msgstr "Muut asetukset"
@@ -1113,10 +1199,6 @@ msgstr "Juonitiivistelmä"
 
 msgid "Plugin is not configured."
 msgstr "Laajennusta ei ole määritetty."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "Lisää kirjan metatiedot (otsikko, tekijä ja nykyinen lukukohta luku mukaan lukien) niiden kehotteiden alkuun, jotka ottavat kirjakontekstin käyttöön (oletuksena: Selitä, Historiallinen konteksti, Tiivistä, Keskeiset kohdat ja ELI5). Kehottekohtainen toiminta voidaan ohittaa asetustiedostossa asetuksella use_book_context."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "Valmis luettelo AI-sanakirjan osioista."
@@ -1184,14 +1266,42 @@ msgstr "Pikamuistiinpano"
 msgid "Quick note saved successfully"
 msgstr "Pikamuistiinpano tallennettu onnistuneesti"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "Arvosanat ja arvostelut"
+
 msgid "Re-immersion"
 msgstr "Paluu tarinaan"
 
 msgid "Reader settings are not available."
 msgstr "Lukijan asetukset eivät ole käytettävissä."
 
+msgid "Reading chapter %1 ..."
+msgstr "Luetaan lukua %1 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "Luetaan lukua %1 sivulta %2 alkaen ..."
+
+msgid "Reading local book metadata ..."
+msgstr "Luetaan kirjan paikallisia metatietoja ..."
+
+msgid "Reading page %1 ..."
+msgstr "Luetaan sivua %1 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "Luetaan sivua %1 / %2 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "Luetaan sivuja %1-%2 ..."
+
 msgid "Reading progress"
 msgstr "Lukemisen edistyminen"
+
+msgid "Reading the book outline ..."
+msgstr "Luetaan kirjan sisällysluetteloa ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "Luetaan kirjan alkusivuja ..."
 
 msgid "Reasoning Option"
 msgstr "Päättelyvaihtoehto"
@@ -1259,6 +1369,7 @@ msgstr "Vastetekstin fonttikoko"
 msgid "Right to Left"
 msgstr "Oikealta vasemmalle"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "Rooli ja toiminta"
@@ -1277,6 +1388,9 @@ msgstr ""
 "  sananerottimia, enintään 8 merkkiä.\n"
 "- Lyhyet valinnat avaavat AI-sanakirjan; pidemmät valinnat\n"
 "  käännetään tavalliseen tapaan."
+
+msgid "Running tool: %1 ..."
+msgstr "Suoritetaan työkalua: %1 ..."
 
 msgid "Runtime"
 msgstr "Suoritusaika"
@@ -1308,26 +1422,23 @@ msgstr "Haku"
 msgid "Search Models"
 msgstr "Hae malleja"
 
-msgid "Search keywords are empty."
-msgstr "Hakusanat ovat tyhjiä."
-
 msgid "Search tool data not initialized."
 msgstr "Hakutyökalun tietoja ei ole alustettu."
 
-msgid "Search tool not found."
-msgstr "Hakutyökalua ei löytynyt."
-
-msgid "Search tool record must be a table."
-msgstr "Hakutyökalun tietueen on oltava taulukko."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "Haetaan hakusanalla %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "Etsitään kirjasta: %1 ..."
 
 msgid "Select AI Note"
 msgstr "Valitse AI-muistiinpano"
 
 msgid "Select a model:"
 msgstr "Valitse malli:"
+
+msgid "Server record must be a table."
+msgstr "Palvelintietueen on oltava taulukko."
+
+msgid "Server: %1"
+msgstr "Palvelin: %1"
 
 msgid "Set"
 msgstr "Aseta"
@@ -1430,7 +1541,7 @@ msgstr "Tee pikamuistiinpanoja, jotka tallennetaan AI-muistiinpanoihisi."
 msgid "Tap a card to edit or remove it."
 msgstr "Napauta korttia muokataksesi tai poistaaksesi sen."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "Termi-X-Ray"
 
@@ -1466,6 +1577,9 @@ msgstr "AI-vastaus ei sisältänyt kelvollista oppikorttidataa."
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "Sisäänrakennettu 'Käännä' tallentaa tuloksensa merkintänä ja näyttää sen pienessä kelluvassa ikkunassa."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "Sisäänrakennettu 'Käännä' näyttää tuloksensa pienessä päällekkäisikkunassa tallentamatta huomautusta."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "Käsittelijää kohteelle %1 ei löytynyt. Varmista, että käsittelijä on olemassa api_handlers-hakemistossa."
@@ -1511,8 +1625,8 @@ msgstr "Tämä kehote analysoi korostetun tekstin kieliopin ja antaa yksityiskoh
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "Tämä kehote analysoi korostetun tekstin sanastoa, tunnistaa vaikeat sanat ja antaa määritelmiä, synonyymejä ja käyttöesimerkkejä."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "Tämä kehote luo jäsennellyn järjestelmän kirjallisuudesta poimittujen sanojen tai ilmausten kontekstitietoisten määritelmien tuottamiseen analysoimalla korostettua termiä sitä ympäröivässä tekstissä, jotta voidaan antaa vivahteikkaita selityksiä, jotka kattavat sekä kirjaimellisen merkityksen että kontekstuaalisen merkityksen."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "Tämä kehote luo jäsennellyn järjestelmän, jolla tuotetaan kontekstista riippuvia määritelmiä kirjallisuuden sanoille tai lausekkeille hyödyntämällä kirjan työkaluja olennaisten kohtien etsimiseen ja vivahteikkaiden selitysten antamiseen."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "Tämä kehote selittää korostetun tekstin kuin viisivuotiaalle ja yksinkertaistaa monimutkaiset käsitteet helposti ymmärrettäviksi."
@@ -1567,11 +1681,26 @@ msgstr "Tehtävät / toimenpiteet"
 msgid "Too many tool-call rounds; aborting."
 msgstr "Liian monta työkalujen kutsukierrosta; keskeytetään."
 
+msgid "Tool Calls: %1"
+msgstr "Työkalukutsut: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "Työkalukutsun argumentit ovat virheellisiä."
+
+msgid "Tool call did not include a name."
+msgstr "Työkalukutsu ei sisältänyt nimeä."
+
 msgid "Tool call did not include id."
 msgstr "Työkalukutsu ei sisältänyt ID:tä."
 
 msgid "Tool call did not include search keywords."
 msgstr "Työkalukutsu ei sisältänyt hakusanoja."
+
+msgid "Tool call is not an object."
+msgstr "Työkalukutsu ei ole objekti."
+
+msgid "Tools: %1"
+msgstr "Työkalut: %1"
 
 msgid "Translate"
 msgstr "Käännä"
@@ -1598,14 +1727,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "Tuntematon tekijä"
 
+msgid "Unknown MCP error"
+msgstr "Tuntematon MCP-virhe"
+
+msgid "Unknown MCP server: %1"
+msgstr "Tuntematon MCP-palvelin: %1"
+
 msgid "Unknown Title"
 msgstr "Tuntematon nimi"
 
 msgid "Unknown error"
 msgstr "Tuntematon virhe"
-
-msgid "Unknown search tool: %1"
-msgstr "Tuntematon hakutyökalu: %1"
 
 msgid "Unsupported API protocol."
 msgstr "API-protokollaa ei tueta."
@@ -1650,13 +1782,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "Käytä tekoälyavustajaa 'Käännä'-toiminnossa"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "Käytä kirjan tekstiä X-Rayssa ja yhteenvedossa"
-
-msgid "Use web search"
-msgstr "Käytä verkkohakua"
-
 msgid "User:"
 msgstr "Käyttäjä:"
 
@@ -1679,20 +1804,8 @@ msgstr "Odotetaan mallia ..."
 msgid "Web Search"
 msgstr "Verkkohaku"
 
-msgid "Web Search %1 %2"
-msgstr "Verkkohaku %1 %2"
-
-msgid "WebSearch API"
-msgstr "WebSearch-API"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "Mitä se on"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "Kun tämä on käytössä, yhteenveto- ja X-Ray-toiminnot sisällyttävät automaattisesti kontekstiksi kirjan tekstin nykyiseen lukukohtaan asti. Tämä vaikuttaa vain kirjatason toimintoihin, ei korostusvalikon kehotteisiin, ja lisää merkittävästi tokenien kulutusta."
+msgid "Web search unavailable: %1"
+msgstr "Verkkohaku ei ole käytettävissä: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,8 +36,15 @@ msgstr "%1 käsitleja ei toeta ühenduse testimist"
 msgid "'Translate' as Annotation"
 msgstr "'Tõlgi' annotatsioonina"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "'Tõlgi' kompaktses režiimis"
+
 msgid "(No response)"
 msgstr "(Vastus puudub)"
+
+msgid "(empty MCP result)"
+msgstr "(tühi MCP tulemus)"
 
 msgid "(empty response body)"
 msgstr "(tühi vastuse keha)"
@@ -92,9 +99,6 @@ msgstr "<b>API tagastas vea</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>API ei tagastanud kasutatavat vastust</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>Analüüsin raamatu konteksti Term X-Ray jaoks...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "API-võti"
 msgid "API error: %1"
 msgstr "API viga: %1"
 
-msgid "API key is required for %1."
-msgstr "API-võti on vajalik %1 jaoks."
-
 msgid "API key is required."
 msgstr "API-võti on kohustuslik."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "API-võti ei tohi %1 puhul sisaldada tühikuid ega reavahetusi."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "API-võti ei tohi sisaldada tühikuid ega reavahetusi."
@@ -313,8 +311,8 @@ msgstr "Lisa %1 teenusepakkuja"
 msgid "Add Book Metadata as Context"
 msgstr "Lisa raamatu metaandmed kontekstina"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "Lisa lähedaloleva lehe tekst kontekstina"
+msgid "Add MCP Server"
+msgstr "Lisa MCP server"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "Lisatud <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "Lisatud sõnavara koostajasse"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "Lisab kättesaadavad raamatu metaandmed (pealkiri, autor, lugemise asukoht, kirjeldus ja piiratud mahuga sisukord) raamatukontekstiga viipadele ja funktsioonidele. Raamatu teksti leitakse nõudmisel kohalike tööriistade abil. Viibanupud saavad konfiguratsioonifailis valikuga use_book_context lubada või keelata raamatukonteksti kasutamise."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Lisab iga sõnaraamatust otsitud sõna Vocabulary Builderisse niipea, kui tulemus ilmub."
@@ -389,9 +390,6 @@ msgstr "Palu tehisintellektil tuvastada avatud raamatu pealkiri ja autor selle a
 msgid "Assistant settings are not available."
 msgstr "Assistendi sätted pole saadaval."
 
-msgid "Attach Prior Text"
-msgstr "Manusta eelnev tekst"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "Lisab vastuse raamatu märkusena praegusele esiletõstule ja sulgeb seejärel selle akna"
 
@@ -414,9 +412,6 @@ msgstr "Vestluste automaatne salvestamine AI märkustesse"
 
 msgid "Base URL"
 msgstr "Baas-URL"
-
-msgid "Base URL is required for %1."
-msgstr "Baas-URL on vajalik %1 jaoks."
 
 msgid "Base URL is required."
 msgstr "Baas-URL on kohustuslik."
@@ -443,8 +438,8 @@ msgstr "Raamatu teave"
 msgid "Book Insights"
 msgstr "Raamatu ülevaated"
 
-msgid "Book Summary & Recs"
-msgstr "Raamatu kokkuvõte ja soovitused"
+msgid "Book Profile"
+msgstr "Raamatuprofiil"
 
 msgid "Book metadata updated."
 msgstr "Raamatu metaandmed on uuendatud."
@@ -461,16 +456,8 @@ msgstr "Sirvi mudeleid"
 msgid "Browse available models from the current provider"
 msgstr "Sirvi praeguse teenusepakkuja saadaolevaid mudeleid"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"Sisseehitatud otsing kasutab teenusepakkuja natiivset otsingutööriista:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "Kutsutakse %1 ..."
 
 msgid "Cancel"
 msgstr "Tühista"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "Tegelased"
 
+msgid "Checking chapter information ..."
+msgstr "Kontrollitakse peatüki teavet ..."
+
 msgid "Checking for updates..."
 msgstr "Värskenduste kontrollimine..."
+
+msgid "Checking the reading position ..."
+msgstr "Kontrollitakse lugemise asukohta ..."
 
 msgid "Choose Definition Sections"
 msgstr "Vali määratluse jaotised"
@@ -517,6 +510,19 @@ msgstr "Seadista AI LLM-i vastuste keel. Vaikimisi on KOReaderi liidese keel."
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "Seadistatud AI märkuste kaust ei ole kättesaadav: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"Konfigureeritud failis configuration.lua:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "Ühendatakse %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "Ühenduse test ebaõnnestus: %1"
 
 msgid "Connection test successful."
 msgstr "Ühenduse test õnnestus."
@@ -618,9 +624,6 @@ msgstr "Loo AI märkus."
 msgid "Cultural Significance"
 msgstr "Kultuuriline tähtsus"
 
-msgid "Current Chapter Only"
-msgstr "Ainult praegune peatükk"
-
 msgid "Current version:"
 msgstr "Praegune versioon:"
 
@@ -633,6 +636,9 @@ msgstr "Kohandatud prompt"
 
 msgid "Custom Prompts"
 msgstr "Kohandatud päringud"
+
+msgid "Custom URL"
+msgstr "Kohandatud URL"
 
 msgid "Default"
 msgstr "Vaikimisi"
@@ -685,6 +691,9 @@ msgstr ""
 "See valik sarnaneb sõnale või lühikesele fraasile.\n"
 "\n"
 "Saad seda hiljem muuta: Seaded > Muud seaded > Nutikas sõnaraamatuotsing valiku „Tõlgi“ jaoks."
+
+msgid "Display Name"
+msgstr "Kuvanimi"
 
 msgid "Display name"
 msgstr "Kuvatav nimi"
@@ -795,6 +804,12 @@ msgstr "Otsi esimene"
 msgid "Find next"
 msgstr "Otsi järgmine"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "Firecrawl’i tasuta paketi majutatud MCP (otsing, veebikraapimine, parsimine; piiratud kasutusega, API-võtit pole vaja)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "Kaardil %1 puudub küsimus või vastus."
 
@@ -839,6 +854,9 @@ msgstr "Žanr"
 
 msgid "Grammar"
 msgstr "Grammatika"
+
+msgid "HTTP Status %1"
+msgstr "HTTP staatus %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "Töötleja %1 ei ole pakkuja %2 jaoks saadaval."
@@ -887,6 +905,9 @@ msgstr "Vigane AI märkuse kirje."
 msgid "Invalid AI note filename."
 msgstr "Vigane AI-märkme failinimi."
 
+msgid "Invalid response from MCP server."
+msgstr "MCP serveri vigane vastus."
+
 msgid "Justify"
 msgstr "Rööpjoonda"
 
@@ -928,6 +949,69 @@ msgstr "Asukohad"
 
 msgid "Look Up"
 msgstr "Otsi üles"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "MCP server"
+
+msgid "MCP Server %1 %2"
+msgstr "MCP server %1 %2"
+
+msgid "MCP URL"
+msgstr "MCP URL"
+
+msgid "MCP URL is required."
+msgstr "MCP URL on kohustuslik."
+
+msgid "MCP URL must include a host."
+msgstr "MCP URL peab sisaldama hostinime."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "MCP URL ei tohi sisaldada sisselogimisandmeid; API võti tuleb selle asemel päringustringi paigutada."
+
+msgid "MCP URL must not contain spaces."
+msgstr "MCP URL ei tohi sisaldada tühikuid."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "MCP URL peab algama http:// või https://"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "MCP URL peab kasutama https:// (http:// on lubatud ainult kohalike või privaatsete aadresside korral)."
+
+msgid "MCP error %1"
+msgstr "MCP viga %1"
+
+msgid "MCP headers must be a table."
+msgstr "MCP päised peavad olema tabel."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "MCP päistes peavad kehtivad päisenimed olema vastendatud stringväärtustele, milles ei ole reavahetusi."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "MCP lähtestamine ebaõnnestus (HTTP %1)."
+
+msgid "MCP server"
+msgstr "MCP server"
+
+msgid "MCP server not found."
+msgstr "MCP serverit ei leitud."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "MCP server tagastas kehtetu lähtestamistulemuse."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "MCP server tagastas kehtetu tööriistade loendi."
+
+msgid "MCP server returned no matching response."
+msgstr "MCP server ei tagastanud sobivat vastust."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "MCP tööriistade lubatud loend peab olema tööriistanimede loend."
+
+msgid "MCP tool error: %1"
+msgstr "MCP tööriista viga: %1"
 
 msgid "Main Themes"
 msgstr "Peamised teemad"
@@ -1065,12 +1149,11 @@ msgstr "OTA-värskendus ebaõnnestus: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "OTA-värskendus ebaõnnestus: vigane sisend %1. Kasuta haru, silti, user/repo või user/repo@branch."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "Seda lülitit järgib ainult sisseehitatud toiming 'Tõlgi' (see, mille asendab valik \"Kasuta 'Tõlgi' jaoks tehisintellekti assistenti\"): selle tulemus salvestatakse valiku uue esiletõstu märkusena ja kuvatakse tulemuse akna asemel selle kohal väikeses hõljuvas ülekatteaknas. Assistendi enda tõlkenupud avavad alati tulemuse akna. Salvestamise ebaõnnestumisel avaneb tavapäraselt tulemuse aken."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "Ainult sisseehitatud toiming 'Tõlgi' (see, mille asendab \"Kasuta AI assistenti valiku 'Tõlgi' jaoks\") järgib seda lülitit: selle tulemus salvestatakse valiku uue esiletõstmise märkusena ja kuvatakse tulemusakna asemel valiku kohal väikeses hõljuvas aknas. Assistendi enda nupud 'Tõlgi' avavad alati tulemusakna. Kui salvestamine ebaõnnestub, avaneb tulemusaken tavapärasel viisil. See valik ja valik \"'Tõlgi' kompaktrežiimis\" välistavad teineteist."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "Kasutavad ainult need promptid, mis kasutavad raamatu konteksti (vaikimisi: Selgita, Ajalooline kontekst, Kokkuvõte, Põhipunktid ja ELI5). Kui see on lubatud, saadetakse esiletõstetud lehekülje ja külgnevate lehekülgede tekst AI-le taustateabena. Nõuab teksti valimist ja suurendab tokenite kasutust."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "Ainult sisseehitatud toiming 'Tõlgi' (see, mille asendab \"Kasuta AI assistenti valiku 'Tõlgi' jaoks\") järgib seda lülitit: selle tulemust kuvatakse tulemusakna asemel valiku kohal väikeses hõljuvas aknas, ilma esiletõstmist või märkust salvestamata. Assistendi enda nupud 'Tõlgi' avavad alati tulemusakna. See valik ja valik \"'Tõlgi' märkusena\" välistavad teineteist."
 
 msgid "Open"
 msgstr "Ava"
@@ -1083,6 +1166,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "OpenAI-ühilduv Chat Completions API"
+
+msgid "Optional; defaults to the URL host"
+msgstr "Valikuline; vaikimisi kasutatakse URL-i hostinime"
 
 msgid "Other Settings"
 msgstr "Muud seaded"
@@ -1113,10 +1199,6 @@ msgstr "Süžee kokkuvõte"
 
 msgid "Plugin is not configured."
 msgstr "Plugin pole konfigureeritud."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "Lisab raamatu konteksti kasutavatele promptidele ette raamatu metaandmed (pealkiri, autor ja praegune lugemisasukoht, sh peatükk) (vaikimisi: Selgita, Ajalooline kontekst, Kokkuvõte, Põhipunktid ja ELI5). Iga prompti käitumist saab konfiguratsioonifailis parameetriga use_book_context alistada."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "AI-sõnaraamatu jaotiste eelmääratud loend."
@@ -1184,14 +1266,42 @@ msgstr "Kiirmärge"
 msgid "Quick note saved successfully"
 msgstr "Kiirmärge salvestati edukalt"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "Hinnangud ja arvustused"
+
 msgid "Re-immersion"
 msgstr "Uuesti sisseelamine"
 
 msgid "Reader settings are not available."
 msgstr "Lugeja seaded pole saadaval."
 
+msgid "Reading chapter %1 ..."
+msgstr "Loetakse peatükki %1 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "Loetakse peatükki %1 alates leheküljest %2 ..."
+
+msgid "Reading local book metadata ..."
+msgstr "Loetakse kohalikke raamatu metaandmeid ..."
+
+msgid "Reading page %1 ..."
+msgstr "Loetakse lehekülge %1 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "Loetakse lehekülge %1 / %2 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "Loetakse lehekülgi %1-%2 ..."
+
 msgid "Reading progress"
 msgstr "Lugemise edenemine"
+
+msgid "Reading the book outline ..."
+msgstr "Loetakse raamatu sisukorda ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "Loetakse raamatu alguslehekülgi ..."
 
 msgid "Reasoning Option"
 msgstr "Arutlusvalik"
@@ -1259,6 +1369,7 @@ msgstr "Vastuse teksti kirjasuurus"
 msgid "Right to Left"
 msgstr "Paremalt vasakule"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "Roll ja funktsioon"
@@ -1277,6 +1388,9 @@ msgstr ""
 "  sõnaeraldajad, kuni 8 märki.\n"
 "- Lühikesed valikud avavad AI-sõnaraamatu; pikemad valikud\n"
 "  tõlgitakse tavapäraselt."
+
+msgid "Running tool: %1 ..."
+msgstr "Käivitatakse tööriista: %1 ..."
 
 msgid "Runtime"
 msgstr "Käitusaeg"
@@ -1308,26 +1422,23 @@ msgstr "Otsi"
 msgid "Search Models"
 msgstr "Otsi mudeleid"
 
-msgid "Search keywords are empty."
-msgstr "Otsingumärksõnad on tühjad."
-
 msgid "Search tool data not initialized."
 msgstr "Otsingutööriista andmed pole lähtestatud."
 
-msgid "Search tool not found."
-msgstr "Otsingutööriista ei leitud."
-
-msgid "Search tool record must be a table."
-msgstr "Otsingutööriista kirje peab olema tabel."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "Otsin: %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "Otsitakse raamatust: %1 ..."
 
 msgid "Select AI Note"
 msgstr "Vali AI-märge"
 
 msgid "Select a model:"
 msgstr "Vali mudel:"
+
+msgid "Server record must be a table."
+msgstr "Serveri kirje peab olema tabel."
+
+msgid "Server: %1"
+msgstr "Server: %1"
 
 msgid "Set"
 msgstr "Määra"
@@ -1430,7 +1541,7 @@ msgstr "Tee kiireid märkmeid, mis salvestatakse sinu AI-märkmetesse."
 msgid "Tap a card to edit or remove it."
 msgstr "Kaardi muutmiseks või eemaldamiseks puuduta seda."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "Mõiste X-Ray"
 
@@ -1466,6 +1577,9 @@ msgstr "AI vastus ei sisaldanud kehtivaid mälukaardi andmeid."
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "Sisseehitatud toiming 'Tõlgi' salvestab oma tulemuse annotatsioonina ja kuvab seda väikeses ülekatteaknas."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "Sisseehitatud funktsioon 'Tõlgi' kuvab tulemuse väikeses hüpikaknas, ilma et tulemus salvestataks märkusena."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "Töötlejat %1 ei leitud. Palun veenduge, et töötleja on olemas api_handlers kataloogis."
@@ -1511,8 +1625,8 @@ msgstr "See prompt analüüsib esiletõstetud teksti grammatikat, pakkudes üksi
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "See prompt analüüsib esiletõstetud teksti sõnavara, tuvastades keerulised sõnad ning pakkudes definitsioone, sünonüüme ja kasutusnäiteid."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "See prompt loob struktureeritud süsteemi kirjandusest pärinevate sõnade või fraaside kontekstitundlike definitsioonide genereerimiseks, analüüsides esiletõstetud terminit seda ümbritsevas tekstis, et pakkuda nüansirikkaid selgitusi, mis hõlmavad nii sõnasõnalist tähendust kui ka kontekstuaalset tähtsust."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "See prompt loob struktureeritud süsteemi kirjandusest pärit sõnade ja väljendite kontekstipõhiste definitsioonide genereerimiseks, kasutades raamatu tööriistu asjakohaste lõikude leidmiseks ja nüansirikkate selgituste pakkumiseks."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "See prompt selgitab esiletõstetud teksti nii, nagu räägiks viieaastasele, lihtsustades keerulised mõisted kergesti arusaadavateks terminiteks."
@@ -1567,11 +1681,26 @@ msgstr "Tegevused / ülesanded"
 msgid "Too many tool-call rounds; aborting."
 msgstr "Liiga palju tööriistaväljakutsete voorusid; katkestan."
 
+msgid "Tool Calls: %1"
+msgstr "Tööriistakutsed: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "Tööriistakutse argumendid on kehtetud."
+
+msgid "Tool call did not include a name."
+msgstr "Tööriistakutse ei sisaldanud nime."
+
 msgid "Tool call did not include id."
 msgstr "Tööriistakutse ei sisaldanud id-d."
 
 msgid "Tool call did not include search keywords."
 msgstr "Tööriistakutse ei sisaldanud otsingumärksõnu."
+
+msgid "Tool call is not an object."
+msgstr "Tööriistakutse ei ole objekt."
+
+msgid "Tools: %1"
+msgstr "Tööriistad: %1"
 
 msgid "Translate"
 msgstr "Tõlgi"
@@ -1598,14 +1727,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "Tundmatu autor"
 
+msgid "Unknown MCP error"
+msgstr "Tundmatu MCP viga"
+
+msgid "Unknown MCP server: %1"
+msgstr "Tundmatu MCP server: %1"
+
 msgid "Unknown Title"
 msgstr "Tundmatu pealkiri"
 
 msgid "Unknown error"
 msgstr "Tundmatu viga"
-
-msgid "Unknown search tool: %1"
-msgstr "Tundmatu otsingutööriist: %1"
 
 msgid "Unsupported API protocol."
 msgstr "Toetamata API-protokoll."
@@ -1650,13 +1782,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "Kasuta AI-assistenti 'Tõlgi' jaoks"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "Kasuta X-Ray ja kokkuvõtte jaoks raamatu teksti"
-
-msgid "Use web search"
-msgstr "Kasuta veebiotsingut"
-
 msgid "User:"
 msgstr "Kasutaja:"
 
@@ -1679,20 +1804,8 @@ msgstr "Ootan mudelit ..."
 msgid "Web Search"
 msgstr "Veebiotsing"
 
-msgid "Web Search %1 %2"
-msgstr "Veebiotsing %1 %2"
-
-msgid "WebSearch API"
-msgstr "Veebiotsingu API"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "Mis see on"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "Kui see on lubatud, lisavad kokkuvõtte ja X-Ray funktsioonid kontekstina automaatselt raamatu teksti kuni sinu praeguse lugemispositsioonini. See mõjutab ainult raamatu tasandi funktsioone, mitte esiletõstemenüü promptisid, ja suurendab oluliselt tokenite kasutust."
+msgid "Web search unavailable: %1"
+msgstr "Veebiotsing ei ole saadaval: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"

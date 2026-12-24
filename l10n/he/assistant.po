@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:11+0800\n"
+"POT-Creation-Date: 2026-12-24 16:50+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,8 +36,15 @@ msgstr "המטפל %1 אינו תומך בבדיקת חיבור"
 msgid "'Translate' as Annotation"
 msgstr "'תרגם' כהערה"
 
+#. @translators: 'Translate' is the built-in selection action; its result is shown in a small floating overlay.
+msgid "'Translate' in Compact Mode"
+msgstr "'תרגום' במצב קומפקטי"
+
 msgid "(No response)"
 msgstr "(אין תשובה)"
+
+msgid "(empty MCP result)"
+msgstr "(תוצאת MCP ריקה)"
 
 msgid "(empty response body)"
 msgstr "(גוף תגובה ריק)"
@@ -92,9 +99,6 @@ msgstr "<b>ה־API החזיר שגיאה</b>"
 
 msgid "<b>API returned no usable answer</b>"
 msgstr "<b>ה-API לא החזיר תשובה שמישה</b>"
-
-msgid "<b>Analyzing book context for Term X-Ray...</b>"
-msgstr "<b>מנתח את הקשר של הספר עבור Term X-Ray...</b>"
 
 msgid ""
 "<b>Ask a question about this book:</b>\n"
@@ -280,14 +284,8 @@ msgstr "מפתח API"
 msgid "API error: %1"
 msgstr "שגיאת API: %1"
 
-msgid "API key is required for %1."
-msgstr "מפתח API נדרש עבור %1."
-
 msgid "API key is required."
 msgstr "נדרש מפתח API."
-
-msgid "API key must not contain spaces or line breaks for %1."
-msgstr "מפתח ה-API לא יכול להכיל רווחים או שבירות שורה עבור %1."
 
 msgid "API key must not contain spaces or line breaks."
 msgstr "מפתח ה-API לא יכול להכיל רווחים או שבירות שורה."
@@ -313,8 +311,8 @@ msgstr "הוסף ספק %1"
 msgid "Add Book Metadata as Context"
 msgstr "הוסף מטא-נתונים של הספר כהקשר"
 
-msgid "Add Nearby Page Text as Context"
-msgstr "הוסף טקסט של עמודים סמוכים כהקשר"
+msgid "Add MCP Server"
+msgstr "הוספת שרת MCP"
 
 msgid ""
 "Add providers from the main menu:\n"
@@ -328,6 +326,9 @@ msgstr "נוסף <b>[%1 (AI)]</b>"
 
 msgid "Added to vocabulary builder"
 msgstr "נוסף לבונה אוצר המילים"
+
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgstr "מוסיף את מטא־נתוני הספר הזמינים (כותרת, מחבר, מיקום קריאה, תיאור ותוכן עניינים בהיקף מוגבל) להנחיות ולתכונות המודעות לספר. טקסט הספר נשלף לפי דרישה באמצעות כלים מקומיים. כפתורי ההנחיות יכולים לבחור להצטרף או לא באמצעות use_book_context בקובץ ההגדרות."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "מוסיף כל מילה שתחפשו במילון לבונה אוצר המילים ברגע שהתוצאה מופיעה."
@@ -389,9 +390,6 @@ msgstr "בקשו מה-AI לזהות את שם הספר הפתוח ואת מחב�
 msgid "Assistant settings are not available."
 msgstr "הגדרות העוזר אינן זמינות."
 
-msgid "Attach Prior Text"
-msgstr "צרף טקסט קודם"
-
 msgid "Attaches the answer as a book note to the current highlight, then closes this window"
 msgstr "מצרף את התשובה כהערת ספר להדגשה הנוכחית, ואז סוגר את החלון הזה"
 
@@ -414,9 +412,6 @@ msgstr "שמירה אוטומטית של שיחות בהערות AI"
 
 msgid "Base URL"
 msgstr "כתובת URL בסיסית"
-
-msgid "Base URL is required for %1."
-msgstr "כתובת בסיס נדרשת עבור %1."
 
 msgid "Base URL is required."
 msgstr "נדרשת כתובת בסיס."
@@ -443,8 +438,8 @@ msgstr "מידע על הספר"
 msgid "Book Insights"
 msgstr "תובנות ספר"
 
-msgid "Book Summary & Recs"
-msgstr "סיכום ספר והמלצות"
+msgid "Book Profile"
+msgstr "פרופיל הספר"
 
 msgid "Book metadata updated."
 msgstr "מטא-נתוני הספר עודכנו."
@@ -461,16 +456,8 @@ msgstr "עיין במודלים"
 msgid "Browse available models from the current provider"
 msgstr "עיין במודלים הזמינים מהספק הנוכחי"
 
-msgid ""
-"Builtin search uses the provider native search tool:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
-msgstr ""
-"החיפוש המובנה משתמש בכלי החיפוש הנייטיבי של הספק:\n"
-"- Gemini\n"
-"- Anthropic\n"
-"- Responses (OpenAI Responses API)\n"
+msgid "Calling %1 ..."
+msgstr "קורא ל־%1 ..."
 
 msgid "Cancel"
 msgstr "ביטול"
@@ -488,8 +475,14 @@ msgstr ""
 msgid "Characters"
 msgstr "דמויות"
 
+msgid "Checking chapter information ..."
+msgstr "בודק את פרטי הפרק ..."
+
 msgid "Checking for updates..."
 msgstr "בודק עדכונים..."
+
+msgid "Checking the reading position ..."
+msgstr "בודק את מיקום הקריאה ..."
 
 msgid "Choose Definition Sections"
 msgstr "בחירת מקטעי הגדרה"
@@ -517,6 +510,19 @@ msgstr "הגדר את שפת התגובה של מודל ה-AI (LLM). ברירת 
 
 msgid "Configured AI Notes folder is not accessible: %1"
 msgstr "תיקיית הערות ה-AI המוגדרת אינה נגישה: %1"
+
+msgid ""
+"Configured in configuration.lua:\n"
+"%1"
+msgstr ""
+"הוגדר בקובץ configuration.lua:\n"
+"%1"
+
+msgid "Connecting to %1 ..."
+msgstr "מתחבר אל %1 ..."
+
+msgid "Connection test failed: %1"
+msgstr "בדיקת החיבור נכשלה: %1"
 
 msgid "Connection test successful."
 msgstr "בדיקת החיבור עברה בהצלחה."
@@ -618,9 +624,6 @@ msgstr "צור הערת AI."
 msgid "Cultural Significance"
 msgstr "משמעות תרבותית"
 
-msgid "Current Chapter Only"
-msgstr "רק הפרק הנוכחי"
-
 msgid "Current version:"
 msgstr "גרסה נוכחית:"
 
@@ -633,6 +636,9 @@ msgstr "הנחיה מותאמת אישית"
 
 msgid "Custom Prompts"
 msgstr "הנחיות מותאמות אישית"
+
+msgid "Custom URL"
+msgstr "כתובת URL מותאמת אישית"
 
 msgid "Default"
 msgstr "ברירת מחדל"
@@ -685,6 +691,9 @@ msgstr ""
 "הבחירה הזו נראית כמו מילה או ביטוי קצר.\n"
 "\n"
 "תוכל לשנות זאת מאוחר יותר בהגדרות > הגדרות נוספות > חיפוש חכם במילון עבור 'תרגום'."
+
+msgid "Display Name"
+msgstr "שם תצוגה"
 
 msgid "Display name"
 msgstr "שם תצוגה"
@@ -795,6 +804,12 @@ msgstr "מצא את הראשון"
 msgid "Find next"
 msgstr "מצא את הבא"
 
+msgid "Firecrawl"
+msgstr "Firecrawl"
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr "MCP המתארח ב־Firecrawl בתוכנית החינמית שלו (חיפוש, סריקה, ניתוח; מוגבל בקצב, אין צורך במפתח API)."
+
 msgid "Flashcard %1 is missing a question or answer."
 msgstr "לכרטיסייה %1 חסרה שאלה או תשובה."
 
@@ -839,6 +854,9 @@ msgstr "ז'אנר"
 
 msgid "Grammar"
 msgstr "דקדוק"
+
+msgid "HTTP Status %1"
+msgstr "סטטוס HTTP %1"
 
 msgid "Handler %1 not available for provider: %2"
 msgstr "המטפל %1 אינו זמין עבור הספק: %2"
@@ -887,6 +905,9 @@ msgstr "רשומת הערת AI לא תקינה."
 msgid "Invalid AI note filename."
 msgstr "שם קובץ הערת AI לא תקין."
 
+msgid "Invalid response from MCP server."
+msgstr "תגובה לא תקינה משרת MCP."
+
 msgid "Justify"
 msgstr "מיושר לשני הצדדים"
 
@@ -930,6 +951,69 @@ msgstr "מקומות"
 
 msgid "Look Up"
 msgstr "חפש"
+
+msgid "MCP"
+msgstr "MCP"
+
+msgid "MCP Server"
+msgstr "שרת MCP"
+
+msgid "MCP Server %1 %2"
+msgstr "שרת MCP %1 %2"
+
+msgid "MCP URL"
+msgstr "כתובת ה-URL של MCP"
+
+msgid "MCP URL is required."
+msgstr "כתובת ה-URL של MCP נדרשת."
+
+msgid "MCP URL must include a host."
+msgstr "כתובת ה-URL של MCP חייבת לכלול מארח."
+
+msgid "MCP URL must not contain credentials; put the API key in the query string instead."
+msgstr "כתובת ה-URL של MCP לא יכולה להכיל פרטי גישה; יש להזין את מפתח ה-API במחרוזת השאילתה במקום זאת."
+
+msgid "MCP URL must not contain spaces."
+msgstr "כתובת ה-URL של MCP לא יכולה להכיל רווחים."
+
+msgid "MCP URL must start with http:// or https://"
+msgstr "כתובת ה-URL של MCP חייבת להתחיל ב-http:// או ב-https://"
+
+msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
+msgstr "כתובת ה-URL של MCP חייבת להשתמש ב-https:// (http:// מותר רק עבור כתובות מקומיות או פרטיות)."
+
+msgid "MCP error %1"
+msgstr "שגיאת MCP %1"
+
+msgid "MCP headers must be a table."
+msgstr "הכותרות של MCP חייבות להיות טבלה."
+
+msgid "MCP headers must map valid header names to string values without line breaks."
+msgstr "הכותרות של MCP חייבות למפות שמות כותרות תקינים לערכים מחרוזתיים ללא מעברי שורה."
+
+msgid "MCP initialization failed (HTTP %1)."
+msgstr "אתחול ה-MCP נכשל (HTTP %1)."
+
+msgid "MCP server"
+msgstr "שרת MCP"
+
+msgid "MCP server not found."
+msgstr "שרת MCP לא נמצא."
+
+msgid "MCP server returned an invalid initialize result."
+msgstr "שרת MCP החזיר תוצאת אתחול לא תקינה."
+
+msgid "MCP server returned an invalid tool list."
+msgstr "שרת MCP החזיר רשימת כלים לא תקינה."
+
+msgid "MCP server returned no matching response."
+msgstr "שרת MCP לא החזיר תגובה תואמת."
+
+msgid "MCP tool allowlist must be a list of tool names."
+msgstr "רשימת הכלים המותרים של MCP חייבת להיות רשימה של שמות כלים."
+
+msgid "MCP tool error: %1"
+msgstr "שגיאת כלי MCP: %1"
 
 msgid "Main Themes"
 msgstr "נושאים מרכזיים"
@@ -1067,12 +1151,11 @@ msgstr "עדכון OTA נכשל: %1"
 msgid "OTA update failed: invalid input %1. Use a branch, tag, user/repo or user/repo@branch."
 msgstr "עדכון OTA נכשל: קלט לא חוקי %1. יש להשתמש בענף, בתג, ב-user/repo או ב-user/repo@branch."
 
-msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual."
-msgstr "רק הפעולה המובנית 'תרגם' (זו שמוחלפת על ידי \"השתמש בעוזר AI עבור 'תרגם'\") פועלת לפי מתג זה: התוצאה שלה נשמרת כהערה של הדגשה חדשה עבור הקטע הנבחר ומוצגת בחלונית צפה קטנה מעליה, במקום בחלון התוצאה. כפתורי התרגום של העוזר עצמו תמיד פותחים את חלון התוצאה. אם השמירה נכשלת, חלון התוצאה נפתח כרגיל."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is saved as the note of a new highlight for the selection and shown in a small floating overlay above it, instead of the result window. The Assistant's own Translate buttons always open the result window. When saving fails, the result window opens as usual. This option and \"'Translate' in Compact Mode\" are mutually exclusive."
+msgstr "רק פעולת 'תרגום' המובנית (זו שמוחלפת על ידי \"השתמש בעוזר ה-AI עבור 'תרגום'\") פועלת לפי מתג זה: התוצאה שלה נשמרת כהערה של הדגשה חדשה עבור הבחירה ומוצגת בחלון צף קטן מעליה, במקום חלון התוצאות. כפתורי התרגום של העוזר עצמו תמיד פותחים את חלון התוצאות. כאשר השמירה נכשלת, חלון התוצאות נפתח כרגיל. אפשרות זו و\"'תרגום' במצב קומפקטי\" מוציאות זו את זו."
 
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Only used by prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). When enabled, the text of the highlighted page and the adjacent pages is sent to the AI as background reference. Requires a text selection and increases token usage."
-msgstr "משמש רק בפרומפטים שמפעילים הקשר ספר (כברירת מחדל: הסבר, הקשר היסטורי, סיכום, נקודות עיקריות ו-ELI5). כשמופעל, הטקסט של העמוד המודגש והעמודים הסמוכים לו נשלח ל-AI כאסמכתא רקעית. דורש בחירת טקסט ומגדיל את צריכת הטוקנים."
+msgid "Only the built-in 'Translate' action (the one replaced by \"Use AI Assistant for 'Translate'\") follows this switch: its result is shown in a small floating overlay above the selection instead of the result window, without saving a highlight or annotation. The Assistant's own Translate buttons always open the result window. This option and \"'Translate' as Annotation\" are mutually exclusive."
+msgstr "רק פעולת 'תרגום' המובנית (זו שמוחלפת על ידי \"השתמש בעוזר ה-AI עבור 'תרגום'\") פועלת לפי מתג זה: התוצאה שלה מוצגת בחלון צף קטן מעל הבחירה, במקום חלון התוצאות, מבלי לשמור הדגשה או הערה. כפתורי התרגום של העוזר עצמו תמיד פותחים את חלון התוצאות. אפשרות זו ו\"'תרגום' כהערה\" מוציאות זו את זו."
 
 msgid "Open"
 msgstr "פתח"
@@ -1085,6 +1168,9 @@ msgstr "OpenAI Responses API"
 
 msgid "OpenAI-compatible Chat Completions API"
 msgstr "API של Chat Completions תואם OpenAI"
+
+msgid "Optional; defaults to the URL host"
+msgstr "אופציונלי; ברירת המחדל היא מארח ה-URL"
 
 msgid "Other Settings"
 msgstr "הגדרות נוספות"
@@ -1115,10 +1201,6 @@ msgstr "תקציר עלילה"
 
 msgid "Plugin is not configured."
 msgstr "התוסף אינו מוגדר."
-
-#. @translators "ELI5" is the feature name used on the button (short for "Explain Like I'm 5"); translate it the same way as the "ELI5" button.
-msgid "Prepends book metadata (title, author and current reading position incl. chapter) to prompts that opt in to book context (by default: Explain, Historical Context, Summarize, Key Points and ELI5). Per-prompt behavior can be overridden with use_book_context in the configuration file."
-msgstr "מוסיף לפני הפרומפטים מטא-נתונים של הספר (כותרת, מחבר ומיקום הקריאה הנוכחי, כולל הפרק) בפרומפטים שמפעילים הקשר ספר (כברירת מחדל: הסבר, הקשר היסטורי, סיכום, נקודות עיקריות ו-ELI5). ניתן לעקוף את ההתנהגות של כל פרומפט בנפרד באמצעות use_book_context בקובץ התצורה."
 
 msgid "Preset list of AI Dictionary sections."
 msgstr "רשימה מוגדרת מראש של מקטעי מילון ה-AI."
@@ -1186,14 +1268,42 @@ msgstr "הערה מהירה"
 msgid "Quick note saved successfully"
 msgstr "ההערה המהירה נשמרה בהצלחה"
 
+#. @translators Section heading for verified reader ratings and review summaries
+msgid "Ratings and Reviews"
+msgstr "דירוגים וביקורות"
+
 msgid "Re-immersion"
 msgstr "התעמקות מחדש"
 
 msgid "Reader settings are not available."
 msgstr "הגדרות הקורא אינן זמינות."
 
+msgid "Reading chapter %1 ..."
+msgstr "קורא פרק %1 ..."
+
+msgid "Reading chapter %1 from page %2 ..."
+msgstr "קורא פרק %1 מעמוד %2 ..."
+
+msgid "Reading local book metadata ..."
+msgstr "קורא מטא-נתונים מקומיים של הספר ..."
+
+msgid "Reading page %1 ..."
+msgstr "קורא עמוד %1 ..."
+
+msgid "Reading page %1 of %2 ..."
+msgstr "קורא עמוד %1 מתוך %2 ..."
+
+msgid "Reading pages %1-%2 ..."
+msgstr "קורא עמודים %1-%2 ..."
+
 msgid "Reading progress"
 msgstr "התקדמות הקריאה"
+
+msgid "Reading the book outline ..."
+msgstr "קורא את תוכן העניינים של הספר ..."
+
+msgid "Reading the opening pages of the book ..."
+msgstr "קורא את עמודי הפתיחה של הספר ..."
 
 msgid "Reasoning Option"
 msgstr "אפשרות חשיבה"
@@ -1260,6 +1370,7 @@ msgstr "גודל גופן טקסט התשובה"
 msgid "Right to Left"
 msgstr "מימין לשמאל"
 
+#. @translators term_xray section headers
 #. @translators term_xray: "Role & Function" section header
 msgid "Role & Function"
 msgstr "תפקיד ותפקוד"
@@ -1278,6 +1389,9 @@ msgstr ""
 "  מילים, עד 8 תווים.\n"
 "- בחירות קצרות פותחות את מילון ה-AI; בחירות ארוכות יותר\n"
 "  מתורגמות כרגיל."
+
+msgid "Running tool: %1 ..."
+msgstr "מריץ כלי: %1 ..."
 
 msgid "Runtime"
 msgstr "סביבת ריצה"
@@ -1309,26 +1423,23 @@ msgstr "חיפוש"
 msgid "Search Models"
 msgstr "חיפוש מודלים"
 
-msgid "Search keywords are empty."
-msgstr "מילות החיפוש ריקות."
-
 msgid "Search tool data not initialized."
 msgstr "נתוני כלי החיפוש לא אותחלו."
 
-msgid "Search tool not found."
-msgstr "כלי החיפוש לא נמצא."
-
-msgid "Search tool record must be a table."
-msgstr "רשומת כלי החיפוש חייבת להיות טבלה."
-
-msgid "Searching with %1 ... [%2]"
-msgstr "מחפש עם %1 ... [%2]"
+msgid "Searching the book for: %1 ..."
+msgstr "מחפש בספר: %1 ..."
 
 msgid "Select AI Note"
 msgstr "בחר הערת AI"
 
 msgid "Select a model:"
 msgstr "בחר מודל:"
+
+msgid "Server record must be a table."
+msgstr "רשומת השרת חייבת להיות טבלה."
+
+msgid "Server: %1"
+msgstr "שרת: %1"
 
 msgid "Set"
 msgstr "הגדר"
@@ -1431,7 +1542,7 @@ msgstr "רשום הערות מהירות שיישמרו בהערות ה-AI של�
 msgid "Tap a card to edit or remove it."
 msgstr "הקישו על כרטיס כדי לערוך או להסיר אותו."
 
-#. @translators Button label. "Term X-Ray" explains the selected word by scanning every occurrence across the whole book (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
+#. @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
 msgid "Term X-Ray"
 msgstr "X-Ray למונח"
 
@@ -1467,6 +1578,9 @@ msgstr "תגובת ה-AI לא הכילה נתוני כרטיסיות חוקיי�
 
 msgid "The built-in 'Translate' will save its result as an annotation and show it in a small overlay."
 msgstr "הפעולה המובנית 'תרגם' תשמור את התוצאה שלה כהערה ותציג אותה בחלונית קטנה."
+
+msgid "The built-in 'Translate' will show its result in a small overlay without saving an annotation."
+msgstr "התכונה המובנית 'תרגום' תציג את תוצאתה בחלון קטן צף, מבלי לשמור הערה."
 
 msgid "The handler for %1 was not found. Please ensure the handler exists in api_handlers directory."
 msgstr "המטפל עבור %1 לא נמצא. אנא ודא שהמטפל קיים בתיקיית api_handlers."
@@ -1512,8 +1626,8 @@ msgstr "הנחיה זו מנתחת את הדקדוק של הטקסט המסומ�
 msgid "This prompt analyzes the vocabulary of the highlighted text, identifying complex words and providing definitions, synonyms, and usage examples."
 msgstr "הנחיה זו מנתחת את אוצר המילים של הטקסט המסומן, מזהה מילים מורכבות ומספקת הגדרות, מילים נרדפות ודוגמאות שימוש."
 
-msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by analyzing the highlighted term within its surrounding text to provide nuanced explanations that capture both literal meaning and contextual significance."
-msgstr "הנחיה זו יוצרת מערכת מובנית להפקת הגדרות מודעות-הקשר למילים או ביטויים מתוך ספרות, על ידי ניתוח המונח המסומן בתוך הטקסט הסובב אותו, כדי לספק הסברים ניואנסים הלוכדים גם את המשמעות המילולית וגם את המשמעות ההקשרית."
+msgid "This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."
+msgstr "הנחיה זו יוצרת מערכת מובנית ליצירת הגדרות מותאמות-הקשר של מילים או ביטויים מהספרות, על ידי שימוש בכלים של הספר למציאת קטעים רלוונטיים ולמתן הסברים מעודנים."
 
 msgid "This prompt explains the highlighted text as if to a five-year-old, simplifying complex concepts into easily understandable terms."
 msgstr "הנחיה זו מסבירה את הטקסט המסומן כאילו לילד בן חמש, ומפשטת מושגים מורכבים למונחים קלים להבנה."
@@ -1568,11 +1682,26 @@ msgstr "משימות / פעולות להמשך"
 msgid "Too many tool-call rounds; aborting."
 msgstr "יותר מדי סבבי קריאות לכלים; מבטל."
 
+msgid "Tool Calls: %1"
+msgstr "קריאות לכלים: %1"
+
+msgid "Tool call arguments are invalid."
+msgstr "הארגומנטים של קריאת הכלי אינם תקפים."
+
+msgid "Tool call did not include a name."
+msgstr "קריאת הכלי לא כללה שם."
+
 msgid "Tool call did not include id."
 msgstr "קריאת הכלי לא כללה id."
 
 msgid "Tool call did not include search keywords."
 msgstr "קריאת הכלי לא כללה מילות חיפוש."
+
+msgid "Tool call is not an object."
+msgstr "קריאת הכלי אינה אובייקט."
+
+msgid "Tools: %1"
+msgstr "כלים: %1"
 
 msgid "Translate"
 msgstr "תרגם"
@@ -1599,14 +1728,17 @@ msgstr "URL: %1"
 msgid "Unknown Author"
 msgstr "מחבר לא ידוע"
 
+msgid "Unknown MCP error"
+msgstr "שגיאת MCP לא ידועה"
+
+msgid "Unknown MCP server: %1"
+msgstr "שרת MCP לא ידוע: %1"
+
 msgid "Unknown Title"
 msgstr "כותרת לא ידועה"
 
 msgid "Unknown error"
 msgstr "שגיאה לא ידועה"
-
-msgid "Unknown search tool: %1"
-msgstr "כלי חיפוש לא ידוע: %1"
 
 msgid "Unsupported API protocol."
 msgstr "פרוטוקול API אינו נתמך."
@@ -1651,13 +1783,6 @@ msgstr ""
 msgid "Use AI Assistant for 'Translate'"
 msgstr "השתמש בעוזר ה-AI עבור 'תרגום'"
 
-#. @translators Settings option. "Recap" is a brief spoiler-free summary of what was already read. Keep consistent with "Recap" / "AI Recap" elsewhere.
-msgid "Use Book Text for X-Ray and Recap"
-msgstr "השתמש בטקסט הספר עבור X-Ray ותקציר"
-
-msgid "Use web search"
-msgstr "השתמש בחיפוש באינטרנט"
-
 msgid "User:"
 msgstr "משתמש:"
 
@@ -1680,20 +1805,8 @@ msgstr "ממתין למודל ..."
 msgid "Web Search"
 msgstr "חיפוש באינטרנט"
 
-msgid "Web Search %1 %2"
-msgstr "חיפוש באינטרנט %1 %2"
-
-msgid "WebSearch API"
-msgstr "ממשק API לחיפוש באינטרנט"
-
-#. @translators term_xray section headers
-#. @translators term_xray: "What It Is" section header
-msgid "What It Is"
-msgstr "מה זה"
-
-#. @translators Explanation for the book-text option. "Recap" is a brief spoiler-free summary of what was already read.
-msgid "When enabled, the Recap and X-Ray features automatically include the book text up to your current reading position as context. This only affects book-level features, not the highlight-menu prompts, and significantly increases token usage."
-msgstr "כאשר אפשרות זו מופעלת, תכונות התקציר וה-X-Ray כוללות באופן אוטומטי את טקסט הספר עד למיקום הקריאה הנוכחי שלך כהקשר. הדבר משפיע רק על תכונות ברמת הספר, ולא על הפרומפטים בתפריט ההדגשה, ומגדיל באופן משמעותי את השימוש בטוקנים."
+msgid "Web search unavailable: %1"
+msgstr "חיפוש באינטרנט אינו זמין: %1"
 
 #. @translators xray Re-immersion sub-fields
 msgid "Where the action stopped:"
