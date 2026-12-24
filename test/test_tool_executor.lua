@@ -359,7 +359,7 @@ local tests = {
         assert.equal(openai[1]["function"].name, "web_search_exa")
         local schema = openai[1]["function"].parameters
         assert.equal(schema["$schema"], nil)
-        assert.equal(schema.additionalProperties, nil)
+        assert.equal(schema.additionalProperties, false)
         assert.equal(schema.properties.numResults.type, "number")
         assert.equal(schema.properties.numResults.anyOf, nil)
         assert.equal(schema.properties.numResults.default, 5)
@@ -410,6 +410,37 @@ local tests = {
         local openai = ToolExecutor.cleanMcpSchema(schema, "openai")
         assert.equal(3, #openai.properties.count.enum,
             "non-Gemini formats keep typed enums")
+    end),
+
+    test("filterMcpArgs drops undeclared and null arguments before dispatch", function()
+        local json = require("rapidjson")
+        local tool = {
+            input_schema = {
+                type = "object",
+                properties = {
+                    query = { type = "string" },
+                    topic = { type = "string", enum = { "general", "news" } },
+                    country = { type = "string" },
+                    options = {
+                        type = "object",
+                        properties = { depth = { type = "string" } },
+                    },
+                },
+                additionalProperties = false,
+            },
+        }
+        local args = json.decode(
+            '{"query":"x","topic":"general","topic_endpoint":"general",'
+            .. '"topic_api":"general","country":null,'
+            .. '"options":{"depth":"basic","bogus":1}}')
+        local filtered = ToolExecutor.filterMcpArgs(tool, args)
+        assert.equal("x", filtered.query)
+        assert.equal("general", filtered.topic)
+        assert.equal(nil, filtered.topic_endpoint)
+        assert.equal(nil, filtered.topic_api)
+        assert.equal(nil, filtered.country)
+        assert.equal("basic", filtered.options.depth)
+        assert.equal(nil, filtered.options.bogus)
     end),
 
     test("leading-hyphen remote tool names get a valid exposed prefix", function()

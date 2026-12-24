@@ -327,7 +327,7 @@ function ToolExecutor.executeMcpTool(session, exposed_name, args, opts)
     end
 
     local result, err = session.client:callTool(tool.original_name,
-        type(args) == "table" and args or {}, trap_widget)
+        ToolExecutor.filterMcpArgs(tool, args), trap_widget)
     if own_trap then
         UIManager:close(trap_widget)
     end
@@ -1055,6 +1055,12 @@ local function cleanSchemaNode(node, format, root, depth)
         if next(properties) ~= nil then
             cleaned_properties = properties
             out.properties = properties
+            -- Constrain generation to the declared properties; a schema-valued
+            -- or explicitly open additionalProperties keeps its meaning.
+            if format ~= "gemini" and source.additionalProperties ~= true
+                and type(source.additionalProperties) ~= "table" then
+                out.additionalProperties = false
+            end
         end
     end
 
@@ -1099,6 +1105,48 @@ function ToolExecutor.cleanMcpSchema(schema, format)
     local root = type(schema) == "table" and schema or {}
     local cleaned = cleanSchemaNode(root, format, root, 0)
     return cleaned or { type = "object", properties = {} }
+end
+
+local function pruneArgs(value, schema)
+    if type(value) ~= "table" or type(schema) ~= "table" then return value end
+    if type(schema.properties) == "table" and value[1] == nil then
+        local out = {}
+        for key, item in pairs(value) do
+            local prop = type(key) == "string" and schema.properties[key] or nil
+            if prop ~= nil and json_default(item) ~= nil then
+                out[key] = pruneArgs(item, prop)
+            end
+        end
+        return out
+    end
+    if schema.type == "array" and type(schema.items) == "table" and #value > 0 then
+        local out = {}
+        for i = 1, #value do
+            out[i] = pruneArgs(value[i], schema.items)
+        end
+        return out
+    end
+    return value
+end
+
+--- Drop arguments the tool's inputSchema does not declare, plus JSON nulls.
+--- Models occasionally hallucinate hundreds of extra fields (e.g. a
+--- `topic_*` field per word); strict servers reject the whole call, so
+--- only declared properties are forwarded.
+---@param tool table|nil Selected MCP tool descriptor
+---@param args table|nil Model-supplied arguments
+---@return table filtered arguments
+function ToolExecutor.filterMcpArgs(tool, args)
+    if type(args) ~= "table" then return {} end
+    if type(tool) ~= "table" then return args end
+    local raw = tool.input_schema
+    if type(raw) == "table" and raw.additionalProperties == true then
+        return args
+    end
+    if type(raw) == "table" and type(raw.additionalProperties) == "table" then
+        return args
+    end
+    return pruneArgs(args, ToolExecutor.cleanMcpSchema(raw, "openai"))
 end
 
 --- Build the provider-specific tool definition for one selected MCP tool.

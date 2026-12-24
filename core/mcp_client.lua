@@ -226,12 +226,20 @@ function McpClient.decodeJsonRpc(body, content_type, expected_id)
     return flush() or decodePayload(body, expected_id)
 end
 
+-- Cap server error text: strict validators can return hundreds of
+-- near-identical lines, which would flood the log and the model's context.
+local MAX_ERROR_CHARS = 1000
+
+local function capErrorText(text)
+    return TextUtils.truncateToHeadUtf8Safe(text, MAX_ERROR_CHARS)
+end
+
 local function mcpErrorMessage(err)
-    if type(err) == "string" and err ~= "" then return err end
+    if type(err) == "string" and err ~= "" then return capErrorText(err) end
     if type(err) == "table" then
         local message = ASUtils.json_default(err.message)
         if type(message) == "string" and message ~= "" then
-            return message
+            return capErrorText(message)
         end
         local code = ASUtils.json_default(err.code)
         if code ~= nil then
@@ -282,7 +290,7 @@ function McpClient:_rpc(method, params, trap_widget)
         local body = type(response.body) == "string" and response.body or ""
         local err_msg = NetUtils.extractErrorMessage(body)
         if err_msg then
-            return nil, err_msg, status
+            return nil, capErrorText(err_msg), status
         end
         return nil, T(_("HTTP Status %1"), status), status
     end

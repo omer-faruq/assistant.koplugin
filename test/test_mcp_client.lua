@@ -241,6 +241,28 @@ local tests = {
         assert.equal("Method not found", err)
     end),
 
+    test("oversized JSON-RPC error messages are capped", function()
+        local calls = {}
+        local responses = {
+            {
+                status = 200,
+                headers = { ["Content-Type"] = "application/json" },
+                body = json.encode({
+                    jsonrpc = "2.0", id = 1,
+                    error = { code = -32602, message = string.rep("topic_x ", 500) },
+                }),
+            },
+        }
+        local client = McpClient:new{
+            url = "https://mcp.example/mcp",
+            transport = queuedTransport(responses, calls),
+        }
+        local ok, err = client:initialize()
+        assert.equal(ok, nil)
+        assert.isTrue(#err <= 1000)
+        assert.matches(err, "^topic_x")
+    end),
+
     test("responses without a matching JSON-RPC id are reported", function()
         local calls = {}
         local responses = {
