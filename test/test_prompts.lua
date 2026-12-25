@@ -314,6 +314,15 @@ local tests = {
         end
     end),
 
+    test("withBookToolsGuidance: enabled appends, disabled is unchanged", function()
+        assert.equal("SYS", M.withBookToolsGuidance("SYS", false))
+        local enabled = M.withBookToolsGuidance("SYS", true)
+        assert.isTrue(enabled:sub(1, 3) == "SYS", "existing prompt must be kept first")
+        assert.isTrue(enabled:find("book tools", 1, true) ~= nil, "guidance missing")
+        assert.isTrue(M.withBookToolsGuidance(nil, true):find("book tools", 1, true) ~= nil)
+        assert.equal("", M.withBookToolsGuidance(nil, false))
+    end),
+
     test("withResponseLanguage appends the configured language", function()
         local out = M.withResponseLanguage("SYS", "Spanish")
         assert.isTrue(out:sub(1, #"SYS") == "SYS", "existing prompt must be kept")

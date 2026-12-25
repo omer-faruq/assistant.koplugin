@@ -87,6 +87,7 @@ local function showDictionaryDialog(assistant, highlightedText, message_history,
             system_prompt = system_prompt .. Prompts.assistant_prompts.suggestions_prompt
         end
         local language = assistant.settings:readSetting("response_language") or assistant.ui_language
+        system_prompt = Prompts.withBookToolsGuidance(system_prompt, true)
         system_prompt = Prompts.withResponseLanguage(system_prompt, language)
 
         table.insert(message_history, {

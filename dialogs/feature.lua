@@ -208,10 +208,15 @@ local function showFeatureDialog(
         or (custom_includes_book_metadata and local_book_context_enabled)
     local book_toc_up_to_current_position = feature_type == "recap"
         or custom_includes_book_metadata
+    local book_tools_enabled = true
+    if type(feature_type) == "table" then
+        book_tools_enabled = Prompts.resolveBookTools(feature_type, true)
+    end
 
     if Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config) then
       system_prompt = system_prompt .. assistant_prompts.suggestions_prompt
     end
+    system_prompt = Prompts.withBookToolsGuidance(system_prompt, book_tools_enabled)
     system_prompt = Prompts.withResponseLanguage(system_prompt, language)
     
     local local_book_description_prompt = ""
@@ -294,6 +299,7 @@ local function showFeatureDialog(
                               and assistant.settings:readSetting("use_websearch", "none") or "none",
             include_book_metadata_context = include_local_book_context,
             book_toc_up_to_current_position = book_toc_up_to_current_position,
+            use_book_tools = book_tools_enabled,
         },
         show_suggestions = Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config),
     })
@@ -350,6 +356,7 @@ local function showFeatureDialog(
                                 and assistant.settings:readSetting("use_websearch", "none") or "none",
                 include_book_metadata_context = include_local_book_context,
                 book_toc_up_to_current_position = book_toc_up_to_current_position,
+                use_book_tools = book_tools_enabled,
               },
               show_suggestions = Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config),
             })

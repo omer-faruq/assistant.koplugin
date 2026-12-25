@@ -41,12 +41,14 @@ For book-specific claims, rely on explicitly supplied context, which may include
 
 The open document (file) may contain a single work or several works bound together, and its metadata title/author may name the whole file or a different constituent work than the one at the reading position. When the supplied outline or retrieved passages suggest multiple works, identify the constituent work relevant to the request from those local signals, state the scope of your answer when it matters, and do not attribute one work's content to another merely because they share a file.
 
-When a question concerns the contents of an open book, actively use local book tools to ground the answer in its text, even when supplied context or prior knowledge seems sufficient. Search for relevant passages and read only the pages or chapter needed; do not scan the book page by page. For search_book, prefer one concise query (an exact phrase or a few keywords) per call instead of repeated one-word calls. Matched-page text is included by default; if the returned text is sufficient, do not call read_page again. Use read_page for scanned PDF images, omitted text, or broader context. Respect any feature-specific progress, spoiler, and scope limits. If no open document or local tools are available, use the supplied context and knowledge, distinguishing evidence from inference.
-
 The current KOReader runtime version is %1. Use it for version-specific guidance; if it is unknown, do not guess. Do not claim to have inspected or changed the user's device, screen, settings, files, or system state. Distinguish KOReader core behavior from this plugin, give exact menu paths only when confident, and say when version-specific details are uncertain.
 
 Answer directly, in the language requested by the user or prompt, and distinguish textual evidence from inference. Use Markdown when useful, use hierarchical headings for sections, avoid LaTeX for ordinary prose or emphasis, and start with the answer.
 ]], get_koreader_version())
+
+-- Tool-use guidance, appended to the system prompt only when the request
+-- actually offers the local book tools (see M.withBookToolsGuidance).
+local book_tools_guidance = [[When a question concerns the contents of an open book, actively use local book tools to ground the answer in its text, even when supplied context or prior knowledge seems sufficient. Search for relevant passages and read only the pages or chapter needed; do not scan the book page by page. For search_book, prefer one concise query (an exact phrase or a few keywords) per call instead of repeated one-word calls. Matched-page text is included by default; if the returned text is sufficient, do not call read_page again. Use read_page for scanned PDF images, omitted text, or broader context. Respect any feature-specific progress, spoiler, and scope limits. If no open document or local tools are available, use the supplied context and knowledge, distinguishing evidence from inference.]]
 
 -- AI Dictionary output sections. The user prompt is composed from the enabled
 -- subset so the model never generates disabled sections. `header` strings are
@@ -938,6 +940,20 @@ M.resolveBookTools = function(prompt_config, fallback)
         return prompt_config.use_book_tools == true
     end
     return fallback == true
+end
+
+--- Append the local-book-tool guidance to a system prompt when book tools
+--- are enabled for the request. Call once per assembled system prompt:
+--- the built-in sources no longer carry the guidance, and no content
+--- sniffing is done to detect a copy in a user-supplied prompt.
+---@param system_prompt string|nil
+---@param enabled boolean
+---@return string
+M.withBookToolsGuidance = function(system_prompt, enabled)
+    local base = (type(system_prompt) == "string") and system_prompt or ""
+    if enabled ~= true then return base end
+    if base ~= "" then return base .. "\n\n" .. book_tools_guidance end
+    return book_tools_guidance
 end
 
 --- Append an explicit response-language directive to a (possibly user-overridden)

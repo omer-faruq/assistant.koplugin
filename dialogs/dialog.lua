@@ -609,6 +609,7 @@ function AssistantDialog:showAskDialog(highlightedText)
   if Prompts.isSuggestionsEnabled(self.assistant.settings, Prompts.assistant_prompts.default) then
     system_prompt = system_prompt .. Prompts.assistant_prompts.suggestions_prompt
   end
+  system_prompt = Prompts.withBookToolsGuidance(system_prompt, true)
   system_prompt = Prompts.withResponseLanguage(system_prompt, language)
 
   local message_history = {{
@@ -952,6 +953,8 @@ function AssistantDialog:runPrompt(highlightedText, prompt_id, user_input, auto_
   if show_suggestions then
     system_prompt = system_prompt .. Prompts.assistant_prompts.suggestions_prompt
   end
+  local book_tools_enabled = Prompts.resolveBookTools(prompt_config, false)
+  system_prompt = Prompts.withBookToolsGuidance(system_prompt, book_tools_enabled)
   system_prompt = Prompts.withResponseLanguage(system_prompt, language)
 
   local message_history = {{
@@ -980,7 +983,7 @@ function AssistantDialog:runPrompt(highlightedText, prompt_id, user_input, auto_
     options = {
       use_websearch = prompt_config.use_websearch
           and self.assistant.settings:readSetting("use_websearch", "none") or "none",
-      use_book_tools = Prompts.resolveBookTools(prompt_config, false),
+      use_book_tools = book_tools_enabled,
     },
     show_suggestions = show_suggestions,
     append_answer = "if_present",
