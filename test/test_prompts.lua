@@ -66,6 +66,11 @@ local tests = {
         assert.isFalse(M.includeBookMetadataContext({ use_book_context = true }))
         assert.isFalse(M.includeBookMetadataContext({}))
         assert.isFalse(M.includeBookMetadataContext(nil))
+        -- Explicit value wins over the fallback; the fallback covers unset keys
+        -- (book-level prompts pass true so they seed metadata by default).
+        assert.isTrue(M.includeBookMetadataContext({}, true))
+        assert.isTrue(M.includeBookMetadataContext({ include_book_metadata_context = true }, false))
+        assert.isFalse(M.includeBookMetadataContext({ include_book_metadata_context = false }, true))
     end),
 
     test("resolveBookTools: explicit value wins, fallback otherwise", function()

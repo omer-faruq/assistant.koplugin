@@ -191,6 +191,8 @@ local tests = {
         assert.matches(book_info.text, "A short local synopsis")
         assert.matches(book_info.text, "BOOK_TOC_ROOT")
         assert.matches(book_info.text, "BOOK_TOC_CHILD")
+        assert.matches(book_info.text, "`get_book_metadata` would return")
+        assert.notMatches(generic.text, "`get_book_metadata` would return")
         assert.matches(shared_metadata, "A short local synopsis")
         assert.matches(shared_metadata, "BOOK_TOC_ROOT")
         assert.notMatches(shared_metadata, "Narrative page text")

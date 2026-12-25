@@ -920,10 +920,13 @@ end
 --- "Add Book Metadata as Context" switch is on. This does not control the
 --- on-demand local book tools.
 ---@param prompt_config table|nil
+---@param fallback boolean|nil Used when the prompt does not declare the key
 ---@return boolean
-M.includeBookMetadataContext = function(prompt_config)
-    if type(prompt_config) ~= "table" then return false end
-    return prompt_config.include_book_metadata_context == true
+M.includeBookMetadataContext = function(prompt_config, fallback)
+    if type(prompt_config) == "table" and prompt_config.include_book_metadata_context ~= nil then
+        return prompt_config.include_book_metadata_context == true
+    end
+    return fallback == true
 end
 
 --- Whether a prompt may use the on-demand local book tools for this request.

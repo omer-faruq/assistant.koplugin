@@ -259,6 +259,8 @@ function BookTools.getRequestContext(
             context, book_toc_up_to_current_position)
         if metadata_context then
             text = text .. "\n\n" .. metadata_context
+                .. "\n\nThe title, author, and description above are the same information"
+                .. " `get_book_metadata` would return, so do not call `get_book_metadata` for them."
         end
     end
     if tools_enabled ~= false then

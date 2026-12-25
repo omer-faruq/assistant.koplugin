@@ -202,6 +202,9 @@ local CONFIGURATION = {
 
         book_level_prompts = {
             -- for an example of a user-defined book-level prompt, see: https://github.com/omer-faruq/assistant.koplugin/wiki/configuration#5-book-level-custom-prompts
+            -- Book-level prompts seed local book metadata on the first call by default
+            -- (gated by the same global switch); set include_book_metadata_context = false
+            -- on a prompt to opt out.
         },
 
         -- AI Recap configuration

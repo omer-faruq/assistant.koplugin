@@ -194,20 +194,26 @@ local function showFeatureDialog(
         if file_config.show_suggestions ~= nil then
             feature_prompt_config.show_suggestions = file_config.show_suggestions
         end
+        if file_config.include_book_metadata_context ~= nil then
+            feature_prompt_config.include_book_metadata_context =
+                file_config.include_book_metadata_context
+        end
     end
 
     local ws_enabled = Prompts.isWebSearchEnabled(assistant.settings)
     feature_title = Prompts.getDisplayText(feature_title, user_prompt_use_websearch or false, ws_enabled)
     local local_book_context_enabled =
         assistant.settings:readSetting("prepend_book_metadata", true)
-    local custom_includes_book_metadata = type(feature_type) == "table"
-        and Prompts.includeBookMetadataContext(feature_type)
+    -- Book-level prompts seed metadata on the first call by default, so the
+    -- model need not spend a tool round trip on get_book_metadata; an
+    -- explicit include_book_metadata_context = false opts out. The global
+    -- switch still gates the seed, except for book_info.
+    local prompt_includes_book_metadata =
+        Prompts.includeBookMetadataContext(feature_prompt_config, true)
     local include_local_book_context = feature_type == "book_info"
-        or ((feature_type == "recap" or feature_type == "xray")
-            and local_book_context_enabled)
-        or (custom_includes_book_metadata and local_book_context_enabled)
+        or (prompt_includes_book_metadata and local_book_context_enabled)
     local book_toc_up_to_current_position = feature_type == "recap"
-        or custom_includes_book_metadata
+        or (type(feature_type) == "table" and prompt_includes_book_metadata)
     local book_tools_enabled = true
     if type(feature_type) == "table" then
         book_tools_enabled = Prompts.resolveBookTools(feature_type, true)
