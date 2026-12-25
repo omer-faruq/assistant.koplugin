@@ -306,6 +306,16 @@ check("free follow-up applies the ask window web-search choice",
 check("free follow-up appends the answer through the shared query path",
     followup_history[7] ~= nil and followup_history[7].role == "assistant"
         and followup_history[7].content == query_result)
+check("free follow-up seeds book metadata when the global switch is on",
+    free_query ~= nil and free_query.options.include_book_metadata_context == true
+        and free_query.options.book_toc_up_to_current_position == true)
+settings_store.prepend_book_metadata = false
+local query_count_before_free_off = #query_calls
+followup_result_viewer.onSubmit(followup_result_viewer, "Another free question", false)
+local free_off_query = query_calls[query_count_before_free_off + 1]
+check("free follow-up skips the metadata seed when the global switch is off",
+    free_off_query ~= nil and free_off_query.options.include_book_metadata_context == false)
+settings_store.prepend_book_metadata = nil
 
 local submitted
 followup_viewer.onSubmit = function(_, question, web_search)

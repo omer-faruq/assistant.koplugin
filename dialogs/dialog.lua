@@ -509,6 +509,8 @@ function AssistantDialog:_runFreeQuestion(opts)
         options = {
           use_websearch = opts.web_search
               and self.assistant.settings:readSetting("use_websearch", "none") or "none",
+          include_book_metadata_context = self.assistant.settings:readSetting("prepend_book_metadata", true) or false,
+          book_toc_up_to_current_position = true,
         },
         show_suggestions = ASUtils.get_attr(user_message, "show_suggestions"),
       }
