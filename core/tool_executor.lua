@@ -183,12 +183,13 @@ local function statusValue(value)
     return (value:gsub("[%c]+", " "):gsub("%s+", " "))
 end
 
--- MCP call logs show only the longest string among the tool's
--- (schema-filtered) arguments, without its parameter name: external
--- servers name their subject argument arbitrarily (`query`, `params.q`,
--- a URL, …), and the longest value is the readable subject of the call
--- in every shape -- search queries and extract URLs alike. Credential-like
--- values never become candidates, and the winner is capped for display.
+-- MCP call logs show only the longest string among the tool's arguments
+-- as sent, without its parameter name: external servers name their
+-- subject argument arbitrarily (`query`, `params.q`, a URL, …), and the
+-- longest value is the readable subject of the call in every shape --
+-- search queries and extract URLs alike. The status row, by contrast,
+-- shows only the tool name (see getToolStatus). Credential-like values
+-- never become candidates, and the winner is capped for display.
 local ARG_TEXT_MAX = 80
 
 local function isSensitiveArgKey(key)
@@ -246,8 +247,8 @@ local function longestArgText(value, depth, best)
     return best
 end
 
-local function mcpArgSummary(args, mcp_tool)
-    local best = longestArgText(ToolExecutor.filterMcpArgs(mcp_tool, args), 0, nil)
+local function mcpArgSummary(args)
+    local best = longestArgText(args, 0, nil)
     if not best then return nil end
     if #best.text > ARG_TEXT_MAX then
         return TextUtils.truncateToHeadUtf8Safe(best.text, ARG_TEXT_MAX) .. "…"
@@ -264,12 +265,9 @@ end
 function ToolExecutor.getToolStatus(name, args, book_context, mcp_tool)
     args = type(args) == "table" and args or {}
     if type(mcp_tool) == "table" then
-        local label = statusValue(mcp_tool.title or mcp_tool.exposed_name or name)
-        local summary = mcpArgSummary(args, mcp_tool)
-        if summary then
-            return label .. ": " .. summary .. " ..."
-        end
-        return T(_("Running tool: %1 ..."), label)
+        -- Status row: tool name only. Arguments belong in the call log
+        -- (getToolActivity), which keeps the row readable at a glance.
+        return statusValue(mcp_tool.title or mcp_tool.exposed_name or name)
     end
     if name == "search_book" then
         return T(_("Searching the book for: %1 ..."), statusValue(args.query))
@@ -325,7 +323,7 @@ function ToolExecutor.getToolActivity(name, args, book_context, web_search_mode,
     args = type(args) == "table" and args or {}
     if type(mcp_tool) == "table" then
         local label = statusValue(mcp_tool.title or mcp_tool.exposed_name or name)
-        local summary = mcpArgSummary(args, mcp_tool)
+        local summary = mcpArgSummary(args)
         if summary then
             return "🌐 " .. label .. ": " .. summary
         end

@@ -93,14 +93,14 @@ local tests = {
         assert.equal(ASUtils.get_attr(messages[1], "tool_activity"), "outline activity\n")
     end),
 
-    test("mcp status and activity show only the longest argument value, without its name", function()
+    test("mcp activity shows the longest argument value; status shows only the tool name", function()
         local tool = { title = "SerpApi search", exposed_name = "search", original_name = "search" }
         local args = { params = { engine = "google_light", q = "coffee shops near Austin" }, mode = "compact" }
         local activity = ToolExecutor.getToolActivity("search", args, nil, "mcp:1", tool)
         assert.matches(activity, "SerpApi search: coffee shops near Austin")
         assert.notMatches(activity, "params")
         local status = ToolExecutor.getToolStatus("search", args, nil, tool)
-        assert.matches(status, "SerpApi search: coffee shops near Austin")
+        assert.equal("SerpApi search", status)
 
         local extract_tool = { title = "SerpApi extract", exposed_name = "extract", original_name = "extract" }
         local extract_args = { params = { url = "https://example.com/a/very/long/article/path", output = "md" } }
@@ -108,7 +108,7 @@ local tests = {
         assert.matches(extract_activity, "SerpApi extract: https://example%.com/a/very/long/article/path")
     end),
 
-    test("mcp call log ignores credentials and arguments outside the schema", function()
+    test("mcp call log ignores credentials when picking the longest argument", function()
         local tool = {
             title = "Tavily Search", exposed_name = "tavily_search", original_name = "tavily_search",
             input_schema = { type = "object", properties = {
@@ -118,12 +118,10 @@ local tests = {
         local args = {
             query = "old maps",
             api_key = "hunter2-is-a-very-long-secret-value",
-            hallucinated = "a much longer hallucinated topic phrase",
         }
         local activity = ToolExecutor.getToolActivity("tavily_search", args, nil, "mcp:1", tool)
         assert.matches(activity, "Tavily Search: old maps")
         assert.notMatches(activity, "hunter2")
-        assert.notMatches(activity, "hallucinated topic")
     end),
 
     test("responses: reasoning content block populates reasoning", function()

@@ -540,6 +540,17 @@ function Querier:query(message_history, title, opts)
             local tool_log_widget
             if query_option.use_stream_mode then
                 self:setToolStatus(tool_label)
+                -- The status row names the tool now running (a web search
+                -- can block for seconds); repaint before executing so the
+                -- row updates even when the tool call blocks the UI thread.
+                -- The next stream round overwrites it with its phase label.
+                if tool_name then
+                    self:setStreamStatus(ToolExecutor.getToolStatus(
+                        tool_name, args, book_context, mcp_tool))
+                    if UIManager.forceRePaint then
+                        UIManager:forceRePaint()
+                    end
+                end
             else
                 tool_log_widget = appendToolCallLog(tool_label)
             end

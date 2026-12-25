@@ -699,6 +699,82 @@ local tests = {
         end
     end),
 
+    test("stream status row shows only the tool name while the log line shows its argument", function()
+        local log_lines = {}
+        local dialog = {
+            auto_scroll = true,
+            setStatus = function(self, label) self.status_label = label end,
+            appendLine = function(_, line) log_lines[#log_lines + 1] = line end,
+            setToolCallCount = function() end,
+        }
+        local original_load = ToolExecutor.loadMcpTools
+        local original_execute = ToolExecutor.executeMcpTool
+        local status_during_search
+        ToolExecutor.loadMcpTools = function(session)
+            local tool = {
+                exposed_name = "mcp_search",
+                original_name = "tavily_search",
+                title = "Tavily Search",
+                input_schema = { type = "object", properties = { query = { type = "string" } } },
+            }
+            session.tools = { tool }
+            session.tool_map = { mcp_search = tool }
+            return session.tools
+        end
+        ToolExecutor.executeMcpTool = function()
+            status_during_search = dialog.status_label
+            return true, "web result"
+        end
+
+        local ok, failure = pcall(function()
+            local round = 0
+            local handler = {
+                name = "openai",
+                model = "test-model",
+                CODE_CANCELLED = "cancelled",
+                SyncOptions = function() end,
+                getMaxRetries = function() return 0 end,
+                query = function() return function() end end,
+            }
+            local querier = newQuerier(handler, nil)
+            querier._createStreamDialog = function(self)
+                self.tool_status_dialog = dialog
+                return dialog
+            end
+            querier.showStremDialog = function(self)
+                round = round + 1
+                self.tool_status_dialog = dialog
+                if round == 1 then
+                    return true, {}, { toolCall("w1", "mcp_search", { query = "one" }) }
+                end
+                return true, "Answer", nil
+            end
+
+            local answer, err = querier:query(
+                { { role = "user", content = "Question" } },
+                nil,
+                { use_websearch = "mcp:1", use_stream_mode = true, use_book_tools = false })
+
+            assert.equal(nil, err)
+            assert.equal("Answer", answer)
+            assert.equal("Tavily Search", status_during_search,
+                "status row should show only the running tool's name")
+            local logged = false
+            for _, line in ipairs(log_lines) do
+                if type(line) == "string" and line:find("Tavily Search: one", 1, true) then
+                    logged = true
+                end
+            end
+            assert.isTrue(logged, "the log line should show the tool argument")
+        end)
+
+        ToolExecutor.loadMcpTools = original_load
+        ToolExecutor.executeMcpTool = original_execute
+        if not ok then
+            error(failure, 0)
+        end
+    end),
+
     test("a previous query's cancellation does not abort the next MCP query", function()
         -- Regression: user_interrupted was only reset inside showStremDialog,
         -- after the MCP-load gate. Cancelling a stream while waiting for the
