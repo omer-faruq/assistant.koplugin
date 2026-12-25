@@ -183,20 +183,76 @@ local function statusValue(value)
     return (value:gsub("[%c]+", " "):gsub("%s+", " "))
 end
 
-local function firstArgSummary(args)
-    if type(args) ~= "table" then return nil end
-    local keys = { "query", "keywords", "url", "input", "objective" }
+-- MCP call logs show only the longest string among the tool's
+-- (schema-filtered) arguments, without its parameter name: external
+-- servers name their subject argument arbitrarily (`query`, `params.q`,
+-- a URL, …), and the longest value is the readable subject of the call
+-- in every shape -- search queries and extract URLs alike. Credential-like
+-- values never become candidates, and the winner is capped for display.
+local ARG_TEXT_MAX = 80
+
+local function isSensitiveArgKey(key)
+    local k = tostring(key):lower()
+    return k == "key"
+        or k:find("apikey", 1, true) ~= nil
+        or k:find("api_key", 1, true) ~= nil
+        or k:find("api-key", 1, true) ~= nil
+        or k:find("access_key", 1, true) ~= nil
+        or k:find("private_key", 1, true) ~= nil
+        or k:find("token", 1, true) ~= nil
+        or k:find("secret", 1, true) ~= nil
+        or k:find("password", 1, true) ~= nil
+        or k:find("passwd", 1, true) ~= nil
+        or k:find("credential", 1, true) ~= nil
+        or k:find("authorization", 1, true) ~= nil
+end
+
+local function utf8Length(text)
+    local length = 0
+    for i = 1, #text do
+        local byte = text:byte(i)
+        if byte < 128 or byte >= 192 then length = length + 1 end
+    end
+    return length
+end
+
+local function longestArgText(value, depth, best)
+    if depth > 3 or json_default(value) == nil then return best end
+    if type(value) == "string" then
+        local text = statusValue(value)
+        local length = utf8Length(text)
+        if text ~= "" and length > (best and best.length or 0) then
+            return { text = text, length = length }
+        end
+        return best
+    end
+    if type(value) ~= "table" then return best end
+    if value[1] ~= nil then
+        for i = 1, #value do
+            best = longestArgText(value[i], depth + 1, best)
+        end
+        return best
+    end
+    local keys = {}
+    for key in pairs(value) do
+        keys[#keys + 1] = key
+    end
+    table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
     for i = 1, #keys do
-        local value = args[keys[i]]
-        if type(value) == "string" and value ~= "" then
-            return statusValue(value)
+        if not isSensitiveArgKey(keys[i]) then
+            best = longestArgText(value[keys[i]], depth + 1, best)
         end
     end
-    local urls = args.urls
-    if type(urls) == "table" and type(urls[1]) == "string" and urls[1] ~= "" then
-        return statusValue(urls[1])
+    return best
+end
+
+local function mcpArgSummary(args, mcp_tool)
+    local best = longestArgText(ToolExecutor.filterMcpArgs(mcp_tool, args), 0, nil)
+    if not best then return nil end
+    if #best.text > ARG_TEXT_MAX then
+        return TextUtils.truncateToHeadUtf8Safe(best.text, ARG_TEXT_MAX) .. "…"
     end
-    return nil
+    return best.text
 end
 
 --- Describe a tool call briefly for the streaming response status row.
@@ -209,7 +265,7 @@ function ToolExecutor.getToolStatus(name, args, book_context, mcp_tool)
     args = type(args) == "table" and args or {}
     if type(mcp_tool) == "table" then
         local label = statusValue(mcp_tool.title or mcp_tool.exposed_name or name)
-        local summary = firstArgSummary(args)
+        local summary = mcpArgSummary(args, mcp_tool)
         if summary then
             return label .. ": " .. summary .. " ..."
         end
@@ -269,7 +325,7 @@ function ToolExecutor.getToolActivity(name, args, book_context, web_search_mode,
     args = type(args) == "table" and args or {}
     if type(mcp_tool) == "table" then
         local label = statusValue(mcp_tool.title or mcp_tool.exposed_name or name)
-        local summary = firstArgSummary(args)
+        local summary = mcpArgSummary(args, mcp_tool)
         if summary then
             return "🌐 " .. label .. ": " .. summary
         end
