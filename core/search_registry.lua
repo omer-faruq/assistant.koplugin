@@ -43,6 +43,11 @@ local MCP_PRESETS = {
     { name = "Exa",       url = "https://mcp.exa.ai/mcp" },
     { name = "Tavily",    url = "https://mcp.tavily.com/mcp/" },
     { name = "Firecrawl", url = "https://mcp.firecrawl.dev/v2/mcp" },
+    -- SerpApi's key goes in the URL path. Its server also exposes
+    -- search_table/search_dashboard MCP-Apps variants this plugin
+    -- cannot render, so the preset defaults to search + extract only.
+    { name = "SerpApi",   url = "https://mcp.serpapi.com/<YOUR_SERPAPI_API_KEY>/mcp",
+      tools = { "search", "extract" } },
 }
 SearchRegistry.MCP_PRESETS = MCP_PRESETS
 
@@ -457,10 +462,11 @@ end
 ---@param id string|nil Existing UI server id, or nil to add a new one
 ---@param url string MCP endpoint URL
 ---@param display_name string|nil Optional display name (blank derives from URL host)
+---@param tools string[]|nil Optional tool allowlist (nil keeps an existing one)
 ---@return boolean ok
 ---@return string|nil err
 ---@return string|nil id
-function SearchRegistry.installSearchTool(assistant, id, url, display_name)
+function SearchRegistry.installSearchTool(assistant, id, url, display_name, tools)
     if not assistant._ui_search_data then
         return false, _("Search tool data not initialized.")
     end
@@ -468,6 +474,7 @@ function SearchRegistry.installSearchTool(assistant, id, url, display_name)
     local saved_id, err = SearchRegistry.upsert(assistant._ui_search_data, id, {
         url = url,
         display_name = display_name,
+        tools = tools,
     })
     if not saved_id then
         return false, err
@@ -888,7 +895,7 @@ end
 --- Show the add/edit dialog for an MCP server.
 --- @param assistant table The Assistant instance
 --- @param server_id string|nil Existing UI server id (edit), or nil to add
---- @param preset table|nil Preset { name, url } used to prefill a new server
+--- @param preset table|nil Preset { name, url, tools? } used to prefill a new server
 function SearchRegistry.showWebSearchDialog(assistant, server_id, preset)
     local existing = server_id and assistant._ui_search_data
         and assistant._ui_search_data.tools[server_id] or nil
@@ -939,7 +946,8 @@ function SearchRegistry.showWebSearchDialog(assistant, server_id, preset)
                 local display_name = fields[1]
                 local url = fields[2]
                 local ok, err = SearchRegistry.installSearchTool(
-                    assistant, server_id, url, display_name)
+                    assistant, server_id, url, display_name,
+                    not server_id and preset and preset.tools or nil)
                 if not ok then
                     UIManager:show(InfoMessage:new{
                         icon = "notice-warning",

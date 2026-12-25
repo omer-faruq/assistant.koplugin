@@ -413,6 +413,30 @@ local tests = {
         assert.equal(assistant.settings:readSetting("ui_search_tools"), nil)
     end),
 
+    test("SerpApi preset installs with search+extract allowlist, kept on edit", function()
+        local preset
+        for _, p in ipairs(SearchRegistry.MCP_PRESETS) do
+            if p.name == "SerpApi" then preset = p end
+        end
+        assert.notNil(preset)
+        assert.equal("https://mcp.serpapi.com/<YOUR_SERPAPI_API_KEY>/mcp", preset.url)
+
+        local assistant = mockAssistant()
+        local url = "https://mcp.serpapi.com/abc123/mcp"
+        local ok, err, id = SearchRegistry.installSearchTool(
+            assistant, nil, url, preset.name, preset.tools)
+        assert.isTrue(ok, err)
+        local merged = assistant.config:getProvider(id)
+        assert.equal("search,extract", table.concat(merged.tools, ","))
+
+        -- Editing without an allowlist keeps the preset default.
+        assert.isTrue(SearchRegistry.installSearchTool(assistant, id, url, preset.name))
+        merged = assistant.config:getProvider(id)
+        assert.equal("search,extract", table.concat(merged.tools, ","))
+        local reloaded = SearchRegistry.load(assistant.settings)
+        assert.equal("search,extract", table.concat(reloaded.tools[id].tools, ","))
+    end),
+
     test("installSearchTool drops the persisted tool cache for the saved server", function()
         local assistant = mockAssistant()
         assistant.settings:saveSetting("mcp_tool_cache_mcp:1", "stale-cache")
