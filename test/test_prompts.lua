@@ -60,18 +60,11 @@ local tests = {
         assert.notNil(merged.vocabulary.text, "vocabulary.text should be preserved")
     end),
 
-    test("includeBookMetadataContext: new key, alias fallback, new key wins", function()
+    test("includeBookMetadataContext: reads only the new key", function()
         assert.isTrue(M.includeBookMetadataContext({ include_book_metadata_context = true }))
         assert.isFalse(M.includeBookMetadataContext({ include_book_metadata_context = false }))
         assert.isFalse(M.includeBookMetadataContext({}))
         assert.isFalse(M.includeBookMetadataContext(nil))
-        -- Deprecated alias used only when the new key is unset.
-        assert.isTrue(M.includeBookMetadataContext({ use_book_context = true }))
-        assert.isFalse(M.includeBookMetadataContext({ use_book_context = false }))
-        assert.isFalse(M.includeBookMetadataContext({
-            include_book_metadata_context = false, use_book_context = true }))
-        assert.isTrue(M.includeBookMetadataContext({
-            include_book_metadata_context = true, use_book_context = false }))
     end),
 
     test("resolveBookTools: explicit value wins, fallback otherwise", function()

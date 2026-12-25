@@ -915,18 +915,15 @@ M.isSuggestionsEnabled = function(settings, prompt_config)
     return true
 end
 
---- Whether a prompt statically prepends local book metadata (title, author,
+--- Whether a prompt statically seeds local book metadata (title, author,
 --- reading position, description, bounded TOC) when the global
 --- "Add Book Metadata as Context" switch is on. This does not control the
---- on-demand local book tools. The former use_book_context key is read as a
---- deprecated alias when the new key is unset; the new key wins on conflict.
+--- on-demand local book tools.
 ---@param prompt_config table|nil
 ---@return boolean
 M.includeBookMetadataContext = function(prompt_config)
     if type(prompt_config) ~= "table" then return false end
-    local v = prompt_config.include_book_metadata_context
-    if v == nil then v = prompt_config.use_book_context end
-    return v == true
+    return prompt_config.include_book_metadata_context == true
 end
 
 --- Whether a prompt may use the on-demand local book tools for this request.
