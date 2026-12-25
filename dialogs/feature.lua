@@ -200,14 +200,14 @@ local function showFeatureDialog(
     feature_title = Prompts.getDisplayText(feature_title, user_prompt_use_websearch or false, ws_enabled)
     local local_book_context_enabled =
         assistant.settings:readSetting("prepend_book_metadata", true)
+    local custom_includes_book_metadata = type(feature_type) == "table"
+        and Prompts.includeBookMetadataContext(feature_type)
     local include_local_book_context = feature_type == "book_info"
         or ((feature_type == "recap" or feature_type == "xray")
             and local_book_context_enabled)
-        or (type(feature_type) == "table"
-            and feature_type.use_book_context == true
-            and local_book_context_enabled)
+        or (custom_includes_book_metadata and local_book_context_enabled)
     local book_toc_up_to_current_position = feature_type == "recap"
-        or (type(feature_type) == "table" and feature_type.use_book_context == true)
+        or custom_includes_book_metadata
 
     if Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config) then
       system_prompt = system_prompt .. assistant_prompts.suggestions_prompt

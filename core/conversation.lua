@@ -48,7 +48,6 @@ Conversation.TurnPolicy.__index = Conversation.TurnPolicy
 ---@field tool_requested boolean Whether user/prompt wants search
 ---@field tool_mode string "none" | "builtin" | external search key
 ---@field suggestions boolean Whether to show follow-up suggestions
----@field context_mode string "none" | "reuse" | "refresh"
 
 ---@param opts Conversation.TurnPolicy
 function Conversation.TurnPolicy:new(opts)
@@ -56,7 +55,6 @@ function Conversation.TurnPolicy:new(opts)
     self.tool_requested = opts.tool_requested
     self.tool_mode = opts.tool_mode
     self.suggestions = opts.suggestions
-    self.context_mode = opts.context_mode
     return self
 end
 
@@ -81,18 +79,10 @@ function Conversation.TurnPolicy.resolve(input, settings, global_web_search)
 
     local suggestions = Prompts.isSuggestionsEnabled(settings, input.prompt_config)
 
-    local context_mode = "none"
-    if input.kind == "free" or input.kind == "feature" then
-        context_mode = "refresh"
-    elseif input.prompt_config and input.prompt_config.use_book_context then
-        context_mode = "refresh"
-    end
-
     return Conversation.TurnPolicy:new{
         tool_requested = tool_requested,
         tool_mode = tool_mode,
         suggestions = suggestions,
-        context_mode = context_mode,
     }
 end
 

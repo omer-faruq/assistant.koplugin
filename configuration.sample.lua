@@ -170,16 +170,17 @@ local CONFIGURATION = {
         -- The `show_on_dictionary_popup` determines if the prompt is shown in the dictionary popup ( max 3 including the built-in ones)
         -- Set `visible = false` to hide the prompt from all popups.
         -- Available placeholders to use in the prompts: {user_input},{highlight},{title},{author},{language},{progress},{chapter},{koreader_version}
-        -- Per-prompt override `use_book_context = true/false` (deep-merged over the built-in defaults below).
+        -- Per-prompt override `include_book_metadata_context = true/false` (deep-merged over the built-in defaults below).
         -- When true, locally available book metadata (title, author, current reading position incl. chapter,
-        -- description and a bounded table of contents) is prepended to the prompt for book awareness. This
-        -- is gated by the global master switch
-        -- "Add Book Metadata as Context" in the plugin settings menu (enabled by default); that switch is
-        -- NOT set in configuration.lua. This flag controls static book metadata context for prompts.
-        -- Book passages are not automatically attached; when a book is open, local tools can retrieve them
+        -- description and a bounded table of contents) is statically prepended to the prompt. This is gated
+        -- by the global master switch "Add Book Metadata as Context" in the plugin settings menu (enabled
+        -- by default); that switch is NOT set in configuration.lua. This flag only controls the static
+        -- metadata prepend; it does not control the on-demand local book tools.
+        -- Book passages are not attached by this flag; when a book is open, local tools can retrieve them
         -- on demand.
-        -- Built-in defaults: use_book_context = true for term_xray, explain, historical_context, summarize, key_points, ELI5 and flashcards;
+        -- Built-in defaults: include_book_metadata_context = true for term_xray, explain, historical_context, summarize, key_points, ELI5 and flashcards;
         -- false for translate, vocabulary, grammar, wikipedia, simplify, dictionary, quick_note and others.
+        -- The former name `use_book_context` is still read as a deprecated alias when the new name is unset.
         -- Per-prompt override `show_suggestions = true/false` -- whether to append follow-up questions after this prompt (requires global Show Follow-up Questions enabled).
         -- Built-in defaults: true for key_points, ELI5, explain, historical_context,
         -- wikipedia and term_xray; false for dictionary, quick_note, vocabulary,

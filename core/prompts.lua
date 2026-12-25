@@ -72,7 +72,7 @@ local builtin_prompts = {
         -- @translators Button label. "Term X-Ray" explains a selected word by finding relevant book passages (like an X-ray revealing hidden details). It is about one term, not the book-level "X-Ray". Translate "Term" and adapt "X-Ray" naturally; transliterate "X-Ray" if there is no natural equivalent. Keep it short.
         text = _("Term X-Ray"),
         use_websearch = false,
-        use_book_context = true,
+        include_book_metadata_context = true,
         show_suggestions = true,
         order = -20, -- negative number to not show on additional questions dialog
         desc = _("This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."),
@@ -120,7 +120,7 @@ Briefly note what important information appears to be missing or what questions 
         order = -10, -- negative number indicates a stub prompt
         text = _("Dictionary"),
         use_websearch = false,
-        use_book_context = false,
+        include_book_metadata_context = false,
         show_suggestions = false,
         desc = _("This prompt acts as a book-aware dictionary for the highlighted text, to a word or phrase."),
         -- this prompt is a stub (will not shown in follow-up questions)
@@ -129,7 +129,7 @@ Briefly note what important information appears to be missing or what questions 
     quick_note = {
         order = 5, --should be visible on additional questions dialog
         text = _("Quick Note"),
-        use_book_context = false,
+        include_book_metadata_context = false,
         show_suggestions = false,
         desc = _("This button creates a quick note with highlighted text."),
         user_prompt = "", --dummy prompt
@@ -138,7 +138,7 @@ Briefly note what important information appears to be missing or what questions 
     vocabulary = {
         text = _("Vocabulary"),
         use_websearch = false,
-        use_book_context = false,
+        include_book_metadata_context = false,
         show_suggestions = false,
         order = 10,
         desc = _(
@@ -161,7 +161,7 @@ Briefly note what important information appears to be missing or what questions 
     grammar = {
         text = _("Grammar"),
         use_websearch = false,
-        use_book_context = false,
+        include_book_metadata_context = false,
         show_suggestions = false,
         order = 20,
         desc = _(
@@ -196,7 +196,7 @@ Briefly note what important information appears to be missing or what questions 
         order = 30,
         text = _("Translate"),
         use_websearch = false,
-        use_book_context = false,
+        include_book_metadata_context = false,
         show_suggestions = false,
         desc = _("This prompt translates the highlighted text to another language."),
         user_prompt = [[You are a professional translator. Translate the text below into {language}.
@@ -212,7 +212,7 @@ Briefly note what important information appears to be missing or what questions 
     summarize = {
         text = _("Summarize"),
         use_websearch = false,
-        use_book_context = true,
+        include_book_metadata_context = true,
         show_suggestions = false,
         order = 40,
         desc = _("This prompt summarizes the highlighted text, capturing its main points and essential details."),
@@ -232,7 +232,7 @@ You are a summarization expert. Provide a concise and clear summary of the text 
     simplify = {
         text = _("Simplify"),
         use_websearch = false,
-        use_book_context = false,
+        include_book_metadata_context = false,
         show_suggestions = false,
         order = 50,
         desc = _("This prompt simplifies the highlighted text to make it easier to understand."),
@@ -251,7 +251,7 @@ You are a summarization expert. Provide a concise and clear summary of the text 
     key_points = {
         text = _("Key Points"),
         use_websearch = false,
-        use_book_context = true,
+        include_book_metadata_context = true,
         show_suggestions = true,
         order = 60,
         desc = _(
@@ -283,7 +283,7 @@ You are a summarization expert. Provide a concise and clear summary of the text 
         -- @translators Button label, acronym for "Explain Like I'm 5": explains the highlighted text in very simple terms a child could understand. Keep the acronym if it is widely recognized; otherwise translate the meaning briefly. Keep it short and consistent wherever "ELI5" appears.
         text = _("ELI5"),
         use_websearch = false,
-        use_book_context = true,
+        include_book_metadata_context = true,
         show_suggestions = true,
         order = 70,
         desc = _(
@@ -313,7 +313,7 @@ You are a summarization expert. Provide a concise and clear summary of the text 
     explain = {
         text = _("Explain"),
         use_websearch = true,
-        use_book_context = true,
+        include_book_metadata_context = true,
         show_suggestions = true,
         order = 80,
         desc = _("This prompt explains the highlighted text in detail, ensuring clarity and understanding."),
@@ -331,7 +331,7 @@ You are a summarization expert. Provide a concise and clear summary of the text 
     historical_context = {
         text = _("Historical Context"),
         use_websearch = true,
-        use_book_context = true,
+        include_book_metadata_context = true,
         show_suggestions = true,
         order = 90,
         desc = _(
@@ -363,7 +363,7 @@ You are a summarization expert. Provide a concise and clear summary of the text 
         -- action-only prompt: driven by the menu/dispatcher, never a prompt button.
         visible = false,
         use_websearch = true,
-        use_book_context = false,
+        include_book_metadata_context = false,
         show_suggestions = false,
         order = 110,
         desc = _("Ask the AI to identify the open book's title and author from its opening text."),
@@ -390,7 +390,7 @@ Opening excerpt follows.]],
     wikipedia = {
         text = _("Wikipedia"),
         use_websearch = true,
-        use_book_context = false,
+        include_book_metadata_context = false,
         show_suggestions = true,
         order = 100,
         desc = _(
@@ -420,7 +420,7 @@ Topic to cover (from user selection): {highlight}]],
     flashcards = {
         text = _("Flashcards"),
         use_websearch = false,
-        use_book_context = true,
+        include_book_metadata_context = true,
         show_suggestions = false,
         order = 105,
         desc = _("Generate concise question-and-answer flashcards from the supplied text."),
@@ -896,6 +896,20 @@ M.isSuggestionsEnabled = function(settings, prompt_config)
         return def and true or false
     end
     return true
+end
+
+--- Whether a prompt statically prepends local book metadata (title, author,
+--- reading position, description, bounded TOC) when the global
+--- "Add Book Metadata as Context" switch is on. This does not control the
+--- on-demand local book tools. The former use_book_context key is read as a
+--- deprecated alias when the new key is unset; the new key wins on conflict.
+---@param prompt_config table|nil
+---@return boolean
+M.includeBookMetadataContext = function(prompt_config)
+    if type(prompt_config) ~= "table" then return false end
+    local v = prompt_config.include_book_metadata_context
+    if v == nil then v = prompt_config.use_book_context end
+    return v == true
 end
 
 --- Append an explicit response-language directive to a (possibly user-overridden)

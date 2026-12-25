@@ -324,7 +324,7 @@ function AssistantDialog:_showResultViewer(highlightedText, message_history, tit
           user_question.use_websearch or false,
           Prompts.isWebSearchEnabled(self.assistant.settings))
         if include_book_context_for_followup
-            and user_question.use_book_context == true
+            and Prompts.includeBookMetadataContext(user_question)
             and self.assistant.settings:readSetting("prepend_book_metadata", true) then
           table.insert(message_history, self:_buildBookContextMessage(current_highlight))
         end
@@ -958,7 +958,7 @@ function AssistantDialog:runPrompt(highlightedText, prompt_id, user_input, auto_
     content = system_prompt,
   }}
 
-  if prompt_config.use_book_context == true
+  if Prompts.includeBookMetadataContext(prompt_config)
       and self.assistant.settings:readSetting("prepend_book_metadata", true) then
     table.insert(message_history, self:_buildBookContextMessage(highlightedText))
   end

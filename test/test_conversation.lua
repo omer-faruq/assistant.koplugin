@@ -122,38 +122,6 @@ local tests = {
         assert.isFalse(policy.suggestions)
     end),
 
-    test("TurnPolicy: context_mode=refresh for free questions", function()
-        local input = Conversation.TurnInput:new{
-            kind = "free",
-            origin = "typed",
-            text = "Hello",
-        }
-        local policy = Conversation.TurnPolicy.resolve(input, make_settings("builtin"), "builtin")
-        assert.equal("refresh", policy.context_mode)
-    end),
-
-    test("TurnPolicy: context_mode=none for preset without use_book_context", function()
-        local input = Conversation.TurnInput:new{
-            kind = "preset",
-            origin = "prompt_button",
-            text = "Summarize",
-            prompt_config = {},
-        }
-        local policy = Conversation.TurnPolicy.resolve(input, make_settings("builtin"), "builtin")
-        assert.equal("none", policy.context_mode)
-    end),
-
-    test("TurnPolicy: context_mode=refresh for preset with use_book_context", function()
-        local input = Conversation.TurnInput:new{
-            kind = "preset",
-            origin = "prompt_button",
-            text = "Summarize",
-            prompt_config = { use_book_context = true },
-        }
-        local policy = Conversation.TurnPolicy.resolve(input, make_settings("builtin"), "builtin")
-        assert.equal("refresh", policy.context_mode)
-    end),
-
     test("QueryRequest: stores messages by reference (freeze_request does the copy)", function()
         -- QueryRequest itself is a lightweight snapshot; the deep copy
         -- happens in Session:freeze_request so that callers can build
@@ -185,7 +153,6 @@ local tests = {
             tool_requested = false,
             tool_mode = "none",
             suggestions = false,
-            context_mode = "none",
         }
         local req = session:freeze_request(policy, { label = "P", model = "M" })
         -- Mutate session after freeze; request must not change
@@ -205,7 +172,6 @@ local tests = {
             tool_requested = false,
             tool_mode = "none",
             suggestions = false,
-            context_mode = "none",
         }
         local identity = { label = "P", model = "M" }
         local req = session:freeze_request(policy, identity)

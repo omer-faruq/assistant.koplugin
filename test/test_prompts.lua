@@ -45,19 +45,33 @@ local tests = {
     -- =========================================================================
 
     test("getMergedPrompts: field-level merge (explain flipped to false)", function()
-        local merged = M.getMergedPrompts({ explain = { use_book_context = false } })
-        assert.equal(merged.explain.use_book_context, false,
-            "explain.use_book_context should be overridden to false")
+        local merged = M.getMergedPrompts({ explain = { include_book_metadata_context = false } })
+        assert.equal(merged.explain.include_book_metadata_context, false,
+            "explain.include_book_metadata_context should be overridden to false")
         -- other fields preserved (field-level merge, not whole-entry replace)
         assert.notNil(merged.explain.text, "explain.text should be preserved")
         assert.notNil(merged.explain.order, "explain.order should be preserved")
     end),
 
     test("getMergedPrompts: explicit true override is applied", function()
-        local merged = M.getMergedPrompts({ vocabulary = { use_book_context = true } })
-        assert.equal(merged.vocabulary.use_book_context, true,
-            "vocabulary.use_book_context should be overridden to true")
+        local merged = M.getMergedPrompts({ vocabulary = { include_book_metadata_context = true } })
+        assert.equal(merged.vocabulary.include_book_metadata_context, true,
+            "vocabulary.include_book_metadata_context should be overridden to true")
         assert.notNil(merged.vocabulary.text, "vocabulary.text should be preserved")
+    end),
+
+    test("includeBookMetadataContext: new key, alias fallback, new key wins", function()
+        assert.isTrue(M.includeBookMetadataContext({ include_book_metadata_context = true }))
+        assert.isFalse(M.includeBookMetadataContext({ include_book_metadata_context = false }))
+        assert.isFalse(M.includeBookMetadataContext({}))
+        assert.isFalse(M.includeBookMetadataContext(nil))
+        -- Deprecated alias used only when the new key is unset.
+        assert.isTrue(M.includeBookMetadataContext({ use_book_context = true }))
+        assert.isFalse(M.includeBookMetadataContext({ use_book_context = false }))
+        assert.isFalse(M.includeBookMetadataContext({
+            include_book_metadata_context = false, use_book_context = true }))
+        assert.isTrue(M.includeBookMetadataContext({
+            include_book_metadata_context = true, use_book_context = false }))
     end),
 
     test("getMergedPrompts: each call uses the supplied configuration", function()
