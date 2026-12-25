@@ -185,6 +185,10 @@ local tests = {
         local shared_metadata = BookTools.getLocalBookMetadataContext(context)
 
         assert.notMatches(generic.text, "local synopsis")
+        assert.notMatches(generic.text, "Title: A book")
+        assert.matches(generic.text, "Use local book tools")
+        assert.matches(book_info.text, "Title: A book")
+        assert.matches(book_info.text, "Author%(s%): An author")
         assert.matches(book_info.text, "Description from the local book metadata")
         assert.matches(book_info.text, "A short local synopsis")
         assert.matches(book_info.text, "Local table of contents")
@@ -244,6 +248,9 @@ local tests = {
         assert.matches(request.text, "Current Chapter")
         assert.notMatches(request.text, "Later Revelation")
         assert.matches(request.text, "intentionally omitted to avoid spoilers")
+
+        local no_tools = BookTools.getRequestContext(context, true, true, false)
+        assert.notMatches(no_tools.text, "Use local book tools")
     end),
 
     test("an empty paged PDF page uses bounded offscreen image rendering", function()

@@ -150,6 +150,58 @@ local tests = {
         end
     end),
 
+    test("metadata seed injects per-request context without enabling book tools", function()
+        local queries, options_seen = {}, {}
+        local handler = newHandler({ "Answer" }, queries)
+        local base_query = handler.query
+        handler.query = function(self, history, opts)
+            options_seen[#options_seen + 1] = opts
+            return base_query(self, history, opts)
+        end
+        local ui = {
+            paging = true,
+            view = { state = { page = 2 } },
+            doc_props = {
+                title = "Seeded Title",
+                authors = "Seeded Author",
+                description = "Seeded description.",
+            },
+            toc = {
+                toc = { { title = "Chapter One", depth = 1, page = 1 } },
+                fillToc = function() end,
+            },
+            document = {
+                info = { has_pages = true },
+                getPageCount = function() return 5 end,
+            },
+        }
+        local querier = newQuerier(handler, ui)
+        local history = { { role = "user", content = "Question" } }
+
+        local answer, err = querier:query(history, nil, {
+            use_stream_mode = false,
+            use_book_tools = false,
+            include_book_metadata_context = true,
+            book_toc_up_to_current_position = true,
+        })
+
+        assert.equal(nil, err)
+        assert.equal("Answer", answer)
+        assert.isFalse(options_seen[1].use_book_tools,
+            "seeding metadata must not turn book tools on")
+        assert.equal(1, #history, "the seeded context must not enter canonical history")
+        local seeded = false
+        for _, message in ipairs(queries[1]) do
+            if ASUtils.get_attr(message, "is_context")
+                and type(message.content) == "string"
+                and message.content:find("Title: Seeded Title", 1, true) then
+                seeded = true
+                assert.notMatches(message.content, "Use local book tools")
+            end
+        end
+        assert.isTrue(seeded, "handler history should carry the seeded metadata context")
+    end),
+
     test("tool call count covers every tool and resets each turn", function()
         local restore_mcp = patchMcp(function()
             return true, "web result"

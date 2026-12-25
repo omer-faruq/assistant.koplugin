@@ -107,6 +107,19 @@ function BookTools.getLocalBookMetadataContext(context, toc_up_to_current_positi
     if not context or not context.document then return nil end
     local sections = {}
     local meta = DocUtils.getBookMeta(context.ui, context.document.file)
+    local identity = {}
+    if meta and type(meta.title) == "string" and trim(meta.title) ~= "" then
+        identity[#identity + 1] = "Title: " .. trim(meta.title):gsub("[\r\n]+", " ")
+    elseif meta and type(meta.display_title) == "string" and trim(meta.display_title) ~= "" then
+        identity[#identity + 1] = "File name label (not verified as the book title): "
+            .. trim(meta.display_title):gsub("[\r\n]+", " ")
+    end
+    if meta and type(meta.authors) == "string" and trim(meta.authors) ~= "" then
+        identity[#identity + 1] = "Author(s): " .. trim(meta.authors):gsub("[\r\n]+", " ")
+    end
+    if #identity > 0 then
+        sections[#sections + 1] = table.concat(identity, "\n")
+    end
     local description = meta and meta.description
     if type(description) == "string" and trim(description) ~= "" then
         local ok, plain = pcall(function()
@@ -236,9 +249,10 @@ end
 ---@param context table Captured document snapshot
 ---@param include_book_metadata_context boolean|nil Include local description and TOC
 ---@param book_toc_up_to_current_position boolean|nil Omit TOC entries after current position
+---@param tools_enabled boolean|nil Mention the tools hint; defaults to true
 ---@return table { text: string }
 function BookTools.getRequestContext(
-    context, include_book_metadata_context, book_toc_up_to_current_position)
+    context, include_book_metadata_context, book_toc_up_to_current_position, tools_enabled)
     local text = BookTools.getPositionDescription(context)
     if include_book_metadata_context then
         local metadata_context = BookTools.getLocalBookMetadataContext(
@@ -247,9 +261,10 @@ function BookTools.getRequestContext(
             text = text .. "\n\n" .. metadata_context
         end
     end
-    return {
-        text = text .. "\n\nUse local book tools to retrieve relevant passages when needed.",
-    }
+    if tools_enabled ~= false then
+        text = text .. "\n\nUse local book tools to retrieve relevant passages when needed."
+    end
+    return { text = text }
 end
 
 local function supportsPdfImageFallback(context)

@@ -369,14 +369,19 @@ function Querier:query(message_history, title, opts)
         book_toc_up_to_current_position = opts.book_toc_up_to_current_position == true,
     }
 
-    local book_context = query_option.use_book_tools and BookTools.capture(self.assistant) or nil
-    query_option.use_book_tools = book_context ~= nil
+    -- Capture when either tool use or the static metadata seed needs the
+    -- document; tool availability itself stays as requested (and captured).
+    local wants_book_context = query_option.use_book_tools
+        or query_option.include_book_metadata_context
+    local book_context = wants_book_context and BookTools.capture(self.assistant) or nil
+    query_option.use_book_tools = query_option.use_book_tools and book_context ~= nil
     local query_history = message_history
     if book_context then
         local request_context = BookTools.getRequestContext(
             book_context,
             query_option.include_book_metadata_context,
-            query_option.book_toc_up_to_current_position)
+            query_option.book_toc_up_to_current_position,
+            query_option.use_book_tools)
         local context_message = {
             role = "user",
             content = request_context.text,

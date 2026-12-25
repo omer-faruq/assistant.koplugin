@@ -18,14 +18,12 @@ local T = require("ffi/util").template
 local Trapper = require("ui/trapper")
 local Prompts = require("core/prompts")
 local koutil = require("util")
-local strbuf = require("string.buffer")
 local Device = require("device")
 local Screen = Device.screen
 local CheckButton = require("ui/widget/checkbutton")
 local ASUtils = require("utils/base")
 local TextUtils = require("utils/text")
 local DocUtils = require("utils/doc")
-local BookTools = require("core/book_tools")
 local NetUtils = require("utils/net")
 local Notebook = require("feature/notebook")
 local Annotate = require("feature/annotate")
@@ -282,9 +280,9 @@ end
 ---@param highlightedText string|nil Text selected when the viewer was opened
 ---@param message_history table[] Conversation history passed to the viewer
 ---@param title string|nil Display title for the viewer
----@param include_book_context_for_followup boolean|nil Whether free follow-ups need a fresh book context
-function AssistantDialog:_showResultViewer(highlightedText, message_history, title, include_book_context_for_followup)
-  include_book_context_for_followup = include_book_context_for_followup ~= false
+---@param include_selection_context_for_followup boolean|nil Whether free follow-ups need a fresh selection context
+function AssistantDialog:_showResultViewer(highlightedText, message_history, title, include_selection_context_for_followup)
+  include_selection_context_for_followup = include_selection_context_for_followup ~= false
   local result_text = self:_createResultText(message_history, nil, title)
   
   local result_viewer 
@@ -308,7 +306,7 @@ function AssistantDialog:_showResultViewer(highlightedText, message_history, tit
           highlighted_text = current_highlight,
           question = user_question,
           web_search = use_websearch,
-          include_book_context = include_book_context_for_followup,
+          include_selection_context = include_selection_context_for_followup,
           title = user_question,
           online_guard = true,
           on_success = function()
@@ -323,11 +321,7 @@ function AssistantDialog:_showResultViewer(highlightedText, message_history, tit
         viewer_title = Prompts.getDisplayText(user_question.text or "Custom Prompt",
           user_question.use_websearch or false,
           Prompts.isWebSearchEnabled(self.assistant.settings))
-        if include_book_context_for_followup
-            and Prompts.includeBookMetadataContext(user_question)
-            and self.assistant.settings:readSetting("prepend_book_metadata", true) then
-          table.insert(message_history, self:_buildBookContextMessage(current_highlight))
-        end
+        local include_metadata = Prompts.includeBookMetadataContext(user_question)
 
         local user_content = self:_formatUserPrompt(
           user_question.user_prompt, current_highlight, user_question.user_input or "")
@@ -350,6 +344,9 @@ function AssistantDialog:_showResultViewer(highlightedText, message_history, tit
                 use_websearch = user_question.use_websearch
                     and self.assistant.settings:readSetting("use_websearch", "none") or "none",
                 use_book_tools = Prompts.resolveBookTools(user_question, false),
+                include_book_metadata_context = include_metadata
+                    and self.assistant.settings:readSetting("prepend_book_metadata", true) or false,
+                book_toc_up_to_current_position = include_metadata,
               },
               show_suggestions = show_suggestions,
             }
@@ -378,7 +375,11 @@ function AssistantDialog:_showResultViewer(highlightedText, message_history, tit
 end
 
 
-function AssistantDialog:_buildBookContextMessage(highlighted_text)
+-- Slim selection context for free questions, whose user turn otherwise
+-- carries only the typed question. Metadata (position, description, TOC)
+-- is seeded per-request by the querier; preset turns already carry the
+-- selection expanded into their prompt text.
+function AssistantDialog:_buildSelectionContextMessage(highlighted_text)
   local book = self:_getBookContext()
   local head
   if highlighted_text and highlighted_text ~= "" then
@@ -393,29 +394,9 @@ I have a question about this book.]], DocUtils.describeBook(book))
     head = "You are the built-in AI assistant in KOReader. No book context is available for this question."
   end
 
-  -- Append segments into a string buffer: avoids repeated `content = content ..`
-  -- intermediate string objects.
-  local buf = strbuf.new()
-  buf:put(head)
-
-  local page_info = DocUtils.getPageInfo(self.assistant.ui)
-  if page_info and page_info ~= "" then
-    buf:put("\n\n", string.format("My current reading position is:%s.", page_info))
-  end
-
-  if self.assistant.settings:readSetting("prepend_book_metadata", true) then
-    local book_context = BookTools.capture(self.assistant)
-    if book_context then
-      local local_metadata = BookTools.getLocalBookMetadataContext(book_context, true)
-      if local_metadata then
-        buf:put("\n\n", local_metadata)
-      end
-    end
-  end
-
   local msg = {
     role = "user",
-    content = buf:get(),
+    content = head,
   }
   ASUtils.set_attr(msg, "is_context", true)
   return msg
@@ -432,11 +413,11 @@ end
 ---@param highlightedText string|nil Current selected text
 ---@param user_question string User-entered question
 ---@param use_websearch boolean|nil Whether this follow-up requests web search
----@param include_book_context boolean|nil Whether to prepend fresh book context
+---@param include_selection_context boolean|nil Whether to prepend the selection context
 function AssistantDialog:_prepareMessageHistoryForUserQuery(message_history, highlightedText, user_question,
-    use_websearch, include_book_context)
-  if include_book_context ~= false then
-    local context = self:_buildBookContextMessage(highlightedText)
+    use_websearch, include_selection_context)
+  if include_selection_context ~= false then
+    local context = self:_buildSelectionContextMessage(highlightedText)
     table.insert(message_history, context)
   end
 
@@ -511,14 +492,14 @@ end
 ---  - highlighted_text string|nil Selection for context and bubble caption
 ---  - question string User-entered question
 ---  - web_search boolean|nil Whether the ask window requested web search
----  - include_book_context boolean|nil Prepend fresh book context
+---  - include_selection_context boolean|nil Prepend the selection context
 ---  - title string|nil Request title shown while streaming
 ---  - online_guard boolean|nil Wait for the network before querying
 ---  - on_success function|nil Called after the answer is appended
 function AssistantDialog:_runFreeQuestion(opts)
   local user_message = self:_prepareMessageHistoryForUserQuery(
     opts.message_history, opts.highlighted_text, opts.question, opts.web_search,
-    opts.include_book_context)
+    opts.include_selection_context)
 
   local function query()
     Trapper:wrap(function()
@@ -962,10 +943,7 @@ function AssistantDialog:runPrompt(highlightedText, prompt_id, user_input, auto_
     content = system_prompt,
   }}
 
-  if Prompts.includeBookMetadataContext(prompt_config)
-      and self.assistant.settings:readSetting("prepend_book_metadata", true) then
-    table.insert(message_history, self:_buildBookContextMessage(highlightedText))
-  end
+  local include_metadata = Prompts.includeBookMetadataContext(prompt_config)
 
   local user_message = Conversation.build_prompt_turn{
     settings = self.assistant.settings,
@@ -984,6 +962,9 @@ function AssistantDialog:runPrompt(highlightedText, prompt_id, user_input, auto_
       use_websearch = prompt_config.use_websearch
           and self.assistant.settings:readSetting("use_websearch", "none") or "none",
       use_book_tools = book_tools_enabled,
+      include_book_metadata_context = include_metadata
+          and self.assistant.settings:readSetting("prepend_book_metadata", true) or false,
+      book_toc_up_to_current_position = include_metadata,
     },
     show_suggestions = show_suggestions,
     append_answer = "if_present",
