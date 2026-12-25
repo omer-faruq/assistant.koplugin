@@ -213,6 +213,9 @@ local CONFIGURATION = {
         --   system_prompt = "",
         --   user_prompt = ""
         -- },
+        -- xray_config = {
+        --   max_book_text_calls = 8, -- per-request cap on text-bearing book tool calls (search/read); X-Ray defaults to 8
+        -- },
     }
 }
 

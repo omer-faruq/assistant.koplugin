@@ -516,6 +516,49 @@ local tests = {
         assert.equal(7, #queries, "seven invalid rounds are attempted before aborting")
     end),
 
+    test("book text budget degrades to an answer instead of reading on", function()
+        local responses = {}
+        for i = 1, 4 do
+            responses[i] = {
+                __is_tool_call = true,
+                raw_assistant = { role = "assistant", content = "" },
+                tool_calls = { toolCall("r" .. i, "read_page", { page = 2 }) },
+            }
+        end
+        responses[5] = "Answer"
+        local queries = {}
+        local ui = {
+            paging = true,
+            view = { state = { page = 2 } },
+            document = {
+                info = { has_pages = true },
+                getPageCount = function() return 5 end,
+            },
+        }
+        local querier = newQuerier(newHandler(responses, queries), ui)
+
+        local answer, err = querier:query(
+            { { role = "user", content = "Question" } },
+            nil,
+            { use_websearch = "none", use_stream_mode = false, use_book_tools = true,
+              max_book_text_calls = 3 })
+
+        assert.equal(nil, err)
+        assert.equal("Answer", answer)
+        local tool_results, budget_hits = 0, 0
+        for _, message in ipairs(queries[5]) do
+            if message.role == "tool" then
+                tool_results = tool_results + 1
+                if type(message.content) == "string"
+                    and message.content:find("Book text budget exhausted", 1, true) then
+                    budget_hits = budget_hits + 1
+                end
+            end
+        end
+        assert.equal(4, tool_results)
+        assert.equal(1, budget_hits, "only the over-budget call is turned away")
+    end),
+
     test("an empty MCP tool selection surfaces user feedback", function()
         local UIManager = require("ui/uimanager")
         local saved_show, saved_close = UIManager.show, UIManager.close

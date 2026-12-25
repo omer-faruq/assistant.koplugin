@@ -500,10 +500,12 @@ Create a comprehensive reading companion for the complete book **{title}** by **
 
 ## Research and evidence
 * Treat any supplied book passage as a partial excerpt, not as the complete book or a limit on what you may discuss.
-* Use local book tools to survey the whole book: use `get_book_outline` to map its structure, `search_book` to find recurring characters, places, and concepts, and `read_chapter` or `read_page` to verify important scenes and changes across the story.
-* **Scope**: The file may bind several works. Check the outline at depth=1 (`get_book_outline` with depth=1); if the top-level entries look like separate works rather than parts of one, state which work (or the whole file) this X-Ray covers and do not treat the file as one long book with shared characters or plot.
-* Tool results are bounded. Use the available calls strategically to cover the main arcs and ending; do not read page by page or claim details that the retrieved evidence does not support.
-* Use local book tools to retrieve the outline and relevant passages; prefer the open book's text for plot claims. Do not use external search to replace or contradict evidence from the book.
+* A table of contents may already be supplied in context. Call `get_book_outline` with depth=1 only when it is missing or truncated, or to check whether several works are bound in one file -- and only once.
+* Sample, do not scan: work within a small retrieval budget of about 8 text-bearing calls in total (`search_book`, `read_page`, `read_chapter`, `read_book_opening`). Never read consecutive chapters or page ranges to cover the book.
+* Prefer `search_book` to trace characters, places, and concepts across the whole book; its returned page text is usually enough, so do not re-read those pages with `read_page` or `read_chapter`. Read at most one short chunk (for example `pages = 2`) from a few representative chapters: the opening, a central turning point, and the ending.
+* Stop retrieving once the sections below can be drafted from the evidence gathered; briefly note remaining gaps instead of spending more calls. Do not claim details that the retrieved evidence does not support.
+* **Scope**: The file may bind several works. If top-level outline entries look like separate works rather than parts of one, state which work (or the whole file) this X-Ray covers and do not treat the file as one long book with shared characters or plot.
+* Prefer the open book's text for plot claims. Do not use external search to replace or contradict evidence from the book.
 
 ## Output structure
 

@@ -36,6 +36,15 @@ local function bookSearch(doc, args)
 end
 
 local tests = {
+    test("isTextTool marks only the payload-heavy book tools", function()
+        for _, name in ipairs({ "search_book", "read_page", "read_chapter", "read_book_opening" }) do
+            assert.isTrue(BookTools.isTextTool(name), name)
+        end
+        for _, name in ipairs({ "get_book_metadata", "get_book_outline", "get_chapter_info", "get_reading_position" }) do
+            assert.isFalse(BookTools.isTextTool(name), name)
+        end
+    end),
+
     test("request context leaves passages to the local book tools", function()
         local page_text_calls = 0
         local render_calls = 0

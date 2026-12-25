@@ -1110,6 +1110,22 @@ function BookTools.isTool(name)
     return TOOL_NAMES[name] == true
 end
 
+local TEXT_TOOL_NAMES = {
+    search_book = true,
+    read_page = true,
+    read_chapter = true,
+    read_book_opening = true,
+}
+
+--- Return whether name is a book tool that returns book text (the
+--- payload-heavy ones a per-request budget applies to; cheap metadata
+--- and outline lookups are excluded).
+---@param name string Tool name
+---@return boolean
+function BookTools.isTextTool(name)
+    return TEXT_TOOL_NAMES[name] == true
+end
+
 --- Build provider-specific definitions for the read-only book tools.
 ---@param format string Provider wire format
 ---@return table[] definitions

@@ -102,6 +102,7 @@ local function showFeatureDialog(
 
     -- prompt config used for per-prompt show_suggestions decision
     local feature_prompt_config = nil
+    local configured_book_text_budget = nil
     if type(feature_type) == "table" then
         -- Custom feature from configuration
         local custom_config = feature_type
@@ -110,6 +111,7 @@ local function showFeatureDialog(
         user_prompt_template = custom_config.user_prompt
         user_prompt_use_websearch = koutil.tableGetValue(custom_config, "use_websearch") or false
         feature_prompt_config = custom_config
+        configured_book_text_budget = tonumber(custom_config.max_book_text_calls)
 
         -- Handle use flags
         highlights_notes = nil
@@ -198,6 +200,7 @@ local function showFeatureDialog(
             feature_prompt_config.include_book_metadata_context =
                 file_config.include_book_metadata_context
         end
+        configured_book_text_budget = tonumber(file_config.max_book_text_calls)
     end
 
     local ws_enabled = Prompts.isWebSearchEnabled(assistant.settings)
@@ -217,6 +220,16 @@ local function showFeatureDialog(
     local book_tools_enabled = true
     if type(feature_type) == "table" then
         book_tools_enabled = Prompts.resolveBookTools(feature_type, true)
+    end
+    -- Cap payload-heavy book text retrieval per request (X-Ray used to
+    -- read dozens of pages); a configured positive budget wins, X-Ray
+    -- defaults to 8, other features stay uncapped unless configured.
+    local max_book_text_calls = configured_book_text_budget
+    if not (max_book_text_calls and max_book_text_calls > 0) then
+        max_book_text_calls = feature_type == "xray" and 8 or nil
+    end
+    if max_book_text_calls then
+        max_book_text_calls = math.floor(max_book_text_calls)
     end
 
     if Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config) then
@@ -306,6 +319,7 @@ local function showFeatureDialog(
             include_book_metadata_context = include_local_book_context,
             book_toc_up_to_current_position = book_toc_up_to_current_position,
             use_book_tools = book_tools_enabled,
+            max_book_text_calls = max_book_text_calls,
         },
         show_suggestions = Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config),
     })
@@ -363,6 +377,7 @@ local function showFeatureDialog(
                 include_book_metadata_context = include_local_book_context,
                 book_toc_up_to_current_position = book_toc_up_to_current_position,
                 use_book_tools = book_tools_enabled,
+                max_book_text_calls = max_book_text_calls,
               },
               show_suggestions = Prompts.isSuggestionsEnabled(assistant.settings, feature_prompt_config),
             })

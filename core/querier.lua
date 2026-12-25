@@ -368,6 +368,9 @@ function Querier:query(message_history, title, opts)
         include_book_metadata_context = opts.include_book_metadata_context == true,
         book_toc_up_to_current_position = opts.book_toc_up_to_current_position == true,
     }
+    local max_book_text_calls = tonumber(opts.max_book_text_calls)
+    query_option.max_book_text_calls = max_book_text_calls and max_book_text_calls > 0
+        and math.floor(max_book_text_calls) or nil
 
     -- Capture when either tool use or the static metadata seed needs the
     -- document; tool availability itself stays as requested (and captured).
@@ -507,6 +510,7 @@ function Querier:query(message_history, title, opts)
     -- the per-turn tool_call_count shown in the stream status row.
     local tool_call_count = 0
     local invalid_tool_rounds = 0
+    local book_text_calls = 0
 
     local function executeTools(tool_calls_array, web_search_count)
         local err
@@ -615,11 +619,27 @@ function Querier:query(message_history, title, opts)
             elseif is_book_tool then
                 tool_activity = ToolExecutor.getToolActivity(
                     tool_name, args, book_context, query_option.use_websearch)
-                local book_result = BookTools.execute(tool_name, args, book_context)
-                result_text = book_result.text
-                images = book_result.images
-                if not images and book_result.image then
-                    images = { book_result.image }
+                if BookTools.isTextTool(tool_name)
+                    and query_option.max_book_text_calls
+                    and book_text_calls >= query_option.max_book_text_calls then
+                    -- Optional per-request budget for payload-heavy book
+                    -- text (set by book-level features such as X-Ray):
+                    -- degrade like the web-search quota instead of
+                    -- letting the model read the whole book a chunk at
+                    -- a time, and let it answer from gathered evidence.
+                    result_text = "Book text budget exhausted for this request. "
+                        .. "Do not call more text tools; answer now from the "
+                        .. "evidence already gathered and note any gaps briefly."
+                else
+                    if BookTools.isTextTool(tool_name) then
+                        book_text_calls = book_text_calls + 1
+                    end
+                    local book_result = BookTools.execute(tool_name, args, book_context)
+                    result_text = book_result.text
+                    images = book_result.images
+                    if not images and book_result.image then
+                        images = { book_result.image }
+                    end
                 end
             else
                 if counts_toward_quota and web_search_count > MAX_WEB_SEARCH_CALLS then
