@@ -74,6 +74,20 @@ local tests = {
             include_book_metadata_context = true, use_book_context = false }))
     end),
 
+    test("resolveBookTools: explicit value wins, fallback otherwise", function()
+        assert.isTrue(M.resolveBookTools({ use_book_tools = true }, false))
+        assert.isFalse(M.resolveBookTools({ use_book_tools = false }, true))
+        assert.isTrue(M.resolveBookTools({}, true))
+        assert.isFalse(M.resolveBookTools({}, false))
+        assert.isFalse(M.resolveBookTools(nil, nil))
+        -- Independent of the metadata prepend: Dictionary tools on, metadata off.
+        local merged = M.getMergedPrompts(nil)
+        assert.isTrue(M.resolveBookTools(merged.dictionary, false))
+        assert.isFalse(M.includeBookMetadataContext(merged.dictionary))
+        assert.isFalse(M.resolveBookTools(merged.translate, false))
+        assert.isTrue(M.resolveBookTools(merged.explain, false))
+    end),
+
     test("getMergedPrompts: each call uses the supplied configuration", function()
         local first = M.getMergedPrompts({ explain = { text = "First label" } })
         local second = M.getMergedPrompts({ explain = { text = "Second label" } })

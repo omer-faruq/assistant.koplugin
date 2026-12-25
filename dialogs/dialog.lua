@@ -349,6 +349,7 @@ function AssistantDialog:_showResultViewer(highlightedText, message_history, tit
               options = {
                 use_websearch = user_question.use_websearch
                     and self.assistant.settings:readSetting("use_websearch", "none") or "none",
+                use_book_tools = Prompts.resolveBookTools(user_question, false),
               },
               show_suggestions = show_suggestions,
             }
@@ -979,6 +980,7 @@ function AssistantDialog:runPrompt(highlightedText, prompt_id, user_input, auto_
     options = {
       use_websearch = prompt_config.use_websearch
           and self.assistant.settings:readSetting("use_websearch", "none") or "none",
+      use_book_tools = Prompts.resolveBookTools(prompt_config, false),
     },
     show_suggestions = show_suggestions,
     append_answer = "if_present",

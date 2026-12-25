@@ -405,6 +405,7 @@ function M.identifyBookFlow(assistant, opening, file, commit_ui)
   local identified, answer, status = DocUtils.identifyWithRetry(function(history)
       return assistant.querier:query(history, _("Identify This Book"), {
           use_websearch = identify_ws_mode,
+          use_book_tools = false,
       })
   end, message_history, "Reply ONLY with lines in this format:\n::title{...}::\n::author{...}::\n::description{...}::\nNo other text.")
 

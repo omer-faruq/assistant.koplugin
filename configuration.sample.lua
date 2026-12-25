@@ -181,6 +181,11 @@ local CONFIGURATION = {
         -- Built-in defaults: include_book_metadata_context = true for term_xray, explain, historical_context, summarize, key_points, ELI5 and flashcards;
         -- false for translate, vocabulary, grammar, wikipedia, simplify, dictionary, quick_note and others.
         -- The former name `use_book_context` is still read as a deprecated alias when the new name is unset.
+        -- Per-prompt override `use_book_tools = true/false`: whether the model may retrieve book passages
+        -- on demand with the local book tools. Independent of include_book_metadata_context above.
+        -- Built-in defaults: true for term_xray, summarize, key_points, ELI5, explain, historical_context,
+        -- flashcards and dictionary; false for translate, vocabulary, grammar, wikipedia, simplify,
+        -- identify_book, quick_note and others. Custom prompts that do not set it get false.
         -- Per-prompt override `show_suggestions = true/false` -- whether to append follow-up questions after this prompt (requires global Show Follow-up Questions enabled).
         -- Built-in defaults: true for key_points, ELI5, explain, historical_context,
         -- wikipedia and term_xray; false for dictionary, quick_note, vocabulary,

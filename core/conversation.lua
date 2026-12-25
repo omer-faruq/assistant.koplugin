@@ -384,9 +384,12 @@ function Conversation.query_and_append(querier, request)
     for key, value in pairs(request.options or {}) do
         options[key] = value
     end
-    -- Local book tools are available to every feature request. Querier disables
-    -- them automatically when there is no open document to capture.
-    options.use_book_tools = true
+    -- Callers may explicitly disable local book tools (e.g. selection-only
+    -- prompts); unset defaults to enabled for feature/free requests. Querier
+    -- disables them automatically when there is no open document to capture.
+    if options.use_book_tools == nil then
+        options.use_book_tools = true
+    end
 
     local answer, err, tool_call_count = querier:query(request.message_history, request.title, options)
     if err then

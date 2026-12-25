@@ -73,6 +73,7 @@ local builtin_prompts = {
         text = _("Term X-Ray"),
         use_websearch = false,
         include_book_metadata_context = true,
+        use_book_tools = true,
         show_suggestions = true,
         order = -20, -- negative number to not show on additional questions dialog
         desc = _("This prompt creates a structured system for generating context-aware definitions of words or phrases from literature by using book tools to find relevant passages and provide nuanced explanations."),
@@ -121,6 +122,7 @@ Briefly note what important information appears to be missing or what questions 
         text = _("Dictionary"),
         use_websearch = false,
         include_book_metadata_context = false,
+        use_book_tools = true,
         show_suggestions = false,
         desc = _("This prompt acts as a book-aware dictionary for the highlighted text, to a word or phrase."),
         -- this prompt is a stub (will not shown in follow-up questions)
@@ -130,6 +132,7 @@ Briefly note what important information appears to be missing or what questions 
         order = 5, --should be visible on additional questions dialog
         text = _("Quick Note"),
         include_book_metadata_context = false,
+        use_book_tools = false,
         show_suggestions = false,
         desc = _("This button creates a quick note with highlighted text."),
         user_prompt = "", --dummy prompt
@@ -139,6 +142,7 @@ Briefly note what important information appears to be missing or what questions 
         text = _("Vocabulary"),
         use_websearch = false,
         include_book_metadata_context = false,
+        use_book_tools = false,
         show_suggestions = false,
         order = 10,
         desc = _(
@@ -162,6 +166,7 @@ Briefly note what important information appears to be missing or what questions 
         text = _("Grammar"),
         use_websearch = false,
         include_book_metadata_context = false,
+        use_book_tools = false,
         show_suggestions = false,
         order = 20,
         desc = _(
@@ -197,6 +202,7 @@ Briefly note what important information appears to be missing or what questions 
         text = _("Translate"),
         use_websearch = false,
         include_book_metadata_context = false,
+        use_book_tools = false,
         show_suggestions = false,
         desc = _("This prompt translates the highlighted text to another language."),
         user_prompt = [[You are a professional translator. Translate the text below into {language}.
@@ -213,6 +219,7 @@ Briefly note what important information appears to be missing or what questions 
         text = _("Summarize"),
         use_websearch = false,
         include_book_metadata_context = true,
+        use_book_tools = true,
         show_suggestions = false,
         order = 40,
         desc = _("This prompt summarizes the highlighted text, capturing its main points and essential details."),
@@ -233,6 +240,7 @@ You are a summarization expert. Provide a concise and clear summary of the text 
         text = _("Simplify"),
         use_websearch = false,
         include_book_metadata_context = false,
+        use_book_tools = false,
         show_suggestions = false,
         order = 50,
         desc = _("This prompt simplifies the highlighted text to make it easier to understand."),
@@ -252,6 +260,7 @@ You are a summarization expert. Provide a concise and clear summary of the text 
         text = _("Key Points"),
         use_websearch = false,
         include_book_metadata_context = true,
+        use_book_tools = true,
         show_suggestions = true,
         order = 60,
         desc = _(
@@ -284,6 +293,7 @@ You are a summarization expert. Provide a concise and clear summary of the text 
         text = _("ELI5"),
         use_websearch = false,
         include_book_metadata_context = true,
+        use_book_tools = true,
         show_suggestions = true,
         order = 70,
         desc = _(
@@ -314,6 +324,7 @@ You are a summarization expert. Provide a concise and clear summary of the text 
         text = _("Explain"),
         use_websearch = true,
         include_book_metadata_context = true,
+        use_book_tools = true,
         show_suggestions = true,
         order = 80,
         desc = _("This prompt explains the highlighted text in detail, ensuring clarity and understanding."),
@@ -332,6 +343,7 @@ You are a summarization expert. Provide a concise and clear summary of the text 
         text = _("Historical Context"),
         use_websearch = true,
         include_book_metadata_context = true,
+        use_book_tools = true,
         show_suggestions = true,
         order = 90,
         desc = _(
@@ -364,6 +376,7 @@ You are a summarization expert. Provide a concise and clear summary of the text 
         visible = false,
         use_websearch = true,
         include_book_metadata_context = false,
+        use_book_tools = false,
         show_suggestions = false,
         order = 110,
         desc = _("Ask the AI to identify the open book's title and author from its opening text."),
@@ -391,6 +404,7 @@ Opening excerpt follows.]],
         text = _("Wikipedia"),
         use_websearch = true,
         include_book_metadata_context = false,
+        use_book_tools = false,
         show_suggestions = true,
         order = 100,
         desc = _(
@@ -421,6 +435,7 @@ Topic to cover (from user selection): {highlight}]],
         text = _("Flashcards"),
         use_websearch = false,
         include_book_metadata_context = true,
+        use_book_tools = true,
         show_suggestions = false,
         order = 105,
         desc = _("Generate concise question-and-answer flashcards from the supplied text."),
@@ -910,6 +925,19 @@ M.includeBookMetadataContext = function(prompt_config)
     local v = prompt_config.include_book_metadata_context
     if v == nil then v = prompt_config.use_book_context end
     return v == true
+end
+
+--- Whether a prompt may use the on-demand local book tools for this request.
+--- Independent of include_book_metadata_context: the Dictionary retrieves
+--- passages with tools but does not statically prepend metadata.
+---@param prompt_config table|nil
+---@param fallback boolean|nil Used when the prompt does not declare the key
+---@return boolean
+M.resolveBookTools = function(prompt_config, fallback)
+    if type(prompt_config) == "table" and prompt_config.use_book_tools ~= nil then
+        return prompt_config.use_book_tools == true
+    end
+    return fallback == true
 end
 
 --- Append an explicit response-language directive to a (possibly user-overridden)

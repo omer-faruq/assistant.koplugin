@@ -222,10 +222,22 @@ local tests = {
         assert.equal(3, ASUtils.get_attr(history[2], "tool_call_count"))
         assert.equal("Explain", querier.calls[1].title)
         assert.equal("builtin", querier.calls[1].options.use_websearch)
-        assert.isTrue(querier.calls[1].options.use_book_tools)
+        assert.isFalse(querier.calls[1].options.use_book_tools,
+            "an explicit use_book_tools=false must not be overridden")
         assert.isTrue(querier.calls[1].options.include_book_metadata_context)
         assert.isTrue(querier.calls[1].options.book_toc_up_to_current_position)
         assert.isFalse(options.use_book_tools, "request options should not be mutated")
+    end),
+
+    test("query_and_append: unset use_book_tools defaults to enabled", function()
+        local querier = make_querier("Answer", nil, 0)
+        local history = { { role = "user", content = "Question" } }
+        local answer, err = Conversation.query_and_append(querier, {
+            message_history = history,
+        })
+        assert.equal("Answer", answer)
+        assert.equal(nil, err)
+        assert.isTrue(querier.calls[1].options.use_book_tools)
     end),
 
     test("query_and_append: reports the error and leaves the history unchanged", function()
