@@ -199,6 +199,32 @@ local tests = {
         assert.equal("mcp:file:exa", settings:readSetting("use_websearch"))
     end),
 
+    test("buildEffectiveConfig installs keyless Exa as default when nothing is configured", function()
+        local Config = require("core/config")
+        local settings = mockSettings()
+        local assistant = { settings = settings }
+        local config = Config:new{ assistant = assistant, data = {} }
+        assistant.config = config
+        config:buildEffectiveConfig({ provider_settings = {}, mcp_servers = {} })
+        local id = settings:readSetting("use_websearch")
+        assert.equal("mcp:1", id)
+        assert.equal(SearchRegistry.DEFAULT_SERVER_URL, config:getProvider(id).url)
+        assert.equal("Exa", config:getProvider(id).display_name)
+        assert.notNil(SearchRegistry.load(settings).tools[id])
+    end),
+
+    test("buildEffectiveConfig leaves an explicit web-search opt-out alone", function()
+        local Config = require("core/config")
+        local settings = mockSettings()
+        local assistant = { settings = settings }
+        local config = Config:new{ assistant = assistant, data = {} }
+        assistant.config = config
+        settings:saveSetting("use_websearch", "none")
+        config:buildEffectiveConfig({ provider_settings = {}, mcp_servers = {} })
+        assert.equal("none", settings:readSetting("use_websearch"))
+        assert.equal(next(SearchRegistry.load(settings).tools), nil)
+    end),
+
     -- =========================================================================
     -- Validate
     -- =========================================================================
@@ -511,6 +537,28 @@ local tests = {
         assert.equal(1, #SearchRegistry.listServers(assistant))
     end),
 
+    test("Exa row installs and selects the keyless default server on tap", function()
+        local assistant = mockAssistant()
+        local row = findServerItem(SearchRegistry.getMcpServerMenuItems(assistant), "Exa")
+        assert.notNil(row)
+        assert.isFalse(row.checked_func())
+
+        row.callback()
+        local servers = SearchRegistry.listServers(assistant)
+        assert.equal(1, #servers)
+        assert.equal(SearchRegistry.DEFAULT_SERVER_URL, servers[1].record.url)
+        assert.equal(servers[1].id, assistant.settings:readSetting("use_websearch"))
+        assert.isTrue(row.checked_func())
+        -- No second Exa row for the now-configured server.
+        local exa_rows = 0
+        for _, item in ipairs(SearchRegistry.getMcpServerMenuItems(assistant)) do
+            if item.text_func and item.text_func():sub(-3) == "Exa" then
+                exa_rows = exa_rows + 1
+            end
+        end
+        assert.equal(1, exa_rows)
+    end),
+
     test("MCP Server submenu carries the refresh-on-back contract", function()
         local assistant = mockAssistant()
         SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
@@ -529,7 +577,7 @@ local tests = {
 
     test("deleting from the submenu refreshes the cached server list page at once", function()
         local assistant = mockAssistant()
-        SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
+        SearchRegistry.installSearchTool(assistant, nil, "https://mcp.tavily.com/mcp/", "Tavily")
         local page = SearchRegistry.getMcpServerMenuItem(assistant).sub_item_table_func()
         local updates = 0
         -- Fake TouchMenu sitting on the preset page, server list in its stack.
@@ -538,13 +586,13 @@ local tests = {
             item_table_stack = { page },
             updateItems = function() updates = updates + 1 end,
         }
-        local row = findServerItem(page, "Exa")
+        local row = findServerItem(page, "Tavily")
         local dialog = captureButtonDialog(function() row.hold_callback(fake_menu) end)
         buttonByText(dialog, "Delete").callback()
 
         assert.equal(nil, assistant.config:getProvider("mcp:1"))
         assert.isTrue(updates >= 1, "the menu must re-render after the delete")
-        assert.equal(nil, findServerItem(fake_menu.item_table_stack[1], "Exa"),
+        assert.equal(nil, findServerItem(fake_menu.item_table_stack[1], "Tavily"),
             "the cached server list page must be replaced without the deleted server")
         assert.equal(assistant._menu_instance, fake_menu)
     end),
@@ -607,12 +655,12 @@ local tests = {
         local assistant = mockAssistant()
         assistant.config._data.provider_settings["mcp:file:exa"] = {
             url = "https://mcp.exa.ai/mcp?exaApiKey=secret",
-            display_name = "Exa",
+            display_name = "ExaFile",
             source = "file",
             immutable = true,
         }
         local items = SearchRegistry.getMcpServerMenuItems(assistant)
-        local server_item = findServerItem(items, "Exa")
+        local server_item = findServerItem(items, "ExaFile")
         assert.notNil(server_item.hold_callback)
 
         local UIManager = require("ui/uimanager")
@@ -661,6 +709,40 @@ local tests = {
         assert.equal("4.2.4", report.version)
         assert.equal(2, #report.tools)
         assert.equal("tavily_search", report.tools[1])
+    end),
+
+    test("validate rejects a preset URL still carrying its <API key> placeholder", function()
+        local ok, err = SearchRegistry.validate({
+            url = "https://mcp.serpapi.com/<YOUR_SERPAPI_API_KEY>/mcp",
+        })
+        assert.isFalse(ok)
+        assert.notNil(err)
+        assert.matches(err, "placeholder")
+    end),
+
+    test("testServer warns when a key-required endpoint URL has no key", function()
+        local json = require("rapidjson")
+        local function fakeTransport()
+            local responses = {
+                { status = 200, headers = { ["Content-Type"] = "application/json" },
+                  body = json.encode({ jsonrpc = "2.0", id = 1, result = {
+                      protocolVersion = "2025-03-26",
+                      serverInfo = { name = "srv", version = "1" } } }) },
+                { status = 200, headers = { ["Content-Type"] = "application/json" },
+                  body = json.encode({ jsonrpc = "2.0", id = 2, result = {
+                      tools = { { name = "search" } } } }) },
+            }
+            return function() return table.remove(responses, 1) end
+        end
+        local bare = SearchRegistry.testServer(
+            "https://mcp.serpapi.com/mcp", nil, fakeTransport())
+        assert.notNil(bare.warning)
+        local keyed = SearchRegistry.testServer(
+            "https://mcp.serpapi.com/abc123/mcp", nil, fakeTransport())
+        assert.equal(nil, keyed.warning)
+        local exa = SearchRegistry.testServer(
+            "https://mcp.exa.ai/mcp", nil, fakeTransport())
+        assert.equal(nil, exa.warning)
     end),
 
     test("testServer rejects an invalid URL without calling the transport", function()

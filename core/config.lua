@@ -305,6 +305,14 @@ function Config:buildEffectiveConfig(rawConfig)
     local merged_search = SearchRegistry.merge(rawConfig, ui_search_data)
     assistant._ui_search_data = ui_search_data
 
+    -- First run with no MCP server configured at all: install the
+    -- default keyless Exa server now so web-search prompts have a
+    -- working backend; an explicit "none" selection is left alone.
+    local default_search_id = SearchRegistry.ensureDefaultServer(assistant, merged_search)
+    if default_search_id then
+        merged_search = SearchRegistry.merge(rawConfig, ui_search_data)
+    end
+
     local effective = {}
     if rawConfig then
         for k, v in pairs(rawConfig) do
@@ -334,6 +342,10 @@ function Config:buildEffectiveConfig(rawConfig)
                 settings:saveSetting("use_websearch", "none")
                 assistant.updated = true
             end
+        end
+        if default_search_id then
+            settings:saveSetting("use_websearch", default_search_id)
+            assistant.updated = true
         end
     end
     self._data = effective

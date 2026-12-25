@@ -51,14 +51,33 @@ local MCP_PRESETS = {
 }
 SearchRegistry.MCP_PRESETS = MCP_PRESETS
 
--- Firecrawl's hosted MCP endpoint serves search/scrape/parse on a free
--- free tier. It gets a permanent first row in the MCP Server menu:
--- tapping it installs and selects that server when none is configured
--- yet; once configured it behaves like any other server row (tap to
--- select, tap again to turn off).
-local KEYLESS_SERVER_URL = "https://mcp.firecrawl.dev/v2/mcp"
-local KEYLESS_SERVER_NAME = "Firecrawl"
+-- Hosted MCP endpoints usable without an API key (free tiers). Each
+-- gets a permanent row in the MCP Server menu: tapping it installs
+-- and selects that server when not configured yet; once configured
+-- it behaves like any other server row (tap to select, tap again to
+-- turn off). Exa stays first: it is also the default search server
+-- installed for users who have never configured any MCP server
+-- (see ensureDefaultServer).
+local KEYLESS_SERVERS = {
+    { name = "Exa", url = "https://mcp.exa.ai/mcp",
+      hint = function()
+          return _("Exa hosted MCP on its free tier "
+              .. "(search and fetch; rate-limited, no API key needed).")
+      end },
+    { name = "Firecrawl", url = "https://mcp.firecrawl.dev/v2/mcp",
+      hint = function()
+          return _("Firecrawl hosted MCP on its free tier "
+              .. "(search, scrape, parse; rate-limited, no API key needed).")
+      end },
+}
+SearchRegistry.KEYLESS_SERVERS = KEYLESS_SERVERS
+local KEYLESS_SERVER_URL = KEYLESS_SERVERS[2].url
 SearchRegistry.KEYLESS_SERVER_URL = KEYLESS_SERVER_URL
+
+local DEFAULT_SERVER_URL = KEYLESS_SERVERS[1].url
+local DEFAULT_SERVER_NAME = KEYLESS_SERVERS[1].name
+SearchRegistry.DEFAULT_SERVER_URL = DEFAULT_SERVER_URL
+SearchRegistry.DEFAULT_SERVER_NAME = DEFAULT_SERVER_NAME
 
 local function isLocalHost(host)
     if type(host) ~= "string" then return false end
@@ -244,6 +263,9 @@ function SearchRegistry.validate(record)
     })
     if not ok then
         return false, err
+    end
+    if record.url:find("[<>]") then
+        return false, _("MCP URL still contains a placeholder; replace it with your API key.")
     end
     local host = SearchTools.getHost(record.url)
     if not host then
@@ -493,6 +515,35 @@ function SearchRegistry.installSearchTool(assistant, id, url, display_name, tool
     return true, nil, saved_id
 end
 
+--- Install the default (Exa) server for a user who has never configured
+--- search: no MCP servers exist yet and the web-search mode was never
+--- set (an explicit "none" counts as configured). Returns the new
+--- server id, or nil when the default does not apply. Callers must
+--- re-merge before building the effective config.
+---@param assistant table The Assistant instance
+---@param merged_search table merged MCP servers (file + UI)
+---@return string|nil id
+function SearchRegistry.ensureDefaultServer(assistant, merged_search)
+    if not assistant or not assistant.settings
+        or type(assistant.settings.readSetting) ~= "function" then
+        return nil
+    end
+    if assistant.settings:readSetting("use_websearch") ~= nil then
+        return nil
+    end
+    if type(merged_search) == "table" and next(merged_search) ~= nil then
+        return nil
+    end
+    if not assistant._ui_search_data then return nil end
+    local id = SearchRegistry.upsert(assistant._ui_search_data, nil, {
+        url = DEFAULT_SERVER_URL,
+        display_name = DEFAULT_SERVER_NAME,
+    })
+    if not id then return nil end
+    SearchRegistry.save(assistant.settings, assistant._ui_search_data)
+    return id
+end
+
 --- Delete a UI MCP server, refresh the merged configuration, and fall the
 --- selection back to "none" when the deleted server was the active mode.
 ---@param assistant table The Assistant instance
@@ -528,11 +579,34 @@ end
 -- Connection test
 ----------------------------------------------------------------------
 
+-- Some hosted endpoints list tools without a key but reject every
+-- tool call, so a bare-URL test success would be misleading. Those
+-- hosts get a warning line; keyless-capable endpoints (Exa free
+-- tier, Firecrawl keyless row) get none.
+local function missingKeyHint(url)
+    local host = SearchTools.getHost(url)
+    if type(host) ~= "string" then return nil end
+    host = host:lower()
+    if host == "mcp.serpapi.com" then
+        local path = url:match("^[^:]+://[^/]+(/[^?#]*)") or ""
+        if path == "/mcp" or path == "/mcp/" then
+            return _("No SerpApi API key in the URL path; "
+                .. "search and extract calls will fail until one is added.")
+        end
+    elseif host == "mcp.tavily.com" then
+        if not url:find("tavilyApiKey=", 1, true) then
+            return _("No Tavily API key in the URL (tavilyApiKey=...); "
+                .. "search calls will fail until one is added.")
+        end
+    end
+    return nil
+end
+
 --- Probe an MCP endpoint: initialize handshake + tools/list.
 ---@param url string MCP endpoint URL
 ---@param trap_widget string|table|nil trap message or shared widget
 ---@param transport function|nil Optional injected transport (tests)
----@return table|nil report { name, version, tools = string[] }
+---@return table|nil report { name, version, tools = string[], warning = string|nil }
 ---@return string|nil err
 function SearchRegistry.testServer(url, trap_widget, transport)
     local record = { url = url }
@@ -554,6 +628,7 @@ function SearchRegistry.testServer(url, trap_widget, transport)
         name = ASUtils.json_default(info.name, ""),
         version = ASUtils.json_default(info.version, ""),
         tools = names,
+        warning = missingKeyHint(record.url),
     }
 end
 
@@ -587,14 +662,19 @@ function SearchRegistry.testConnection(url)
             end
             local version = report.version ~= "" and (" " .. report.version) or ""
             local tools_line = #report.tools > 0 and table.concat(report.tools, ", ") or _("(none)")
+            local lines = {
+                _("Connection test successful."),
+                "",
+                T(_("Server: %1"), server_name .. version),
+                T(_("Tools: %1"), tools_line),
+            }
+            if report.warning then
+                lines[#lines + 1] = ""
+                lines[#lines + 1] = report.warning
+            end
             UIManager:show(InfoMessage:new{
                 face = Font:getFace("xx_smallinfofont"),
-                text = table.concat({
-                    _("Connection test successful."),
-                    "",
-                    T(_("Server: %1"), server_name .. version),
-                    T(_("Tools: %1"), tools_line),
-                }, "\n"),
+                text = table.concat(lines, "\n"),
             })
         end)
     end)
@@ -709,9 +789,10 @@ local function serverInfoDialog(server)
     })
 end
 
---- Menu rows for the MCP Server submenu: the Firecrawl row first
---- (check icon shows when its server is the applied one), then every other
---- configured server. Tapping a row selects that server; tapping the
+--- Menu rows for the MCP Server submenu: the keyless rows first
+--- (Exa, then Firecrawl; check icon shows when its server is the
+--- applied one), then every other configured server. Tapping a row
+--- selects that server; tapping the
 --- selected row again turns web search off. Long-press edits/deletes UI
 --- servers.
 ---@param assistant table The Assistant instance
@@ -764,59 +845,63 @@ function SearchRegistry.getMcpServerMenuItems(assistant)
         }
     end
 
-    -- Firecrawl row: resolved dynamically on each interaction so
-    -- the same row installs the server first and toggles it afterwards.
-    table.insert(items, {
-        text_func = function()
-            return _("Firecrawl")
-        end,
-        radio = true,
-        checked_func = function()
-            local server = findServerByUrl(assistant, KEYLESS_SERVER_URL)
-            local cur = assistant.settings:readSetting("use_websearch", "none")
-            return server ~= nil and cur == server.id
-        end,
-        keep_menu_open = true,
-        callback = function(touchmenu_instance)
-            rememberMenu(assistant, touchmenu_instance)
-            local server = findServerByUrl(assistant, KEYLESS_SERVER_URL)
-            local cur = assistant.settings:readSetting("use_websearch", "none")
-            if server then
-                selectWebSearchMode(assistant,
-                    cur == server.id and SearchTools.NONE or server.id)
-                return
-            end
-            local ok, err, id = SearchRegistry.installSearchTool(
-                assistant, nil, KEYLESS_SERVER_URL, KEYLESS_SERVER_NAME)
-            if not ok or not id then
-                UIManager:show(InfoMessage:new{
-                    icon = "notice-warning",
-                    text = err or _("Failed to save search tool."),
-                })
-                return
-            end
-            selectWebSearchMode(assistant, id)
-        end,
-        hold_callback = function(touchmenu_instance)
-            rememberMenu(assistant, touchmenu_instance)
-            local server = findServerByUrl(assistant, KEYLESS_SERVER_URL)
-            if server and server.deletable then
-                serverEditDeleteDialog(assistant, server, touchmenu_instance)
-            elseif server then
-                serverInfoDialog(server)
-            else
-                UIManager:show(InfoMessage:new{
-                    face = Font:getFace("smallinfofont"),
-                    text = _("Firecrawl hosted MCP on its free tier "
-                        .. "(search, scrape, parse; rate-limited, no API key needed)."),
-                })
-            end
-        end,
-    })
+    -- Keyless rows (Exa, then Firecrawl): resolved dynamically on
+    -- each interaction so the same row installs the server first
+    -- and toggles it afterwards.
+    local keyless_urls = {}
+    for i = 1, #KEYLESS_SERVERS do
+        local srv = KEYLESS_SERVERS[i]
+        keyless_urls[normalizeServerUrl(srv.url)] = true
+        table.insert(items, {
+            text_func = function()
+                return srv.name
+            end,
+            radio = true,
+            checked_func = function()
+                local server = findServerByUrl(assistant, srv.url)
+                local cur = assistant.settings:readSetting("use_websearch", "none")
+                return server ~= nil and cur == server.id
+            end,
+            keep_menu_open = true,
+            callback = function(touchmenu_instance)
+                rememberMenu(assistant, touchmenu_instance)
+                local server = findServerByUrl(assistant, srv.url)
+                local cur = assistant.settings:readSetting("use_websearch", "none")
+                if server then
+                    selectWebSearchMode(assistant,
+                        cur == server.id and SearchTools.NONE or server.id)
+                    return
+                end
+                local ok, err, id = SearchRegistry.installSearchTool(
+                    assistant, nil, srv.url, srv.name)
+                if not ok or not id then
+                    UIManager:show(InfoMessage:new{
+                        icon = "notice-warning",
+                        text = err or _("Failed to save search tool."),
+                    })
+                    return
+                end
+                selectWebSearchMode(assistant, id)
+            end,
+            hold_callback = function(touchmenu_instance)
+                rememberMenu(assistant, touchmenu_instance)
+                local server = findServerByUrl(assistant, srv.url)
+                if server and server.deletable then
+                    serverEditDeleteDialog(assistant, server, touchmenu_instance)
+                elseif server then
+                    serverInfoDialog(server)
+                else
+                    UIManager:show(InfoMessage:new{
+                        face = Font:getFace("smallinfofont"),
+                        text = srv.hint(),
+                    })
+                end
+            end,
+        })
+    end
 
-    local keyless_server = findServerByUrl(assistant, KEYLESS_SERVER_URL)
     for _, server in ipairs(SearchRegistry.listServers(assistant)) do
-        if not keyless_server or server.id ~= keyless_server.id then
+        if not keyless_urls[normalizeServerUrl(server.record.url)] then
             table.insert(items, makeServerRow(server))
         end
     end
