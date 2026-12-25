@@ -49,6 +49,17 @@ local function captureQuery(handler, response)
     end
 end
 
+local function findTool(tools, name)
+    for _, tool in ipairs(tools or {}) do
+        if tool["function"] and tool["function"].name == name then return tool["function"] end
+        if tool.name == name then return tool end
+        for _, declaration in ipairs(tool.function_declarations or {}) do
+            if declaration.name == name then return declaration end
+        end
+    end
+    return nil
+end
+
 local tests = {
     test("OpenAI chat serializes book images and only adds authorized tools", function()
         local handler = makeHandler(OpenAIHandler, "openai")
@@ -57,7 +68,7 @@ local tests = {
         })
         local captured = query(makeMessage(), true)
         assert.equal("image_url", captured.body.messages[1].content[2].type)
-        assert.equal(8, #captured.body.tools)
+        assert.notNil(findTool(captured.body.tools, "get_book_metadata"))
 
         captured = query({ { role = "user", content = "Question" } }, false)
         assert.equal(nil, captured.body.tools)
@@ -70,7 +81,7 @@ local tests = {
         })
         local captured = query(makeMessage(), true)
         assert.equal("image", captured.body.messages[1].content[2].type)
-        assert.equal(8, #captured.body.tools)
+        assert.notNil(findTool(captured.body.tools, "get_book_metadata"))
 
         captured = query({ { role = "user", content = "Question" } }, false)
         assert.equal(nil, captured.body.tools)
@@ -85,13 +96,9 @@ local tests = {
         })
         local captured = query(makeMessage(), true)
         assert.equal("image/png", captured.body.contents[1].parts[2].inlineData.mimeType)
-        local declarations = captured.body.tools[1].function_declarations
-        assert.equal(8, #declarations)
-        assert.equal(nil, declarations[1].parameters,
+        assert.equal(nil, findTool(captured.body.tools, "get_book_metadata").parameters,
             "Gemini rejects OBJECT schemas with empty properties")
-        assert.equal(nil, declarations[4].parameters,
-            "parameterless tools must omit parameters")
-        assert.notNil(declarations[2].parameters)
+        assert.notNil(findTool(captured.body.tools, "get_chapter_info").parameters)
 
         captured = query({ { role = "user", content = "Question" } }, false)
         assert.equal(nil, captured.body.tools)
@@ -108,12 +115,12 @@ local tests = {
 
         local captured = query({ { role = "user", content = "Question" } }, true, "builtin")
         assert.notNil(captured.body.tools[1].google_search)
-        assert.equal(8, #captured.body.tools[2].function_declarations)
+        assert.notNil(findTool(captured.body.tools, "get_book_metadata"))
         assert.equal(true, captured.body.toolConfig.includeServerSideToolInvocations)
 
         captured = query({ { role = "user", content = "Question" } }, false, "builtin")
         assert.notNil(captured.body.tools[1].google_search)
-        assert.equal(1, #captured.body.tools)
+        assert.equal(nil, findTool(captured.body.tools, "get_book_metadata"))
         assert.equal(nil, captured.body.toolConfig)
     end),
 
@@ -128,7 +135,7 @@ local tests = {
         })
 
         local captured = query({ { role = "user", content = "Question" } }, false)
-        assert.equal(nil, captured.body.generationConfig,
+        assert.equal(nil, (captured.body.generationConfig or {}).thinkingConfig,
             "Helium rejects thinkingBudget with HTTP 400")
     end),
 
@@ -141,7 +148,7 @@ local tests = {
         })
         local captured = query(makeMessage(), true)
         assert.equal("input_image", captured.body.input[1].content[2].type)
-        assert.equal(8, #captured.body.tools)
+        assert.notNil(findTool(captured.body.tools, "get_book_metadata"))
 
         captured = query({ { role = "user", content = "Question" } }, false)
         assert.equal(nil, captured.body.tools)

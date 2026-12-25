@@ -63,6 +63,7 @@ local tests = {
     test("includeBookMetadataContext: reads only the new key", function()
         assert.isTrue(M.includeBookMetadataContext({ include_book_metadata_context = true }))
         assert.isFalse(M.includeBookMetadataContext({ include_book_metadata_context = false }))
+        assert.isFalse(M.includeBookMetadataContext({ use_book_context = true }))
         assert.isFalse(M.includeBookMetadataContext({}))
         assert.isFalse(M.includeBookMetadataContext(nil))
     end),
@@ -311,8 +312,8 @@ local tests = {
         assert.equal("SYS", M.withBookToolsGuidance("SYS", false))
         local enabled = M.withBookToolsGuidance("SYS", true)
         assert.isTrue(enabled:sub(1, 3) == "SYS", "existing prompt must be kept first")
-        assert.isTrue(enabled:find("book tools", 1, true) ~= nil, "guidance missing")
-        assert.isTrue(M.withBookToolsGuidance(nil, true):find("book tools", 1, true) ~= nil)
+        assert.isTrue(#enabled > #"SYS", "enabled guidance must be appended")
+        assert.isTrue(M.withBookToolsGuidance(nil, true) ~= "")
         assert.equal("", M.withBookToolsGuidance(nil, false))
     end),
 

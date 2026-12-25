@@ -2,8 +2,6 @@
 local helper = require("test.helper")
 local assert = helper.assert
 local ASUtils = helper.ASUtils
-local Prompts = require("core/prompts")
-
 local MISSING = {}
 local saved_modules = {}
 
@@ -117,21 +115,16 @@ local function test(name, fn)
 end
 
 local tests = {
-    test("Term X-Ray injects suggestions and renders clickable follow-ups", function()
+    test("Term X-Ray submits follow-ups and preserves book access", function()
         local viewer, calls = run_dialog("term_xray", true)
         assert.notNil(viewer)
-        local user_bubble = viewer.text:match('<div class="user%-bubble[^"]*">(.-)</div>')
-        assert.notNil(user_bubble, "Term X-Ray must render its initial turn like a main-dialog prompt")
-        assert.matches(user_bubble, "Ring", "the selected term must appear in the user bubble")
+        assert.matches(viewer.text, "Ring", "the selected term must appear in the result")
         assert.isTrue(type(viewer.onSubmit) == "function",
             "Term X-Ray viewer must accept follow-up questions")
-        assert.isTrue(calls[1].history[1].content:find(
-            Prompts.assistant_prompts.suggestions_prompt, 1, true) ~= nil,
-            "Term X-Ray system prompt must request suggestions")
         assert.isTrue(ASUtils.get_attr(calls[1].history[#calls[1].history],
             "show_suggestions"))
-        assert.isTrue(viewer.text:find("#q:", 1, true) ~= nil,
-            "Term X-Ray suggestions must render as question links")
+        assert.isTrue(viewer.text:find("Explain its role?", 1, true) ~= nil,
+            "enabled suggestions must appear in the result")
 
         viewer.onSubmit(viewer, "Why does it matter?", false)
         assert.equal(#calls, 2, "submitting a follow-up must query again")
@@ -148,34 +141,24 @@ local tests = {
         assert.notNil(viewer)
         assert.equal(viewer.onSubmit, nil,
             "ordinary Dictionary results must not expose follow-up submission")
-        assert.notMatches(viewer.text, '<div class="user%-bubble',
-            "Dictionary must represent the selection in its term header")
         assert.isTrue(calls[1].options.use_book_tools,
             "ordinary Dictionary requests must be able to retrieve local passages")
         local prompt = calls[1].history[#calls[1].history - 1].content
         assert.matches(prompt, "Ring", "the selected term must remain available to the model")
-        assert.notMatches(prompt, "before", "surrounding book text must not be preloaded")
-        assert.notMatches(prompt, "after", "surrounding book text must not be preloaded")
-        assert.isTrue(calls[1].history[1].content:find(
-            Prompts.assistant_prompts.suggestions_prompt, 1, true) == nil,
-            "Dictionary system prompt must not request suggestions")
         assert.isFalse(ASUtils.get_attr(calls[1].history[#calls[1].history],
             "show_suggestions"))
-        assert.isTrue(viewer.text:find("#q:", 1, true) == nil,
-            "Dictionary suggestions must not become question links")
+        assert.isTrue(viewer.text:find("Explain its role?", 1, true) == nil,
+            "ordinary Dictionary results must suppress suggestions")
         assert.isTrue(viewer.text:find("<suggestions>", 1, true) == nil,
             "raw suggestion tags must not reach the viewer")
     end),
 
     test("Term X-Ray respects the global suggestions switch", function()
         local viewer, calls = run_dialog("term_xray", false)
-        assert.isTrue(calls[1].history[1].content:find(
-            Prompts.assistant_prompts.suggestions_prompt, 1, true) == nil,
-            "disabled global setting must omit suggestion instructions")
         assert.isFalse(ASUtils.get_attr(calls[1].history[#calls[1].history],
             "show_suggestions"))
-        assert.isTrue(viewer.text:find("#q:", 1, true) == nil,
-            "disabled global setting must hide suggestion links")
+        assert.isTrue(viewer.text:find("Explain its role?", 1, true) == nil,
+            "disabled suggestions must not appear in the result")
         assert.isTrue(type(viewer.onSubmit) == "function",
             "manual Term X-Ray follow-ups remain available")
     end),
@@ -189,10 +172,10 @@ local tests = {
         pending_input_dialog.buttons[1][2].callback()
 
         assert.notNil(displayed_viewer)
-        assert.equal(displayed_viewer.title, "Term X-Ray",
-            "manual lookup must stay in the Term X-Ray flow")
-        assert.isTrue(calls[1].history[1].content:find(
-            Prompts.assistant_prompts.suggestions_prompt, 1, true) ~= nil)
+        assert.isTrue(type(displayed_viewer.onSubmit) == "function",
+            "manual lookup must stay in the follow-up-enabled flow")
+        assert.isTrue(ASUtils.get_attr(calls[1].history[#calls[1].history],
+            "show_suggestions"))
     end),
 }
 

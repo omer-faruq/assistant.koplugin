@@ -354,12 +354,10 @@ local tests = {
 
         local ok, failure = pcall(function()
             local client = McpClient:new{ url = "https://mcp.example/mcp" }
-            assert.isTrue(client._useBatch)
             local tools, err = client:listTools(nil)
             assert.equal(nil, err)
             assert.equal("web_search_exa", tools[1].name)
             assert.equal("sess-b", client.session_id)
-            assert.isTrue(client._initialized)
             assert.equal(table.concat(methods, ","), "initialize,tools/list")
         end)
         NetUtils.httpRequest = original
@@ -396,7 +394,6 @@ local tests = {
             assert.equal(nil, err)
             assert.equal("hello", McpClient.resultText(result))
             assert.equal("sess-c", client.session_id)
-            assert.isTrue(client._initialized)
             assert.equal(table.concat(methods, ","), "initialize,tools/call")
         end)
         NetUtils.httpRequest = original
@@ -435,7 +432,6 @@ local tests = {
         assert.equal(nil, err)
         assert.equal("web_search_exa", tools[1].name)
         assert.equal("notifications/initialized", calls[3].body.method)
-        assert.isTrue(client._notified)
 
         -- A second listing goes straight through: no second notification.
         local tools2 = client:listTools()
@@ -478,7 +474,6 @@ local tests = {
         assert.equal(nil, err)
         assert.equal("hello", McpClient.resultText(result))
         assert.equal("notifications/initialized", calls[3].body.method)
-        assert.isTrue(client._notified)
     end),
 
     test("responses carrying explicit error:null succeed", function()

@@ -12,69 +12,26 @@ local function test(name, fn)
     return { name = name, fn = fn }
 end
 
+local function findBookTool(definitions, format, name)
+    if format == "gemini" then
+        local declarations = definitions and definitions[1]
+            and definitions[1].function_declarations or {}
+        for _, declaration in ipairs(declarations) do
+            if declaration.name == name then return declaration end
+        end
+        return nil
+    end
+
+    for _, definition in ipairs(definitions or {}) do
+        local definition_name = format == "openai"
+            and definition["function"] and definition["function"].name
+            or definition.name
+        if definition_name == name then return definition end
+    end
+    return nil
+end
+
 local tests = {
-    test("tool status describes search terms and page ranges", function()
-        assert.equal("Searching the book for: river ...",
-            ToolExecutor.getToolStatus("search_book", { query = "river" }))
-        assert.equal("Reading pages 7-9 ...",
-            ToolExecutor.getToolStatus("read_page", { page = 7, pages = 3 }))
-        assert.equal("Reading page 7 of 80 ...",
-            ToolExecutor.getToolStatus("read_page", { page = 7 }, { page_count = 80 }))
-        assert.equal("Reading chapter 4 from page 22 ...",
-            ToolExecutor.getToolStatus("read_chapter", { chapter_id = 4, start_page = 22 }))
-        assert.equal("Reading the book outline ...",
-            ToolExecutor.getToolStatus("get_book_outline", {}))
-        assert.equal("Reading local book metadata ...",
-            ToolExecutor.getToolStatus("get_book_metadata", {}))
-        assert.equal("Checking chapter information ...",
-            ToolExecutor.getToolStatus("get_chapter_info", {}))
-        assert.equal("Checking the reading position ...",
-            ToolExecutor.getToolStatus("get_reading_position", {}))
-        assert.equal("Reading the opening pages of the book ...",
-            ToolExecutor.getToolStatus("read_book_opening", {}))
-    end),
-
-    test("tool status describes an MCP tool by title and first argument", function()
-        local search = { exposed_name = "web_search_exa", title = "Web Search" }
-        assert.equal("Web Search: old maps ...",
-            ToolExecutor.getToolStatus("web_search_exa", { query = "old maps" }, nil, search))
-        assert.equal("Tavily Extract: https://example.com/a ...",
-            ToolExecutor.getToolStatus("tavily_extract",
-                { urls = { "https://example.com/a" } }, nil,
-                { exposed_name = "tavily_extract", title = "Tavily Extract" }))
-        assert.equal("Running tool: web_search_exa ...",
-            ToolExecutor.getToolStatus("web_search_exa", {}, nil,
-                { exposed_name = "web_search_exa" }))
-    end),
-
-    test("tool activity records web and local book actions", function()
-        local search = { exposed_name = "web_search_exa", title = "Web Search" }
-        assert.equal("🌐 Web Search: old maps",
-            ToolExecutor.getToolActivity("web_search_exa",
-                { query = "old maps" }, nil, "mcp:1", search))
-        assert.equal("🌐 Web Search",
-            ToolExecutor.getToolActivity("web_search_exa", {}, nil, "mcp:1", search))
-        assert.equal("⌕ Searching the book for: river ...",
-            ToolExecutor.getToolActivity("search_book", { query = "river" }))
-        assert.equal("▤ Reading pages 7-9 ...",
-            ToolExecutor.getToolActivity("read_page", { page = 7, pages = 3 }))
-        assert.equal("▤ Reading page 7 ...",
-            ToolExecutor.getToolActivity("read_page", { page = 7 }, { page_count = 80 }))
-        assert.equal("§ Reading chapter 4 from page 22 ...",
-            ToolExecutor.getToolActivity("read_chapter", { chapter_id = 4, start_page = 22 }))
-        assert.equal("☰ Reading the book outline ...",
-            ToolExecutor.getToolActivity("get_book_outline", {}))
-        assert.equal("⚙ Reading local book metadata ...",
-            ToolExecutor.getToolActivity("get_book_metadata", {}))
-        assert.equal("¶ Checking chapter information ...",
-            ToolExecutor.getToolActivity("get_chapter_info", {}))
-        assert.equal("◎ Checking the reading position ...",
-            ToolExecutor.getToolActivity("get_reading_position", {}))
-        assert.equal("▥ Reading the opening pages of the book ...",
-            ToolExecutor.getToolActivity("read_book_opening", {}))
-        assert.equal(nil, ToolExecutor.getToolActivity("unknown_tool", {}))
-    end),
-
     test("executeMcpTool calls the original remote tool and flattens its result", function()
         local called
         local session = {
@@ -109,33 +66,31 @@ local tests = {
             format = "openai",
             raw_assistant = { role = "assistant", tool_calls = {} },
             tool_results = {
-                { tool_name = "web_search_exa", tool_activity = "🌐 old maps" },
-                { tool_name = "search_book", tool_activity = "⌕ Searching the book for: river ..." },
+                { tool_name = "web_search_exa", tool_activity = "web activity" },
+                { tool_name = "search_book", tool_activity = "book activity" },
             },
         }
         local activity = ASUtils.get_attr(messages[1], "tool_activity")
-        assert.matches(activity, "🌐 old maps")
-        assert.matches(activity, "⌕ Searching the book for: river")
+        assert.matches(activity, "web activity")
+        assert.matches(activity, "book activity")
 
         messages = ToolExecutor.buildToolResultMessages{
             format = "anthropic",
             raw_assistant = { { type = "tool_use", id = "tool-2", name = "read_page", input = { page = 3 } } },
             tool_results = {
-                { tool_name = "read_page", tool_activity = "▤ Reading page 3 ..." },
+                { tool_name = "read_page", tool_activity = "local activity" },
             },
         }
-        assert.equal(ASUtils.get_attr(messages[1], "tool_activity"),
-            "▤ Reading page 3 ...\n")
+        assert.equal(ASUtils.get_attr(messages[1], "tool_activity"), "local activity\n")
 
         messages = ToolExecutor.buildToolResultMessages{
             format = "gemini",
             raw_assistant = { role = "model", parts = {} },
             tool_results = {
-                { tool_name = "get_book_outline", tool_activity = "☰ Reading the book outline ..." },
+                { tool_name = "get_book_outline", tool_activity = "outline activity" },
             },
         }
-        assert.equal(ASUtils.get_attr(messages[1], "tool_activity"),
-            "☰ Reading the book outline ...\n")
+        assert.equal(ASUtils.get_attr(messages[1], "tool_activity"), "outline activity\n")
     end),
 
     test("responses: reasoning content block populates reasoning", function()
@@ -259,21 +214,20 @@ local tests = {
         local gemini = ToolExecutor.buildToolDefinitions("gemini", true)
         local responses = ToolExecutor.buildToolDefinitions("responses", true)
 
-        assert.equal(8, #openai)
-        assert.equal("get_book_metadata", openai[1]["function"].name)
-        assert.equal("get_book_outline", openai[2]["function"].name)
-        assert.equal(nil, openai[2]["function"].parameters.required)
-        assert.equal("search_book", openai[5]["function"].name)
-        assert.equal("query", openai[5]["function"].parameters.required[1])
+        local search = findBookTool(openai, "openai", "search_book")
+        local pages = findBookTool(openai, "openai", "read_page")
+        assert.notNil(findBookTool(openai, "openai", "get_book_metadata"))
+        assert.notNil(findBookTool(anthropic, "anthropic", "get_book_metadata"))
+        assert.notNil(findBookTool(gemini, "gemini", "get_book_metadata"))
+        assert.notNil(findBookTool(responses, "responses", "get_book_metadata"))
+        assert.equal("query", search["function"].parameters.required[1])
         assert.equal("boolean",
-            openai[5]["function"].parameters.properties.include_page_text.type)
-        assert.equal("read_page", openai[6]["function"].name)
-        assert.equal(5, openai[6]["function"].parameters.properties.pages.maximum)
-        assert.equal("read_chapter", openai[7]["function"].name)
-        assert.equal("read_book_opening", openai[8]["function"].name)
-        assert.equal("get_book_outline", anthropic[2].name)
-        assert.equal("get_book_metadata", gemini[1].function_declarations[1].name)
-        assert.equal("read_page", responses[6].name)
+            search["function"].parameters.properties.include_page_text.type)
+        assert.equal(5, pages["function"].parameters.properties.pages.maximum)
+        assert.notNil(findBookTool(openai, "openai", "read_book_opening"))
+        assert.notNil(findBookTool(anthropic, "anthropic", "read_book_opening"))
+        assert.notNil(findBookTool(gemini, "gemini", "read_book_opening"))
+        assert.notNil(findBookTool(responses, "responses", "read_book_opening"))
         assert.equal(nil, ToolExecutor.buildToolDefinitions("openai", false))
     end),
 

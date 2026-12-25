@@ -49,9 +49,12 @@ local tests = {
 
     test("fetchRaw reports cancellation", function()
         local saved = Trapper.dismissableRunInSubprocess
-        Trapper.dismissableRunInSubprocess = function() return false end
-        local response, err = NetUtils.fetchRaw("https://mcp.example/mcp", nil, "{}", nil)
+        local ok, response, err = pcall(function()
+            Trapper.dismissableRunInSubprocess = function() return false end
+            return NetUtils.fetchRaw("https://mcp.example/mcp", nil, "{}", nil)
+        end)
         Trapper.dismissableRunInSubprocess = saved
+        if not ok then error(response, 0) end
         assert.equal(response, nil)
         assert.equal(err, NetUtils.HANDLERCODE.CODE_CANCELLED)
     end),

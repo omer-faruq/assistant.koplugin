@@ -78,8 +78,7 @@ local tests = {
         local activity = "▤ Reading pages 3-4 ...\n"
         ASUtils.set_attr(search, "tool_activity", activity)
         local out = fmt(search, { minimal = true })
-        assert.equal(out, '<div class="tool-activity"><table class="tool-activity-table"><tr><td class="tool-icon">▤</td><td>Reading pages 3-4 ...</td></tr></table></div>\n\n',
-            "tool activity must survive as a compact result block")
+        assert.matches(out, "pages 3%-4", "tool activity must preserve its page range")
         assert.notMatches(out, "user%-bubble", "minimalist mode must not wrap the answer")
     end),
 

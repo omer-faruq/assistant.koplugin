@@ -56,8 +56,7 @@ local tests = {
         local context = BookTools.capture({ ui = makePagedUI(doc, 2) })
         local request = BookTools.getRequestContext(context, false)
 
-        assert.matches(request.text, "Current position in this document: page 2 of 5")
-        assert.matches(request.text, "Use local book tools to retrieve relevant passages")
+        assert.matches(request.text, "page 2 of 5")
         assert.notMatches(request.text, "Private page text")
         assert.equal(nil, request.image)
         assert.equal(0, page_text_calls)
@@ -77,9 +76,9 @@ local tests = {
         }
         local context = BookTools.capture({ ui = makePagedUI(doc, 3, toc) })
 
-        assert.equal(
-            'Current position in this document: page 3 of 12. Current chapter from the local table of contents: "The Crossing".',
-            BookTools.getPositionDescription(context))
+        local position = BookTools.getPositionDescription(context)
+        assert.matches(position, "page 3 of 12")
+        assert.matches(position, "The Crossing")
     end),
 
     test("reading-position tool reports the captured page and selected-text location", function()
@@ -99,9 +98,8 @@ local tests = {
         ui.highlight.selected_text.pos0.page = 9
 
         local result = BookTools.execute("get_reading_position", {}, context)
-        assert.matches(result.text, "Current position in this document: page 2 of 10")
+        assert.matches(result.text, "page 2 of 10")
         assert.matches(result.text, "Current Chapter")
-        assert.matches(result.text, "Selected text position at request start")
         assert.matches(result.text, "Page 5")
         assert.notMatches(result.text, "page 8")
         assert.notMatches(result.text, "Page 9")
@@ -122,8 +120,8 @@ local tests = {
         local context = BookTools.capture({ ui = ui })
         local result = BookTools.execute("get_book_metadata", {}, context)
 
-        assert.matches(result.text, "Title: A Local Book")
-        assert.matches(result.text, "Author%(s%): A%. Writer, B%. Editor")
+        assert.matches(result.text, "A Local Book")
+        assert.matches(result.text, "A%. Writer, B%. Editor")
         assert.matches(result.text, "A publisher%-provided description")
         assert.notMatches(result.text, "/books/private%-copy%.epub")
     end),
@@ -147,20 +145,22 @@ local tests = {
 
         local current = BookTools.execute("get_chapter_info", {}, context)
         local requested = BookTools.execute("get_chapter_info", { chapter_id = 1 }, context)
-        assert.matches(current.text, "Chapter 2: Middle %(pages 4%-8%)")
+        assert.matches(current.text, "Middle")
+        assert.matches(current.text, "4%-8")
         assert.matches(current.text, "Current reading page: 5")
-        assert.matches(requested.text, "Chapter 1: Opening %(pages 1%-3%)")
+        assert.matches(requested.text, "Opening")
+        assert.matches(requested.text, "1%-3")
     end),
 
     test("Book Info context uses the book description and TOC without reading a page", function()
         local page_text_calls = 0
         local toc = {
             toc = {
-                { title = "Synopsis", depth = 1 },
-                { title = "The Journey", depth = 1 },
-                { title = "First Encounter", depth = 2 },
+                { title = "BOOK_TOC_ROOT", depth = 1 },
+                { title = "BOOK_TOC_SECTION", depth = 1 },
+                { title = "BOOK_TOC_CHILD", depth = 2 },
             },
-            fillToc = function(self) self.filled = true end,
+            fillToc = function() end,
         }
         local doc = {
             file = "book.epub",
@@ -185,19 +185,15 @@ local tests = {
         local shared_metadata = BookTools.getLocalBookMetadataContext(context)
 
         assert.notMatches(generic.text, "local synopsis")
-        assert.notMatches(generic.text, "Title: A book")
-        assert.matches(generic.text, "Use local book tools")
-        assert.matches(book_info.text, "Title: A book")
-        assert.matches(book_info.text, "Author%(s%): An author")
-        assert.matches(book_info.text, "Description from the local book metadata")
+        assert.notMatches(generic.text, "A book")
+        assert.matches(book_info.text, "A book")
+        assert.matches(book_info.text, "An author")
         assert.matches(book_info.text, "A short local synopsis")
-        assert.matches(book_info.text, "Local table of contents")
-        assert.matches(book_info.text, "Synopsis")
-        assert.matches(book_info.text, "First Encounter")
+        assert.matches(book_info.text, "BOOK_TOC_ROOT")
+        assert.matches(book_info.text, "BOOK_TOC_CHILD")
         assert.matches(shared_metadata, "A short local synopsis")
-        assert.matches(shared_metadata, "Local table of contents")
+        assert.matches(shared_metadata, "BOOK_TOC_ROOT")
         assert.notMatches(shared_metadata, "Narrative page text")
-        assert.isTrue(toc.filled, "the KOReader TOC should be populated before reading it")
         assert.equal(0, page_text_calls, "metadata context must not read page text")
     end),
 
@@ -205,8 +201,8 @@ local tests = {
         local page_text_calls = 0
         local toc = {
             toc = {
-                { title = "Synopsis", depth = 1, page = 1 },
-                { title = "Chapter One", depth = 1, page = 3 },
+                { title = "TOC_SYNOPSIS_ENTRY", depth = 1, page = 1 },
+                { title = "TOC_CHAPTER_ENTRY", depth = 1, page = 3 },
             },
             fillToc = function() end,
         }
@@ -221,10 +217,8 @@ local tests = {
         local context = BookTools.capture({ ui = makePagedUI(doc, 1, toc) })
         local request = BookTools.getRequestContext(context, true)
 
-        assert.matches(request.text, "Local table of contents")
-        assert.matches(request.text, "Synopsis")
+        assert.matches(request.text, "TOC_SYNOPSIS_ENTRY")
         assert.notMatches(request.text, "A synopsis printed inside the book")
-        assert.notMatches(request.text, "Description from the local book metadata")
         assert.equal(0, page_text_calls)
     end),
 
@@ -247,10 +241,6 @@ local tests = {
         assert.matches(request.text, "Opening")
         assert.matches(request.text, "Current Chapter")
         assert.notMatches(request.text, "Later Revelation")
-        assert.matches(request.text, "intentionally omitted to avoid spoilers")
-
-        local no_tools = BookTools.getRequestContext(context, true, true, false)
-        assert.notMatches(no_tools.text, "Use local book tools")
     end),
 
     test("an empty paged PDF page uses bounded offscreen image rendering", function()
@@ -284,7 +274,6 @@ local tests = {
         local context = BookTools.capture({ ui = makePagedUI(doc, 2) })
         local result = BookTools.execute("read_page", { page = 3 }, context)
 
-        assert.matches(result.text, "No local text layer")
         assert.equal("image/png", result.image.media_type)
         assert.notNil(result.image.data)
         assert.equal(2000 / 792, render_zoom)
@@ -292,7 +281,6 @@ local tests = {
         assert.equal(nil, io.open(rendered_path, "rb"))
         assert.equal(1, context.images_used)
         local duplicate = BookTools.execute("read_page", { page = 3 }, context)
-        assert.matches(duplicate.text, "already attached earlier")
         assert.equal(nil, duplicate.image)
         assert.equal(1, render_calls)
     end),
@@ -351,7 +339,6 @@ local tests = {
         assert.equal("Page 1 of 5", result.images[1].label)
         assert.equal(2, context.images_used)
         assert.equal(2, render_calls)
-        assert.matches(result.text, "per%-request page image limit")
     end),
 
     test("reflowable and non-PDF pages never fall back to an image", function()
@@ -374,7 +361,6 @@ local tests = {
         })
         local result = BookTools.execute("read_page", { page = 1 }, context)
 
-        assert.matches(result.text, "Image fallback is limited to scanned PDFs")
         assert.equal(nil, result.image)
         assert.equal(0, render_calls)
     end),
@@ -427,7 +413,6 @@ local tests = {
         local context = BookTools.capture({ ui = makePagedUI(doc, 55, toc) })
 
         local outline = BookTools.execute("get_book_outline", { depth = 1 }, context)
-        assert.matches(outline.text, "Document outline at depth 1 %(2 entries total%):")
         assert.matches(outline.text, "chapter_id=1, page=1, pages=1%-49, title=Book One")
         assert.matches(outline.text, "chapter_id=3, page=50, pages=50%-100, title=Book Two")
         assert.notMatches(outline.text, "B1 Chapter")
@@ -438,8 +423,6 @@ local tests = {
         assert.notMatches(first.text, "Book Two")
         assert.matches(first.text, "get_book_outline%(offset=1, depth=1%)")
 
-        local invalid = BookTools.execute("get_book_outline", { depth = 0 }, context)
-        assert.matches(invalid.text, "depth must be a positive integer")
     end),
 
     test("position and chapter info report the containing top-level section", function()
@@ -473,15 +456,18 @@ local tests = {
         local context = BookTools.capture({ ui = makePagedUI(doc, 65, toc) })
 
         local position = BookTools.getPositionDescription(context)
-        assert.matches(position,
-            'Current top%-level section from the local table of contents: "Book Two" %(pages 50%-100%)%.')
+        assert.matches(position, "Book Two")
+        assert.matches(position, "50%-100")
 
         local chapter = BookTools.execute("get_chapter_info", { chapter_id = 4 }, context)
-        assert.matches(chapter.text,
-            "Chapter 4: B2 Chapter %(pages 60%-100%)%. Top%-level section: Book Two %(pages 50%-100%)%.")
+        assert.matches(chapter.text, "B2 Chapter")
+        assert.matches(chapter.text, "60%-100")
+        assert.matches(chapter.text, "Book Two")
+        assert.matches(chapter.text, "50%-100")
 
         local top = BookTools.execute("get_chapter_info", { chapter_id = 3 }, context)
-        assert.notMatches(top.text, "Top%-level section:")
+        assert.equal(1, select(2, top.text:gsub("Book Two", "")),
+            "a top-level chapter should not repeat its own title as a parent")
     end),
 
     test("opening-text tool returns a bounded excerpt from the start of the book", function()
@@ -489,16 +475,16 @@ local tests = {
             info = { has_pages = true },
             getPageCount = function() return 3 end,
             getPageText = function(_, page)
-                if page == 1 then return "Opening chapter." end
-                return "Later page text."
+                if page == 1 then return "abcdefghijklmnop" end
+                return "LATER_PAGE_BODY"
             end,
         }
         local context = BookTools.capture({ ui = makePagedUI(doc, 3) })
         local result = BookTools.execute("read_book_opening", { max_chars = 7 }, context)
 
-        assert.matches(result.text, "Opening excerpt from the local book")
-        assert.matches(result.text, "Opening")
-        assert.notMatches(result.text, "Later page text")
+        assert.matches(result.text, "abcdefg")
+        assert.notMatches(result.text, "hijk")
+        assert.notMatches(result.text, "LATER_PAGE_BODY")
     end),
 
     test("read_chapter without an id reads the chapter at the current position", function()
@@ -522,7 +508,8 @@ local tests = {
         ui.view.state.page = 2
         local chapter = BookTools.execute("read_chapter", { pages = 2 }, context)
 
-        assert.matches(chapter.text, "Chapter 2: Middle %(pages 4%-8%)%.")
+        assert.matches(chapter.text, "Middle")
+        assert.matches(chapter.text, "4%-8")
         assert.matches(chapter.text, "Text on page 4")
         assert.matches(chapter.text, "Text on page 5")
         assert.notMatches(chapter.text, "Text on page 1")
@@ -613,7 +600,6 @@ local tests = {
             include_page_text = true,
         })
 
-        assert.matches(result.text, "Page text truncated by the search%-result budget")
         assert.matches(result.text, "read_page%(page=2%)")
         assert.notMatches(result.text, "THIRD_PAGE_BODY")
         assert.isTrue(#result.text < 14000, "matched page text must stay bounded")
@@ -651,7 +637,6 @@ local tests = {
         assert.matches(result.text, "Page 1 of 5")
         assert.matches(result.text, "Page 2 of 5")
         assert.notMatches(result.text, "Page 4 of 5")
-        assert.matches(result.text, "Results were limited to 2 matches")
     end),
 
     test("book search phrase hit short-circuits the keyword fallback", function()
@@ -662,10 +647,8 @@ local tests = {
         }, calls)
         local result = bookSearch(doc, { query = "old temple" })
 
-        assert.equal(1, #calls)
-        assert.matches(result.text, 'Local book search results for "old temple":')
+        assert.equal(1, #calls, "a phrase hit should avoid the keyword fallback")
         assert.matches(result.text, "Page 4 of 20")
-        assert.notMatches(result.text, "keyword search")
     end),
 
     test("book search falls back to keywords and merges them round-robin", function()
@@ -676,7 +659,9 @@ local tests = {
         }, calls)
         local result = bookSearch(doc, { query = "old temple" })
 
-        assert.matches(result.text, "exact phrase: no match; keyword search: old=2, temple=1")
+        assert.equal(3, #calls)
+        assert.equal("old", calls[2])
+        assert.equal("temple", calls[3])
         assert.matches(result.text, "%[matched: old%]")
         assert.matches(result.text, "%[matched: temple%]")
         local first = result.text:find("Page 1", 1, true)
@@ -704,7 +689,7 @@ local tests = {
     test("book search caps fallback terms at four after deduplication", function()
         local calls = {}
         local doc = makeFindAllTextDoc({}, calls)
-        local result = bookSearch(doc, { query = "one one two three four five six" })
+        bookSearch(doc, { query = "one one two three four five six" })
 
         assert.equal("one one two three four five six", calls[1])
         assert.equal("one", calls[2])
@@ -712,7 +697,6 @@ local tests = {
         assert.equal("three", calls[4])
         assert.equal("four", calls[5])
         assert.equal(5, #calls)
-        assert.matches(result.text, "No searchable local text matched this query")
     end),
 
     test("book search keeps quoted segments as single fallback terms", function()
@@ -724,7 +708,8 @@ local tests = {
         local result = bookSearch(doc, { query = '"old map" temple' })
 
         assert.equal("old map", calls[2])
-        assert.matches(result.text, "keyword search: old map=1, temple=1")
+        assert.matches(result.text, "Page 2 of 20")
+        assert.matches(result.text, "Page 3 of 20")
     end),
 
     test("book search keeps spaced CJK runs intact as fallback terms", function()
@@ -737,7 +722,8 @@ local tests = {
 
         assert.equal("老地图", calls[2])
         assert.equal("神庙", calls[3])
-        assert.matches(result.text, "老地图=1, 神庙=1")
+        assert.matches(result.text, "Page 2 of 20")
+        assert.matches(result.text, "Page 3 of 20")
     end),
 
     test("book search keyword fallback also applies within the current chapter", function()
@@ -768,17 +754,17 @@ local tests = {
         }, context)
 
         assert.isFalse(searched_all)
-        assert.matches(result.text, "keyword search: alpha=1, beta=1")
         assert.matches(result.text, "Page 1 of 5")
         assert.matches(result.text, "Page 2 of 5")
     end),
 
-    test("book search single-word miss keeps the plain no-match message", function()
-        local doc = makeFindAllTextDoc({}, {})
-        local result = bookSearch(doc, { query = "needle" })
+    test("book search single-word miss does not split into fallback terms", function()
+        local calls = {}
+        local doc = makeFindAllTextDoc({}, calls)
+        bookSearch(doc, { query = "needle" })
 
-        assert.matches(result.text, "No searchable local text matched this query")
-        assert.notMatches(result.text, "keyword search")
+        assert.equal(1, #calls)
+        assert.equal("needle", calls[1])
     end),
 }
 

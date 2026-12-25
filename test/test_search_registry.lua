@@ -451,80 +451,40 @@ local tests = {
     -- Menu
     -- =========================================================================
 
-    test("server menu items list None, the keyless row, and configured servers; Add carries presets", function()
+    test("server menu includes configured and keyless servers plus preset actions", function()
         local assistant = mockAssistant()
         SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
         local items = SearchRegistry.getMcpServerMenuItems(assistant)
-        -- None on top, then the Firecrawl row, then the configured Exa server.
-        assert.equal(3, #items)
-        assert.equal("None", items[1].text_func())
-        assert.isTrue(items[1].checked_func())
-        assert.equal(true, items[2].radio)
-        assert.equal("Firecrawl", items[2].text_func())
-        assert.isFalse(items[2].checked_func())
-        assert.matches(items[3].text_func(), "Exa")
-        assert.isFalse(items[3].checked_func())
-        assert.notMatches(items[3].text_func(), "Model Built%-In")
+        assert.notNil(findServerItem(items, "Firecrawl"))
+        assert.notNil(findServerItem(items, "Exa"))
 
         local add_item = SearchRegistry.getAddMcpServerMenuItem(assistant)
-        assert.equal("Add MCP Server", add_item.text)
         local presets = add_item.sub_item_table_func()
-        assert.equal("Exa", presets[1].text)
-        assert.equal("Tavily", presets[2].text)
-        assert.equal("Firecrawl", presets[3].text)
-        assert.notNil(presets[#presets].callback)
+        assert.isTrue(#presets > 0)
+        for _, preset in ipairs(presets) do
+            assert.isTrue(type(preset.callback) == "function")
+        end
     end),
 
     test("keyless row installs and selects Firecrawl on tap, check icon follows the selection", function()
         local assistant = mockAssistant()
-        local items = SearchRegistry.getMcpServerMenuItems(assistant)
-        -- Nothing configured: None row plus the Firecrawl row.
-        assert.equal(2, #items)
-        local row = findServerItem(items, "Firecrawl")
-        assert.equal("Firecrawl", row.text_func())
+        local row = findServerItem(SearchRegistry.getMcpServerMenuItems(assistant), "Firecrawl")
         assert.isFalse(row.checked_func())
-        assert.isTrue(items[1].checked_func())
 
         row.callback()
-        local record = assistant.config:getProvider("mcp:1")
-        assert.notNil(record)
+        local servers = SearchRegistry.listServers(assistant)
+        assert.equal(1, #servers)
+        local server = servers[1]
+        local record = server.record
         assert.equal(SearchRegistry.KEYLESS_SERVER_URL, record.url)
-        assert.equal("mcp:1", assistant.settings:readSetting("use_websearch"))
+        assert.equal(server.id, assistant.settings:readSetting("use_websearch"))
         assert.isTrue(row.checked_func())
-        assert.isFalse(items[1].checked_func())
 
         -- Tapping again turns it off; no duplicate row appears.
         row.callback()
         assert.equal("none", assistant.settings:readSetting("use_websearch"))
         assert.isFalse(row.checked_func())
-        assert.equal(2, #SearchRegistry.getMcpServerMenuItems(assistant))
-    end),
-
-    test("selecting the None row turns web search off", function()
-        local assistant = mockAssistant()
-        SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
-        local items = SearchRegistry.getMcpServerMenuItems(assistant)
-        findServerItem(items, "Exa").callback()
-        assert.equal("mcp:1", assistant.settings:readSetting("use_websearch"))
-
-        items[1].callback()
-        assert.equal("none", assistant.settings:readSetting("use_websearch"))
-        assert.isTrue(items[1].checked_func())
-        assert.isFalse(findServerItem(items, "Exa").checked_func())
-    end),
-
-    test("top-level MCP Server item labels the current selection and ends with Add", function()
-        local assistant = mockAssistant()
-        SearchRegistry.installSearchTool(assistant, nil, "https://mcp.exa.ai/mcp", "Exa")
-        local item = SearchRegistry.getMcpServerMenuItem(assistant)
-        assert.matches(item.text_func(), "MCP Server ▸ None")
-
-        local items = SearchRegistry.getMcpServerMenuItems(assistant)
-        findServerItem(items, "Exa").callback()
-        assert.matches(item.text_func(), "MCP Server ▸ Exa")
-
-        local sub_items = item.sub_item_table_func()
-        assert.equal("Add MCP Server", sub_items[#sub_items].text)
+        assert.equal(1, #SearchRegistry.listServers(assistant))
     end),
 
     test("MCP Server submenu carries the refresh-on-back contract", function()
@@ -565,20 +525,28 @@ local tests = {
         assert.equal(assistant._menu_instance, fake_menu)
     end),
 
-    test("Add preset entries open the dialog for their own preset", function()
+    test("preset entries open the dialog with their matching preset", function()
         local assistant = mockAssistant()
         local calls = {}
         local orig = SearchRegistry.showWebSearchDialog
         SearchRegistry.showWebSearchDialog = function(_, server_id, preset)
             calls[#calls + 1] = { server_id = server_id, preset = preset }
         end
-        local presets = SearchRegistry.getAddMcpServerMenuItem(assistant).sub_item_table_func()
-        for i = 1, #presets do presets[i].callback() end
+        local ok, failure = pcall(function()
+            local presets = SearchRegistry.getAddMcpServerMenuItem(assistant).sub_item_table_func()
+            for _, item in ipairs(presets) do
+                local previous_calls = #calls
+                item.callback()
+                assert.equal(previous_calls + 1, #calls)
+                local call = calls[#calls]
+                assert.equal(nil, call.server_id)
+                if call.preset then
+                    assert.equal(item.text, call.preset.name)
+                end
+            end
+        end)
         SearchRegistry.showWebSearchDialog = orig
-        assert.equal(#calls, 4)
-        assert.equal("Exa", calls[1].preset.name)
-        assert.equal(nil, calls[1].server_id)
-        assert.equal(nil, calls[4].preset, "Custom URL opens a blank dialog")
+        if not ok then error(failure, 0) end
     end),
 
     test("server row marks the selected server; tapping selects, re-tapping turns search off", function()

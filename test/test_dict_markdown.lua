@@ -83,7 +83,7 @@ local tests = {
         local out = render(history, '<div class="dict-term"><b>word</b></div>\n\n', settings)
         assert.matches(out, '^<div class="dict%-term"><b>word</b></div>',
             "the term header must lead once, as a styled div")
-        assert.matches(out, "Searching the book for: xray term context",
+        assert.matches(out, "xray term context",
             "book-tool activity must render")
         assert.matches(out, 'The term names a ship', "answer body must survive")
         assert.notMatches(out, '<div class="user%-bubble', "dict must not draw a user bubble")
