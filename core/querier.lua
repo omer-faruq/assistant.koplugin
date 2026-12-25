@@ -506,26 +506,33 @@ function Querier:query(message_history, title, opts)
     -- always executed and never count toward it. All tool calls count toward
     -- the per-turn tool_call_count shown in the stream status row.
     local tool_call_count = 0
+    local invalid_tool_rounds = 0
 
     local function executeTools(tool_calls_array, web_search_count)
         local err
         local tool_results = {}
-        for _, tool_call in ipairs(tool_calls_array) do
+        for index, tool_call in ipairs(tool_calls_array) do
             tool_call_count = tool_call_count + 1
             self.tool_call_count = tool_call_count
             if query_option.use_stream_mode then
                 self:setToolCallCount(tool_call_count)
             end
+            -- Malformed calls (missing id/name, undecodable arguments) do
+            -- not abort the query: they fall through to the extract_err
+            -- branch below and answer as an error tool result, so the
+            -- model gets another round to correct itself -- the same
+            -- recovery the 429 replay gives a failed request. Only an
+            -- unbounded run of such rounds stops the loop (stageToolRound).
             local tool_call_id, tool_name, args, extract_err =
                 ToolExecutor.extractToolCall(tool_call)
-            if not tool_call_id or not tool_name then
-                err = extract_err
-                logger.warn("executeTools", err)
-                break
+            if not tool_call_id then
+                tool_call_id = "call_synthetic_raw_" .. index
             end
 
-            local mcp_tool = mcp_session and mcp_session.tool_map
-                and mcp_session.tool_map[tool_name] or nil
+            local mcp_tool = nil
+            if tool_name and mcp_session and mcp_session.tool_map then
+                mcp_tool = mcp_session.tool_map[tool_name]
+            end
             local tool_label =
                 ToolExecutor.getToolActivity(tool_name, args, book_context,
                     query_option.use_websearch, mcp_tool)
@@ -550,14 +557,13 @@ function Querier:query(message_history, title, opts)
                 web_search_count = web_search_count + 1
             end
             if extract_err then
-                if mcp_tool then
-                    tool_activity = ToolExecutor.getToolActivity(
-                        tool_name, args, book_context, query_option.use_websearch, mcp_tool)
-                end
+                tool_activity = ToolExecutor.getToolActivity(
+                    tool_name, args, book_context, query_option.use_websearch, mcp_tool)
                 if counts_toward_quota and web_search_count > MAX_WEB_SEARCH_CALLS then
                     result_text = Prompts.maximum_tool_use_prompt
                 else
                     result_text = "Tool arguments are invalid: " .. tostring(extract_err)
+                        .. ". Retry with a valid tool name and JSON arguments matching its schema."
                     if counts_toward_quota and web_search_count >= MAX_WEB_SEARCH_CALLS then
                         result_text = result_text .. Prompts.maximum_tool_use_prompt
                     end
@@ -621,6 +627,7 @@ function Querier:query(message_history, title, opts)
                 result = result_text or "",
                 images = images,
                 tool_call_id = tool_call_id,
+                invalid_args = extract_err and true or nil,
             })
         end
 
@@ -651,6 +658,20 @@ function Querier:query(message_history, title, opts)
             return false, tool_results, web_search_count
         end
         web_search_count = new_web_search_count
+
+        -- Invalid-argument rounds get a bounded number of model retries,
+        -- like the 429 replay budget; a clean round resets the streak.
+        local round_invalid = false
+        for _, tool_result in ipairs(tool_results) do
+            if tool_result.invalid_args then
+                round_invalid = true
+                break
+            end
+        end
+        invalid_tool_rounds = round_invalid and invalid_tool_rounds + 1 or 0
+        if invalid_tool_rounds > MAX_WEB_SEARCH_CALLS * 2 then
+            return false, _("Too many tool-call rounds; aborting."), web_search_count
+        end
 
         local tool_msgs, build_err = ToolExecutor.buildToolResultMessages({
             raw_assistant  = raw_assistant,

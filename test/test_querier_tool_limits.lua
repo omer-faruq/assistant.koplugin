@@ -446,6 +446,76 @@ local tests = {
         end
     end),
 
+    test("malformed tool calls answer as error results and the model can recover", function()
+        local search_calls = 0
+        local restore_mcp = patchMcp(function()
+            search_calls = search_calls + 1
+            return true, "web result"
+        end)
+
+        local ok, failure = pcall(function()
+            local responses = {
+                {
+                    __is_tool_call = true,
+                    raw_assistant = { role = "assistant", content = "" },
+                    tool_calls = {
+                        { arguments = "{}" },
+                        { name = "mcp_search", args = { query = "x" } },
+                    },
+                },
+                "Answer",
+            }
+            local queries = {}
+            local querier = newQuerier(newHandler(responses, queries), nil)
+
+            local answer, err = querier:query(
+                { { role = "user", content = "Question" } },
+                nil,
+                { use_websearch = "mcp:1", use_stream_mode = false, use_book_tools = false })
+
+            assert.equal(nil, err)
+            assert.equal("Answer", answer)
+            assert.equal(1, search_calls, "only the well-formed call reaches the MCP tool")
+            local corrected = false
+            for _, message in ipairs(queries[2]) do
+                if message.role == "tool" and type(message.content) == "string"
+                    and message.content:find("Tool arguments are invalid", 1, true) then
+                    corrected = true
+                end
+            end
+            assert.isTrue(corrected, "the model receives the argument error as a tool result")
+        end)
+
+        restore_mcp()
+        if not ok then
+            error(failure, 0)
+        end
+    end),
+
+    test("repeated invalid tool calls abort after a bounded number of rounds", function()
+        local responses = {}
+        for i = 1, 10 do
+            responses[i] = {
+                __is_tool_call = true,
+                raw_assistant = { role = "assistant", content = "" },
+                tool_calls = { { id = "bad" .. i, arguments = "{}" } },
+            }
+        end
+        responses[11] = "Answer"
+        local queries = {}
+        local querier = newQuerier(newHandler(responses, queries), nil)
+
+        local answer, err = querier:query(
+            { { role = "user", content = "Question" } },
+            nil,
+            { use_websearch = "none", use_stream_mode = false, use_book_tools = false })
+
+        assert.equal(nil, answer)
+        assert.isTrue(tostring(err):find("Too many tool-call rounds", 1, true) ~= nil,
+            "repeated invalid calls must hit the hard stop, got: " .. tostring(err))
+        assert.equal(7, #queries, "seven invalid rounds are attempted before aborting")
+    end),
+
     test("an empty MCP tool selection surfaces user feedback", function()
         local UIManager = require("ui/uimanager")
         local saved_show, saved_close = UIManager.show, UIManager.close

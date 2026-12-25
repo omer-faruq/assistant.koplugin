@@ -419,16 +419,16 @@ function ToolExecutor.buildRawAssistantForToolCall(tool_calls, format, contents)
             end
             table.insert(ret, tc)
         end
-        for _, tc in ipairs(tool_calls) do
-            local id, name, args, err = ToolExecutor.extractToolCall(tc)
-            if err then
-                return false, err
-            end
+        for index, tc in ipairs(tool_calls) do
+            -- Lenient on malformed calls (missing id/name, invalid arguments):
+            -- the caller turns the error into a tool result the model can
+            -- correct instead of aborting the whole query here.
+            local id, name, args = ToolExecutor.extractToolCall(tc)
             table.insert(ret, {
                 type  = "tool_use",
-                id    = id,
-                name  = name,
-                input = args,
+                id    = id or ("call_synthetic_raw_" .. index),
+                name  = name or "",
+                input = args or {},
             })
         end
         return true, ret
@@ -440,16 +440,13 @@ function ToolExecutor.buildRawAssistantForToolCall(tool_calls, format, contents)
             return true, { role = "model", parts = contents.raw_parts }
         end
         local parts = {}
-        for _, tc in ipairs(tool_calls) do
-            local id, name, args, err = ToolExecutor.extractToolCall(tc)
-            if err then
-                return false, err
-            end
+        for index, tc in ipairs(tool_calls) do
+            local id, name, args = ToolExecutor.extractToolCall(tc)
             table.insert(parts, {
                 functionCall = {
-                    name = name,
-                    id = id,
-                    args = args,
+                    name = name or "",
+                    id = id or ("call_synthetic_raw_" .. index),
+                    args = args or {},
                 },
             })
         end
@@ -461,20 +458,20 @@ function ToolExecutor.buildRawAssistantForToolCall(tool_calls, format, contents)
         return true, { role  = "model", parts = parts, }
     else  -- "openai" (and compatible: groq, openrouter, deepseek, mistral, etc.)
         local raw_tool_calls = {}
-        for _, tc in ipairs(tool_calls) do
+        for index, tc in ipairs(tool_calls) do
             local id, name, args, err = ToolExecutor.extractToolCall(tc)
-            if err then
-                return false, err
-            end
-            local raw_arguments = tc.arguments
-                or (type(tc["function"]) == "table" and tc["function"].arguments)
+            local raw_arguments = type(tc) == "table" and (tc.arguments
+                or (type(tc["function"]) == "table" and tc["function"].arguments))
             table.insert(raw_tool_calls, {
-                id = id,
+                id = id or ("call_synthetic_raw_" .. index),
                 type = "function",
                 ["function"] = {
-                    name = name,
-                    arguments = type(raw_arguments) == "string"
-                        and raw_arguments or json.encode(args),
+                    name = name or "",
+                    -- Keep the model's raw string only when it decoded cleanly;
+                    -- a malformed string would make the provider reject the
+                    -- follow-up request carrying this replayed call.
+                    arguments = not err and type(raw_arguments) == "string"
+                        and raw_arguments or json.encode(args or {}),
                 },
             })
         end
@@ -511,15 +508,22 @@ function ToolExecutor.buildToolResultMessages(tool_call_result)
     return tool_msgs, nil
 end
 
+local synthetic_call_counter = 0
+
 --- Normalize one tool call from OpenAI, Anthropic, or Gemini.
+--- Malformed calls still return a usable id/name/args triple plus an error:
+--- a missing id is synthesized (and remembered on the call table so the
+--- replayed assistant turn and its tool result pair up), and invalid
+--- arguments come back as an empty table, so callers can answer with an
+--- error tool result the model can correct instead of aborting the query.
 ---@param tool_call table Provider-specific tool call
 ---@return string|nil id Tool call id
 ---@return string|nil name Tool name
----@return table|nil args Decoded arguments
+---@return table args Decoded arguments (empty when invalid)
 ---@return string|nil error
 function ToolExecutor.extractToolCall(tool_call)
     if type(tool_call) ~= "table" then
-        return nil, nil, nil, _("Tool call is not an object.")
+        return nil, nil, {}, _("Tool call is not an object.")
     end
     local id = tool_call.tool_call_id or tool_call.id
     local name = tool_call.name
@@ -548,13 +552,15 @@ function ToolExecutor.extractToolCall(tool_call)
     end
 
     if type(id) ~= "string" or id == "" then
-        return nil, name, nil, _("Tool call did not include id.")
+        synthetic_call_counter = synthetic_call_counter + 1
+        id = "call_synthetic_" .. tostring(synthetic_call_counter)
+        tool_call.tool_call_id = id
     end
     if type(name) ~= "string" or name == "" then
-        return id, nil, nil, _("Tool call did not include a name.")
+        return id, nil, type(args) == "table" and args or {}, _("Tool call did not include a name.")
     end
     if type(args) ~= "table" then
-        return id, name, nil, _("Tool call arguments are invalid.")
+        return id, name, {}, _("Tool call arguments are invalid.")
     end
     return id, name, args, nil
 end

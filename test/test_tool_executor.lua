@@ -559,6 +559,29 @@ local tests = {
         assert.equal(3, args.page)
     end),
 
+    test("malformed tool calls normalize with an error instead of failing", function()
+        local call = { name = "read_page", arguments = "{not json" }
+        local id, name, args, err = ToolExecutor.extractToolCall(call)
+        assert.notNil(id)
+        assert.equal("read_page", name)
+        assert.equal(0, #args)
+        assert.notNil(err)
+        -- The synthesized id sticks to the call table, so the replayed
+        -- assistant turn and the tool result pair up on the next extract.
+        local id2 = ToolExecutor.extractToolCall(call)
+        assert.equal(id, id2)
+
+        local ok, raw = ToolExecutor.buildRawAssistantForToolCall({
+            { id = "call-9", name = "read_page", arguments = "{not json" },
+        }, "openai")
+        assert.isTrue(ok)
+        assert.equal("{}", raw.tool_calls[1]["function"].arguments)
+
+        local _, missing_name, _, name_err = ToolExecutor.extractToolCall({ id = "call-10", arguments = "{}" })
+        assert.equal(nil, missing_name)
+        assert.matches(name_err, "did not include a name")
+    end),
+
     test("stream raw tool calls preserve the model-requested name", function()
         local ok, raw = ToolExecutor.buildRawAssistantForToolCall({
             { id = "call-1", name = "read_page", arguments = '{"page":2}' },
