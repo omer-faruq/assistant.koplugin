@@ -2,6 +2,7 @@ local BaseHandler = require("api_handlers.base")
 local NetUtils = require("utils/net")
 local TextUtils = require("utils/text")
 local json = require("rapidjson")
+local md5 = require("ffi/sha2").md5
 local koutil = require("util")
 local ToolExecutor = require("core/tool_executor")
 local UIManager = require("ui/uimanager")
@@ -72,9 +73,16 @@ end
 --- Request headers: the provider's `extra_headers` table, then Content-Type and
 --- Authorization, which extra headers cannot override (case-insensitively).
 --- Invalid header names/values and transport-owned headers are ignored.
+--- @param messages table|nil conversation, identifies the session for OpenCode
 --- @return table headers
-function OpenAIHandler:buildHeaders()
+function OpenAIHandler:buildHeaders(messages)
     local headers = {}
+    if messages and self.base_url:find("://opencode.ai/", 1, true) then
+        -- The opening messages stay the same for every turn of a conversation.
+        local opening = json.encode({ messages[1], messages[2] }, { sort_keys = true })
+        headers["User-Agent"] = "KOReader-Assistant"
+        headers["x-opencode-session"] = "ses_" .. md5(opening)
+    end
     if type(self.extra_headers) == "table" then
         for k, v in pairs(self.extra_headers) do
             if type(k) == "string" and type(v) == "string"
@@ -150,7 +158,7 @@ function OpenAIHandler:Test()
         messages = { { role = "user", content = self.TEST_PROMPT } },
     }
     self:mergeSupportedOptions(body)
-    local headers = self:buildHeaders()
+    local headers = self:buildHeaders(body.messages)
     return self:testRequest(self:getApiUrl(), headers, body, function(data)
         local parsed = ToolExecutor.parseToolCallsResponse(data, "openai")
         if type(parsed) == "table" then return parsed.content, parsed.reasoning end
@@ -184,7 +192,7 @@ end
 
 function OpenAIHandler:query(message_history, query_option)
 
-    local headers = self:buildHeaders()
+    local headers = self:buildHeaders(message_history)
 
     local tools = ToolExecutor.buildToolDefinitions(
         "openai", query_option.use_book_tools == true, query_option.mcp_tools)
