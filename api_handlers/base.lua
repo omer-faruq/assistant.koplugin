@@ -10,6 +10,7 @@ local Font = require("ui/font")
 local json = require("rapidjson")
 local ffi = require("ffi")
 local ffiutil = require("ffi/util")
+local md5 = require("ffi/sha2").md5
 local koutil = require("util")
 local strbuf = require("string.buffer")
 local T = ffiutil.template
@@ -584,8 +585,47 @@ function BaseHandler:query(message_history, query_option)
 end
 
 
+--- Session id for one conversation: a hash of what every turn of it repeats,
+--- the system prompt and the first two messages.
+--- @param body string|nil JSON-encoded request body
+--- @return string
+local function conversationSessionId(body)
+    local ok, data = pcall(json.decode, body or "")
+    if not ok or type(data) ~= "table" then data = {} end
+    local turns = data.messages or data.input or data.contents
+    if type(turns) ~= "table" then turns = { turns } end
+    local opening = json.encode({
+        system = data.system or data.instructions or data.system_instruction,
+        first  = turns[1],
+        second = turns[2],
+    }, { sort_keys = true })
+    return "ses_" .. md5(opening)
+end
+
+--- OpenCode's gateway needs a session id that stays the same for a whole
+--- conversation, and asks clients to send their own User-Agent. Headers set by
+--- the user are kept. Other hosts are left alone.
+--- https://opencode.ai/v2/docs/console/go/#where-can-i-use
+--- @param url     string     request URL
+--- @param headers table|nil  request headers, modified in place
+--- @param body    string|nil JSON-encoded request body
+--- @return table|nil headers
+local function addOpenCodeHeaders(url, headers, body)
+    local host = type(url) == "string" and url:match("^https?://([^/:]+)")
+    if host ~= "opencode.ai" then return headers end
+    headers = headers or {}
+    if not NetUtils.getHeader(headers, "user-agent") then
+        headers["User-Agent"] = "KOReader-Assistant"
+    end
+    if not NetUtils.getHeader(headers, "x-opencode-session") then
+        headers["x-opencode-session"] = conversationSessionId(body)
+    end
+    return headers
+end
+
 --- POST synchronously, retrying retryable 429s up to getMaxRetries() times.
 function BaseHandler:makeRequest(url, headers, body, timeout, maxtime)
+    headers = addOpenCodeHeaders(url, headers, body)
     local max_retries = self:getMaxRetries()
     local attempt = 0
     while true do
@@ -634,6 +674,7 @@ end
 
 --- Build the streaming request function run in a subprocess.
 function BaseHandler:backgroundRequest(url, headers, body)
+    headers = addOpenCodeHeaders(url, headers, body)
 
     local function wrap_fd(fd)
         local fo = {}

@@ -10,7 +10,7 @@ Interact with AI language models while reading. Ask questions, get translations,
 
 ## Features
 
-- **Multiple AI Providers**: Natively speaks the four mainstream protocols — OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, and Google Gemini — so popular platforms such as DeepSeek, OpenRouter, Ollama, Groq, and Mistral work out of the box.
+- **Multiple AI Providers**: Natively speaks the four mainstream protocols — OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, and Google Gemini — so popular platforms such as DeepSeek, OpenRouter, OpenCode Go, Ollama, Groq, and Mistral work out of the box.
 - **Stream Mode**: Real-time responses from the API. Get the full LLM experience on e-ink devices.
 - **Web Search**: Let LLMs search the web for real and up-to-date information. Talks to MCP-compatible search servers (Exa, Tavily, Firecrawl, or any Streamable HTTP MCP endpoint) with a per-question toggle.
 - **UI-Based Setup**: Add providers and models entirely from the UI, with built-in model browsing and connection testing.

@@ -318,6 +318,8 @@ local PRESET_PROVIDERS = {
           max_tokens = 4096,
           reasoning = { effort = "none" },
       } },
+    -- No default parameters: the reasoning levels differ from model to model.
+    { name = "OpenCode Go", handler = "openai", base_url = "https://opencode.ai/inference/go/openai/v1" },
 }
 Registry.PRESET_PROVIDERS = PRESET_PROVIDERS
 
