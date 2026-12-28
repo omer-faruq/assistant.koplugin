@@ -81,6 +81,33 @@ local tests = {
         assert.equal(3, count, "only reserved pair and valid extra header remain")
     end),
 
+    test("buildHeaders: OpenCode gets one session id per conversation", function()
+        local handler = makeHandler()
+        local system, first = { role = "system", content = "s" }, { role = "user", content = "a" }
+        local function session(...) return handler:buildHeaders({ ... })["x-opencode-session"] end
+        assert.equal(nil, session(system, first), "other hosts get no session id")
+
+        -- Pay-as-you-go on the same host needs no session id (Go only).
+        handler.base_url = "https://opencode.ai/inference/openai/v1"
+        assert.equal(nil, session(system, first), "pay-as-you-go gets no session id")
+        handler.base_url = "https://opencode.ai/zen/v1"
+        assert.equal(nil, session(system, first), "Zen gets no session id")
+        handler.base_url = "https://opencode.ai.evil.example/inference/go/openai/v1"
+        assert.equal(nil, session(system, first), "lookalike host gets no session id")
+
+        handler.base_url = "https://opencode.ai/inference/go/openai/v1"
+        assert.matches(session(system, first), "^ses_%x+$")
+        assert.equal(require("utils/net").USER_AGENT,
+            handler:buildHeaders({ system, first })["User-Agent"],
+            "Go requests carry the unified client User-Agent")
+        assert.equal(session(system, first), session(system, first, { role = "assistant", content = "b" }))
+        assert.isTrue(session(system, first) ~= session(system, { role = "user", content = "c" }))
+
+        -- Legacy Go base URL matches too.
+        handler.base_url = "https://opencode.ai/zen/go/v1"
+        assert.matches(session(system, first), "^ses_%x+$")
+    end),
+
     test("buildHeaders: non-string entries are ignored", function()
         local handler = makeHandler({ ["x-ok"] = "1", ["x-num"] = 5, [1] = "positional" })
         local headers = handler:buildHeaders()

@@ -27,8 +27,6 @@ do
         CLIENT_VERSION = meta.version
     end
 end
-local USER_AGENT = CLIENT_NAME .. "/" .. CLIENT_VERSION
-
 local DEFAULT_TIMEOUT = 120
 local DEFAULT_MAXTIME = 120
 local DEFAULT_MAX_RESULT_CHARS = 12000
@@ -129,7 +127,7 @@ function McpClient:_buildHeaders()
     local headers = {
         ["Content-Type"] = "application/json",
         ["Accept"] = "application/json, text/event-stream",
-        ["User-Agent"] = USER_AGENT,
+        ["User-Agent"] = NetUtils.USER_AGENT,
     }
     if type(self.headers) == "table" then
         for key, value in pairs(self.headers) do
