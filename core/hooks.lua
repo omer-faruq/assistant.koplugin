@@ -262,13 +262,13 @@ function M.setupHighlightMainButton(assistant)
       text = _("AI Assistant"),
       enabled = Device:hasClipboard(),
       callback = function()
-        -- First run with no AI provider configured: the selection is meant
-        -- to be the user's prepared URL + API key text, so offer the import
-        -- wizard instead of the not-configured error. With any provider in
-        -- place the selection keeps its normal Ask meaning.
+        -- With no AI provider configured, the selection is meant to be the
+        -- user's prepared URL + API key text. Offer import even if loading
+        -- configuration.lua failed or the file is absent; adding the first
+        -- UI provider can still initialize the assistant. With any provider
+        -- in place the selection keeps its normal Ask meaning.
         local ProviderImport = require("dialogs/provider_import")
-        local load_error = assistant.config and assistant.config:getLoadError()
-        if not load_error and not ProviderImport.hasAiProvider(assistant) then
+        if not ProviderImport.hasAiProvider(assistant) then
           ProviderImport.showFromText(assistant, _reader_highlight_instance.selected_text.text)
           return
         end

@@ -205,6 +205,53 @@ local tests = {
         assert.equal(#runprompts, 0, "nothing must run without assistant_dialog")
     end),
 
+    test("highlight opens provider import when config loading failed and no provider exists", function()
+        local Device = require("device")
+        local ProviderImport = require("dialogs/provider_import")
+        local original_clipboard = Device.hasClipboard
+        local original_show_from_text = ProviderImport.showFromText
+        local imported_text
+        local register_button
+        local configured_check = false
+
+        Device.hasClipboard = function() return true end
+        ProviderImport.showFromText = function(_, text)
+            imported_text = text
+        end
+        local assistant = {
+            config = {
+                getProviderSettings = function() return {} end,
+                getLoadError = function() return "configuration.lua: file not found" end,
+            },
+            ui = {
+                highlight = {
+                    addToHighlightDialog = function(_, _, callback)
+                        register_button = callback
+                    end,
+                },
+            },
+            isConfigured = function()
+                configured_check = true
+                return false
+            end,
+        }
+
+        local ok, err = pcall(function()
+            Hooks.setupHighlightMainButton(assistant)
+            local item = register_button({
+                selected_text = { text = "https://api.example.com/v1 sk-abc123456789" },
+            })
+            item.callback()
+        end)
+
+        Device.hasClipboard = original_clipboard
+        ProviderImport.showFromText = original_show_from_text
+        if not ok then error(err) end
+        assert.equal(imported_text, "https://api.example.com/v1 sk-abc123456789",
+            "selection must reach the import wizard despite the config load error")
+        assert.isFalse(configured_check, "the not-configured error path must not run")
+    end),
+
     test("hold shows an explanatory InfoMessage", function()
         reset_state()
         setup_once()
