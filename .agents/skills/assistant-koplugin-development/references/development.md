@@ -59,6 +59,14 @@
   `utils/text.bold_format(T(_("<b>Header:</b> %1"), value))`.
 - Store non-serialized message metadata with `utils/base.set_attr` and
   `utils/base.get_attr`.
+- String matching: KOReader offers no general regex API to plugins. Lua
+  patterns / plain `find(..., true)` suffice for plugin string work.
+  Crengine's SRELL regex is reachable only through an open document's
+  `findText`/`checkRegex`, and the bundled LPeg (`common/lpeg.so` +
+  `re.lua`) is a PEG engine with a regex-like front-end, not a regex
+  engine; it measured roughly 8x slower than plain finds on short URL
+  matching (~350ns vs ~45ns per match, local LuaJIT micro-benchmark),
+  with extra load risk. Benchmark before reaching for either.
 - Wrap user-facing strings in `_()` and plurals in `N_()`. Gettext msgids must
   contain only ASCII human-readable words and the custom `<b>` tag, and must
   contain at least one actual word — never put Unicode punctuation, symbols,
