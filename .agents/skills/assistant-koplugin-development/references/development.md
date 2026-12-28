@@ -59,8 +59,10 @@
   `utils/text.bold_format(T(_("<b>Header:</b> %1"), value))`.
 - Store non-serialized message metadata with `utils/base.set_attr` and
   `utils/base.get_attr`.
-- String matching: KOReader offers no general regex API to plugins. Lua
-  patterns / plain `find(..., true)` suffice for plugin string work.
+- String matching: KOReader offers no general regex API to plugins. A
+  requirement phrased as a regex should be translated to an equivalent
+  Lua pattern first; Lua patterns / plain `find(..., true)` suffice for
+  plugin string work.
   Crengine's SRELL regex is reachable only through an open document's
   `findText`/`checkRegex`, and the bundled LPeg (`common/lpeg.so` +
   `re.lua`) is a PEG engine with a regex-like front-end, not a regex
