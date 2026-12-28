@@ -33,7 +33,7 @@ function AnthropicHandler:buildHeaders(messages)
         ["x-api-key"]         = self.api_key,
         ["anthropic-version"] = anthropic_version,
     }
-    self:applySessionHeaders(headers, messages)
+    self:applyPlatformHeaders(headers, messages)
     self:applyExtraHeaders(headers, { ["x-api-key"] = true, ["anthropic-version"] = true })
     return headers
 end

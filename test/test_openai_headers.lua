@@ -114,6 +114,20 @@ local tests = {
         assert.equal(nil, session(system, first), "prefixed pay-as-you-go gets no session id")
     end),
 
+    test("buildHeaders: OpenRouter gets the app title header", function()
+        local handler = makeHandler()
+        handler.base_url = "https://openrouter.ai/api/v1"
+        local headers = handler:buildHeaders()
+        assert.equal("assistant.koplugin", headers["X-OpenRouter-Title"])
+        assert.equal(require("utils/net").USER_AGENT, headers["User-Agent"])
+        assert.equal(nil, headers["x-opencode-session"], "OpenRouter gets no session id")
+
+        handler.base_url = "https://openrouter.ai.evil.example/api/v1"
+        assert.equal(nil, handler:buildHeaders()["X-OpenRouter-Title"], "lookalike host gets no title")
+        handler.base_url = "https://example.com/v1"
+        assert.equal(nil, handler:buildHeaders()["X-OpenRouter-Title"], "other hosts get no title")
+    end),
+
     test("buildHeaders: non-string entries are ignored", function()
         local handler = makeHandler({ ["x-ok"] = "1", ["x-num"] = 5, [1] = "positional" })
         local headers = handler:buildHeaders()

@@ -42,7 +42,7 @@ function ResponsesHandler:buildHeaders(messages)
         ["Content-Type"]  = "application/json",
         ["Authorization"] = "Bearer " .. self.api_key,
     }
-    self:applySessionHeaders(headers, messages)
+    self:applyPlatformHeaders(headers, messages)
     self:applyExtraHeaders(headers)
     return headers
 end

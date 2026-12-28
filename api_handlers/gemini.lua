@@ -39,7 +39,7 @@ function GeminiHandler:buildHeaders(messages)
         ["Content-Type"]   = "application/json",
         ["x-goog-api-key"] = self.api_key,
     }
-    self:applySessionHeaders(headers, messages)
+    self:applyPlatformHeaders(headers, messages)
     self:applyExtraHeaders(headers, { ["x-goog-api-key"] = true })
     return headers
 end

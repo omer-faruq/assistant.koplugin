@@ -473,8 +473,8 @@ function BaseHandler:mergeSupportedOptions(body)
     end
 end
 
--- Platforms requiring a stable per-conversation session id; one entry each.
-local SESSION_HEADER_PLATFORMS = {
+-- Platforms needing extra headers on their endpoints; one entry each.
+local PLATFORM_HEADER_RULES = {
     {
         header = "x-opencode-session",
         prefix = "ses_",
@@ -485,20 +485,27 @@ local SESSION_HEADER_PLATFORMS = {
             return rest:find("/go/", 1, true) ~= nil or rest == "go" or rest:sub(-3) == "/go"
         end,
     },
+    {
+        headers = { ["X-OpenRouter-Title"] = NetUtils.USER_AGENT:match("^[^/]+") },
+        matches = function(lower) return lower:find("/openrouter.ai/", 1, true) ~= nil end,
+    },
 }
 
---- Add User-Agent + session header when base_url matches a platform rule.
+--- Add User-Agent + platform-rule headers when base_url matches a rule.
 --- @param headers table extended in place
 --- @param messages table|nil conversation opening messages
 --- @return table headers
-function BaseHandler:applySessionHeaders(headers, messages)
-    if type(headers) ~= "table" or type(messages) ~= "table" then return headers end
+function BaseHandler:applyPlatformHeaders(headers, messages)
+    if type(headers) ~= "table" then return headers end
     local lower = (self.base_url or ""):lower()
-    for _, platform in ipairs(SESSION_HEADER_PLATFORMS) do
+    for _, platform in ipairs(PLATFORM_HEADER_RULES) do
         if platform.matches(lower) then
-            local opening = json.encode({ messages[1], messages[2] }, { sort_keys = true })
             headers["User-Agent"] = NetUtils.USER_AGENT
-            headers[platform.header] = platform.prefix .. md5(opening)
+            for k, v in pairs(platform.headers or {}) do headers[k] = v end
+            if platform.header and type(messages) == "table" then
+                local opening = json.encode({ messages[1], messages[2] }, { sort_keys = true })
+                headers[platform.header] = platform.prefix .. md5(opening)
+            end
             break
         end
     end

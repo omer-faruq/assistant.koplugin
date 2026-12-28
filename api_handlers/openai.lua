@@ -60,7 +60,7 @@ end
 --- @return table headers
 function OpenAIHandler:buildHeaders(messages)
     local headers = {}
-    self:applySessionHeaders(headers, messages)
+    self:applyPlatformHeaders(headers, messages)
     self:applyExtraHeaders(headers)
     headers["Content-Type"]  = "application/json"
     headers["Authorization"] = "Bearer " .. self.api_key
