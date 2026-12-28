@@ -70,6 +70,17 @@ function OpenAIHandler:SyncOptions(querier, overlay)
     self.reasoning_key = nil
 end
 
+--- True only for the OpenCode Go subscription endpoints: host exactly
+--- opencode.ai with a `go` path segment (current /inference/go/... and
+--- legacy /zen/go/v1...). Pay-as-you-go (/inference/..., /zen/v1) needs no
+--- session id, so it never matches.
+local function isOpenCodeGo(base_url)
+    if type(base_url) ~= "string" then return false end
+    local lower = base_url:lower()
+    if not lower:match("^https?://opencode%.ai[:/]") then return false end
+    return lower:find("/go/", 1, true) ~= nil or lower:sub(-3) == "/go"
+end
+
 --- Request headers: the provider's `extra_headers` table, then Content-Type and
 --- Authorization, which extra headers cannot override (case-insensitively).
 --- Invalid header names/values and transport-owned headers are ignored.
@@ -77,10 +88,10 @@ end
 --- @return table headers
 function OpenAIHandler:buildHeaders(messages)
     local headers = {}
-    if messages and self.base_url:find("://opencode.ai/", 1, true) then
+    if messages and isOpenCodeGo(self.base_url) then
         -- The opening messages stay the same for every turn of a conversation.
         local opening = json.encode({ messages[1], messages[2] }, { sort_keys = true })
-        headers["User-Agent"] = "KOReader-Assistant"
+        headers["User-Agent"] = NetUtils.USER_AGENT
         headers["x-opencode-session"] = "ses_" .. md5(opening)
     end
     if type(self.extra_headers) == "table" then

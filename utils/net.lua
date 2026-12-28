@@ -17,6 +17,16 @@ local _ = require("core/gettext")
 
 local M = {}
 
+-- Single client identity for every Lua HTTP caller (MCP, providers).
+-- Version comes from the release-stamped _meta.lua; "unknown" in dev/test.
+M.USER_AGENT = "assistant.koplugin/" .. (function()
+    local ok, meta = pcall(require, "_meta")
+    if ok and type(meta) == "table" and type(meta.version) == "string" and meta.version ~= "" then
+        return meta.version
+    end
+    return "unknown"
+end)()
+
 --- Run a callback once the network is available, avoiding a DNS timeout when
 --- the Wi-Fi radio is already off.
 ---@param callback function run once online
