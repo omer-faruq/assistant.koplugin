@@ -119,6 +119,7 @@ local tests = {
         handler.base_url = "https://openrouter.ai/api/v1"
         local headers = handler:buildHeaders()
         assert.equal("assistant.koplugin", headers["X-OpenRouter-Title"])
+        assert.equal("https://github.com/omer-faruq/assistant.koplugin", headers["HTTP-Referer"])
         assert.equal(require("utils/net").USER_AGENT, headers["User-Agent"])
         assert.equal(nil, headers["x-opencode-session"], "OpenRouter gets no session id")
 

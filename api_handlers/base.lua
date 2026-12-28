@@ -486,7 +486,10 @@ local PLATFORM_HEADER_RULES = {
         end,
     },
     {
-        headers = { ["X-OpenRouter-Title"] = NetUtils.USER_AGENT:match("^[^/]+") },
+        headers = {
+            ["X-OpenRouter-Title"] = NetUtils.USER_AGENT:match("^[^/]+"),
+            ["HTTP-Referer"] = "https://github.com/omer-faruq/assistant.koplugin",
+        },
         matches = function(lower) return lower:find("/openrouter.ai/", 1, true) ~= nil end,
     },
 }
