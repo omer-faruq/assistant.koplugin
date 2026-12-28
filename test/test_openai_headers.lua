@@ -106,6 +106,12 @@ local tests = {
         -- Legacy Go base URL matches too.
         handler.base_url = "https://opencode.ai/zen/go/v1"
         assert.matches(session(system, first), "^ses_%x+$")
+
+        -- The segment may also appear later in the path.
+        handler.base_url = "https://gateway.example/ai/opencode.ai/inference/go/openai/v1"
+        assert.matches(session(system, first), "^ses_%x+$")
+        handler.base_url = "https://gateway.example/ai/opencode.ai/inference/openai/v1"
+        assert.equal(nil, session(system, first), "prefixed pay-as-you-go gets no session id")
     end),
 
     test("buildHeaders: non-string entries are ignored", function()

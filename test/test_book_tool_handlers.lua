@@ -6,6 +6,7 @@ local OpenAIHandler = require("api_handlers.openai")
 local AnthropicHandler = require("api_handlers.anthropic")
 local GeminiHandler = require("api_handlers.gemini")
 local ResponsesHandler = require("api_handlers.responses")
+local NetUtils = require("utils/net")
 
 local function test(name, fn)
     return { name = name, fn = fn }
@@ -152,6 +153,43 @@ local tests = {
 
         captured = query({ { role = "user", content = "Question" } }, false)
         assert.equal(nil, captured.body.tools)
+    end),
+
+    test("session-requiring endpoints get a stable session header on every handler format", function()
+        local cases = {
+            { class = OpenAIHandler, name = "openai",
+              response = { choices = { { message = { role = "assistant", content = "Answer" } } } } },
+            { class = ResponsesHandler, name = "responses",
+              response = { output = { { type = "message", content = { { type = "output_text", text = "Answer" } } } } } },
+            { class = AnthropicHandler, name = "anthropic",
+              response = { content = { { type = "text", text = "Answer" } } } },
+            { class = GeminiHandler, name = "gemini",
+              response = { candidates = { { content = { role = "model", parts = { { text = "Answer" } } } } } } },
+        }
+        local history = { { role = "system", content = "s" }, { role = "user", content = "a" } }
+        for _, case in ipairs(cases) do
+            local handler = makeHandler(case.class, case.name)
+            handler.base_url = "https://opencode.ai/inference/go/openai/v1"
+            handler.responses_url = handler.base_url .. "/responses"
+            local query = captureQuery(handler, case.response)
+
+            local captured = query(history, false)
+            assert.matches(captured.headers["x-opencode-session"], "^ses_%x+$", case.name .. " query")
+            assert.equal(NetUtils.USER_AGENT, captured.headers["User-Agent"], case.name .. " User-Agent")
+            local session = captured.headers["x-opencode-session"]
+
+            captured = query({ history[1], history[2], { role = "assistant", content = "b" } }, false)
+            assert.equal(session, captured.headers["x-opencode-session"], case.name .. " session stable across turns")
+
+            local sent
+            handler.testRequest = function(_, _, headers) sent = headers; return { content = "OK" } end
+            handler:Test()
+            assert.matches(sent["x-opencode-session"], "^ses_%x+$", case.name .. " connection test")
+
+            handler.base_url = "https://example.test/v1"
+            captured = query(history, false)
+            assert.equal(nil, captured.headers["x-opencode-session"], case.name .. " non-Go endpoint gets no session id")
+        end
     end),
 }
 

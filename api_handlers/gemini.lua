@@ -225,6 +225,7 @@ function GeminiHandler:Test()
         contents = { { role = "user", parts = { { text = self.TEST_PROMPT } } } },
         generationConfig = gc,
     }
+    self:applySessionHeaders(headers, { { role = "user", content = self.TEST_PROMPT } })
     return self:testRequest(url, headers, body, function(data)
         local parsed = ToolExecutor.parseToolCallsResponse(data, "gemini")
         if type(parsed) == "table" then return parsed.content, parsed.reasoning end
@@ -245,6 +246,7 @@ function GeminiHandler:query(message_history, query_option)
         ["Content-Type"]   = "application/json",
         ["x-goog-api-key"] = self.api_key,
     }
+    self:applySessionHeaders(headers, message_history)
 
     local ws_mode = query_option.use_websearch or "none"
 

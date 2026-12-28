@@ -49,6 +49,7 @@ function ResponsesHandler:Test()
         ["Content-Type"]  = "application/json",
         ["Authorization"] = "Bearer " .. self.api_key,
     }
+    self:applySessionHeaders(headers, { { role = "user", content = self.TEST_PROMPT } })
     return self:testRequest(self.base_url .. "/responses", headers, body, function(data)
         local parsed = ToolExecutor.parseToolCallsResponse(data, "responses")
         local reasoning = type(parsed) == "table" and parsed.reasoning or nil
@@ -221,6 +222,7 @@ function ResponsesHandler:query(message_history, query_option)
         ["Content-Type"]  = "application/json",
         ["Authorization"] = "Bearer " .. self.api_key,
     }
+    self:applySessionHeaders(headers, message_history)
 
     local ws_mode = query_option.use_websearch or "none"
     local tools = ToolExecutor.buildToolDefinitions(

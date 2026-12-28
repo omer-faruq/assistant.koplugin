@@ -20,6 +20,7 @@ local ASUtils = require("utils/base")
 local NetUtils = require("utils/net")
 local TextUtils = require("utils/text")
 local datetime = require("datetime")
+local md5 = require("ffi/sha2").md5
 local json_default = ASUtils.json_default
 
 --- Local time to UTC epoch.
@@ -468,6 +469,38 @@ function BaseHandler:mergeSupportedOptions(body)
     for o, v in pairs(self.additional_parameters) do
         if supported[o] then body[o] = v end
     end
+end
+
+-- Platforms requiring a stable per-conversation session id; one entry each.
+local SESSION_HEADER_PLATFORMS = {
+    {
+        header = "x-opencode-session",
+        prefix = "ses_",
+        matches = function(lower)
+            local _, segment_end = lower:find("/opencode.ai/", 1, true)
+            if not segment_end then return false end
+            local rest = lower:sub(segment_end + 1)
+            return rest:find("/go/", 1, true) ~= nil or rest == "go" or rest:sub(-3) == "/go"
+        end,
+    },
+}
+
+--- Add User-Agent + session header when base_url matches a platform rule.
+--- @param headers table extended in place
+--- @param messages table|nil conversation opening messages
+--- @return table headers
+function BaseHandler:applySessionHeaders(headers, messages)
+    if type(headers) ~= "table" or type(messages) ~= "table" then return headers end
+    local lower = (self.base_url or ""):lower()
+    for _, platform in ipairs(SESSION_HEADER_PLATFORMS) do
+        if platform.matches(lower) then
+            local opening = json.encode({ messages[1], messages[2] }, { sort_keys = true })
+            headers["User-Agent"] = NetUtils.USER_AGENT
+            headers[platform.header] = platform.prefix .. md5(opening)
+            break
+        end
+    end
+    return headers
 end
 
 --- Token budget for the connection-test request. High enough to leave room for

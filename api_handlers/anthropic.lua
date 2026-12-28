@@ -40,6 +40,7 @@ function AnthropicHandler:Test()
         ["anthropic-version"]  = (self.additional_parameters and self.additional_parameters.anthropic_version)
                                  or "2023-06-01",
     }
+    self:applySessionHeaders(headers, body.messages)
     return self:testRequest(self:getApiUrl(), headers, body, function(data)
         local parsed = ToolExecutor.parseToolCallsResponse(data, "anthropic")
         if type(parsed) == "table" then return parsed.content, parsed.reasoning end
@@ -181,6 +182,7 @@ function AnthropicHandler:query(message_history, query_option)
         ["x-api-key"]         = self.api_key,
         ["anthropic-version"] = anthropic_version,
     }
+    self:applySessionHeaders(headers, message_history)
 
     local ws_mode = query_option.use_websearch or "none"
 
