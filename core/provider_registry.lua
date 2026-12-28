@@ -1048,11 +1048,13 @@ end
 ---@param additional_parameters table|nil Provider-specific additional_parameters
 ---        (preset defaults; Custom passes nil which is stored as {})
 ---@param edit_id string|nil When non-nil, edit the existing provider with this ID
-function Registry.showProviderDialog(assistant, preset_name, handler, base_url, additional_parameters, edit_id)
+---@param api_key string|nil Pre-filled API key for add mode (text import);
+---        ignored in edit mode, where the stored key wins
+function Registry.showProviderDialog(assistant, preset_name, handler, base_url, additional_parameters, edit_id, api_key)
     local is_edit = edit_id ~= nil
     local dialog_title
     local default_name
-    local default_api_key = ""
+    local default_api_key = api_key or ""
     local default_model = ""
     local can_delete = false
 

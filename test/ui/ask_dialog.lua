@@ -339,5 +339,83 @@ NetUtils.runWhenOnlineFast = original_online
 Trapper.wrap = original_wrap
 UIManager:close(followup_result_viewer)
 
+-- Top-left icon: small menu to import a provider from the selection or jump
+-- to Provider Settings, replacing the direct model-selection jump.
+local Registry = require("core/provider_registry")
+local SettingsMenu = require("dialogs/settings_menu")
+local provider_calls = {}
+local orig_registry_show = Registry.showProviderDialog
+Registry.showProviderDialog = function(_, name, handler, base_url, _, _, api_key)
+    provider_calls[#provider_calls + 1] = {
+        name = name, handler = handler, base_url = base_url, api_key = api_key,
+    }
+end
+local provider_settings_calls = 0
+local orig_settings_show = SettingsMenu.showProviderDialog
+SettingsMenu.showProviderDialog = function() provider_settings_calls = provider_settings_calls + 1 end
+local orig_next_tick = UIManager.nextTick
+UIManager.nextTick = function(_, fn) fn() end
+
+local function search_widget(widget, pred, seen)
+    if type(widget) ~= "table" or seen[widget] then return nil end
+    seen[widget] = true
+    if pred(widget) then return widget end
+    for i = 1, #widget do
+        local found = search_widget(widget[i], pred, seen)
+        if found then return found end
+    end
+    return nil
+end
+
+local function topmost(pred)
+    local stack = UIManager._window_stack or {}
+    for i = #stack, 1, -1 do
+        local found = search_widget(stack[i].widget, pred, {})
+        if found then return found end
+    end
+    return nil
+end
+
+assistant_dialog:showAskDialog("https://api.example.com/v1/responses\nsk-abc123456789")
+local import_ask = assistant_dialog.input_dialog
+check("Ask dialog carries the top-left provider menu callback",
+    import_ask.title_bar_left_icon_tap_callback ~= nil)
+import_ask.title_bar_left_icon_tap_callback()
+local menu = topmost(function(w) return w.buttons and w.anchor end)
+check("top-left icon opens the provider menu",
+    menu ~= nil and menu.buttons[1][1].text == _("Add Provider from Text")
+        and menu.buttons[2][1].text == _("Provider Settings"))
+
+menu.buttons[2][1].callback()
+check("Provider Settings menu item opens the provider settings",
+    provider_settings_calls == 1)
+
+import_ask.title_bar_left_icon_tap_callback()
+menu = topmost(function(w) return w.buttons and w.anchor end)
+menu.buttons[1][1].callback()
+local radio_table = topmost(function(w) return w.radio_buttons and w.button_select_callback end)
+check("import menu item opens the format wizard", radio_table ~= nil)
+if radio_table then
+    -- The /responses suffix pre-selects responses; switching the radio to
+    -- the first (Chat Completions) row must reach the add dialog.
+    radio_table.button_select_callback(radio_table.radio_buttons[1][1])
+end
+local wizard_buttons = topmost(function(w) return type(w.getButtonById) == "function" end)
+local ok_button = wizard_buttons and wizard_buttons:getButtonById("ok")
+if ok_button then ok_button.callback() end
+local call = provider_calls[1]
+check("wizard OK opens the add-provider dialog with the parsed credentials",
+    call ~= nil and call.name == "api.example.com" and call.handler == "openai"
+        and call.base_url == "https://api.example.com/v1/responses"
+        and call.api_key == "sk-abc123456789",
+    call and string.format("name=%s handler=%s url=%s", tostring(call.name),
+        tostring(call.handler), tostring(call.base_url)) or "no call captured")
+
+UIManager:close(import_ask)
+assistant_dialog.input_dialog = nil
+Registry.showProviderDialog = orig_registry_show
+SettingsMenu.showProviderDialog = orig_settings_show
+UIManager.nextTick = orig_next_tick
+
 UIManager:quit()
 os.exit(failed == 0 and 0 or 1)

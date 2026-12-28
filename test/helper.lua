@@ -65,6 +65,8 @@ local stubs = {
     },
     ["ui/widget/buttontable"]   = { new = function(_, o) return o end, getButtonById = function() end },
     ["ui/widget/buttondialog"]  = { new = function(_, o) return o end },
+    ["ui/widget/radiobuttontable"] = { new = function(_, o) return o end },
+    ["ui/widget/linewidget"]    = { extend = function(self, sub) return setmetatable(sub or {}, {__index=self}) end },
     ["ui/widget/menu"]          = {},
     ["ui/widget/confirmbox"]    = {},
     ["ui/event"]               = { new = function(_, o) return o or {} end },

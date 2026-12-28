@@ -8,7 +8,7 @@ local Blitbuffer = require("ffi/blitbuffer")
 local Size = require("ui/size")
 local InputDialog = require("ui/widget/inputdialog")
 local ResultViewer = require("dialogs/viewer")
-local SettingsMenu = require("dialogs/settings_menu")local UIManager = require("ui/uimanager")
+local UIManager = require("ui/uimanager")
 local InfoMessage = require("ui/widget/infomessage")
 local ConfirmBox = require("ui/widget/confirmbox")
 local Event = require("ui/event")
@@ -794,8 +794,8 @@ function AssistantDialog:showAskDialog(highlightedText)
       text_height = text_height,
       title_bar_left_icon = "appbar.settings",
       title_bar_left_icon_tap_callback = function()
-        self.input_dialog:onCloseKeyboard()
-        SettingsMenu.showProviderDialog(self.assistant)
+        require("dialogs/provider_import").showProviderMenu(
+          self.assistant, self.input_dialog, highlightedText)
       end,
       close_callback = function() self:_close() end,
       dismiss_callback = function() self:_close() end,
