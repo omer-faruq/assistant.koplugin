@@ -4,7 +4,7 @@ local CONFIGURATION = {
     -- OpenAI-compatible services use openai with their own base_url.
     -- Optional per provider: display_name, default (active when no provider
     -- is selected in settings), visible = false (hide from provider switch),
-    -- additional_parameters, extra_headers (openai handler only),
+    -- additional_parameters, extra_headers,
     -- model_parameters (per-model replacement of additional_parameters).
     -- Providers can also be added in the plugin Settings UI.
     -- Legacy standalone keys (deepseek, ollama, ...) still resolve to a handler.

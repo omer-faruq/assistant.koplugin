@@ -23,6 +23,21 @@ function AnthropicHandler:getApiUrl()
     return self.base_url .. "/messages"
 end
 
+--- @param messages table|nil conversation, identifies the session
+--- @return table headers
+function AnthropicHandler:buildHeaders(messages)
+    local anthropic_version = koutil.tableGetValue(self, "additional_parameters", "anthropic_version")
+        or "2023-06-01"
+    local headers = {
+        ["Content-Type"]      = "application/json",
+        ["x-api-key"]         = self.api_key,
+        ["anthropic-version"] = anthropic_version,
+    }
+    self:applySessionHeaders(headers, messages)
+    self:applyExtraHeaders(headers, { ["x-api-key"] = true, ["anthropic-version"] = true })
+    return headers
+end
+
 --- Connection test: minimal non-stream messages request with the static echo
 --- instruction (max_tokens is a required Anthropic field). Whitelisted
 --- additional_parameters ride along and win over the test defaults, so a
@@ -34,13 +49,7 @@ function AnthropicHandler:Test()
         messages   = { { role = "user", content = self.TEST_PROMPT } },
     }
     self:mergeSupportedOptions(body)
-    local headers = {
-        ["Content-Type"]       = "application/json",
-        ["x-api-key"]          = self.api_key,
-        ["anthropic-version"]  = (self.additional_parameters and self.additional_parameters.anthropic_version)
-                                 or "2023-06-01",
-    }
-    self:applySessionHeaders(headers, body.messages)
+    local headers = self:buildHeaders(body.messages)
     return self:testRequest(self:getApiUrl(), headers, body, function(data)
         local parsed = ToolExecutor.parseToolCallsResponse(data, "anthropic")
         if type(parsed) == "table" then return parsed.content, parsed.reasoning end
@@ -55,11 +64,7 @@ function AnthropicHandler:FetchModels()
         text = TextUtils.bold_format(_("<b>Fetching models...</b>")),
     }
     UIManager:show(infomsg)
-    local models, err = NetUtils.fetchJSON(model_url, {
-        ["Content-Type"]  = "application/json",
-        ["anthropic-version"] = "2023-06-01",
-        ["x-api-key"]         = self.api_key,
-    }, infomsg)
+    local models, err = NetUtils.fetchJSON(model_url, self:buildHeaders(), infomsg)
 
     if err then return nil, err end
     if models and models.data then
@@ -175,14 +180,7 @@ end
 
 function AnthropicHandler:query(message_history, query_option)
 
-    local anthropic_version = koutil.tableGetValue(self, "additional_parameters", "anthropic_version")
-        or "2023-06-01"
-    local headers = {
-        ["Content-Type"]      = "application/json",
-        ["x-api-key"]         = self.api_key,
-        ["anthropic-version"] = anthropic_version,
-    }
-    self:applySessionHeaders(headers, message_history)
+    local headers = self:buildHeaders(message_history)
 
     local ws_mode = query_option.use_websearch or "none"
 

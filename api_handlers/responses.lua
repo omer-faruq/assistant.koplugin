@@ -35,6 +35,18 @@ function ResponsesHandler:SyncOptions(querier, overlay)
     self.responses_url = self.base_url .. "/responses"
 end
 
+--- @param messages table|nil conversation, identifies the session
+--- @return table headers
+function ResponsesHandler:buildHeaders(messages)
+    local headers = {
+        ["Content-Type"]  = "application/json",
+        ["Authorization"] = "Bearer " .. self.api_key,
+    }
+    self:applySessionHeaders(headers, messages)
+    self:applyExtraHeaders(headers)
+    return headers
+end
+
 --- Connection test: minimal Responses API request with the static echo
 --- instruction. Whitelisted additional_parameters ride along, so the request
 --- carries the same reasoning options a real query would send.
@@ -45,11 +57,7 @@ function ResponsesHandler:Test()
         max_output_tokens = self.TEST_MAX_OUTPUT_TOKENS,
     }
     self:mergeSupportedOptions(body)
-    local headers = {
-        ["Content-Type"]  = "application/json",
-        ["Authorization"] = "Bearer " .. self.api_key,
-    }
-    self:applySessionHeaders(headers, { { role = "user", content = self.TEST_PROMPT } })
+    local headers = self:buildHeaders({ { role = "user", content = self.TEST_PROMPT } })
     return self:testRequest(self.base_url .. "/responses", headers, body, function(data)
         local parsed = ToolExecutor.parseToolCallsResponse(data, "responses")
         local reasoning = type(parsed) == "table" and parsed.reasoning or nil
@@ -69,10 +77,7 @@ function ResponsesHandler:FetchModels()
         text = TextUtils.bold_format(_("<b>Fetching models...</b>")),
     }
     UIManager:show(infomsg)
-    local models, err = NetUtils.fetchJSON(model_url, {
-        ["Content-Type"]  = "application/json",
-        ["Authorization"] = "Bearer " .. self.api_key,
-    }, infomsg)
+    local models, err = NetUtils.fetchJSON(model_url, self:buildHeaders(), infomsg)
 
     if err then return nil, err end
     if models and models.data then
@@ -218,11 +223,7 @@ end
 
 function ResponsesHandler:query(message_history, query_option)
 
-    local headers = {
-        ["Content-Type"]  = "application/json",
-        ["Authorization"] = "Bearer " .. self.api_key,
-    }
-    self:applySessionHeaders(headers, message_history)
+    local headers = self:buildHeaders(message_history)
 
     local ws_mode = query_option.use_websearch or "none"
     local tools = ToolExecutor.buildToolDefinitions(

@@ -384,6 +384,8 @@ end
 function BaseHandler:SyncOptions(querier, overlay)
     self.provider_name = querier.provider_name
     self.handler_name = querier.handler_name
+    -- Shared handler singletons must not inherit a previous provider's headers.
+    self.extra_headers = nil
     koutil.tableMerge(self, querier.provider_setting)
     self.model_parameters = nil
 
@@ -498,6 +500,36 @@ function BaseHandler:applySessionHeaders(headers, messages)
             headers["User-Agent"] = NetUtils.USER_AGENT
             headers[platform.header] = platform.prefix .. md5(opening)
             break
+        end
+    end
+    return headers
+end
+
+-- Transport/handler-owned headers extra_headers cannot override (lowercased).
+local RESERVED_EXTRA_HEADERS = {
+    ["accept"]            = true,
+    ["accept-encoding"]   = true,
+    ["authorization"]     = true,
+    ["connection"]        = true,
+    ["content-length"]    = true,
+    ["content-type"]      = true,
+    ["host"]              = true,
+    ["transfer-encoding"] = true,
+}
+
+--- Copy valid provider `extra_headers` into `headers`, in place. Invalid
+--- names/values and reserved headers are ignored.
+--- @param headers table extended in place
+--- @param reserved table|nil extra lowercased header names this handler owns
+--- @return table headers
+function BaseHandler:applyExtraHeaders(headers, reserved)
+    if type(headers) ~= "table" or type(self.extra_headers) ~= "table" then return headers end
+    for k, v in pairs(self.extra_headers) do
+        local lower = type(k) == "string" and k:lower() or nil
+        if lower and type(v) == "string" and #k > 0 and not k:find("[%s%c:]")
+            and not v:find("[%c]") and not RESERVED_EXTRA_HEADERS[lower]
+            and not (reserved and reserved[lower]) then
+            headers[k] = v
         end
     end
     return headers

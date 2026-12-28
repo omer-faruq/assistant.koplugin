@@ -32,6 +32,18 @@ function GeminiHandler:getModelsUrl()
     return self.base_url
 end
 
+--- @param messages table|nil conversation, identifies the session
+--- @return table headers
+function GeminiHandler:buildHeaders(messages)
+    local headers = {
+        ["Content-Type"]   = "application/json",
+        ["x-goog-api-key"] = self.api_key,
+    }
+    self:applySessionHeaders(headers, messages)
+    self:applyExtraHeaders(headers, { ["x-goog-api-key"] = true })
+    return headers
+end
+
 function GeminiHandler:FetchModels()
     local model_url = self:getModelsUrl()
 
@@ -39,10 +51,7 @@ function GeminiHandler:FetchModels()
         text = TextUtils.bold_format(_("<b>Fetching models...</b>")),
     }
     UIManager:show(infomsg)
-    local models, err = NetUtils.fetchJSON(model_url, {
-        ["Content-Type"]  = "application/json",
-        ["x-goog-api-key"] = self.api_key,
-    }, infomsg)
+    local models, err = NetUtils.fetchJSON(model_url, self:buildHeaders(), infomsg)
 
     if err then return nil, err end
     if not models or not models.models or #models.models == 0 then
@@ -215,17 +224,13 @@ function GeminiHandler:Test()
     local base_url = (self.base_url or "https://generativelanguage.googleapis.com/v1beta/models")
                        :gsub("/+$", "")
     local url = string.format("%s/%s:generateContent", base_url, self.model)
-    local headers = {
-        ["Content-Type"]   = "application/json",
-        ["x-goog-api-key"] = self.api_key,
-    }
+    local headers = self:buildHeaders({ { role = "user", content = self.TEST_PROMPT } })
     local gc = buildGenerationConfig(self.additional_parameters, self.model) or {}
     gc.maxOutputTokens = gc.maxOutputTokens or self.TEST_MAX_OUTPUT_TOKENS
     local body = {
         contents = { { role = "user", parts = { { text = self.TEST_PROMPT } } } },
         generationConfig = gc,
     }
-    self:applySessionHeaders(headers, { { role = "user", content = self.TEST_PROMPT } })
     return self:testRequest(url, headers, body, function(data)
         local parsed = ToolExecutor.parseToolCallsResponse(data, "gemini")
         if type(parsed) == "table" then return parsed.content, parsed.reasoning end
@@ -242,11 +247,7 @@ function GeminiHandler:query(message_history, query_option)
     local url_sync   = string.format("%s/%s:generateContent",            base_url, model)
     local url_stream = string.format("%s/%s:streamGenerateContent?alt=sse", base_url, model)
 
-    local headers = {
-        ["Content-Type"]   = "application/json",
-        ["x-goog-api-key"] = self.api_key,
-    }
-    self:applySessionHeaders(headers, message_history)
+    local headers = self:buildHeaders(message_history)
 
     local ws_mode = query_option.use_websearch or "none"
 
