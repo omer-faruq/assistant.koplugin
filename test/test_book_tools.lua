@@ -315,6 +315,56 @@ local tests = {
         assert.notMatches(result.text, "Page 2 of 8")
         assert.notMatches(result.text, "Page 6 of 8")
         assert.equal(nil, result.images)
+        assert.matches(result.text, "Returned pages 3%-5 of 8:")
+        assert.matches(result.text, "%[Page 3 of 8%]")
+        assert.matches(result.text, "End of returned range: pages 3%-5 of 8")
+    end),
+
+    test("read_page does not repeat text pages already returned in the request", function()
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 8 end,
+            getPageText = function(_, page) return "Text for page " .. page end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 2) })
+        BookTools.execute("read_page", { page = 3, pages = 2 }, context)
+        local result = BookTools.execute("read_page", { page = 3, pages = 3 }, context)
+
+        assert.matches(result.text, "already returned earlier")
+        assert.matches(result.text, "Text for page 5")
+        assert.notMatches(result.text, "Text for page 3")
+        assert.notMatches(result.text, "Text for page 4")
+    end),
+
+    test("read_page does not repeat a page search_book already returned in full", function()
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 5 end,
+            findAllText = function() return { searchHit(2, "needle") } end,
+            getPageText = function(_, page) return "Full text for page " .. page end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 1) })
+        local search = BookTools.execute("search_book", { query = "needle" }, context)
+        assert.matches(search.text, "Full text for page 2")
+        local result = BookTools.execute("read_page", { page = 2 }, context)
+
+        assert.matches(result.text, "already returned earlier")
+        assert.notMatches(result.text, "Full text for page 2")
+    end),
+
+    test("read_page echoes the requested page when it is invalid or outside the document", function()
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 5 end,
+            getPageText = function() return "text" end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 1) })
+        local invalid = BookTools.execute("read_page", { page = 1.5 }, context)
+        local outside = BookTools.execute("read_page", { page = 99 }, context)
+
+        assert.matches(invalid.text, "got 1%.5")
+        assert.matches(outside.text, "Page 99 is outside this document")
+        assert.matches(outside.text, "pages 1%-5")
     end),
 
     test("multi-page scanned PDF reads obey the per-request image cap", function()

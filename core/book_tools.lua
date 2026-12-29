@@ -55,6 +55,14 @@ local function pageLabel(context, page)
     return string.format("Page %d%s", page, total)
 end
 
+local function pageRangeText(context, first, last)
+    local total = context.page_count and (" of " .. context.page_count) or ""
+    if first == last then
+        return string.format("page %d%s", first, total)
+    end
+    return string.format("pages %d-%d%s", first, last, total)
+end
+
 --- Capture the document and reading location for one request.
 ---@param assistant table The plugin instance
 ---@return table|nil context Frozen document snapshot
@@ -97,6 +105,7 @@ function BookTools.capture(assistant)
         selection_position = selection_position,
         images_used = 0,
         images_seen = {},
+        text_seen = {},
     }
 end
 
@@ -339,50 +348,70 @@ local function renderPdfPageImage(context, page)
     return image_or_err
 end
 
+local function markTextSeen(context, page)
+    context.text_seen = context.text_seen or {}
+    context.text_seen[page] = true
+end
+
+local function hasTextSeen(context, page)
+    return context.text_seen ~= nil and context.text_seen[page] == true
+end
+
 local function readPage(context, page, allow_image)
+    local label = pageLabel(context, page)
     local text, err = DocUtils.getPageText(context.ui, page)
     if text == nil then
         return nil, err
     end
     text = trim(text)
     if text ~= "" then
+        if hasTextSeen(context, page) then
+            return {
+                text = "[" .. label .. "]\n"
+                    .. "Page text already returned earlier in this request; "
+                    .. "use the earlier text for this page and do not read it again.",
+                label = label,
+                already_seen = true,
+            }
+        end
         local truncated = #text > MAX_PAGE_TEXT_BYTES
         return {
-            text = pageLabel(context, page) .. "\n\n"
+            text = "[" .. label .. "]\n\n"
                 .. TextUtils.truncateToHeadUtf8Safe(text, MAX_PAGE_TEXT_BYTES)
                 .. (truncated and "\n[Page text truncated.]" or ""),
-            label = pageLabel(context, page),
+            label = label,
+            text_page = page,
         }
     end
     if allow_image and supportsPdfImageFallback(context) then
         if context.images_seen[page] then
             return {
-                text = pageLabel(context, page)
+                text = "[" .. label .. "]"
                     .. "\nThe page image is already attached earlier in this request.",
-                label = pageLabel(context, page),
+                label = label,
             }
         end
         local image, image_err = renderPdfPageImage(context, page)
         if image then
-            image.label = pageLabel(context, page)
+            image.label = label
             return {
-                text = pageLabel(context, page)
+                text = "[" .. label .. "]"
                     .. "\nNo local text layer is available. The rendered page image is attached.",
-                label = pageLabel(context, page),
+                label = label,
                 image = image,
             }
         end
         return {
-            text = pageLabel(context, page)
+            text = "[" .. label .. "]"
                 .. "\nNo local text layer is available; page image fallback failed: "
                 .. tostring(image_err),
-            label = pageLabel(context, page),
+            label = label,
         }
     end
     return {
-        text = pageLabel(context, page)
+        text = "[" .. label .. "]"
             .. "\nNo local text is available for this page. Image fallback is limited to scanned PDFs.",
-        label = pageLabel(context, page),
+        label = label,
     }
 end
 
@@ -390,7 +419,9 @@ local function readPages(context, args)
     local start_page = tonumber(args.page)
     if not start_page or start_page ~= start_page or start_page == math.huge
         or start_page == -math.huge or start_page % 1 ~= 0 then
-        return { text = "page must be a one-based integer." }
+        local shown = (type(args.page) == "number" or type(args.page) == "string")
+            and tostring(args.page) or "?"
+        return { text = string.format("page must be a one-based integer; got %s.", shown) }
     end
     local requested_pages = tonumber(args.pages) or 1
     if requested_pages ~= requested_pages or requested_pages == math.huge
@@ -405,22 +436,33 @@ local function readPages(context, args)
         end_page = context.page_count
     end
     if start_page < 1 or (context.page_count and start_page > context.page_count) then
-        return { text = "Page number is outside this document." }
+        local total = context.page_count
+            and ("; this document has pages 1-" .. context.page_count) or ""
+        return { text = string.format("Page %d is outside this document%s.", start_page, total) }
     end
 
     local lines = {}
     local images = {}
     local bytes = 0
     local next_page = start_page
+    local section_count = 0
+    local has_new_section = false
     for page = start_page, end_page do
         local result, err = readPage(context, page, true)
         local section = result and result.text
-            or string.format("Page %d could not be read: %s", page, tostring(err))
+            or string.format("[%s] could not be read: %s", pageLabel(context, page), tostring(err))
         local separator = #lines > 0 and "\n\n" or ""
         if bytes + #separator + #section > MAX_PAGE_RANGE_TEXT_BYTES then
             break
         end
         lines[#lines + 1] = section
+        section_count = section_count + 1
+        if not result or not result.already_seen then
+            has_new_section = true
+        end
+        if result and result.text_page then
+            markTextSeen(context, result.text_page)
+        end
         bytes = bytes + #separator + #section
         if result then
             if result.image then
@@ -434,6 +476,17 @@ local function readPages(context, args)
         next_page = page + 1
     end
 
+    if section_count > 0 then
+        local range = pageRangeText(context, start_page, next_page - 1)
+        local header
+        if has_new_section then
+            header = string.format("Returned %s:", range)
+        else
+            header = string.format(
+                "Already returned earlier in this request: %s (not repeated below).", range)
+        end
+        table.insert(lines, 1, header)
+    end
     if requested_pages > MAX_PAGE_RANGE_PAGES then
         lines[#lines + 1] = string.format(
             "This call is limited to %d consecutive pages.", MAX_PAGE_RANGE_PAGES)
@@ -442,6 +495,10 @@ local function readPages(context, args)
         lines[#lines + 1] = string.format(
             "Continue with read_page(page=%d, pages=%d).",
             next_page, math.min(MAX_PAGE_RANGE_PAGES, requested_end - next_page + 1))
+    elseif section_count > 0 and has_new_section then
+        lines[#lines + 1] = string.format(
+            "End of returned range: %s. Do not re-read pages already returned above.",
+            pageRangeText(context, start_page, next_page - 1))
     end
     if context.page_count and requested_end > context.page_count then
         lines[#lines + 1] = string.format(
@@ -750,6 +807,9 @@ local function appendMatchedPageText(context, lines, records, count)
                         end
                         sections[#sections + 1] = section
                         included_bytes = included_bytes + #page_text
+                        if not truncated or page_limit >= MAX_PAGE_TEXT_BYTES then
+                            markTextSeen(context, page)
+                        end
                     end
                 end
             end
@@ -1015,6 +1075,7 @@ local function readChapter(context, args)
             end
             table.insert(lines, section)
             bytes = bytes + #section
+            markTextSeen(context, page)
         end
         next_page = page + 1
     end
@@ -1076,7 +1137,7 @@ local TOOL_DEFINITIONS = {
     },
     {
         name = "read_page",
-        description = "Read one or several consecutive pages from the current document. page is the first page; pages defaults to 1 and is limited to 5. Returns local text first; only paged scanned PDF pages without a text layer may return rendered page images.",
+        description = "Read one or several consecutive pages from the current document. page is the first page; pages defaults to 1 and is limited to 5. The result names the pages returned and heads each page [Page N of M - chapter]. Pages whose text was already returned in this request (by read_page, read_chapter, or search_book matched-page text) are not repeated: do not re-read a range already returned above. Returns local text first; only paged scanned PDF pages without a text layer may return rendered page images.",
         properties = {
             page = { type = "integer", minimum = 1, description = "One-based first page to read." },
             pages = {
