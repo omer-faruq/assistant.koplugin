@@ -364,7 +364,7 @@ function M.showWizard(assistant, parsed)
                 VerticalGroup:new{
                     align = "left",
                     TextBoxWidget:new{
-                        text = _("Choose the API format this provider uses."),
+                        text = _("API Format"),
                         face = Font:getFace("xx_smallinfofont"),
                         width = inner_width,
                     },
