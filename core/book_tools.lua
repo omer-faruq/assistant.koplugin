@@ -825,7 +825,11 @@ local function appendMatchedPageText(context, lines, records, count)
         elseif not seen_pages[page] then
             seen_pages[page] = true
             local remaining = MAX_SEARCH_PAGE_TEXT_BYTES - included_bytes
-            if remaining <= 0 then
+            if hasTextSeen(context, page) then
+                sections[#sections + 1] = string.format(
+                    "[Matched page text: %s]\nPage text already returned earlier in this request; "
+                    .. "use the earlier text for this page.", pageLabel(context, page))
+            elseif remaining <= 0 then
                 first_omitted_page = first_omitted_page or page
             else
                 local label = pageLabel(context, page)
@@ -902,6 +906,9 @@ local function formatHits(context, header, records, limit, truncated, include_pa
     if include_page_text then
         appendMatchedPageText(context, lines, records, count)
     end
+    if not truncated then
+        table.insert(lines, string.format("End of returned results: %d match(es) shown.", count))
+    end
     return table.concat(lines, "\n")
 end
 
@@ -948,7 +955,9 @@ local function searchBook(context, args)
     limit = math.max(1, math.min(MAX_SEARCH_HITS, limit))
     local scope = args.scope or "book"
     if scope ~= "book" and scope ~= "current_chapter" then
-        return "scope must be either book or current_chapter."
+        local shown = (type(scope) == "number" or type(scope) == "string")
+            and tostring(scope) or "?"
+        return string.format("scope must be either book or current_chapter; got %s.", shown)
     end
     local include_page_text = args.include_page_text ~= false
 
@@ -1206,7 +1215,7 @@ local TOOL_DEFINITIONS = {
     },
     {
         name = "search_book",
-        description = "Search text available locally in the current document (which may bind several works). Scanned pages without a text layer are not searchable. Pass an exact phrase, or a few space-separated keywords in one call: when the exact phrase has no match, the keywords are searched individually and merged locally, so prefer one concise query over repeated one-word calls. Text from unique matched pages is included by default (each page once, up to 12000 bytes total); set include_page_text=false for hit excerpts only; use read_page for scanned PDF images, omitted text, or more context.",
+        description = "Search text available locally in the current document (which may bind several works). Scanned pages without a text layer are not searchable. Pass an exact phrase, or a few space-separated keywords in one call: when the exact phrase has no match, the keywords are searched individually and merged locally, so prefer one concise query over repeated one-word calls. Text from unique matched pages is included by default (each page once, up to 12000 bytes total; pages already returned in this request are not repeated); set include_page_text=false for hit excerpts only; use read_page for scanned PDF images, omitted text, or more context.",
         properties = {
             query = { type = "string", description = "Exact phrase, or at most 4 space-separated keywords; \"quoted\" segments are searched as exact phrases." },
             scope = {

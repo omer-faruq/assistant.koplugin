@@ -710,6 +710,7 @@ local tests = {
         end
         assert.equal(1, page_two_text_count)
         assert.matches(result.text, "Full text for page 4")
+        assert.matches(result.text, "End of returned results: 3 match%(es%) shown")
     end),
 
     test("book search bounds included page text and points to omitted pages", function()
@@ -737,6 +738,26 @@ local tests = {
         assert.matches(result.text, "read_page%(page=2%)")
         assert.notMatches(result.text, "THIRD_PAGE_BODY")
         assert.isTrue(#result.text < 14000, "matched page text must stay bounded")
+    end),
+
+    test("book search does not repeat page text already returned in the request", function()
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 5 end,
+            findAllText = function() return { searchHit(2, "needle") } end,
+            getPageText = function(_, page) return "Full text for page " .. page end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 1) })
+        local first = BookTools.execute("search_book", { query = "needle" }, context)
+        assert.matches(first.text, "Full text for page 2")
+        local second = BookTools.execute("search_book", { query = "needle" }, context)
+
+        assert.matches(second.text, "%*%*needle%*%*")
+        assert.matches(second.text, "already returned earlier")
+        assert.notMatches(second.text, "Full text for page 2")
+        local invalid_scope = BookTools.execute("search_book",
+            { query = "needle", scope = "bogus" }, context)
+        assert.matches(invalid_scope.text, "got bogus")
     end),
 
     test("book search can limit results to the current chapter", function()
