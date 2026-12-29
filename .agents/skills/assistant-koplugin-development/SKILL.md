@@ -113,12 +113,15 @@ relevant reference before changing that area.
 - Use `rapidjson`; compare JSON null with `rapidjson.null`, and fall back via
   `utils/base.json_default`. Use `koutil.tableGetValue` for nested reads,
   including API responses, so malformed shapes do not crash the request flow.
-- Wrap user-facing strings in `_()`. Gettext msgids must be ASCII and contain
-  at least one actual translatable word; keep emoji, symbols, and non-ASCII
-  punctuation outside the translated string. A string of only placeholders,
-  punctuation, and tags (e.g. `"%1: %2"`) is not a translation resource — join
-  it with plain concatenation outside `_()`. Do not use `_` as a discarded
-  loop variable in a body that calls `_()`.
+- Wrap user-facing prose that benefits from localization in `_()`. Keep fixed
+  protocol/API names, product names, model identifiers, and code/config
+  examples literal when translating them would add no value or could change
+  their meaning. Gettext msgids must be ASCII and contain at least one actual
+  translatable word; keep emoji, symbols, and non-ASCII punctuation outside
+  the translated string. A string of only placeholders, punctuation, and tags
+  (e.g. `"%1: %2"`) is not a translation resource — join it with plain
+  concatenation outside `_()`. Do not use `_` as a discarded loop variable in
+  a body that calls `_()`.
 - Keep `main.lua` to KOReader entry points and put behavior in its owning
   module. Follow existing LuaJIT/Lua 5.1 style and return `nil, err` for errors.
 - Follow `references/development.md` for the complete invariant list,

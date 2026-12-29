@@ -69,15 +69,17 @@
   engine; it measured roughly 8x slower than plain finds on short URL
   matching (~350ns vs ~45ns per match, local LuaJIT micro-benchmark),
   with extra load risk. Benchmark before reaching for either.
-- Wrap user-facing strings in `_()` and plurals in `N_()`. Gettext msgids must
-  contain only ASCII human-readable words and the custom `<b>` tag, and must
-  contain at least one actual word — never put Unicode punctuation, symbols,
-  emoji, or real markup inside a msgid, and never wrap a template of only
-  placeholders, punctuation, and tags (`"%1: %2"`, `"%1 - %2 ..."`) in `_()`:
-  it has nothing to translate. Build real markup outside gettext with `T()`
-  placeholders or concatenation, join placeholder-only values with plain
-  concatenation, and keep translated templates contiguous inside
-  `T(_("..."))`.
+- Wrap user-facing prose that benefits from localization in `_()` and plurals
+  in `N_()`. Keep fixed protocol/API names, product names, model identifiers,
+  and code/config examples literal when translation would add no value or could
+  change their meaning. Gettext msgids must contain only ASCII human-readable
+  words and the custom `<b>` tag, and must contain at least one actual word —
+  never put Unicode punctuation, symbols, emoji, or real markup inside a msgid,
+  and never wrap a template of only placeholders, punctuation, and tags
+  (`"%1: %2"`, `"%1 - %2 ..."`) in `_()`: it has nothing to translate. Build
+  real markup outside gettext with `T()` placeholders or concatenation, join
+  placeholder-only values with plain concatenation, and keep translated
+  templates contiguous inside `T(_("..."))`.
 - Never use `_` as a discarded loop variable in a body that calls `_()`; it
   shadows the gettext function. The ASCII/wordless-msgid and loop-shadow
   rules are guarded by `test/test_gettext_ascii_msgids.lua` and

@@ -8,6 +8,17 @@ Before editing translation files, read `l10n/README.md` and follow the
 - Run `make check-po` only when explicitly requested. `make stats` is
   read-only; after changing many user-facing strings, report the affected
   languages and remaining untranslated/fuzzy entries.
+- Decide whether a string benefits from localization before wrapping it in
+  `_()`. Keep fixed protocol/API labels and names, product names, model
+  identifiers, and code/config examples literal when translating them adds no
+  value or could alter their meaning. Localize the surrounding instructions,
+  not fixed technical tokens. For example, `OpenAI Chat Completions` and
+  `OpenAI Responses` are protocol labels, not translation resources.
+- Removing `_()` stops future extraction but does not refresh existing
+  catalogues. Only use the approved template/update workflow when explicitly
+  requested; never hand-delete `.po` entries or edit generated `.mo` files.
+  Check for pre-existing `l10n/` worktree changes before any bulk sync and do
+  not overwrite those changes.
 - Never hand-edit a `.po` translation to correct its meaning. Empty the
   affected `msgstr` and let the approved translation workflow fill it.
 - Keep gettext msgids US-ASCII. Put non-ASCII punctuation, symbols, and emoji
