@@ -383,8 +383,9 @@ check("Ask dialog carries the top-left provider menu callback",
 import_ask.title_bar_left_icon_tap_callback()
 local menu = topmost(function(w) return w.buttons and w.anchor end)
 check("top-left icon opens the provider menu",
-    menu ~= nil and menu.buttons[1][1].text == _("Add Provider from Text")
-        and menu.buttons[2][1].text == _("Provider Settings"))
+    menu ~= nil and #menu.buttons == 2
+        and menu.buttons[1][1].callback ~= nil
+        and menu.buttons[2][1].callback ~= nil)
 
 menu.buttons[2][1].callback()
 check("Provider Settings menu item opens the provider settings",

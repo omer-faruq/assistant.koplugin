@@ -331,7 +331,7 @@ function M.showWizard(assistant, parsed)
                 width = width,
                 align = "left",
                 with_bottom_line = true,
-                title = _("Add Provider from Selected Text"),
+                title = _("Import from Selected Text"),
                 show_parent = dialog,
             },
             FrameContainer:new{
@@ -431,7 +431,7 @@ function M.showProviderMenu(assistant, anchor_dialog, selected_text)
     end
     local buttons = {
         {{
-            text = _("Add Provider from Text"),
+            text = _("Import from Selected Text"),
             align = "left",
             callback = function()
                 closeAndDismissKeyboard()
