@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -278,6 +278,9 @@ msgstr "Stien til AI-notatet er ikkje ei fil: %1"
 msgid "AI note path is unavailable."
 msgstr "Stien til AI-notatet er utilgjengeleg."
 
+msgid "API Format"
+msgstr "API-format"
+
 msgid "API Key"
 msgstr "API-nøkkel"
 
@@ -327,8 +330,8 @@ msgstr "Lagt til <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Lagt til i ordforrådsbyggjaren"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Legg tilgjengelege bokmetadata (tittel, forfattar, leseposisjon, skildring og ei avgrensa innhaldsliste) til promptar og funksjonar som brukar boka. Boktekst vert henta på førespurnad med lokale verktøy. Prompt-knappar kan slå dette på eller av med use_book_context i konfigurasjonsfila."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Legg til tilgjengeleg bokmetadata (tittel, forfattar, leseposisjon, skildring og ei avgrensa innhaldsliste) i promptar og funksjonar som tek omsyn til boka. Boktekst vert henta ved behov med lokale verktøy. Promptar kan slå det på eller av med include_book_metadata_context i konfigurasjonsfila."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Legg til kvart ord du slår opp i ordboka, i Vocabulary Builder så snart resultatet kjem fram."
@@ -602,6 +605,9 @@ msgstr "Klarte ikkje å opne AI-notat-fila."
 msgid "Could not parse the identification result."
 msgstr "Klarte ikkje å tolke identifiseringsresultatet."
 
+msgid "Could not recognize the selected text."
+msgstr "Kunne ikkje kjenne att den valde teksten."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Vesentlege fakta og konklusjonar"
 msgid "Evolution & Connections"
 msgstr "Utvikling og samanhengar"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "MCP vert drive av Exa på gratisnivået sitt (søk og hent; frekvensavgrensa, ingen API-nøkkel nødvendig)."
+
 msgid "Example"
 msgstr "Døme"
+
+msgid "Example text to select:"
+msgstr "Dømetekst til å velja:"
 
 msgid "Explain"
 msgstr "Forklar"
@@ -803,9 +815,6 @@ msgstr "Finn fyrste"
 
 msgid "Find next"
 msgstr "Finn neste"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Vertsbasert MCP frå Firecrawl på gratisnivået sitt (søk, skraping, tolking; rate-avgrensa, treng ingen API-nøkkel)."
@@ -886,6 +895,9 @@ msgstr "Identifiser (AI)"
 msgid "Identify This Book"
 msgstr "Identifiser denne boka"
 
+msgid "Import from Selected Text"
+msgstr "Importer frå vald tekst"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Hovudpunkt"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Hovudpoeng"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Nøkkel: %1 (%2 teikn)"
 
 msgid "Large Streaming Window"
 msgstr "Stort strøymingsvindauge"
@@ -979,6 +994,9 @@ msgstr "MCP-URL-en må byrje med http:// eller https://"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP-URL-en må bruke https:// (http:// er berre lov for lokale eller private adresser)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "MCP-URL-en inneheld framleis ein plasshaldar; erstatt han med API-nøkkelen din."
 
 msgid "MCP error %1"
 msgstr "MCP-feil %1"
@@ -1069,6 +1087,12 @@ msgstr "Ingen mappe for AI-notat er sett opp."
 
 msgid "No AI notes yet"
 msgstr "Ingen AI-notat enno"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "Ingen SerpApi-API-nøkkel i URL-stien; søk- og henteoppkall vert mislukka før ein vert lagt til."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "Ingen Tavily-API-nøkkel i URL-en (tavilyApiKey=...); søkeoppkall vert mislukka før ein vert lagt til."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Ingen aktiv leverandør er konfigurert. Legg til ein i Innstillingar."
@@ -1226,6 +1250,9 @@ msgstr "Leverandør-API"
 
 msgid "Provider Name"
 msgstr "Namn på tenesteleverandør"
+
+msgid "Provider Settings"
+msgstr "Leverandørinnstillingar"
 
 msgid "Provider data not initialized."
 msgstr "Leverandørdata er ikkje initialisert."
@@ -1689,9 +1716,6 @@ msgstr "Argumenta til verktøykallet er ugyldige."
 
 msgid "Tool call did not include a name."
 msgstr "Verktøykallet omfatta ikkje eit namn."
-
-msgid "Tool call did not include id."
-msgstr "Verktøykallet inneheldt ikkje nokon id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Verktøykallet inneheldt ikkje søkeord."

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 03:45+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: Cymraeg (AI translation)\n"
@@ -278,6 +278,9 @@ msgstr "Nid yw llwybr nodyn AI yn ffeil: %1"
 msgid "AI note path is unavailable."
 msgstr "Nid yw llwybr nodyn AI ar gael."
 
+msgid "API Format"
+msgstr "Fformat API"
+
 msgid "API Key"
 msgstr "Allwedd API"
 
@@ -327,8 +330,8 @@ msgstr "Ychwanegwyd <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Ychwanegwyd at Adeiladwr Geirfa"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Mae'n ychwanegu metadata llyfr sydd ar gael (teitl, awdur, safle darllen, disgrifiad a thabl cynnwys cyfyngedig) at promptiau a nodweddion sy'n ymwybodol o'r llyfr. Caiff testun y llyfr ei adalw ar alw gyda offer lleol. Gall botymau'r prompt optio i mewn neu allan drwy use_book_context yn y ffeil gyfluniad."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Yn ychwanegu metadata llyfr sydd ar gael (teitl, awdur, safle darllen, disgrifiad a thabl cynnwys cyfyngedig) at brydlonau a nodweddion sy'n ymwybodol o lyfrau. Caiff testun y llyfr ei adfer ar alw gyda offer lleol. Gall prydlonau ddewis ymuno neu beidio ag ymuno â include_book_metadata_context yn y ffeil gyfluniad."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Yn ychwanegu pob gair y chwiliwch amdano yn y geiriadur i'r Adeiladwr Geirfa cyn gynted ag y daw'r canlyniad i'r golwg."
@@ -602,6 +605,9 @@ msgstr "Methwyd agor ffeil nodyn AI."
 msgid "Could not parse the identification result."
 msgstr "Methwyd dosrannu canlyniad yr adnabyddiaeth."
 
+msgid "Could not recognize the selected text."
+msgstr "Ni ellid adnabod y testun a ddewiswyd."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Ffeithiau Hanfodol a Chasgliadau"
 msgid "Evolution & Connections"
 msgstr "Esblygiad a Chysylltiadau"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "MCP a gynhelir gan Exa ar ei haen rad ac am ddim (chwilio ac adfer; wedi'i gyfyngu o ran cyfradd, nid oes angen allwedd API)."
+
 msgid "Example"
 msgstr "Enghraifft"
+
+msgid "Example text to select:"
+msgstr "Testun enghreifftiol i'w ddewis:"
 
 msgid "Explain"
 msgstr "Esbonio"
@@ -803,9 +815,6 @@ msgstr "Canfod cyntaf"
 
 msgid "Find next"
 msgstr "Canfod nesaf"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "MCP wedi'i letya gan Firecrawl ar ei lefel rad (chwilio, crafu, dadansoddi; gyda chyfyngiadau ar y gyfradd, nid oes angen allwedd API)."
@@ -886,6 +895,9 @@ msgstr "Adnabod (AI)"
 msgid "Identify This Book"
 msgstr "Adnabod y Llyfr Hwn"
 
+msgid "Import from Selected Text"
+msgstr "Mewnforio o'r Testun a Ddewiswyd"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Prif Bwyntiau"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Prif Bwyntiau"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Allwedd: %1 (%2 nod)"
 
 msgid "Large Streaming Window"
 msgstr "Ffenestr Ffrydio Fawr"
@@ -983,6 +998,9 @@ msgstr "Rhaid i URL MCP ddechrau gyda http:// neu https://"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "Rhaid i URL MCP ddefnyddio https:// (dim ond ar gyfer cyfeiriadau lleol neu breifat y caniateir http://)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "Mae'r URL MCP yn dal i gynnwys deiliad lle; rhowch eich allwedd API yn ei le."
 
 msgid "MCP error %1"
 msgstr "Gwall MCP %1"
@@ -1073,6 +1091,12 @@ msgstr "Nid oes ffolder Nodiadau AI wedi'i osod."
 
 msgid "No AI notes yet"
 msgstr "Dim nodiadau AI eto"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "Nid oes allwedd API SerpApi yn llwybr yr URL; bydd galwadau chwilio ac echdynnu yn methu nes ychwanegu un."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "Nid oes allwedd API Tavily yn yr URL (tavilyApiKey=...); bydd galwadau chwilio yn methu nes ychwanegu un."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Nid oes darparwr gweithredol wedi'i ffurfweddu. Ychwanegwch un yn y Gosodiadau."
@@ -1230,6 +1254,9 @@ msgstr "API'r Darparwr"
 
 msgid "Provider Name"
 msgstr "Enw'r Darparwr"
+
+msgid "Provider Settings"
+msgstr "Gosodiadau Darparwr"
 
 msgid "Provider data not initialized."
 msgstr "Ni chychwynnwyd data'r darparwr."
@@ -1693,9 +1720,6 @@ msgstr "Mae paramedrau'r alwad offer yn annilys."
 
 msgid "Tool call did not include a name."
 msgstr "Nid oedd yr alwad offer yn cynnwys enw."
-
-msgid "Tool call did not include id."
-msgstr "Nid oedd y galwad offeryn yn cynnwys id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Nid oedd y galwad offeryn yn cynnwys geiriau allweddol chwilio."

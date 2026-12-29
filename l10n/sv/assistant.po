@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -278,6 +278,9 @@ msgstr "AI-anteckningens sökväg är inte en fil: %1"
 msgid "AI note path is unavailable."
 msgstr "AI-anteckningens sökväg är inte tillgänglig."
 
+msgid "API Format"
+msgstr "API-format"
+
 msgid "API Key"
 msgstr "API-nyckel"
 
@@ -327,8 +330,8 @@ msgstr "Tillagd <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Tillagd i ordförrådsbyggaren"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Lägger till tillgänglig bokmetadata (titel, författare, läsposition, beskrivning och en begränsad innehållsförteckning) i bokmedvetna prompter och funktioner. Boktexten hämtas vid behov med lokala verktyg. Promptknappar kan slå det på eller av med use_book_context i konfigurationsfilen."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Lägger till tillgänglig bokmetadata (titel, författare, läsposition, beskrivning och en begränsad innehållsförteckning) till promptar och funktioner som tar hänsyn till boken. Boktext hämtas vid behov med lokala verktyg. Promptar kan slå på eller av detta med include_book_metadata_context i konfigurationsfilen."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Lägger till varje ord du slår upp i ordboken i ordförrådsbyggaren så snart resultatet visas."
@@ -602,6 +605,9 @@ msgstr "Kunde inte öppna AI-anteckningens fil."
 msgid "Could not parse the identification result."
 msgstr "Kunde inte tolka identifieringsresultatet."
 
+msgid "Could not recognize the selected text."
+msgstr "Kunde inte känna igen den valda texten."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Väsentliga fakta och slutsatser"
 msgid "Evolution & Connections"
 msgstr "Utveckling och kopplingar"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "Exa-hostad MCP på gratisnivån (sök och hämta; hastighetsbegränsad, ingen API-nyckel krävs)."
+
 msgid "Example"
 msgstr "Exempel"
+
+msgid "Example text to select:"
+msgstr "Exempeltext att markera:"
 
 msgid "Explain"
 msgstr "Förklara"
@@ -803,9 +815,6 @@ msgstr "Sök första"
 
 msgid "Find next"
 msgstr "Sök nästa"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Firecrawl-värd MCP på gratisnivån (sök, skrapa, parsa; hastighetsbegränsad, ingen API-nyckel behövs)."
@@ -886,6 +895,9 @@ msgstr "Identifiera (AI)"
 msgid "Identify This Book"
 msgstr "Identifiera den här boken"
 
+msgid "Import from Selected Text"
+msgstr "Importera från markerad text"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Nyckelpunkter"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Viktiga slutsatser"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Nyckel: %1 (%2 tecken)"
 
 msgid "Large Streaming Window"
 msgstr "Stort strömmande fönster"
@@ -979,6 +994,9 @@ msgstr "MCP-URL måste börja med http:// eller https://"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP-URL måste använda https:// (http:// är endast tillåtet för lokala eller privata adresser)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "MCP-URL innehåller fortfarande en platshållare; ersätt den med din API-nyckel."
 
 msgid "MCP error %1"
 msgstr "MCP-fel %1"
@@ -1069,6 +1087,12 @@ msgstr "Ingen mapp för AI-anteckningar har angetts."
 
 msgid "No AI notes yet"
 msgstr "Inga AI-anteckningar ännu"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "Ingen SerpApi API-nyckel i URL-sökvägen; sök- och extraktionsanropen kommer att misslyckas tills en nyckel har lagts till."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "Ingen Tavily API-nyckel i URL-adressen (tavilyApiKey=...); sökansropen kommer att misslyckas tills en nyckel har lagts till."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Ingen aktiv leverantör har konfigurerats. Lägg till en i Inställningar."
@@ -1226,6 +1250,9 @@ msgstr "Provider-API"
 
 msgid "Provider Name"
 msgstr "Leverantörsnamn"
+
+msgid "Provider Settings"
+msgstr "Leverantörsinställningar"
 
 msgid "Provider data not initialized."
 msgstr "Providerdata har inte initierats."
@@ -1689,9 +1716,6 @@ msgstr "Argumenten för verktygsanropet är ogiltiga."
 
 msgid "Tool call did not include a name."
 msgstr "Verktygsanropet innehöll inget namn."
-
-msgid "Tool call did not include id."
-msgstr "Verktygsanropet innehöll inget id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Verktygsanropet innehöll inga söknyckelord."

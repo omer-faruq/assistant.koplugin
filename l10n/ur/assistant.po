@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 04:44+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: اردو (AI translation)\n"
@@ -278,6 +278,9 @@ msgstr "اے آئی نوٹ کا راستہ فائل نہیں ہے: %1"
 msgid "AI note path is unavailable."
 msgstr "اے آئی نوٹ کا راستہ دستیاب نہیں ہے۔"
 
+msgid "API Format"
+msgstr "API فارمیٹ"
+
 msgid "API Key"
 msgstr "API کلید"
 
@@ -327,8 +330,8 @@ msgstr "<b>[%1 (AI)]</b> شامل کر دیا گیا"
 msgid "Added to vocabulary builder"
 msgstr "ذخیرۂ الفاظ بنانے والے میں شامل کر دیا گیا"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "کتاب سے آگاہ پرامپٹس اور فیچرز میں دستیاب کتاب کی میٹا ڈیٹا (عنوان، مصنف، مطالعے کی پوزیشن، تفصیل اور محدود فہرستِ مضامین) شامل کرتا ہے۔ کتاب کا متن مقامی ٹولز کے ذریعے ضرورت کے مطابق حاصل کیا جاتا ہے۔ پرامپٹ بٹنز configuration فائل میں use_book_context کے ذریعے اس میں شامل یا اس سے خارج ہو سکتے ہیں۔"
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "دستیاب کتاب کے میٹا ڈیٹا (عنوان، مصنف، مطالعے کی پوزیشن، تفصیل اور محدود فہرستِ مضامین) کو کتاب سے آگاہ پرامپٹس اور خصوصیات میں شامل کرتا ہے۔ کتاب کا متن مقامی ٹولز کے ذریعے ضرورت پڑنے پر حاصل کیا جاتا ہے۔ پرامپٹس کنفیگریشن فائل میں include_book_metadata_context کے ذریعے شامل ہونے یا خارج ہونے کا انتخاب کر سکتے ہیں۔"
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "آپ词典 میں جو بھی لفظ دیکھیں، اس کا نتیجہ ظاہر ہوتے ہی اسے Vocabulary Builder میں شامل کر دیتا ہے۔"
@@ -602,6 +605,9 @@ msgstr "اے آئی نوٹ فائل نہیں کھولی جا سکی۔"
 msgid "Could not parse the identification result."
 msgstr "شناخت کے نتیجے کو پارس نہیں کیا جا سکا۔"
 
+msgid "Could not recognize the selected text."
+msgstr "منتخب کردہ متن کو پہچانا نہیں جا سکا۔"
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "ضروری حقائق اور نتائج"
 msgid "Evolution & Connections"
 msgstr "ارتقاء اور روابط"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "Exa کے فری ٹیئر پر میزبانی شدہ MCP (تلاش اور بازیافت؛ ریٹ محدود، API کلید درکار نہیں)۔"
+
 msgid "Example"
 msgstr "مثال"
+
+msgid "Example text to select:"
+msgstr "منتخب کرنے کے لیے مثال کا متن:"
 
 msgid "Explain"
 msgstr "وضاحت کریں"
@@ -803,9 +815,6 @@ msgstr "پہلا تلاش کریں"
 
 msgid "Find next"
 msgstr "اگلا تلاش کریں"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Firecrawl کی فری ٹیئر پر ہوسٹ کیا گیا MCP (تلاش، ویب سکریپنگ، تجزیہ؛ شرح کی حد کے ساتھ، API کلید کی ضرورت نہیں)۔"
@@ -886,6 +895,9 @@ msgstr "شناخت کریں (AI)"
 msgid "Identify This Book"
 msgstr "اس کتاب کی شناخت کریں"
 
+msgid "Import from Selected Text"
+msgstr "منتخب کردہ متن سے درآمد کریں"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "اہم نکات"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "اہم نکات"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "کلید: %1 (%2 حروف)"
 
 msgid "Large Streaming Window"
 msgstr "بڑی اسٹریمنگ ونڈو"
@@ -979,6 +994,9 @@ msgstr "MCP URL کا آغاز http:// یا https:// سے ہونا چاہیے"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP URL میں https:// استعمال ہونا چاہیے (http:// کی اجازت صرف مقامی یا نجی پتوں کے لیے ہے)۔"
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "MCP URL میں اب بھی ایک پلیس ہولڈر موجود ہے؛ اسے اپنی API کلید سے تبدیل کریں۔"
 
 msgid "MCP error %1"
 msgstr "MCP خرابی %1"
@@ -1069,6 +1087,12 @@ msgstr "کوئی AI نوٹس فولڈر سیٹ نہیں ہے۔"
 
 msgid "No AI notes yet"
 msgstr "ابھی کوئی AI نوٹ نہیں"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "URL پاتھ میں SerpApi API کلید موجود نہیں ہے؛ جب تک کوئی کلید شامل نہیں کی جاتی، تلاش اور اخراج کی کالیں ناکام ہو جائیں گی۔"
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "URL میں Tavily API کلید موجود نہیں ہے (tavilyApiKey=...)؛ جب تک کوئی کلید شامل نہیں کی جاتی، تلاش کی کالیں ناکام ہو جائیں گی۔"
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "کوئی فعال فراہم کنندہ ترتیب نہیں دیا گیا۔ براہ کرم ترتیبات میں ایک شامل کریں۔"
@@ -1226,6 +1250,9 @@ msgstr "فراہم کنندہ API"
 
 msgid "Provider Name"
 msgstr "پرووائیڈر کا نام"
+
+msgid "Provider Settings"
+msgstr "سروس فراہم کنندہ کی ترتیبات"
 
 msgid "Provider data not initialized."
 msgstr "فراہم کنندہ کا ڈیٹا ابتدائی نہیں کیا گیا۔"
@@ -1688,9 +1715,6 @@ msgstr "ٹول کال کے آرگومنٹس درست نہیں ہیں۔"
 
 msgid "Tool call did not include a name."
 msgstr "ٹول کال میں نام شامل نہیں تھا۔"
-
-msgid "Tool call did not include id."
-msgstr "ٹول کال میں id شامل نہیں تھا۔"
 
 msgid "Tool call did not include search keywords."
 msgstr "ٹول کال میں تلاش کے کلیدی الفاظ شامل نہیں تھے۔"

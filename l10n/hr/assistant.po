@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -278,6 +278,9 @@ msgstr "Putanja AI bilješke nije datoteka: %1"
 msgid "AI note path is unavailable."
 msgstr "Putanja AI bilješke nije dostupna."
 
+msgid "API Format"
+msgstr "Format API-ja"
+
 msgid "API Key"
 msgstr "API ključ"
 
@@ -327,8 +330,8 @@ msgstr "Dodano <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Dodano u sastavljač vokabulara"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Dodaje dostupne metapodatke o knjizi (naslov, autor, položaj čitanja, opis i ograničeni sadržaj) promptovima i značajkama koji koriste kontekst knjige. Tekst knjige dohvaća se prema potrebi lokalnim alatima. Gumbi promptova mogu se uključiti ili isključiti pomoću use_book_context u konfiguracijskoj datoteci."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Dodaje dostupne metapodatke knjige (naslov, autor, položaj čitanja, opis i ograničeni sadržaj) promptovima i značajkama s kontekstom knjige. Tekst knjige dohvaća se prema potrebi pomoću lokalnih alata. Promptovi se mogu uključiti ili isključiti pomoću include_book_metadata_context u konfiguracijskoj datoteci."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Dodaje svaku riječ koju potražite u rječniku u Sastavljač vokabulara čim se rezultat pojavi."
@@ -602,6 +605,9 @@ msgstr "Nije bilo moguće otvoriti datoteku AI bilješke."
 msgid "Could not parse the identification result."
 msgstr "Nije bilo moguće obraditi rezultat prepoznavanja."
 
+msgid "Could not recognize the selected text."
+msgstr "Nije bilo moguće prepoznati odabrani tekst."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Bitne činjenice i zaključci"
 msgid "Evolution & Connections"
 msgstr "Evolucija i povezanosti"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "Hostani MCP tvrtke Exa na besplatnom planu (pretraživanje i dohvaćanje; ograničena brzina zahtjeva, API ključ nije potreban)."
+
 msgid "Example"
 msgstr "Primjer"
+
+msgid "Example text to select:"
+msgstr "Primjer teksta za odabir:"
 
 msgid "Explain"
 msgstr "Objasni"
@@ -803,9 +815,6 @@ msgstr "Nađi prvo"
 
 msgid "Find next"
 msgstr "Nađi sljedeće"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "MCP koji hosta Firecrawl na besplatnom planu (pretraživanje, dohvaćanje sadržaja s weba, parsiranje; ograničena brzina, nije potreban API ključ)."
@@ -886,6 +895,9 @@ msgstr "Prepoznaj (AI)"
 msgid "Identify This Book"
 msgstr "Prepoznaj ovu knjigu"
 
+msgid "Import from Selected Text"
+msgstr "Uvezi iz odabranog teksta"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Ključne točke"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Ključni zaključci"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Ključ: %1 (%2 znakova)"
 
 msgid "Large Streaming Window"
 msgstr "Veliki prozor za streaming"
@@ -980,6 +995,9 @@ msgstr "MCP URL mora započinjati s http:// ili https://"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP URL mora koristiti https:// (http:// je dopušten samo za lokalne ili privatne adrese)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "URL MCP-a i dalje sadrži mjesto za popunjavanje; zamijenite ga svojim API ključem."
 
 msgid "MCP error %1"
 msgstr "MCP pogreška %1"
@@ -1070,6 +1088,12 @@ msgstr "Nije postavljena mapa za AI bilješke."
 
 msgid "No AI notes yet"
 msgstr "Još nema AI bilješki"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "U putanji URL-a nema SerpApi API ključa; pozivi za pretraživanje i izdvajanje neće uspjeti dok se ključ ne doda."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "U URL-u nema Tavily API ključa (tavilyApiKey=...); pozivi za pretraživanje neće uspjeti dok se ključ ne doda."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Nema konfiguriranog aktivnog pružatelja usluge. Dodajte ga u Postavkama."
@@ -1227,6 +1251,9 @@ msgstr "API pružatelja"
 
 msgid "Provider Name"
 msgstr "Naziv pružatelja usluge"
+
+msgid "Provider Settings"
+msgstr "Postavke pružatelja usluge"
 
 msgid "Provider data not initialized."
 msgstr "Podaci pružatelja nisu inicijalizirani."
@@ -1690,9 +1717,6 @@ msgstr "Argumenti poziva alata nisu valjani."
 
 msgid "Tool call did not include a name."
 msgstr "Poziv alata nije sadržavao naziv."
-
-msgid "Tool call did not include id."
-msgstr "Poziv alata nije sadržavao id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Poziv alata nije sadržavao ključne riječi za pretraživanje."

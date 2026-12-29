@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 03:19+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: فارسی (AI translation)\n"
@@ -278,6 +278,9 @@ msgstr "مسیر یادداشت هوش مصنوعی یک فایل نیست: %1"
 msgid "AI note path is unavailable."
 msgstr "مسیر یادداشت هوش مصنوعی در دسترس نیست."
 
+msgid "API Format"
+msgstr "قالب API"
+
 msgid "API Key"
 msgstr "کلید API"
 
@@ -327,8 +330,8 @@ msgstr "افزوده شد <b>[%1 (هوش مصنوعی)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "به واژه‌ساز افزوده شد"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "فراداده‌های در دسترس کتاب (عنوان، نویسنده، موقعیت مطالعه، شرح و فهرست مطالب محدود) به پرامپت‌ها و قابلیت‌های آگاه از کتاب افزوده می‌شوند. متن کتاب در صورت نیاز با ابزارهای محلی بازیابی می‌شود. دکمه‌های پرامپت می‌توانند با استفاده از use_book_context در فایل پیکربندی، این قابلیت را فعال یا غیرفعال کنند."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "فراداده‌های موجود کتاب (عنوان، نویسنده، موقعیت مطالعه، توضیحات و فهرست مطالب محدود) را به پرامپت‌ها و قابلیت‌های آگاه از کتاب اضافه می‌کند. متن کتاب در صورت نیاز با ابزارهای محلی بازیابی می‌شود. پرامپت‌ها می‌توانند با استفاده از include_book_metadata_context در فایل پیکربندی، آن را فعال یا غیرفعال کنند."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "هر واژهای را که در فرهنگ لغت جستوجو کنید، بهمحض ظاهرشدن نتیجه به واژهساز اضافه میکند."
@@ -602,6 +605,9 @@ msgstr "باز کردن فایل یادداشت هوش مصنوعی ممکن ن�
 msgid "Could not parse the identification result."
 msgstr "تجزیهٔ نتیجهٔ شناسایی ممکن نشد."
 
+msgid "Could not recognize the selected text."
+msgstr "تشخیص متن انتخاب‌شده ممکن نبود."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "حقایق و نتایج ضروری"
 msgid "Evolution & Connections"
 msgstr "تکامل و ارتباطات"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "MCP میزبانی‌شده توسط Exa در سطح رایگان آن (جستجو و دریافت محتوا؛ با محدودیت نرخ درخواست و بدون نیاز به کلید API)."
+
 msgid "Example"
 msgstr "مثال"
+
+msgid "Example text to select:"
+msgstr "متن نمونه برای انتخاب:"
 
 msgid "Explain"
 msgstr "توضیح"
@@ -803,9 +815,6 @@ msgstr "یافتن اولین"
 
 msgid "Find next"
 msgstr "یافتن بعدی"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "MCP ارائه‌شده توسط Firecrawl در سطح رایگان آن (جستجو، استخراج از وب و تجزیه؛ محدودیت نرخ درخواست دارد و نیازی به کلید API نیست)."
@@ -886,6 +895,9 @@ msgstr "شناسایی (هوش مصنوعی)"
 msgid "Identify This Book"
 msgstr "شناسایی این کتاب"
 
+msgid "Import from Selected Text"
+msgstr "وارد کردن از متن انتخاب‌شده"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "نکات کلیدی"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "نکات کلیدی"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "کلید: %1 (%2 کاراکتر)"
 
 msgid "Large Streaming Window"
 msgstr "پنجره بزرگ پاسخ جریانی"
@@ -979,6 +994,9 @@ msgstr "URL MCP باید با http:// یا https:// شروع شود"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "URL MCP باید از https:// استفاده کند (http:// فقط برای نشانی‌های محلی یا خصوصی مجاز است)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "URL مربوط به MCP هنوز شامل یک مقدار جایگزین است؛ آن را با کلید API خود جایگزین کنید."
 
 msgid "MCP error %1"
 msgstr "خطای MCP %1"
@@ -1069,6 +1087,12 @@ msgstr "هیچ پوشه‌ای برای یادداشت‌های هوش مصنو�
 
 msgid "No AI notes yet"
 msgstr "هنوز هیچ یادداشت هوش مصنوعی ثبت نشده است"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "کلید API مربوط به SerpApi در مسیر URL وجود ندارد؛ فراخوانی‌های جستجو و استخراج تا زمانی که کلیدی اضافه نشود ناموفق خواهند بود."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "کلید API مربوط به Tavily در URL وجود ندارد (tavilyApiKey=...)؛ فراخوانی‌های جستجو تا زمانی که کلیدی اضافه نشود ناموفق خواهند بود."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "هیچ ارائه‌دهنده فعالی پیکربندی نشده است. لطفاً یکی را در تنظیمات اضافه کنید."
@@ -1226,6 +1250,9 @@ msgstr "API ارائه‌دهنده"
 
 msgid "Provider Name"
 msgstr "نام ارائهدهنده"
+
+msgid "Provider Settings"
+msgstr "تنظیمات ارائه‌دهنده خدمات"
 
 msgid "Provider data not initialized."
 msgstr "داده‌های ارائه‌دهنده مقداردهی نشده است."
@@ -1689,9 +1716,6 @@ msgstr "آرگومان‌های فراخوانی ابزار نامعتبر هس�
 
 msgid "Tool call did not include a name."
 msgstr "فراخوانی ابزار نامی نداشت."
-
-msgid "Tool call did not include id."
-msgstr "فراخوانی ابزار شامل id نبود."
 
 msgid "Tool call did not include search keywords."
 msgstr "فراخوانی ابزار شامل کلیدواژه‌های جستجو نبود."

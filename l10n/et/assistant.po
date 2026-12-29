@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -278,6 +278,9 @@ msgstr "AI märkuse tee ei ole fail: %1"
 msgid "AI note path is unavailable."
 msgstr "AI märkuse tee ei ole saadaval."
 
+msgid "API Format"
+msgstr "API vorming"
+
 msgid "API Key"
 msgstr "API-võti"
 
@@ -327,8 +330,8 @@ msgstr "Lisatud <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Lisatud sõnavara koostajasse"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Lisab kättesaadavad raamatu metaandmed (pealkiri, autor, lugemise asukoht, kirjeldus ja piiratud mahuga sisukord) raamatukontekstiga viipadele ja funktsioonidele. Raamatu teksti leitakse nõudmisel kohalike tööriistade abil. Viibanupud saavad konfiguratsioonifailis valikuga use_book_context lubada või keelata raamatukonteksti kasutamise."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Lisab kättesaadavad raamatumetaandmed (pealkiri, autor, lugemise asukoht, kirjeldus ja piiratud sisukord) raamatuteavet kasutavatele viipadele ja funktsioonidele. Raamatu tekst hangitakse kohalike tööriistade abil vastavalt vajadusele. Viibade puhul saab konfiguratsioonifailis valikuga include_book_metadata_context määrata, kas see teave lisatakse või mitte."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Lisab iga sõnaraamatust otsitud sõna Vocabulary Builderisse niipea, kui tulemus ilmub."
@@ -602,6 +605,9 @@ msgstr "AI märkuse faili ei õnnestunud avada."
 msgid "Could not parse the identification result."
 msgstr "Tuvastamise tulemust ei õnnestunud töödelda."
 
+msgid "Could not recognize the selected text."
+msgstr "Valitud teksti tuvastamine ebaõnnestus."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Olulised faktid ja järeldused"
 msgid "Evolution & Connections"
 msgstr "Areng ja seosed"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "Exa hostitud MCP tasuta paketi raames (otsing ja sisu toomine; kasutus on piiratud, API-võtit ei vajata)."
+
 msgid "Example"
 msgstr "Näide"
+
+msgid "Example text to select:"
+msgstr "Näidistekst valimiseks:"
 
 msgid "Explain"
 msgstr "Selgita"
@@ -803,9 +815,6 @@ msgstr "Otsi esimene"
 
 msgid "Find next"
 msgstr "Otsi järgmine"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Firecrawl’i tasuta paketi majutatud MCP (otsing, veebikraapimine, parsimine; piiratud kasutusega, API-võtit pole vaja)."
@@ -886,6 +895,9 @@ msgstr "Tuvasta (AI)"
 msgid "Identify This Book"
 msgstr "Tuvasta see raamat"
 
+msgid "Import from Selected Text"
+msgstr "Impordi valitud tekstist"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Põhipunktid"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Peamised järeldused"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Võti: %1 (%2 tähemärki)"
 
 msgid "Large Streaming Window"
 msgstr "Suur voogedastuse aken"
@@ -979,6 +994,9 @@ msgstr "MCP URL peab algama http:// või https://"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP URL peab kasutama https:// (http:// on lubatud ainult kohalike või privaatsete aadresside korral)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "MCP URL sisaldab endiselt kohahoidjat; asenda see oma API-võtmega."
 
 msgid "MCP error %1"
 msgstr "MCP viga %1"
@@ -1069,6 +1087,12 @@ msgstr "AI-märkmete kausta pole määratud."
 
 msgid "No AI notes yet"
 msgstr "AI-märkmeid veel pole"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "SerpApi API-võti puudub URL-i teel; otsingu- ja väljavõttepäringud ebaõnnestuvad, kuni võti on lisatud."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "Tavily API-võtit pole URL-is (tavilyApiKey=...); otsingupäringud ebaõnnestuvad, kuni võti lisatakse."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Aktiivset teenusepakkujat pole konfigureeritud. Palun lisa see seadetes."
@@ -1226,6 +1250,9 @@ msgstr "Pakkuja API"
 
 msgid "Provider Name"
 msgstr "Teenusepakkuja nimi"
+
+msgid "Provider Settings"
+msgstr "Teenusepakkuja seaded"
 
 msgid "Provider data not initialized."
 msgstr "Pakkuja andmed on lähtestamata."
@@ -1689,9 +1716,6 @@ msgstr "Tööriistakutse argumendid on kehtetud."
 
 msgid "Tool call did not include a name."
 msgstr "Tööriistakutse ei sisaldanud nime."
-
-msgid "Tool call did not include id."
-msgstr "Tööriistakutse ei sisaldanud id-d."
 
 msgid "Tool call did not include search keywords."
 msgstr "Tööriistakutse ei sisaldanud otsingumärksõnu."

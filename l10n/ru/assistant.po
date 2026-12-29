@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -278,6 +278,9 @@ msgstr "Путь ИИ-заметки не является файлом: %1"
 msgid "AI note path is unavailable."
 msgstr "Путь ИИ-заметки недоступен."
 
+msgid "API Format"
+msgstr "Формат API"
+
 msgid "API Key"
 msgstr "API-ключ"
 
@@ -327,8 +330,8 @@ msgstr "Добавлено <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Добавлено в словарный тренажёр"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Добавляет доступные метаданные книги (название, автор, позиция чтения, описание и ограниченное по размеру оглавление) в промпты и функции, учитывающие контекст книги. Текст книги извлекается по запросу с помощью локальных инструментов. Кнопки промптов можно включать или отключать с помощью параметра use_book_context в файле конфигурации."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Добавляет доступные метаданные книги (название, автор, позиция чтения, описание и оглавление ограниченного объема) в промпты и функции, учитывающие контекст книги. Текст книги извлекается по запросу с помощью локальных инструментов. Промпты можно включать или отключать с помощью include_book_metadata_context в файле конфигурации."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Добавляет каждое слово, которое вы ищете в словаре, в «Конструктор словаря», как только появляется результат."
@@ -602,6 +605,9 @@ msgstr "Не удалось открыть файл ИИ-заметки."
 msgid "Could not parse the identification result."
 msgstr "Не удалось разобрать результат определения."
 
+msgid "Could not recognize the selected text."
+msgstr "Не удалось распознать выделенный текст."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Основные факты и выводы"
 msgid "Evolution & Connections"
 msgstr "Эволюция и связи"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "Хостинговый MCP от Exa на бесплатном тарифе (поиск и получение данных; с ограничением количества запросов, ключ API не требуется)."
+
 msgid "Example"
 msgstr "Пример"
+
+msgid "Example text to select:"
+msgstr "Пример текста для выделения:"
 
 msgid "Explain"
 msgstr "Объяснить"
@@ -803,9 +815,6 @@ msgstr "Найти первое"
 
 msgid "Find next"
 msgstr "Найти следующее"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Хостинговый MCP от Firecrawl на бесплатном тарифе (поиск, скрейпинг, парсинг; действуют ограничения на скорость запросов, ключ API не требуется)."
@@ -886,6 +895,9 @@ msgstr "Определить (ИИ)"
 msgid "Identify This Book"
 msgstr "Определить эту книгу"
 
+msgid "Import from Selected Text"
+msgstr "Импорт из выделенного текста"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Ключевые моменты"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Ключевые выводы"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Ключ: %1 (%2 символов)"
 
 msgid "Large Streaming Window"
 msgstr "Большое окно потокового вывода"
@@ -981,6 +996,9 @@ msgstr "URL MCP должен начинаться с http:// или https://"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "URL MCP должен использовать https:// (http:// разрешён только для локальных или частных адресов)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "URL MCP все еще содержит заполнитель; замените его своим ключом API."
 
 msgid "MCP error %1"
 msgstr "Ошибка MCP %1"
@@ -1071,6 +1089,12 @@ msgstr "Папка для ИИ-заметок не задана."
 
 msgid "No AI notes yet"
 msgstr "Пока нет ИИ-заметок"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "В пути URL нет ключа API SerpApi; вызовы поиска и извлечения не будут работать, пока он не добавлен."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "В URL нет ключа API Tavily (tavilyApiKey=...); вызовы поиска не будут работать, пока он не добавлен."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Не настроен активный провайдер. Пожалуйста, добавьте его в Настройках."
@@ -1228,6 +1252,9 @@ msgstr "API провайдера"
 
 msgid "Provider Name"
 msgstr "Название провайдера"
+
+msgid "Provider Settings"
+msgstr "Настройки провайдера"
 
 msgid "Provider data not initialized."
 msgstr "Данные провайдера не инициализированы."
@@ -1690,9 +1717,6 @@ msgstr "Аргументы вызова инструмента недейств�
 
 msgid "Tool call did not include a name."
 msgstr "В вызове инструмента отсутствует имя."
-
-msgid "Tool call did not include id."
-msgstr "Вызов инструмента не содержал id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Вызов инструмента не содержал ключевые слова поиска."

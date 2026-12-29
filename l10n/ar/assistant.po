@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 02:47+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: عربى (AI translation)\n"
@@ -278,6 +278,9 @@ msgstr "مسار ملاحظة الذكاء الاصطناعي ليس ملفًا:
 msgid "AI note path is unavailable."
 msgstr "مسار ملاحظة الذكاء الاصطناعي غير متاح."
 
+msgid "API Format"
+msgstr "تنسيق API"
+
 msgid "API Key"
 msgstr "مفتاح API"
 
@@ -327,8 +330,8 @@ msgstr "أُضيف <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "أُضيف إلى باني المفردات"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "يضيف البيانات الوصفية المتاحة للكتاب (العنوان والمؤلف وموضع القراءة والوصف وجدول محتويات محدود) إلى المطالبات والميزات التي تراعي سياق الكتاب. يتم استرجاع نص الكتاب عند الطلب باستخدام أدوات محلية. ويمكن لأزرار المطالبات تفعيل ذلك أو إلغاؤه عبر use_book_context في ملف التهيئة."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "يضيف البيانات الوصفية المتاحة للكتاب (العنوان، والمؤلف، وموضع القراءة، والوصف، وفهرس محتويات محدود) إلى المطالبات والميزات التي تراعي بيانات الكتاب. ويتم استرجاع نص الكتاب عند الطلب باستخدام أدوات محلية. ويمكن للمطالبات تفعيل هذا الخيار أو إيقافه عبر include_book_metadata_context في ملف التكوين."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "يضيف كل كلمة تبحث عنها في القاموس إلى باني المفردات بمجرد ظهور النتيجة."
@@ -602,6 +605,9 @@ msgstr "تعذّر فتح ملف ملاحظة الذكاء الاصطناعي."
 msgid "Could not parse the identification result."
 msgstr "تعذّر تحليل نتيجة التحديد."
 
+msgid "Could not recognize the selected text."
+msgstr "تعذّر التعرّف على النص المحدد."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "الحقائق الأساسية والاستنتاجات"
 msgid "Evolution & Connections"
 msgstr "التطور والروابط"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "MCP المستضاف من Exa على الخطة المجانية الخاصة به (البحث والجلب؛ مع حدود لمعدل الطلبات، ولا يلزم مفتاح API)."
+
 msgid "Example"
 msgstr "مثال"
+
+msgid "Example text to select:"
+msgstr "نص مثال للتحديد:"
 
 msgid "Explain"
 msgstr "اشرح"
@@ -803,9 +815,6 @@ msgstr "البحث عن الأول"
 
 msgid "Find next"
 msgstr "البحث عن التالي"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "يستضيف Firecrawl خادم MCP على خطته المجانية (البحث والكشط والتحليل؛ محدود المعدل، ولا يلزم مفتاح API)."
@@ -886,6 +895,9 @@ msgstr "تحديد (بالذكاء الاصطناعي)"
 msgid "Identify This Book"
 msgstr "حدّد هذا الكتاب"
 
+msgid "Import from Selected Text"
+msgstr "استيراد من النص المحدد"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "النقاط الرئيسية"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "أهم النقاط المستفادة"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "المفتاح: %1 (%2 حرفًا)"
 
 msgid "Large Streaming Window"
 msgstr "نافذة بث كبيرة"
@@ -983,6 +998,9 @@ msgstr "يجب أن يبدأ عنوان URL الخاص بـ MCP بـ http:// أ�
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "يجب أن يستخدم عنوان URL الخاص بـ MCP بروتوكول https:// (يُسمح باستخدام http:// فقط للعناوين المحلية أو الخاصة)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "لا يزال عنوان URL الخاص بـ MCP يحتوي على عنصر نائب؛ استبدله بمفتاح API الخاص بك."
 
 msgid "MCP error %1"
 msgstr "خطأ MCP %1"
@@ -1073,6 +1091,12 @@ msgstr "لم يتم تعيين مجلد ملاحظات الذكاء الاصطن
 
 msgid "No AI notes yet"
 msgstr "لا توجد ملاحظات ذكاء اصطناعي بعد"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "لا يوجد مفتاح SerpApi API في مسار URL؛ ستفشل طلبات البحث والاستخراج حتى تتم إضافة مفتاح."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "لا يوجد مفتاح Tavily API في URL (tavilyApiKey=...)؛ ستفشل طلبات البحث حتى تتم إضافة مفتاح."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "لا يوجد مزود خدمة نشط مُكوَّن. يرجى إضافة واحد في الإعدادات."
@@ -1230,6 +1254,9 @@ msgstr "API المزوّد"
 
 msgid "Provider Name"
 msgstr "اسم المزود"
+
+msgid "Provider Settings"
+msgstr "إعدادات مزود الخدمة"
 
 msgid "Provider data not initialized."
 msgstr "لم تتم تهيئة بيانات المزوّد."
@@ -1692,9 +1719,6 @@ msgstr "معاملات استدعاء الأداة غير صالحة."
 
 msgid "Tool call did not include a name."
 msgstr "لم يتضمن استدعاء الأداة اسمًا."
-
-msgid "Tool call did not include id."
-msgstr "استدعاء الأداة لم يتضمن معرّفًا."
 
 msgid "Tool call did not include search keywords."
 msgstr "استدعاء الأداة لم يتضمن كلمات بحث."

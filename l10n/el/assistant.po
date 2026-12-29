@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -278,6 +278,9 @@ msgstr "Η διαδρομή της σημείωσης AI δεν είναι αρ�
 msgid "AI note path is unavailable."
 msgstr "Η διαδρομή της σημείωσης AI δεν είναι διαθέσιμη."
 
+msgid "API Format"
+msgstr "Μορφή API"
+
 msgid "API Key"
 msgstr "Κλειδί API"
 
@@ -327,8 +330,8 @@ msgstr "Προστέθηκε <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Προστέθηκε στο εργαλείο λεξιλογίου"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Προσθέτει τα διαθέσιμα μεταδεδομένα του βιβλίου (τίτλος, συγγραφέας, θέση ανάγνωσης, περιγραφή και πίνακας περιεχομένων με περιορισμένο μέγεθος) στα prompts και τις λειτουργίες που λαμβάνουν υπόψη το βιβλίο. Το κείμενο του βιβλίου ανακτάται κατόπιν αιτήματος με τοπικά εργαλεία. Η ενεργοποίηση ή η απενεργοποίηση από τα κουμπιά prompt γίνεται μέσω του use_book_context στο αρχείο διαμόρφωσης."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Προσθέτει τα διαθέσιμα μεταδεδομένα του βιβλίου (τίτλος, συγγραφέας, θέση ανάγνωσης, περιγραφή και πίνακας περιεχομένων με περιορισμένο μέγεθος) στα prompt που λαμβάνουν υπόψη το βιβλίο και στις λειτουργίες. Το κείμενο του βιβλίου ανακτάται κατόπιν ζήτησης με τοπικά εργαλεία. Τα prompt μπορούν να ενεργοποιήσουν ή να απενεργοποιήσουν αυτή τη συμπερίληψη μέσω της επιλογής include_book_metadata_context στο αρχείο ρυθμίσεων."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Προσθέτει κάθε λέξη που αναζητάτε στο λεξικό στη Δόμηση Λεξιλογίου μόλις εμφανιστεί το αποτέλεσμα."
@@ -602,6 +605,9 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα του αρχείου �
 msgid "Could not parse the identification result."
 msgstr "Δεν ήταν δυνατή η ανάλυση του αποτελέσματος αναγνώρισης."
 
+msgid "Could not recognize the selected text."
+msgstr "Δεν ήταν δυνατή η αναγνώριση του επιλεγμένου κειμένου."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Ουσιώδη γεγονότα & Συμπεράσματα"
 msgid "Evolution & Connections"
 msgstr "Εξέλιξη & Συνδέσεις"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "MCP που φιλοξενεί η Exa στο δωρεάν επίπεδό της (αναζήτηση και ανάκτηση· με περιορισμένο ρυθμό, δεν απαιτείται κλειδί API)."
+
 msgid "Example"
 msgstr "Παράδειγμα"
+
+msgid "Example text to select:"
+msgstr "Παράδειγμα κειμένου για επιλογή:"
 
 msgid "Explain"
 msgstr "Εξήγηση"
@@ -803,9 +815,6 @@ msgstr "Εύρεση πρώτου"
 
 msgid "Find next"
 msgstr "Εύρεση επόμενου"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Το φιλοξενούμενο MCP της Firecrawl στο δωρεάν επίπεδό της (αναζήτηση, scrape, ανάλυση· υπόκειται σε όρια ρυθμού, δεν χρειάζεται κλειδί API)."
@@ -886,6 +895,9 @@ msgstr "Αναγνώριση (AI)"
 msgid "Identify This Book"
 msgstr "Αναγνώριση αυτού του βιβλίου"
 
+msgid "Import from Selected Text"
+msgstr "Εισαγωγή από επιλεγμένο κείμενο"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Κύρια σημεία"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Βασικά Συμπεράσματα"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Κλειδί: %1 (%2 χαρακτήρες)"
 
 msgid "Large Streaming Window"
 msgstr "Μεγάλο παράθυρο ροής"
@@ -979,6 +994,9 @@ msgstr "Το URL MCP πρέπει να ξεκινά με http:// ή https://"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "Το URL MCP πρέπει να χρησιμοποιεί https:// (το http:// επιτρέπεται μόνο για τοπικές ή ιδιωτικές διευθύνσεις)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "Η URL του MCP εξακολουθεί να περιέχει σύμβολο κράτησης θέσης· αντικαταστήστε το με το κλειδί API σας."
 
 msgid "MCP error %1"
 msgstr "Σφάλμα MCP %1"
@@ -1069,6 +1087,12 @@ msgstr "Δεν έχει οριστεί φάκελος για τις σημειώ
 
 msgid "No AI notes yet"
 msgstr "Δεν υπάρχουν ακόμη σημειώσεις AI"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "Δεν υπάρχει κλειδί API SerpApi στη διαδρομή URL· οι κλήσεις αναζήτησης και εξαγωγής θα αποτύχουν μέχρι να προστεθεί ένα."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "Δεν υπάρχει κλειδί API Tavily στη διεύθυνση URL (tavilyApiKey=...)· οι κλήσεις αναζήτησης θα αποτύχουν μέχρι να προστεθεί ένα."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Δεν έχει ρυθμιστεί ενεργός πάροχος. Προσθέστε έναν στις Ρυθμίσεις."
@@ -1226,6 +1250,9 @@ msgstr "API Παρόχου"
 
 msgid "Provider Name"
 msgstr "Όνομα παρόχου"
+
+msgid "Provider Settings"
+msgstr "Ρυθμίσεις παρόχου"
 
 msgid "Provider data not initialized."
 msgstr "Τα δεδομένα παρόχου δεν έχουν αρχικοποιηθεί."
@@ -1688,9 +1715,6 @@ msgstr "Τα ορίσματα της κλήσης εργαλείου δεν εί
 
 msgid "Tool call did not include a name."
 msgstr "Η κλήση εργαλείου δεν περιλάμβανε όνομα."
-
-msgid "Tool call did not include id."
-msgstr "Η κλήση εργαλείου δεν περιλάμβανε id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Η κλήση εργαλείου δεν περιλάμβανε λέξεις-κλειδιά αναζήτησης."

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 04:38+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: ภาษาไทย (AI translation)\n"
@@ -278,6 +278,9 @@ msgstr "พาธของโน้ต AI ไม่ใช่ไฟล์: %1"
 msgid "AI note path is unavailable."
 msgstr "พาธของโน้ต AI ไม่พร้อมใช้งาน"
 
+msgid "API Format"
+msgstr "รูปแบบ API"
+
 msgid "API Key"
 msgstr "คีย์ API"
 
@@ -327,8 +330,8 @@ msgstr "เพิ่ม <b>[%1 (AI)]</b> แล้ว"
 msgid "Added to vocabulary builder"
 msgstr "เพิ่มลงในตัวสร้างคำศัพท์แล้ว"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "เพิ่มข้อมูลเมตาของหนังสือที่มีอยู่ (ชื่อเรื่อง ผู้เขียน ตำแหน่งการอ่าน คำอธิบาย และสารบัญที่มีขอบเขตจำกัด) ให้กับพรอมต์และฟีเจอร์ที่รับรู้บริบทของหนังสือ ข้อความของหนังสือจะถูกดึงมาเมื่อจำเป็นด้วยเครื่องมือในเครื่อง ปุ่มพรอมต์สามารถเลือกเปิดหรือปิดได้ด้วย use_book_context ในไฟล์การกำหนดค่า"
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "เพิ่มข้อมูลเมทาดาตาของหนังสือที่มีอยู่ (ชื่อเรื่อง, ผู้แต่ง, ตำแหน่งการอ่าน, คำอธิบาย และสารบัญแบบจำกัด) ให้กับพรอมต์และฟีเจอร์ที่รับรู้บริบทของหนังสือ ข้อความในหนังสือจะถูกดึงมาใช้เมื่อต้องการด้วยเครื่องมือภายในเครื่อง พรอมต์สามารถเลือกเปิดหรือปิดใช้งานได้ด้วย include_book_metadata_context ในไฟล์การกำหนดค่า"
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "เพิ่มทุกคำที่คุณค้นในพจนานุกรมเข้า Vocabulary Builder ทันทีที่ผลลัพธ์ปรากฏขึ้น"
@@ -602,6 +605,9 @@ msgstr "ไม่สามารถเปิดไฟล์โน้ต AI"
 msgid "Could not parse the identification result."
 msgstr "ไม่สามารถแยกวิเคราะห์ผลลัพธ์การระบุได้"
 
+msgid "Could not recognize the selected text."
+msgstr "ไม่สามารถจดจำข้อความที่เลือกได้"
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "ข้อเท็จจริงสำคัญและบทสรุ
 msgid "Evolution & Connections"
 msgstr "วิวัฒนาการและความเชื่อมโยง"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "MCP ที่โฮสต์โดย Exa ในแผนฟรี (ค้นหาและดึงข้อมูล; มีข้อจำกัดอัตราการใช้งาน ไม่ต้องใช้ API key)"
+
 msgid "Example"
 msgstr "ตัวอย่าง"
+
+msgid "Example text to select:"
+msgstr "ข้อความตัวอย่างสำหรับเลือก:"
 
 msgid "Explain"
 msgstr "อธิบาย"
@@ -803,9 +815,6 @@ msgstr "ค้นหาตัวแรก"
 
 msgid "Find next"
 msgstr "ค้นหาถัดไป"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "MCP ที่ Firecrawl โฮสต์บนแพ็กเกจฟรี (ค้นหา สแครป แยกวิเคราะห์; มีการจำกัดอัตราการใช้งาน ไม่จำเป็นต้องใช้ API key)"
@@ -886,6 +895,9 @@ msgstr "ระบุ (AI)"
 msgid "Identify This Book"
 msgstr "ระบุหนังสือเล่มนี้"
 
+msgid "Import from Selected Text"
+msgstr "นำเข้าจากข้อความที่เลือก"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "ประเด็นสำคัญ"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "ข้อคิดสำคัญ"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "คีย์: %1 (%2 ตัวอักษร)"
 
 msgid "Large Streaming Window"
 msgstr "หน้าต่างสตรีมขนาดใหญ่"
@@ -978,6 +993,9 @@ msgstr "MCP URL ต้องขึ้นต้นด้วย http:// หรื�
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP URL ต้องใช้ https:// (http:// ใช้ได้เฉพาะกับที่อยู่ภายในเครื่องหรือที่อยู่ IP ส่วนตัวเท่านั้น)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "URL ของ MCP ยังมีตัวยึดตำแหน่งอยู่; โปรดแทนที่ด้วย API key ของคุณ"
 
 msgid "MCP error %1"
 msgstr "ข้อผิดพลาด MCP %1"
@@ -1068,6 +1086,12 @@ msgstr "ยังไม่ได้ตั้งค่าโฟลเดอร์
 
 msgid "No AI notes yet"
 msgstr "ยังไม่มีโน้ต AI"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "ไม่มี SerpApi API key ในพาธ URL; การเรียกค้นหาและดึงข้อมูลจะล้มเหลวจนกว่าจะเพิ่ม API key เข้าไป"
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "ไม่มี Tavily API key ใน URL (tavilyApiKey=...); การเรียกค้นหาจะล้มเหลวจนกว่าจะเพิ่ม API key เข้าไป"
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "ยังไม่ได้กำหนดค่าผู้ให้บริการที่ใช้งานอยู่ โปรดเพิ่มในการตั้งค่า"
@@ -1225,6 +1249,9 @@ msgstr "API ของผู้ให้บริการ"
 
 msgid "Provider Name"
 msgstr "ชื่อผู้ให้บริการ"
+
+msgid "Provider Settings"
+msgstr "การตั้งค่าผู้ให้บริการ"
 
 msgid "Provider data not initialized."
 msgstr "ข้อมูลผู้ให้บริการยังไม่ได้เริ่มต้น"
@@ -1688,9 +1715,6 @@ msgstr "อาร์กิวเมนต์ของการเรียกใ
 
 msgid "Tool call did not include a name."
 msgstr "การเรียกใช้เครื่องมือไม่ได้ระบุชื่อ"
-
-msgid "Tool call did not include id."
-msgstr "การเรียกใช้เครื่องมือ (tool call) ไม่มี id"
 
 msgid "Tool call did not include search keywords."
 msgstr "การเรียกใช้เครื่องมือ (tool call) ไม่มีคำค้นหา"

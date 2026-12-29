@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 04:09+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: Македонски (AI translation)\n"
@@ -278,6 +278,9 @@ msgstr "Патеката на AI белешката не е датотека: %1
 msgid "AI note path is unavailable."
 msgstr "Патеката на AI белешката е недостапна."
 
+msgid "API Format"
+msgstr "API формат"
+
 msgid "API Key"
 msgstr "API клуч"
 
@@ -327,8 +330,8 @@ msgstr "Додадено <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Додадено во градителот на вокабулар"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Додава достапни метаподатоци за книгата (наслов, автор, позиција на читање, опис и ограничена содржина) во промптовите и функциите што ја земаат предвид книгата. Текстот на книгата се презема по потреба со локални алатки. Копчињата за промптови може да се вклучат или исклучат преку use_book_context во конфигурациската датотека."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Додава достапни метаподатоци за книгата (наслов, автор, позиција на читање, опис и ограничена содржина) во промптовите и функциите што се свесни за книгата. Текстот на книгата се презема по потреба со локални алатки. Промптовите можат да се вклучат или исклучат со include_book_metadata_context во конфигурациската датотека."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Го додава секој збор што ќе го побарате во речникот во Градителот на вокабулар штом ќе се појави резултатот."
@@ -602,6 +605,9 @@ msgstr "Не можеше да се отвори датотеката на AI б
 msgid "Could not parse the identification result."
 msgstr "Не можеше да се обработи резултатот од идентификацијата."
 
+msgid "Could not recognize the selected text."
+msgstr "Не можеше да се препознае избраниот текст."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Суштински факти и заклучоци"
 msgid "Evolution & Connections"
 msgstr "Еволуција и врски"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "MCP хостиран од Exa на неговиот бесплатен план (пребарување и преземање; ограничена стапка на барања, не е потребен API клуч)."
+
 msgid "Example"
 msgstr "Пример"
+
+msgid "Example text to select:"
+msgstr "Примерен текст за избор:"
 
 msgid "Explain"
 msgstr "Објасни"
@@ -803,9 +815,6 @@ msgstr "Пронајди прво"
 
 msgid "Find next"
 msgstr "Пронајди следно"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "MCP хостиран од Firecrawl на неговиот бесплатен план (пребарување, извлекување содржина од веб и парсирање; со ограничена стапка на барања, не е потребен API-клуч)."
@@ -886,6 +895,9 @@ msgstr "Идентификувај (AI)"
 msgid "Identify This Book"
 msgstr "Идентификувај ја оваа книга"
 
+msgid "Import from Selected Text"
+msgstr "Увези од избран текст"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Клучни точки"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Клучни заклучоци"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Клуч: %1 (%2 знаци)"
 
 msgid "Large Streaming Window"
 msgstr "Голем прозорец за стриминг"
@@ -979,6 +994,9 @@ msgstr "MCP URL адресата мора да започнува со http:// �
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP URL адресата мора да користи https:// (http:// е дозволен само за локални или приватни адреси)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "URL-адресата на MCP сè уште содржи местодржач; заменете го со вашиот API клуч."
 
 msgid "MCP error %1"
 msgstr "Грешка на MCP: %1"
@@ -1069,6 +1087,12 @@ msgstr "Не е поставена папка за AI белешки."
 
 msgid "No AI notes yet"
 msgstr "Сè уште нема AI белешки"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "Нема SerpApi API клуч во патеката на URL-адресата; повиците за пребарување и извлекување ќе не успеат сè додека не се додаде еден."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "Нема Tavily API клуч во URL-адресата (tavilyApiKey=...); повиците за пребарување ќе не успеат сè додека не се додаде еден."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Нема конфигуриран активен провајдер. Додадете еден во Поставки."
@@ -1226,6 +1250,9 @@ msgstr "API на провајдерот"
 
 msgid "Provider Name"
 msgstr "Име на провајдерот"
+
+msgid "Provider Settings"
+msgstr "Поставки за давателот на услуги"
 
 msgid "Provider data not initialized."
 msgstr "Податоците за провајдерот не се иницијализирани."
@@ -1689,9 +1716,6 @@ msgstr "Аргументите на повикот на алатка се нев
 
 msgid "Tool call did not include a name."
 msgstr "Повикот на алатка не вклучуваше име."
-
-msgid "Tool call did not include id."
-msgstr "Повикот на алатката не вклучува id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Повикот на алатката не вклучува клучни зборови за пребарување."

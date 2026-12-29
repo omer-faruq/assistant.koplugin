@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -278,6 +278,9 @@ msgstr "AI-muistiinpanon polku ei ole tiedosto: %1"
 msgid "AI note path is unavailable."
 msgstr "AI-muistiinpanon polku ei ole käytettävissä."
 
+msgid "API Format"
+msgstr "API-muoto"
+
 msgid "API Key"
 msgstr "API-avain"
 
@@ -327,8 +330,8 @@ msgstr "Lisätty <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Lisätty sanaston kartuttajaan"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Lisää saatavilla olevat kirjan metatiedot (otsikko, tekijä, lukupaikka, kuvaus ja rajallinen sisällysluettelo) kirjan huomioon ottaviin kehotteisiin ja ominaisuuksiin. Kirjan teksti haetaan tarvittaessa paikallisilla työkaluilla. Kehotepainikkeet voidaan ottaa mukaan tai jättää pois määritystiedoston asetuksella use_book_context."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Lisää käytettävissä olevat kirjan metatiedot (nimi, tekijä, lukukohta, kuvaus ja pituudeltaan rajattu sisällysluettelo) kirjan sisältöä hyödyntäviin kehotteisiin ja ominaisuuksiin. Kirjan teksti haetaan tarvittaessa paikallisilla työkaluilla. Kehotteet voidaan ottaa käyttöön tai poistaa käytöstä asetustiedoston include_book_metadata_context-asetuksen avulla."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Lisää jokaisen sanakirjasta hakemasi sanan Sanastokirjaan heti, kun tulos ilmestyy."
@@ -602,6 +605,9 @@ msgstr "AI-muistiinpanotiedostoa ei voitu avata."
 msgid "Could not parse the identification result."
 msgstr "Tunnistuksen tulosta ei voitu jäsentää."
 
+msgid "Could not recognize the selected text."
+msgstr "Valittua tekstiä ei voitu tunnistaa."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Olennaiset tosiasiat ja johtopäätökset"
 msgid "Evolution & Connections"
 msgstr "Kehitys ja yhteydet"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "Exan ilmaisella tasolla isännöity MCP (haku ja nouto; nopeusrajoitettu, API-avainta ei tarvita)."
+
 msgid "Example"
 msgstr "Esimerkki"
+
+msgid "Example text to select:"
+msgstr "Esimerkkiteksti valittavaksi:"
 
 msgid "Explain"
 msgstr "Selitä"
@@ -803,9 +815,6 @@ msgstr "Etsi ensimmäinen"
 
 msgid "Find next"
 msgstr "Etsi seuraava"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Firecrawlin isännöimä MCP sen ilmaistasossa (haku, raaputus, jäsentäminen; nopeusrajoitettu, API-avainta ei tarvita)."
@@ -886,6 +895,9 @@ msgstr "Tunnista (tekoäly)"
 msgid "Identify This Book"
 msgstr "Tunnista tämä kirja"
 
+msgid "Import from Selected Text"
+msgstr "Tuo valitusta tekstistä"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Keskeiset kohdat"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Keskeiset opit"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Avain: %1 (%2 merkkiä)"
 
 msgid "Large Streaming Window"
 msgstr "Suuri suoratoistoikkuna"
@@ -979,6 +994,9 @@ msgstr "MCP-URL:n on alettava joko http:// tai https://"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP-URL:ssä on käytettävä https://-muotoa (http:// on sallittu vain paikallisille tai yksityisille osoitteille)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "MCP-URL-osoite sisältää edelleen paikkamerkin; korvaa se API-avaimellasi."
 
 msgid "MCP error %1"
 msgstr "MCP-virhe %1"
@@ -1069,6 +1087,12 @@ msgstr "AI-muistiinpanojen kansiota ei ole asetettu."
 
 msgid "No AI notes yet"
 msgstr "Ei vielä AI-muistiinpanoja"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "URL-polku ei sisällä SerpApi-API-avainta; haku- ja poimintakutsut epäonnistuvat, kunnes avain lisätään."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "URL-osoite ei sisällä Tavily-API-avainta (tavilyApiKey=...); hakukutsut epäonnistuvat, kunnes avain lisätään."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Aktiivista palveluntarjoajaa ei ole määritetty. Lisää yksi Asetuksiin."
@@ -1226,6 +1250,9 @@ msgstr "Palveluntarjoajan API"
 
 msgid "Provider Name"
 msgstr "Palveluntarjoajan nimi"
+
+msgid "Provider Settings"
+msgstr "Palveluntarjoajan asetukset"
 
 msgid "Provider data not initialized."
 msgstr "Palveluntarjoajan tietoja ei ole alustettu."
@@ -1689,9 +1716,6 @@ msgstr "Työkalukutsun argumentit ovat virheellisiä."
 
 msgid "Tool call did not include a name."
 msgstr "Työkalukutsu ei sisältänyt nimeä."
-
-msgid "Tool call did not include id."
-msgstr "Työkalukutsu ei sisältänyt ID:tä."
 
 msgid "Tool call did not include search keywords."
 msgstr "Työkalukutsu ei sisältänyt hakusanoja."

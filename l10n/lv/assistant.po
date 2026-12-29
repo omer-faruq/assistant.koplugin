@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -278,6 +278,9 @@ msgstr "AI piezīmes ceļš nav fails: %1"
 msgid "AI note path is unavailable."
 msgstr "AI piezīmes ceļš nav pieejams."
 
+msgid "API Format"
+msgstr "API formāts"
+
 msgid "API Key"
 msgstr "API atslēga"
 
@@ -327,8 +330,8 @@ msgstr "Pievienots <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Pievienots vārdu krājuma veidotājam"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Pievieno pieejamos grāmatas metadatus (nosaukums, autors, lasīšanas pozīcija, apraksts un ierobežots satura rādītājs) grāmatas kontekstam atbilstošām uzvednēm un funkcijām. Grāmatas teksts tiek izgūts pēc pieprasījuma, izmantojot lokālos rīkus. Ar konfigurācijas faila parametru use_book_context uzvedņu pogās var izvēlēties šo iespēju izmantot vai neizmantot."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Pievieno pieejamos grāmatas metadatus (nosaukumu, autoru, lasīšanas pozīciju, aprakstu un ierobežotu satura rādītāju) promptiem un funkcijām, kas ņem vērā grāmatu. Grāmatas teksts tiek iegūts pēc pieprasījuma, izmantojot vietējos rīkus. Promptus var iekļaut vai izslēgt, konfigurācijas failā izmantojot include_book_metadata_context."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Pievieno katru vārdnīcā meklēto vārdu vārdu krājuma veidotājam, tiklīdz parādās rezultāts."
@@ -602,6 +605,9 @@ msgstr "Nevarēja atvērt AI piezīmes failu."
 msgid "Could not parse the identification result."
 msgstr "Neizdevās apstrādāt identificēšanas rezultātu."
 
+msgid "Could not recognize the selected text."
+msgstr "Neizdevās atpazīt atlasīto tekstu."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Būtiskie fakti un secinājumi"
 msgid "Evolution & Connections"
 msgstr "Attīstība un saiknes"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "Exa mitinātais MCP bezmaksas līmenī (meklēšana un satura iegūšana; ierobežots pieprasījumu skaits, API atslēga nav nepieciešama)."
+
 msgid "Example"
 msgstr "Piemērs"
+
+msgid "Example text to select:"
+msgstr "Piemēra teksts, ko atlasīt:"
 
 msgid "Explain"
 msgstr "Izskaidrot"
@@ -803,9 +815,6 @@ msgstr "Meklēt pirmo"
 
 msgid "Find next"
 msgstr "Meklēt nākamo"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Firecrawl mitinātais MCP bezmaksas plānā (meklēšana, satura izgūšana, parsēšana; ierobežots pieprasījumu ātrums, API atslēga nav nepieciešama)."
@@ -886,6 +895,9 @@ msgstr "Identificēt (AI)"
 msgid "Identify This Book"
 msgstr "Identificēt šo grāmatu"
 
+msgid "Import from Selected Text"
+msgstr "Importēt no atlasītā teksta"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Galvenie punkti"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Galvenās atziņas"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Atslēga: %1 (%2 rakstzīmes)"
 
 msgid "Large Streaming Window"
 msgstr "Liels straumēšanas logs"
@@ -980,6 +995,9 @@ msgstr "MCP URL ir jāsākas ar http:// vai https://"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP URL ir jāizmanto https:// (http:// ir atļauts tikai lokālām vai privātām adresēm)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "MCP URL joprojām satur vietturi; nomainiet to ar savu API atslēgu."
 
 msgid "MCP error %1"
 msgstr "MCP kļūda %1"
@@ -1070,6 +1088,12 @@ msgstr "Nav iestatīta AI piezīmju mape."
 
 msgid "No AI notes yet"
 msgstr "Vēl nav AI piezīmju"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "URL ceļā nav SerpApi API atslēgas; meklēšanas un izguves izsaukumi neizdosies, līdz tāda tiks pievienota."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "URL nav Tavily API atslēgas (tavilyApiKey=...); meklēšanas izsaukumi neizdosies, līdz tāda tiks pievienota."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Nav konfigurēts neviens aktīvs pakalpojumu sniedzējs. Lūdzu, pievienojiet to iestatījumos."
@@ -1227,6 +1251,9 @@ msgstr "Pakalpojumu sniedzēja API"
 
 msgid "Provider Name"
 msgstr "Pakalpojuma sniedzēja nosaukums"
+
+msgid "Provider Settings"
+msgstr "Pakalpojumu sniedzēja iestatījumi"
 
 msgid "Provider data not initialized."
 msgstr "Pakalpojumu sniedzēja dati nav inicializēti."
@@ -1689,9 +1716,6 @@ msgstr "Rīka izsaukuma argumenti nav derīgi."
 
 msgid "Tool call did not include a name."
 msgstr "Rīka izsaukums neietvēra nosaukumu."
-
-msgid "Tool call did not include id."
-msgstr "Rīka izsaukumā nebija iekļauts id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Rīka izsaukumā nebija iekļauti meklēšanas atslēgvārdi."

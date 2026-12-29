@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 04:13+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: Taqbaylit (AI translation)\n"
@@ -278,6 +278,9 @@ msgstr "Abrid n tazmilt AI mačči d afaylu: %1"
 msgid "AI note path is unavailable."
 msgstr "Abrid n tazmilt AI ur yella ara."
 
+msgid "API Format"
+msgstr "Talɣa n API"
+
 msgid "API Key"
 msgstr "Tasarut n API"
 
@@ -327,8 +330,8 @@ msgstr "Yettwarna <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Yettwarna ɣer usegraw n wawalen"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Yernu metadata n wedlis yellan (azwel, amara, adef n tɣuri, aglam, d tablu iḥedden n yismawen n wedlis) ɣer prompts d yidwallen iɛnan ɣef wedlis. Aḍris n wedlis yettaṭṭef mi ara ilaq s yifecka n tama. Ibutunen n prompts zemren ad qeblen neɣ ad rfeden s useqdec n use_book_context deg ufaylu n usbeddi."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Yesserna telɣut n udlis yellan (azwel, amara, adeg n tɣuri, tameskanit akked uglam meḥdud n yizekka) i ipomptat akked tamaḍunin yettwassen s udlis. Amagrad n udlis yettaweḍ-as ma yella yesseqsa-t s lutils niden. Ipomptat zemren ad ttusulsent neɣ ad ttwaɣlent s include_book_metadata_context di ufaylu n iɣtasen."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Yerna yal awal i tenadiḍ deg umawal ɣer Umeggez n Umawal akken kan ara d-iban ugmuḍ."
@@ -602,6 +605,9 @@ msgstr "Ur yezmir ara ad yeldi afaylu n tazmilt AI."
 msgid "Could not parse the identification result."
 msgstr "Ur yezmir ara ad yselleḍ agmuḍ n usissen."
 
+msgid "Could not recognize the selected text."
+msgstr "Ur yezmir ara ad yessinef umagrad yettwafren."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Tidyanin tigejdanin d Taggayin"
 msgid "Evolution & Connections"
 msgstr "Asnerni d Iseɣẓanen"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "MCP yettwhosti s Exa di tier-is n lḥurriya (inuda akked ujbed; yettwaḥedd di leḥsab, ur ilaq ara tasaryut n API)."
+
 msgid "Example"
 msgstr "Amdya"
+
+msgid "Example text to select:"
+msgstr "Amdya n umagrad ara yettwafren:"
 
 msgid "Explain"
 msgstr "Sefhem"
@@ -803,9 +815,6 @@ msgstr "Af amezwaru"
 
 msgid "Find next"
 msgstr "Af win i d-iteddun"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "MCP yettunefken s Firecrawl deg tasga-is n blacet (anadi, askel, tafsirt; yettwaḥdded deg wuṭṭen n iseqsiyen, ur ilaq ara tasarut n API)."
@@ -886,6 +895,9 @@ msgstr "Sissen (AI)"
 msgid "Identify This Book"
 msgstr "Sissen adlis-a"
 
+msgid "Import from Selected Text"
+msgstr "Asekcem seg umagrad yettwafren"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Tigirad tigejdanin"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Timsal tigejdanin"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Tasaryut: %1 (%2 isekkilen)"
 
 msgid "Large Streaming Window"
 msgstr "Asfaylu ameqqran n usuffeɣ"
@@ -979,6 +994,9 @@ msgstr "URL n MCP ilaq ad yebdu s http:// neɣ https://"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "URL n MCP ilaq ad yessexdem https:// (http:// yettusemres kan i yidiresen n unamkan neɣ uslig)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "URL n MCP mazal-is yella deg-s placeholder; beddel-it s tasaryut n API-nnek."
 
 msgid "MCP error %1"
 msgstr "Tuccḍa n MCP %1"
@@ -1069,6 +1087,12 @@ msgstr "Ulac akaram n tira n AI i yettwasbadu."
 
 msgid "No AI notes yet"
 msgstr "Mazal ulac tira n AI."
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "Ulac tasaryut n API n SerpApi di abrid n URL; tiwwaḍin n unuda akked ujbed ad ḥebsent alamma tettwerna yiwet."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "Ulac tasaryut n API n Tavily di URL (tavilyApiKey=...); tiwwaḍin n unuda ad ḥebsent alamma tettwerna yiwet."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Ulac amsudd yermed yettwasebded. Ttxil rnu yiwen deg Iɣewwaren."
@@ -1226,6 +1250,9 @@ msgstr "API n umseddar"
 
 msgid "Provider Name"
 msgstr "Isem n ufaydi"
+
+msgid "Provider Settings"
+msgstr "Iɣtasen n umzuzer n tmehla"
 
 msgid "Provider data not initialized."
 msgstr "Isefka n umseddar ur ttwabdan."
@@ -1689,9 +1716,6 @@ msgstr "Argumanten n useqqdec n tool ur ṣḥiḥen ara."
 
 msgid "Tool call did not include a name."
 msgstr "Useqqdec n tool ur yessekcem ara isem."
-
-msgid "Tool call did not include id."
-msgstr "Asiwel n ufecku ur yessekcem ara id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Asiwel n ufecku ur yessekcem ara awalen n unadi."

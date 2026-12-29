@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.21\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-10-13 18:06+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -278,6 +278,9 @@ msgstr "Cesta k AI poznámke nie je súbor: %1"
 msgid "AI note path is unavailable."
 msgstr "Cesta k AI poznámke nie je k dispozícii."
 
+msgid "API Format"
+msgstr "Formát API"
+
 msgid "API Key"
 msgstr "API kľúč"
 
@@ -327,8 +330,8 @@ msgstr "Pridané <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Pridané do Tvorby slovnej zásoby"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Pridáva dostupné metadáta knihy (názov, autor, pozícia pri čítaní, popis a obsah s obmedzeným rozsahom) do promptov a funkcií zohľadňujúcich kontext knihy. Text knihy sa získava na požiadanie pomocou lokálnych nástrojov. Jednotlivé tlačidlá promptov je možné povoliť alebo zakázať pomocou nastavenia use_book_context v konfiguračnom súbore."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Pridáva dostupné metadáta knihy (názov, autor, pozícia čítania, popis a obmedzený obsah) do promptov a funkcií využívajúcich kontext knihy. Text knihy sa načítava podľa potreby pomocou lokálnych nástrojov. Prompty je možné zapnúť alebo vypnúť pomocou include_book_metadata_context v konfiguračnom súbore."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Každé slovo vyhľadané v slovníku pridá do Tvorby slovnej zásoby hneď, ako sa zobrazí výsledok."
@@ -602,6 +605,9 @@ msgstr "Nepodarilo sa otvoriť súbor AI poznámky."
 msgid "Could not parse the identification result."
 msgstr "Nepodarilo sa spracovať výsledok identifikácie."
 
+msgid "Could not recognize the selected text."
+msgstr "Vybraný text sa nepodarilo rozpoznať."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Základné fakty a závery"
 msgid "Evolution & Connections"
 msgstr "Vývoj a súvislosti"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "Hostované MCP služby Exa v bezplatnom pláne (vyhľadávanie a načítanie; obmedzená frekvencia požiadaviek, kľúč API nie je potrebný)."
+
 msgid "Example"
 msgstr "Príklad"
+
+msgid "Example text to select:"
+msgstr "Príkladový text na výber:"
 
 msgid "Explain"
 msgstr "Vysvetliť"
@@ -803,9 +815,6 @@ msgstr "Nájsť prvý"
 
 msgid "Find next"
 msgstr "Nájsť ďalší"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Firecrawl hostuje MCP v rámci svojho bezplatného plánu (vyhľadávanie, získavanie obsahu, parsovanie; s obmedzenou frekvenciou požiadaviek, bez potreby API kľúča)."
@@ -886,6 +895,9 @@ msgstr "Identifikovať (AI)"
 msgid "Identify This Book"
 msgstr "Identifikovať túto knihu"
 
+msgid "Import from Selected Text"
+msgstr "Importovať z vybraného textu"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Kľúčové body"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Kľúčové poznatky"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Kľúč: %1 (%2 znakov)"
 
 msgid "Large Streaming Window"
 msgstr "Veľké okno streamovania"
@@ -980,6 +995,9 @@ msgstr "URL MCP sa musí začínať http:// alebo https://"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "URL MCP musí používať https:// (http:// je povolené len pre lokálne alebo súkromné adresy)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "Adresa URL MCP stále obsahuje zástupný text; nahraďte ho svojím kľúčom API."
 
 msgid "MCP error %1"
 msgstr "Chyba MCP %1"
@@ -1070,6 +1088,12 @@ msgstr "Nie je nastavený žiadny priečinok AI poznámok."
 
 msgid "No AI notes yet"
 msgstr "Zatiaľ žiadne AI poznámky"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "V ceste URL chýba kľúč API služby SerpApi; volania vyhľadávania a extrakcie budú zlyhávať, kým sa nepridá."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "V adrese URL chýba kľúč API služby Tavily (tavilyApiKey=...); volania vyhľadávania budú zlyhávať, kým sa nepridá."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Nie je nastavený žiadny aktívny poskytovateľ. Pridajte ho v Nastaveniach."
@@ -1227,6 +1251,9 @@ msgstr "API poskytovateľa"
 
 msgid "Provider Name"
 msgstr "Názov poskytovateľa"
+
+msgid "Provider Settings"
+msgstr "Nastavenia poskytovateľa"
 
 msgid "Provider data not initialized."
 msgstr "Údaje poskytovateľa nie sú inicializované."
@@ -1690,9 +1717,6 @@ msgstr "Argumenty volania nástroja sú neplatné."
 
 msgid "Tool call did not include a name."
 msgstr "Volanie nástroja neobsahovalo názov."
-
-msgid "Tool call did not include id."
-msgstr "Volanie nástroja neobsahovalo id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Volanie nástroja neobsahovalo kľúčové slová vyhľadávania."

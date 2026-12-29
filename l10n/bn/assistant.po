@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 02:53+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: বাংলা (AI translation)\n"
@@ -278,6 +278,9 @@ msgstr "AI নোটের পাথ কোনো ফাইল নয়: %1"
 msgid "AI note path is unavailable."
 msgstr "AI নোটের পাথ অনুপলব্ধ।"
 
+msgid "API Format"
+msgstr "API ফরম্যাট"
+
 msgid "API Key"
 msgstr "API কী"
 
@@ -327,8 +330,8 @@ msgstr "<b>[%1 (AI)]</b> যোগ করা হয়েছে"
 msgid "Added to vocabulary builder"
 msgstr "শব্দভাণ্ডার বিল্ডারে যোগ করা হয়েছে"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "উপলব্ধ বইয়ের মেটাডেটা (শিরোনাম, লেখক, পড়ার অবস্থান, বর্ণনা এবং সীমিত সূচিপত্র) বই-সচেতন প্রম্পট ও ফিচারগুলোতে যোগ করে। বইয়ের লেখা স্থানীয় টুল দিয়ে চাহিদা অনুযায়ী পুনরুদ্ধার করা হয়। কনফিগারেশন ফাইলের use_book_context দিয়ে প্রম্পট বোতামগুলো অপ্ট-ইন বা অপ্ট-আউট করতে পারে।"
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "উপলব্ধ বইয়ের মেটাডেটা (শিরোনাম, লেখক, পাঠের অবস্থান, বিবরণ এবং একটি সীমিত সুচিপত্র) বই সম্পর্কিত প্রম্পট ও ফিচারগুলোতে যোগ করে। বইয়ের পাঠ্য স্থানীয় সরঞ্জামগুলো ব্যবহার করে প্রয়োজন অনুযায়ী পুনরুদ্ধার করা হয়। কনফিগারেশন ফাইলে include_book_metadata_context ব্যবহার করে প্রম্পটগুলো অপ্ট ইন বা অপ্ট আউট করতে পারে।"
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "অভিধানে আপনি যে শব্দ খোঁজেন, ফলাফল প্রকাশিত হওয়ামাত্র সেটি Vocabulary Builder-এ যোগ করে।"
@@ -602,6 +605,9 @@ msgstr "AI নোট ফাইল খোলা যায়নি।"
 msgid "Could not parse the identification result."
 msgstr "শনাক্তকরণের ফলাফল বিশ্লেষণ করা যায়নি।"
 
+msgid "Could not recognize the selected text."
+msgstr "নির্বাচিত পাঠ্য শনাক্ত করা যায়নি।"
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "প্রয়োজনীয় তথ্য ও সিদ্ধান
 msgid "Evolution & Connections"
 msgstr "বিবর্তন ও সংযোগ"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "Exa-এর ফ্রি টিয়ারে হোস্ট করা MCP (সার্চ ও ফেচ; রেট-লিমিটেড, কোনো API কী প্রয়োজন নেই)।"
+
 msgid "Example"
 msgstr "উদাহরণ"
+
+msgid "Example text to select:"
+msgstr "নির্বাচন করার জন্য উদাহরণ পাঠ্য:"
 
 msgid "Explain"
 msgstr "ব্যাখ্যা"
@@ -803,9 +815,6 @@ msgstr "প্রথমটি খুঁজুন"
 
 msgid "Find next"
 msgstr "পরবর্তীটি খুঁজুন"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Firecrawl-এর ফ্রি টায়ারে হোস্ট করা MCP (অনুসন্ধান, স্ক্র্যাপ, পার্স; রেট-সীমিত, কোনো API কী প্রয়োজন নেই)।"
@@ -886,6 +895,9 @@ msgstr "শনাক্ত করুন (AI)"
 msgid "Identify This Book"
 msgstr "এই বইটি শনাক্ত করুন"
 
+msgid "Import from Selected Text"
+msgstr "নির্বাচিত পাঠ্য থেকে আমদানি করুন"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "মূল বিষয়সমূহ"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "মূল শিক্ষণীয় বিষয়"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "কী: %1 (%2 অক্ষর)"
 
 msgid "Large Streaming Window"
 msgstr "বড় স্ট্রিমিং উইন্ডো"
@@ -979,6 +994,9 @@ msgstr "MCP URL অবশ্যই http:// অথবা https:// দিয়ে
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP URL-এ অবশ্যই https:// ব্যবহার করতে হবে (http:// শুধুমাত্র স্থানীয় বা ব্যক্তিগত ঠিকানার জন্য অনুমোদিত)।"
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "MCP URL-এ এখনও একটি স্থানধারক রয়েছে; এটি আপনার API কী দিয়ে প্রতিস্থাপন করুন।"
 
 msgid "MCP error %1"
 msgstr "MCP ত্রুটি %1"
@@ -1069,6 +1087,12 @@ msgstr "কোনো AI নোট ফোল্ডার সেট করা ন�
 
 msgid "No AI notes yet"
 msgstr "এখনও কোনো AI নোট নেই"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "URL পাথে কোনো SerpApi API কী নেই; একটি যোগ না করা পর্যন্ত সার্চ ও এক্সট্রাক্ট কল ব্যর্থ হবে।"
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "URL-এ কোনো Tavily API কী নেই (tavilyApiKey=...); একটি যোগ না করা পর্যন্ত সার্চ কল ব্যর্থ হবে।"
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "কোনো সক্রিয় প্রদানকারী কনফিগার করা নেই। অনুগ্রহ করে সেটিংসে একটি যোগ করুন।"
@@ -1226,6 +1250,9 @@ msgstr "প্রোভাইডার API"
 
 msgid "Provider Name"
 msgstr "প্রোভাইডারের নাম"
+
+msgid "Provider Settings"
+msgstr "প্রোভাইডার সেটিংস"
 
 msgid "Provider data not initialized."
 msgstr "প্রোভাইডার ডেটা আরম্ভ করা হয়নি।"
@@ -1688,9 +1715,6 @@ msgstr "টুল কলের আর্গুমেন্টগুলি অব
 
 msgid "Tool call did not include a name."
 msgstr "টুল কলে কোনো নাম অন্তর্ভুক্ত ছিল না।"
-
-msgid "Tool call did not include id."
-msgstr "টুল কলটিতে id অন্তর্ভুক্ত ছিল না।"
 
 msgid "Tool call did not include search keywords."
 msgstr "টুল কলটিতে অনুসন্ধানের কীওয়ার্ড অন্তর্ভুক্ত ছিল না।"

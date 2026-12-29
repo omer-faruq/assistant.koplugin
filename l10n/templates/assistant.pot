@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.23.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:05+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -615,6 +615,12 @@ msgstr ""
 msgid "Stopped Reason: "
 msgstr ""
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr ""
+
+msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
+msgstr ""
+
 msgid "Server record must be a table."
 msgstr ""
 
@@ -625,6 +631,9 @@ msgid "MCP URL must start with http:// or https://"
 msgstr ""
 
 msgid "MCP URL must not contain spaces."
+msgstr ""
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
 msgstr ""
 
 msgid "MCP URL must include a host."
@@ -652,6 +661,12 @@ msgid "MCP server not found."
 msgstr ""
 
 msgid "Search tool data not initialized."
+msgstr ""
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr ""
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
 msgstr ""
 
 msgid "Connection test failed: %1"
@@ -683,13 +698,7 @@ msgstr ""
 msgid "None"
 msgstr ""
 
-msgid "Firecrawl"
-msgstr ""
-
 msgid "Failed to save search tool."
-msgstr ""
-
-msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr ""
 
 msgid "Custom URL"
@@ -716,9 +725,6 @@ msgid "Optional; defaults to the URL host"
 msgstr ""
 
 msgid "MCP URL"
-msgstr ""
-
-msgid "Running tool: %1 ..."
 msgstr ""
 
 msgid "Searching the book for: %1 ..."
@@ -754,6 +760,9 @@ msgstr ""
 msgid "Reading the opening pages of the book ..."
 msgstr ""
 
+msgid "Running tool: %1 ..."
+msgstr ""
+
 msgid "MCP"
 msgstr ""
 
@@ -761,9 +770,6 @@ msgid "Calling %1 ..."
 msgstr ""
 
 msgid "Tool call is not an object."
-msgstr ""
-
-msgid "Tool call did not include id."
 msgstr ""
 
 msgid "Tool call did not include a name."
@@ -981,6 +987,24 @@ msgstr ""
 msgid "Reasoning Option"
 msgstr ""
 
+msgid "Could not recognize the selected text."
+msgstr ""
+
+msgid "Example text to select:"
+msgstr ""
+
+msgid "Key: %1 (%2 characters)"
+msgstr ""
+
+msgid "Import from Selected Text"
+msgstr ""
+
+msgid "API Format"
+msgstr ""
+
+msgid "Provider Settings"
+msgstr ""
+
 msgid "Take Quick Notes"
 msgstr ""
 
@@ -1064,7 +1088,7 @@ msgstr ""
 msgid "Add Book Metadata as Context"
 msgstr ""
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
 msgstr ""
 
 msgid "Response Settings"

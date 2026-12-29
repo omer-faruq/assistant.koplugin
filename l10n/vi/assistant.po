@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -278,6 +278,9 @@ msgstr "Đường dẫn ghi chú AI không phải là tệp: %1"
 msgid "AI note path is unavailable."
 msgstr "Đường dẫn ghi chú AI không khả dụng."
 
+msgid "API Format"
+msgstr "Định dạng API"
+
 msgid "API Key"
 msgstr "Khóa API"
 
@@ -327,8 +330,8 @@ msgstr "Đã thêm <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Đã thêm vào trình tạo từ vựng"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Thêm siêu dữ liệu sách hiện có (tiêu đề, tác giả, vị trí đọc, mô tả và mục lục có giới hạn) vào các prompt và tính năng dùng ngữ cảnh sách. Nội dung sách được truy xuất khi cần bằng các công cụ cục bộ. Các nút prompt có thể bật hoặc tắt tùy chọn này bằng use_book_context trong tệp cấu hình."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Thêm siêu dữ liệu sách có sẵn (tên sách, tác giả, vị trí đọc, mô tả và mục lục có giới hạn) vào các prompt và tính năng nhận biết sách. Nội dung sách được truy xuất khi cần bằng các công cụ cục bộ. Các prompt có thể bật hoặc tắt tùy chọn này bằng include_book_metadata_context trong tệp cấu hình."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Tự động thêm mọi từ bạn tra trong từ điển vào Sổ từ vựng ngay khi kết quả xuất hiện."
@@ -602,6 +605,9 @@ msgstr "Không thể mở tệp ghi chú AI."
 msgid "Could not parse the identification result."
 msgstr "Không thể phân tích kết quả nhận dạng."
 
+msgid "Could not recognize the selected text."
+msgstr "Không thể nhận dạng văn bản đã chọn."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Dữ kiện thiết yếu & Kết luận"
 msgid "Evolution & Connections"
 msgstr "Phát triển & Liên kết"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "MCP do Exa lưu trữ trên gói miễn phí của họ (tìm kiếm và truy xuất; bị giới hạn số lần gọi, không cần khóa API)."
+
 msgid "Example"
 msgstr "Ví dụ"
+
+msgid "Example text to select:"
+msgstr "Văn bản ví dụ để chọn:"
 
 msgid "Explain"
 msgstr "Giải thích"
@@ -803,9 +815,6 @@ msgstr "Tìm đầu tiên"
 
 msgid "Find next"
 msgstr "Tìm tiếp theo"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "MCP do Firecrawl lưu trữ trên gói miễn phí của họ (tìm kiếm, thu thập dữ liệu, phân tích; giới hạn tốc độ, không cần khóa API)."
@@ -886,6 +895,9 @@ msgstr "Nhận dạng (AI)"
 msgid "Identify This Book"
 msgstr "Nhận dạng sách này"
 
+msgid "Import from Selected Text"
+msgstr "Nhập từ văn bản đã chọn"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Các điểm chính"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Bài học chính"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Khóa: %1 (%2 ký tự)"
 
 msgid "Large Streaming Window"
 msgstr "Cửa sổ stream lớn"
@@ -978,6 +993,9 @@ msgstr "URL MCP phải bắt đầu bằng http:// hoặc https://"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "URL MCP phải dùng https:// (http:// chỉ được phép dùng cho địa chỉ cục bộ hoặc riêng tư)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "URL MCP vẫn chứa một giá trị giữ chỗ; hãy thay bằng khóa API của bạn."
 
 msgid "MCP error %1"
 msgstr "Lỗi MCP %1"
@@ -1068,6 +1086,12 @@ msgstr "Chưa đặt thư mục Ghi chú AI."
 
 msgid "No AI notes yet"
 msgstr "Chưa có ghi chú AI nào"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "Không có khóa API SerpApi trong đường dẫn URL; các lệnh gọi tìm kiếm và trích xuất sẽ thất bại cho đến khi khóa được thêm vào."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "Không có khóa API Tavily trong URL (tavilyApiKey=...); các lệnh gọi tìm kiếm sẽ thất bại cho đến khi khóa được thêm vào."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Chưa cấu hình nhà cung cấp nào đang hoạt động. Vui lòng thêm trong Cài đặt."
@@ -1225,6 +1249,9 @@ msgstr "API nhà cung cấp"
 
 msgid "Provider Name"
 msgstr "Tên nhà cung cấp"
+
+msgid "Provider Settings"
+msgstr "Cài đặt nhà cung cấp"
 
 msgid "Provider data not initialized."
 msgstr "Dữ liệu nhà cung cấp chưa được khởi tạo."
@@ -1687,9 +1714,6 @@ msgstr "Các đối số của lệnh gọi công cụ không hợp lệ."
 
 msgid "Tool call did not include a name."
 msgstr "Lệnh gọi công cụ không kèm theo tên."
-
-msgid "Tool call did not include id."
-msgstr "Lệnh gọi công cụ không bao gồm id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Lệnh gọi công cụ không bao gồm từ khóa tìm kiếm."

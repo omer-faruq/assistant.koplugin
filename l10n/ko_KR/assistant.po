@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -278,6 +278,9 @@ msgstr "AI 노트 경로가 파일이 아닙니다: %1"
 msgid "AI note path is unavailable."
 msgstr "AI 노트 경로를 사용할 수 없습니다."
 
+msgid "API Format"
+msgstr "API 형식"
+
 msgid "API Key"
 msgstr "API 키"
 
@@ -327,8 +330,8 @@ msgstr "추가됨 <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "단어장에 추가됨"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "사용 가능한 책 메타데이터(제목, 저자, 현재 읽는 위치, 설명, 범위 제한이 있는 목차)를 책 맥락을 반영하는 프롬프트와 기능에 추가합니다. 책 텍스트는 로컬 도구를 이용해 필요할 때마다 가져옵니다. 프롬프트 버튼 사용 여부는 설정 파일의 use_book_context로 켜거나 끌 수 있습니다."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "사용 가능한 책 메타데이터(제목, 저자, 읽기 위치, 설명 및 제한된 목차)를 책 정보를 활용하는 프롬프트와 기능에 추가합니다. 책 본문은 로컬 도구를 통해 필요할 때 검색합니다. 프롬프트는 설정 파일에서 include_book_metadata_context를 통해 포함 여부를 설정할 수 있습니다."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "사전에서 찾아본 모든 단어를 결과가 표시되는 즉시 단어장에 추가합니다."
@@ -602,6 +605,9 @@ msgstr "AI 노트 파일을 열 수 없습니다."
 msgid "Could not parse the identification result."
 msgstr "식별 결과를 분석할 수 없습니다."
 
+msgid "Could not recognize the selected text."
+msgstr "선택한 텍스트를 인식할 수 없습니다."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "핵심 사실과 결론"
 msgid "Evolution & Connections"
 msgstr "변화와 연관성"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "Exa의 무료 티어에서 호스팅하는 MCP(검색 및 가져오기; 속도 제한 적용, API 키 불필요)."
+
 msgid "Example"
 msgstr "예문"
+
+msgid "Example text to select:"
+msgstr "선택할 예시 텍스트:"
 
 msgid "Explain"
 msgstr "설명"
@@ -803,9 +815,6 @@ msgstr "첫 번째 찾기"
 
 msgid "Find next"
 msgstr "다음 찾기"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Firecrawl이 무료 등급에서 제공하는 호스팅 MCP(검색, 스크레이핑, 파싱 포함; 요청 속도 제한 적용, API 키 필요 없음)."
@@ -886,6 +895,9 @@ msgstr "식별 (AI)"
 msgid "Identify This Book"
 msgstr "이 책 식별하기"
 
+msgid "Import from Selected Text"
+msgstr "선택한 텍스트에서 가져오기"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "핵심 요점"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "핵심 요점"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "키: %1 (%2자)"
 
 msgid "Large Streaming Window"
 msgstr "큰 스트리밍 창"
@@ -978,6 +993,9 @@ msgstr "MCP URL은 http:// 또는 https://로 시작해야 합니다"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP URL은 https://를 사용해야 합니다. (http://는 로컬 또는 사설 주소에만 허용됩니다.)"
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "MCP URL에 아직 자리 표시자가 포함되어 있습니다. API 키로 교체하세요."
 
 msgid "MCP error %1"
 msgstr "MCP 오류 %1"
@@ -1068,6 +1086,12 @@ msgstr "AI 노트 폴더가 설정되어 있지 않습니다."
 
 msgid "No AI notes yet"
 msgstr "아직 AI 노트가 없습니다"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "URL 경로에 SerpApi API 키가 없습니다. 키가 추가될 때까지 검색 및 추출 호출이 실패합니다."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "URL에 Tavily API 키가 없습니다(tavilyApiKey=...). 키가 추가될 때까지 검색 호출이 실패합니다."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "활성 공급자가 구성되어 있지 않습니다. 설정에서 추가하세요."
@@ -1225,6 +1249,9 @@ msgstr "공급자 API"
 
 msgid "Provider Name"
 msgstr "공급자 이름"
+
+msgid "Provider Settings"
+msgstr "서비스 제공자 설정"
 
 msgid "Provider data not initialized."
 msgstr "공급자 데이터가 초기화되지 않았습니다."
@@ -1687,9 +1714,6 @@ msgstr "도구 호출 인수가 유효하지 않습니다."
 
 msgid "Tool call did not include a name."
 msgstr "도구 호출에 이름이 포함되지 않았습니다."
-
-msgid "Tool call did not include id."
-msgstr "도구 호출에 id가 포함되지 않았습니다."
 
 msgid "Tool call did not include search keywords."
 msgstr "도구 호출에 검색 키워드가 포함되지 않았습니다."

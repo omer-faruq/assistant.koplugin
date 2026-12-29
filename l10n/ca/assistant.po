@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:05+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -278,6 +278,9 @@ msgstr "La ruta de la nota de la IA no és un fitxer: %1"
 msgid "AI note path is unavailable."
 msgstr "La ruta de la nota de la IA no està disponible."
 
+msgid "API Format"
+msgstr "Format de l'API"
+
 msgid "API Key"
 msgstr "Clau de l'API"
 
@@ -327,8 +330,8 @@ msgstr "Afegit <b>[%1 (IA)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Afegit al constructor de vocabulari"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Afegeix les metadades disponibles del llibre (títol, autor, posició de lectura, descripció i una taula de continguts limitada) als prompts i les funcions que utilitzen el context del llibre. El text del llibre es recupera sota demanda amb les eines locals. Els botons de prompt poden activar-ho o desactivar-ho amb use_book_context al fitxer de configuració."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Afegeix les metadades disponibles del llibre (títol, autor, posició de lectura, descripció i una taula de continguts limitada) als prompts i les funcions que tenen en compte el llibre. El text del llibre es recupera sota demanda amb eines locals. Els prompts poden incloure-la o excloure-la amb include_book_metadata_context al fitxer de configuració."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Afegeix cada paraula que consultes al diccionari al Constructor de vocabulari tan bon punt apareix el resultat."
@@ -602,6 +605,9 @@ msgstr "No s'ha pogut obrir el fitxer de la nota de la IA."
 msgid "Could not parse the identification result."
 msgstr "No s'ha pogut analitzar el resultat de la identificació."
 
+msgid "Could not recognize the selected text."
+msgstr "No s'ha pogut reconèixer el text seleccionat."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Fets essencials i conclusions"
 msgid "Evolution & Connections"
 msgstr "Evolució i connexions"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "MCP allotjat per Exa en el seu pla gratuït (cerca i recuperació; amb límit de freqüència, no cal cap clau d'API)."
+
 msgid "Example"
 msgstr "Exemple"
+
+msgid "Example text to select:"
+msgstr "Text d'exemple per seleccionar:"
 
 msgid "Explain"
 msgstr "Explica"
@@ -803,9 +815,6 @@ msgstr "Cerca el primer"
 
 msgid "Find next"
 msgstr "Cerca el següent"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "MCP allotjat per Firecrawl en el seu pla gratuït (cerca, extracció i anàlisi; amb límits de freqüència, no cal cap clau d'API)."
@@ -886,6 +895,9 @@ msgstr "Identifica (IA)"
 msgid "Identify This Book"
 msgstr "Identifica aquest llibre"
 
+msgid "Import from Selected Text"
+msgstr "Importa des del text seleccionat"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Punts clau"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Punts clau"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Clau: %1 (%2 caràcters)"
 
 msgid "Large Streaming Window"
 msgstr "Finestra gran de streaming"
@@ -979,6 +994,9 @@ msgstr "L'URL MCP ha de començar per http:// o https://"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "L'URL MCP ha d'utilitzar https:// (http:// només està permès per a adreces locals o privades)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "La URL de MCP encara conté un marcador de posició; substitueix-lo per la teva clau d'API."
 
 msgid "MCP error %1"
 msgstr "Error MCP %1"
@@ -1069,6 +1087,12 @@ msgstr "No s'ha definit cap carpeta de Notes de la IA."
 
 msgid "No AI notes yet"
 msgstr "Encara no hi ha notes de la IA"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "No hi ha cap clau d'API de SerpApi al camí de la URL; les crides de cerca i d'extracció fallaran fins que se n'afegeixi una."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "No hi ha cap clau d'API de Tavily a la URL (tavilyApiKey=...); les crides de cerca fallaran fins que se n'afegeixi una."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "No hi ha cap proveïdor actiu configurat. Afegeix-ne un a Configuració."
@@ -1226,6 +1250,9 @@ msgstr "API del proveïdor"
 
 msgid "Provider Name"
 msgstr "Nom del proveïdor"
+
+msgid "Provider Settings"
+msgstr "Configuració del proveïdor"
 
 msgid "Provider data not initialized."
 msgstr "Dades del proveïdor no inicialitzades."
@@ -1687,9 +1714,6 @@ msgstr "Els arguments de la crida a l'eina no són vàlids."
 
 msgid "Tool call did not include a name."
 msgstr "La crida a l'eina no incloïa un nom."
-
-msgid "Tool call did not include id."
-msgstr "La crida a l'eina no incloïa l'ID."
 
 msgid "Tool call did not include search keywords."
 msgstr "La crida a l'eina no incloïa paraules clau de cerca."

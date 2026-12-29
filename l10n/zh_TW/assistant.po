@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 02:44+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: 中文（台灣) (AI translation)\n"
@@ -278,6 +278,9 @@ msgstr "AI 筆記路徑不是檔案：%1"
 msgid "AI note path is unavailable."
 msgstr "AI 筆記路徑無法使用。"
 
+msgid "API Format"
+msgstr "API 格式"
+
 msgid "API Key"
 msgstr "API 金鑰"
 
@@ -327,8 +330,8 @@ msgstr "已新增 <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "已新增至詞彙庫"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "將可用的書籍中繼資料（書名、作者、閱讀位置、描述與範圍受限的目錄）加入感知書籍內容的提示詞與功能中。書籍文本會依需求透過本機工具擷取。提示詞按鈕可透過設定檔中的 use_book_context 啟用或停用。"
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "將可用的書籍中繼資料（書名、作者、閱讀位置、描述和有上限的目錄）加入支援書籍內容的提示詞與功能。書籍文本會依需求透過本機工具擷取。提示詞可透過設定檔中的 include_book_metadata_context 選擇加入或略過此資訊。"
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "只要查詢的結果一出現，就會立即將該單字加入詞彙庫。"
@@ -602,6 +605,9 @@ msgstr "無法開啟 AI 筆記檔案。"
 msgid "Could not parse the identification result."
 msgstr "無法解析辨識結果。"
 
+msgid "Could not recognize the selected text."
+msgstr "無法辨識所選取的文字。"
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "重要事實與結論"
 msgid "Evolution & Connections"
 msgstr "演變與關聯"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "Exa 託管的 MCP 免費方案（搜尋與擷取；有速率限制，無需 API 金鑰）。"
+
 msgid "Example"
 msgstr "例句"
+
+msgid "Example text to select:"
+msgstr "要選取的範例文字："
 
 msgid "Explain"
 msgstr "解釋"
@@ -803,9 +815,6 @@ msgstr "尋找第一個"
 
 msgid "Find next"
 msgstr "尋找下一個"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Firecrawl 在其免費層級中託管的 MCP（搜尋、擷取、解析；有速率限制，無需 API 金鑰）。"
@@ -886,6 +895,9 @@ msgstr "辨識（AI）"
 msgid "Identify This Book"
 msgstr "辨識這本書"
 
+msgid "Import from Selected Text"
+msgstr "從所選取的文字匯入"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "重點"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "重點整理"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "金鑰：%1（%2 個字元）"
 
 msgid "Large Streaming Window"
 msgstr "大型串流視窗"
@@ -978,6 +993,9 @@ msgstr "MCP URL 必須以 http:// 或 https:// 開頭"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP URL 必須使用 https://（僅本機或私有位址允許 http://）。"
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "MCP URL 仍包含預留位置；請將其取代為你的 API 金鑰。"
 
 msgid "MCP error %1"
 msgstr "MCP 錯誤 %1"
@@ -1068,6 +1086,12 @@ msgstr "未設定 AI 筆記資料夾。"
 
 msgid "No AI notes yet"
 msgstr "尚無 AI 筆記"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "URL 路徑中沒有 SerpApi API 金鑰；在加入金鑰之前，搜尋與擷取呼叫都會失敗。"
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "URL 中沒有 Tavily API 金鑰（tavilyApiKey=...）；在加入金鑰之前，搜尋呼叫都會失敗。"
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "未設定任何有效的提供者。請在設定中新增。"
@@ -1225,6 +1249,9 @@ msgstr "提供者 API"
 
 msgid "Provider Name"
 msgstr "供應商名稱"
+
+msgid "Provider Settings"
+msgstr "供應商設定"
 
 msgid "Provider data not initialized."
 msgstr "提供者資料尚未初始化。"
@@ -1688,9 +1715,6 @@ msgstr "工具呼叫參數無效。"
 
 msgid "Tool call did not include a name."
 msgstr "工具呼叫未包含名稱。"
-
-msgid "Tool call did not include id."
-msgstr "工具呼叫未包含 id。"
 
 msgid "Tool call did not include search keywords."
 msgstr "工具呼叫未包含搜尋關鍵字。"

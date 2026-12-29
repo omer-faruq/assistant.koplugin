@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 04:44+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: Oʻzbekcha (AI translation)\n"
@@ -278,6 +278,9 @@ msgstr "AI eslatma yoʻli fayl emas: %1"
 msgid "AI note path is unavailable."
 msgstr "AI eslatma yoʻli mavjud emas."
 
+msgid "API Format"
+msgstr "API formati"
+
 msgid "API Key"
 msgstr "API kaliti"
 
@@ -327,8 +330,8 @@ msgstr "Qoʻshildi <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Lugʻat quruvchiga qoʻshildi"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Mavjud kitob metamaʼlumotlarini (sarlavha, muallif, oʻqish pozitsiyasi, tavsif va cheklangan mundarija) kitob kontekstini hisobga oluvchi promptlar va funksiyalarga qoʻshadi. Kitob matni talab boʻlganda mahalliy vositalar yordamida olinadi. Prompt tugmalari konfiguratsiya faylidagi use_book_context parametri orqali yoqilishi yoki oʻchirilishi mumkin."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Mavjud kitob metamaʻlumotlarini (sarlavha, muallif, oʻqish pozitsiyasi, tavsif va cheklangan mundarija) kitobni hisobga oladigan promptlar va funksiyalarga qoʻshadi. Kitob matni talab boʻyicha lokal vositalar yordamida olinadi. Promptlar konfiguratsiya faylidagi include_book_metadata_context sozlamasi orqali yoqilishi yoki oʻchirilishi mumkin."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Lugʻatda izlagan har bir soʻzingizni natija paydo boʻlishi bilanoq Soʻz boyligiga qoʻshadi."
@@ -602,6 +605,9 @@ msgstr "AI eslatma faylini ochib boʻlmadi."
 msgid "Could not parse the identification result."
 msgstr "Aniqlash natijasini tahlil qilib boʻlmadi."
 
+msgid "Could not recognize the selected text."
+msgstr "Tanlangan matnni aniqlab boʻlmadi."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Muhim faktlar va xulosalar"
 msgid "Evolution & Connections"
 msgstr "Rivojlanish va bogʻlanishlar"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "Exa tomonidan bepul tarifda taqdim etiladigan MCP (qidiruv va kontentni olish; soʻrovlar soni cheklangan, API kalit talab qilinmaydi)."
+
 msgid "Example"
 msgstr "Misol"
+
+msgid "Example text to select:"
+msgstr "Tanlash uchun namuna matn:"
 
 msgid "Explain"
 msgstr "Tushuntirish"
@@ -803,9 +815,6 @@ msgstr "Birinchisini topish"
 
 msgid "Find next"
 msgstr "Keyingisini topish"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Firecrawl bepul rejasida taqdim etiladigan MCP (qidiruv, veb-sahifalardan maʼlumot yigʻish, tahlil qilish; soʻrovlar tezligi cheklangan, API kaliti talab qilinmaydi)."
@@ -886,6 +895,9 @@ msgstr "Aniqlash (AI)"
 msgid "Identify This Book"
 msgstr "Bu kitobni aniqlash"
 
+msgid "Import from Selected Text"
+msgstr "Tanlangan matndan import qilish"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Asosiy fikrlar"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Asosiy xulosalar"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Kalit: %1 (%2 ta belgi)"
 
 msgid "Large Streaming Window"
 msgstr "Katta oqim oynasi"
@@ -979,6 +994,9 @@ msgstr "MCP URL http:// yoki https:// bilan boshlanishi kerak"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP URL https:// dan foydalanishi kerak (http:// faqat lokal yoki xususiy manzillar uchun ruxsat etiladi)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "MCP URLida hali ham placeholder mavjud; uni API kalitingiz bilan almashtiring."
 
 msgid "MCP error %1"
 msgstr "MCP xato: %1"
@@ -1069,6 +1087,12 @@ msgstr "AI eslatmalari jildi belgilanmagan."
 
 msgid "No AI notes yet"
 msgstr "Hozircha AI eslatmalari yoʻq"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "URL yoʻlida SerpApi API kaliti yoʻq; kalit qoʻshilmaguncha qidiruv va ajratib olish soʻrovlari bajarilmaydi."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "URLda Tavily API kaliti mavjud emas (tavilyApiKey=...); kalit qoʻshilmaguncha qidiruv soʻrovlari ishlamaydi."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Faol provayder sozlanmagan. Iltimos, Sozlamalarda bittasini qo'shing."
@@ -1226,6 +1250,9 @@ msgstr "Provayder API"
 
 msgid "Provider Name"
 msgstr "Provayder nomi"
+
+msgid "Provider Settings"
+msgstr "Provayder sozlamalari"
 
 msgid "Provider data not initialized."
 msgstr "Provayder maʼlumotlari ishga tushirilmagan."
@@ -1688,9 +1715,6 @@ msgstr "Vosita chaqiruvi argumentlari notoʻgʻri."
 
 msgid "Tool call did not include a name."
 msgstr "Vosita chaqiruvida nom koʻrsatilmagan."
-
-msgid "Tool call did not include id."
-msgstr "Tool chaqiruvida id mavjud emas."
 
 msgid "Tool call did not include search keywords."
 msgstr "Tool chaqiruvida qidiruv kalit soʻzlari mavjud emas."

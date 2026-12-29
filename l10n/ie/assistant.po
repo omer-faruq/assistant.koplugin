@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 04:01+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: Interlingue (AI translation)\n"
@@ -278,6 +278,9 @@ msgstr "Li via de nota IA ne es un file: %1"
 msgid "AI note path is unavailable."
 msgstr "Li via de nota IA ne es disponibil."
 
+msgid "API Format"
+msgstr "Formato API"
+
 msgid "API Key"
 msgstr "Clave API"
 
@@ -327,8 +330,8 @@ msgstr "Adjuntet <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Adjuntet al constructor de vocabularium"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Adjunte li metadatas disponibil del libre (titul, autor, position de lectura, description e un table de contenete limitat) a prompts e functiones conscient del libre. Li textu del libre es recuperat secun demand per utensiles local. Li butones de prompt posse optar in o out con use_book_context in li file de configuration."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Adde li metadatas del libre disponibil (titule, autor, position de lectura, description e un table de contentes limitat) a li prompts e functiones conscient del libre. Li texte del libre es recuperat sur demand con instrumentes local. Li prompts posse optar por inclusion o exclusion per include_book_metadata_context in li file de configuration."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Addi omni parol quel vu sercha in li dictionarium al Construction de Vocabularium tam bentost quam li resultate apari."
@@ -602,6 +605,9 @@ msgstr "Ne posset aperter li file de nota IA."
 msgid "Could not parse the identification result."
 msgstr "Ne posset analysar li resultate del identification."
 
+msgid "Could not recognize the selected text."
+msgstr "Ne posset recognoscer li texte seleccionat."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Essential Factes e Conclusiones"
 msgid "Evolution & Connections"
 msgstr "Evolution e Connexiones"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "MCP hospitat per Exa in su nivello gratuit (sercha e fetch; limitat de ritme, null clave API besonat)."
+
 msgid "Example"
 msgstr "Exemple"
+
+msgid "Example text to select:"
+msgstr "Exemple de texte a seleccionar:"
 
 msgid "Explain"
 msgstr "Explicar"
@@ -803,9 +815,6 @@ msgstr "Trovar unesim"
 
 msgid "Find next"
 msgstr "Trovar sequent"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "MCP de Firecrawl hospedat in su nivell gratuit (sercha, scrape, analyse; limitat in frequentie, sin beson de clave API)."
@@ -886,6 +895,9 @@ msgstr "Identicar (IA)"
 msgid "Identify This Book"
 msgstr "Identicar ti-ci libre"
 
+msgid "Import from Selected Text"
+msgstr "Importar ex li texte seleccionat"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Punctes clave"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Principal conclusiones"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Clave: %1 (%2 caracteres)"
 
 msgid "Large Streaming Window"
 msgstr "Grand fenestre de streaming"
@@ -979,6 +994,9 @@ msgstr "Li URL MCP deve comensar con http:// o https://"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "Li URL MCP deve usar https:// (http:// es permisset sol por adreses local o privat)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "Li URL del MCP ancor contene un placeholder; replacia it con tu clave API."
 
 msgid "MCP error %1"
 msgstr "Error MCP %1"
@@ -1069,6 +1087,12 @@ msgstr "Null fólder de Notas de IA es fixat."
 
 msgid "No AI notes yet"
 msgstr "Null notas de IA ancor"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "Null clave API de SerpApi in li via del URL; li appels de sercha e extraction va faller til que un es addet."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "Null clave API de Tavily in li URL (tavilyApiKey=...); li appels de sercha va faller til que un es addet."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Necun provider activ es configurat. Ples adjunter un in Configuration."
@@ -1226,6 +1250,9 @@ msgstr "Fornitor API"
 
 msgid "Provider Name"
 msgstr "Nómine del provider"
+
+msgid "Provider Settings"
+msgstr "Configuration del prestator de servicie"
 
 msgid "Provider data not initialized."
 msgstr "Li data del fornitor ne es initialisat."
@@ -1687,9 +1714,6 @@ msgstr "Li argumentes del invocation de instrumente es ínvalid."
 
 msgid "Tool call did not include a name."
 msgstr "Li invocation de instrumente ne ha includet un nómine."
-
-msgid "Tool call did not include id."
-msgstr "Li appellation de instrument ne includet id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Li appellation de instrument ne includet paroles-clave de recherche."

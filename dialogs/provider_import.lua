@@ -38,10 +38,10 @@ local LABEL_TOKENS = {
 }
 
 local HANDLER_OPTIONS = {
-    { handler = "openai", text = _("OpenAI Chat Completions") },
-    { handler = "responses", text = _("OpenAI Responses") },
-    { handler = "anthropic", text = _("Anthropic Messages") },
-    { handler = "gemini", text = _("Gemini") },
+    { handler = "openai", text = "OpenAI Chat Completions" },
+    { handler = "responses", text = "OpenAI Responses" },
+    { handler = "anthropic", text = "Anthropic Messages" },
+    { handler = "gemini", text = "Gemini" },
 }
 
 local PARSE_ERROR = table.concat({

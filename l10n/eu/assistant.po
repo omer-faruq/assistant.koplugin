@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 03:15+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: Euskara (AI translation)\n"
@@ -278,6 +278,9 @@ msgstr "AI oharraren bidea ez da fitxategi bat: %1"
 msgid "AI note path is unavailable."
 msgstr "AI oharraren bidea ez dago erabilgarri."
 
+msgid "API Format"
+msgstr "API formatua"
+
 msgid "API Key"
 msgstr "API gakoa"
 
@@ -327,8 +330,8 @@ msgstr "Gehitua <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Hiztegi-eraikitzailean gehituta"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Liburuaren metadatu erabilgarriak (izenburua, egilea, irakurketa-posizioa, deskribapena eta eduki-taula mugatua) gehitzen dizkie liburuaren testuingurua kontuan hartzen duten promptei eta funtzioei. Liburuaren testua behar denean berreskuratzen da tokiko tresnekin. Prompt botoiek konfigurazio-fitxategiko use_book_context aukeraren bidez parte hartzea ala ez hauta dezakete."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Eskuragarri dauden liburuaren metadatuak (izenburua, egilea, irakurketa-posizioa, deskribapena eta mugatutako eduki-taula) gehitzen ditu liburuaren testuingurua kontuan hartzen duten promptei eta funtzioei. Liburuaren testua eskatu ahala berreskuratzen da tokiko tresnekin. Promptak sartzea edo ez sartzea konfigura daiteke konfigurazio-fitxategiko include_book_metadata_context ezarpenarekin."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Hiztegian kontsultatzen duzun hitz bakoitza Hiztegi Eraikitzailean gehitzen du emaitza agertzen den bezain laster."
@@ -602,6 +605,9 @@ msgstr "Ezin izan da AI ohar fitxategia ireki."
 msgid "Could not parse the identification result."
 msgstr "Ezin izan da identifikazioaren emaitza interpretatu."
 
+msgid "Could not recognize the selected text."
+msgstr "Ezin izan da hautatutako testua ezagutu."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Funtsezko egitateak eta ondorioak"
 msgid "Evolution & Connections"
 msgstr "Bilakaera eta loturak"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "Exak ostatutako MCP bere doako mailan (bilaketa eta lortzea; eskaera-tasa mugatua, ez da API gakorik behar)."
+
 msgid "Example"
 msgstr "Adibidea"
+
+msgid "Example text to select:"
+msgstr "Hautatzeko adibide-testua:"
 
 msgid "Explain"
 msgstr "Azaldu"
@@ -803,9 +815,6 @@ msgstr "Bilatu lehenengoa"
 
 msgid "Find next"
 msgstr "Bilatu hurrengoa"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Firecrawl-ek ostatutako MCPa bere doako mailan (bilatu, webeko edukia eskuratu eta parseatu; tasa-mugatua, ez da API gakorik behar)."
@@ -886,6 +895,9 @@ msgstr "Identifikatu (AI)"
 msgid "Identify This Book"
 msgstr "Identifikatu liburu hau"
 
+msgid "Import from Selected Text"
+msgstr "Inportatu hautatutako testutik"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Puntu nagusiak"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Funtsezko ondorioak"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Gakoa: %1 (%2 karaktere)"
 
 msgid "Large Streaming Window"
 msgstr "Jario-leiho handia"
@@ -979,6 +994,9 @@ msgstr "MCP URL-ak http:// edo https://-rekin hasi behar du"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP URL-ak https:// erabili behar du (http:// tokiko edo pribatuak diren helbideetarako soilik onartzen da)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "MCP URLean oraindik leku-markatzaile bat dago; ordezkatu zure API gakoarekin."
 
 msgid "MCP error %1"
 msgstr "MCP errorea %1"
@@ -1069,6 +1087,12 @@ msgstr "Ez da AI oharren karpetarik ezarri."
 
 msgid "No AI notes yet"
 msgstr "Oraindik ez dago AI oharrik"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "Ez dago SerpApi API gakorik URLaren bidean; bat gehitu arte bilaketa- eta erauzketa-deiak huts egingo dute."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "Ez dago Tavily API gakorik URLean (tavilyApiKey=...); bat gehitu arte bilaketa-deiak huts egingo dute."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Ez dago hornitzaile aktiborik konfiguratuta. Mesedez, gehitu bat Ezarpenetan."
@@ -1226,6 +1250,9 @@ msgstr "Hornitzailearen APIa"
 
 msgid "Provider Name"
 msgstr "Hornitzailearen izena"
+
+msgid "Provider Settings"
+msgstr "Hornitzailearen ezarpenak"
 
 msgid "Provider data not initialized."
 msgstr "Hornitzailearen datuak ez dira hasieratu."
@@ -1687,9 +1714,6 @@ msgstr "Tresna-deiaren argumentuak baliogabeak dira."
 
 msgid "Tool call did not include a name."
 msgstr "Tresna-deiak ez du izenik barne hartzen."
-
-msgid "Tool call did not include id."
-msgstr "Tresna-deiak ez du id barne hartzen."
 
 msgid "Tool call did not include search keywords."
 msgstr "Tresna-deiak ez du bilaketa-hitzik barne hartzen."

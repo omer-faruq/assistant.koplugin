@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -278,6 +278,9 @@ msgstr "AI notu yolu bir dosya değil: %1"
 msgid "AI note path is unavailable."
 msgstr "AI notu yolu kullanılamıyor."
 
+msgid "API Format"
+msgstr "API Formatı"
+
 msgid "API Key"
 msgstr "API Anahtarı"
 
@@ -327,8 +330,8 @@ msgstr "Eklendi <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Kelime dağarcığı oluşturucuya eklendi"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Kitabın bağlamını dikkate alan prompt'lara ve özelliklere mevcut kitap üst verilerini (başlık, yazar, okuma konumu, açıklama ve sınırlı bir içindekiler tablosu) ekler. Kitap metni gerektiğinde yerel araçlarla alınır. Prompt düğmeleri, yapılandırma dosyasındaki use_book_context ayarı kullanılarak etkinleştirilebilir veya devre dışı bırakılabilir."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Kullanılabilir kitap meta verilerini (başlık, yazar, okuma konumu, açıklama ve sınırlı bir içindekiler tablosu) kitabın bağlamını bilen istemlere ve özelliklere ekler. Kitap metni gerektiğinde yerel araçlarla getirilir. İstemler, yapılandırma dosyasındaki include_book_metadata_context seçeneğiyle bu bağlamı dahil edebilir veya hariç tutabilir."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Sözlükte aradığınız her sözcüğü, sonuç görünür görünmez Kelime Hazinesi Oluşturucu'ya ekler."
@@ -602,6 +605,9 @@ msgstr "AI notu dosyası açılamadı."
 msgid "Could not parse the identification result."
 msgstr "Tanımlama sonucu ayrıştırılamadı."
 
+msgid "Could not recognize the selected text."
+msgstr "Seçilen metin tanınamadı."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Temel Bilgiler ve Sonuçlar"
 msgid "Evolution & Connections"
 msgstr "Gelişimi ve Bağlantıları"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "Exa'nın ücretsiz planında barındırılan MCP (arama ve getirme; hız sınırlı, API anahtarı gerekmez)."
+
 msgid "Example"
 msgstr "Örnek"
+
+msgid "Example text to select:"
+msgstr "Seçilecek örnek metin:"
 
 msgid "Explain"
 msgstr "Açıkla"
@@ -803,9 +815,6 @@ msgstr "İlkini bul"
 
 msgid "Find next"
 msgstr "Sonrakini bul"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Ücretsiz katmanında Firecrawl tarafından barındırılan MCP (arama, kazıma, ayrıştırma; hız sınırlı, API anahtarı gerekmez)."
@@ -886,6 +895,9 @@ msgstr "Tanımla (AI)"
 msgid "Identify This Book"
 msgstr "Bu Kitabı Tanımla"
 
+msgid "Import from Selected Text"
+msgstr "Seçilen Metinden İçe Aktar"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Ana Noktalar"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Ana Çıkarımlar"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Anahtar: %1 (%2 karakter)"
 
 msgid "Large Streaming Window"
 msgstr "Büyük Akış Penceresi"
@@ -979,6 +994,9 @@ msgstr "MCP URL'si http:// veya https:// ile başlamalıdır"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP URL'si https:// kullanmalıdır (http:// yalnızca yerel veya özel adresler için izin verilir)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "MCP URL'sinde hâlâ bir yer tutucu var; bunu API anahtarınızla değiştirin."
 
 msgid "MCP error %1"
 msgstr "MCP hatası: %1"
@@ -1069,6 +1087,12 @@ msgstr "Yapay Zeka Notları klasörü ayarlanmamış."
 
 msgid "No AI notes yet"
 msgstr "Henüz yapay zeka notu yok"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "URL yolunda SerpApi API anahtarı yok; bir anahtar eklenene kadar arama ve çıkarma çağrıları başarısız olur."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "URL'de Tavily API anahtarı yok (tavilyApiKey=...); bir anahtar eklenene kadar arama çağrıları başarısız olur."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Etkin sağlayıcı yapılandırılmadı. Lütfen Ayarlar'dan bir tane ekleyin."
@@ -1226,6 +1250,9 @@ msgstr "Sağlayıcı API'si"
 
 msgid "Provider Name"
 msgstr "Sağlayıcı Adı"
+
+msgid "Provider Settings"
+msgstr "Sağlayıcı Ayarları"
 
 msgid "Provider data not initialized."
 msgstr "Sağlayıcı verisi başlatılmadı."
@@ -1688,9 +1715,6 @@ msgstr "Araç çağrısı argümanları geçersiz."
 
 msgid "Tool call did not include a name."
 msgstr "Araç çağrısında bir ad belirtilmemiş."
-
-msgid "Tool call did not include id."
-msgstr "Araç çağrısı kimlik içermiyor."
 
 msgid "Tool call did not include search keywords."
 msgstr "Araç çağrısı arama anahtar kelimeleri içermiyor."

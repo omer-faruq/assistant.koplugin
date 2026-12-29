@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -278,6 +278,9 @@ msgstr "La vojo de AI-noto ne estas dosiero: %1"
 msgid "AI note path is unavailable."
 msgstr "La vojo de AI-noto ne estas disponebla."
 
+msgid "API Format"
+msgstr "API-formato"
+
 msgid "API Key"
 msgstr "API-ŝlosilo"
 
@@ -327,8 +330,8 @@ msgstr "Aldonita <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Aldonita al la vortkonstruilo"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Aldonas disponeblajn libro-metadatumojn (titolo, aŭtoro, legpozicio, priskribo kaj limigita enhavtabelo) al librokonsciaj promptoj kaj funkcioj. La libroteksto estas alportata laŭbezone per lokaj iloj. Prompt-butonoj povas akcepti aŭ rifuzi tion per use_book_context en la agord-dosiero."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Aldonas la haveblajn libro-metadatumojn (titolo, aŭtoro, legpozicio, priskribo kaj limigita enhavtabelo) al librokonsciaj promptoj kaj funkcioj. La libroteksto estas alportata laŭbezone per lokaj iloj. Promptoj povas esti enŝaltitaj aŭ elŝaltitaj per include_book_metadata_context en la agorda dosiero."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Aldonas ĉiun vorton, kiun vi serĉas en la vortaro, al la Vortprovizo-Konstruilo tuj kiam la rezulto aperas."
@@ -602,6 +605,9 @@ msgstr "Ne eblis malfermi dosieron de AI-noto."
 msgid "Could not parse the identification result."
 msgstr "Ne eblis analizi la identigan rezulton."
 
+msgid "Could not recognize the selected text."
+msgstr "Ne povis rekoni la elektitan tekston."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Esencaj Faktoj kaj Konkludoj"
 msgid "Evolution & Connections"
 msgstr "Evoluo kaj Konektoj"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "MCP gastigita de Exa sur ĝia senpaga nivelo (serĉo kaj alportado; limigita rapideco, API-ŝlosilo ne necesas)."
+
 msgid "Example"
 msgstr "Ekzemplo"
+
+msgid "Example text to select:"
+msgstr "Ekzempla teksto por elekti:"
 
 msgid "Explain"
 msgstr "Klarigi"
@@ -803,9 +815,6 @@ msgstr "Serĉi unuan"
 
 msgid "Find next"
 msgstr "Serĉi sekvan"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "MCP gastigita de Firecrawl en ĝia senpaga plano (serĉado, skrapado, analizado; limigita rapideco, API-ŝlosilo ne necesas)."
@@ -886,6 +895,9 @@ msgstr "Identigi (AI)"
 msgid "Identify This Book"
 msgstr "Identigi ĉi tiun libron"
 
+msgid "Import from Selected Text"
+msgstr "Importi el elektita teksto"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Ĉefaj Punktoj"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Ŝlosilaj konkludoj"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Ŝlosilo: %1 (%2 signoj)"
 
 msgid "Large Streaming Window"
 msgstr "Granda Flua Fenestro"
@@ -979,6 +994,9 @@ msgstr "MCP URL devas komenciĝi per http:// aŭ https://"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP URL devas uzi https:// (http:// estas permesita nur por lokaj aŭ privataj adresoj)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "La MCP-URL ankoraŭ enhavas loktenilon; anstataŭigu ĝin per via API-ŝlosilo."
 
 msgid "MCP error %1"
 msgstr "MCP-eraro %1"
@@ -1069,6 +1087,12 @@ msgstr "Neniu dosierujo por AI-notoj estas agordita."
 
 msgid "No AI notes yet"
 msgstr "Ankoraŭ neniuj AI-notoj"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "Neniu SerpApi-API-ŝlosilo en la URL-vojo; serĉaj kaj eltiraj alvokoj malsukcesos ĝis ŝlosilo estos aldonita."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "Neniu Tavily-API-ŝlosilo en la URL (tavilyApiKey=...); serĉaj alvokoj malsukcesos ĝis ŝlosilo estos aldonita."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Neniu aktiva provizanto estas agordita. Bonvolu aldoni unu en Agordoj."
@@ -1226,6 +1250,9 @@ msgstr "API de provizanto"
 
 msgid "Provider Name"
 msgstr "Nomo de provizanto"
+
+msgid "Provider Settings"
+msgstr "Agordoj de la servoprovizanto"
 
 msgid "Provider data not initialized."
 msgstr "Datumoj de provizanto ne estas inicializitaj."
@@ -1687,9 +1714,6 @@ msgstr "La argumentoj de la ilovoko estas nevalidaj."
 
 msgid "Tool call did not include a name."
 msgstr "La ilovoko ne inkludis nomon."
-
-msgid "Tool call did not include id."
-msgstr "Ilo-voko ne inkluzivis identigilon."
 
 msgid "Tool call did not include search keywords."
 msgstr "Ilo-voko ne inkluzivis serĉajn ŝlosilvortojn."

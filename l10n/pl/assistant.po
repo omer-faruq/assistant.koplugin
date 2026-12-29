@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -278,6 +278,9 @@ msgstr "Ścieżka notatki AI nie jest plikiem: %1"
 msgid "AI note path is unavailable."
 msgstr "Ścieżka notatki AI jest niedostępna."
 
+msgid "API Format"
+msgstr "Format API"
+
 msgid "API Key"
 msgstr "Klucz API"
 
@@ -327,8 +330,8 @@ msgstr "Dodano <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Dodano do kreatora słownictwa"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Dodaje dostępne metadane książki (tytuł, autora, pozycję czytania, opis i ograniczony spis treści) do promptów i funkcji uwzględniających kontekst książki. Tekst książki jest pobierany na żądanie przy użyciu lokalnych narzędzi. Przyciski promptów mogą włączać lub wyłączać tę opcję za pomocą use_book_context w pliku konfiguracyjnym."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Dodaje dostępne metadane książki (tytuł, autor, pozycja odczytu, opis oraz ograniczony spis treści) do promptów i funkcji uwzględniających kontekst książki. Tekst książki jest pobierany na żądanie za pomocą lokalnych narzędzi. Prompty mogą włączać lub wyłączać tę opcję za pomocą include_book_metadata_context w pliku konfiguracyjnym."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Dodaje każde słowo sprawdzone w słowniku do Kreatora słownictwa, gdy tylko pojawi się wynik."
@@ -602,6 +605,9 @@ msgstr "Nie udało się otworzyć pliku notatki AI."
 msgid "Could not parse the identification result."
 msgstr "Nie udało się przetworzyć wyniku identyfikacji."
 
+msgid "Could not recognize the selected text."
+msgstr "Nie udało się rozpoznać zaznaczonego tekstu."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Istotne fakty i wnioski"
 msgid "Evolution & Connections"
 msgstr "Ewolucja i powiązania"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "MCP hostowane przez Exa w darmowym planie (wyszukiwanie i pobieranie; z limitem liczby zapytań, klucz API nie jest wymagany)."
+
 msgid "Example"
 msgstr "Przykład"
+
+msgid "Example text to select:"
+msgstr "Przykładowy tekst do zaznaczenia:"
 
 msgid "Explain"
 msgstr "Wyjaśnij"
@@ -803,9 +815,6 @@ msgstr "Znajdź pierwszy"
 
 msgid "Find next"
 msgstr "Znajdź następny"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "MCP hostowany przez Firecrawl w darmowym planie (wyszukiwanie, pozyskiwanie zawartości stron i parsowanie; z limitami liczby żądań, nie wymaga klucza API)."
@@ -886,6 +895,9 @@ msgstr "Rozpoznaj (AI)"
 msgid "Identify This Book"
 msgstr "Rozpoznaj tę książkę"
 
+msgid "Import from Selected Text"
+msgstr "Importuj z zaznaczonego tekstu"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Kluczowe punkty"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Najważniejsze wnioski"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Klucz: %1 (%2 znaków)"
 
 msgid "Large Streaming Window"
 msgstr "Duże okno strumieniowania"
@@ -981,6 +996,9 @@ msgstr "Adres URL MCP musi zaczynać się od http:// lub https://"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "Adres URL MCP musi używać https:// (http:// jest dozwolone tylko dla adresów lokalnych lub prywatnych)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "Adres URL MCP nadal zawiera symbol zastępczy; zastąp go swoim kluczem API."
 
 msgid "MCP error %1"
 msgstr "Błąd MCP: %1"
@@ -1071,6 +1089,12 @@ msgstr "Nie ustawiono folderu notatek AI."
 
 msgid "No AI notes yet"
 msgstr "Brak notatek AI"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "Brak klucza API SerpApi w ścieżce URL; wywołania wyszukiwania i ekstrakcji będą się niepowodzić, dopóki klucz nie zostanie dodany."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "Brak klucza API Tavily w adresie URL (tavilyApiKey=...); wywołania wyszukiwania będą się niepowodzić, dopóki klucz nie zostanie dodany."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Nie skonfigurowano aktywnego dostawcy. Dodaj go w Ustawieniach."
@@ -1228,6 +1252,9 @@ msgstr "API dostawcy"
 
 msgid "Provider Name"
 msgstr "Nazwa dostawcy"
+
+msgid "Provider Settings"
+msgstr "Ustawienia dostawcy"
 
 msgid "Provider data not initialized."
 msgstr "Dane dostawcy nie zostały zainicjalizowane."
@@ -1691,9 +1718,6 @@ msgstr "Argumenty wywołania narzędzia są nieprawidłowe."
 
 msgid "Tool call did not include a name."
 msgstr "Wywołanie narzędzia nie zawierało nazwy."
-
-msgid "Tool call did not include id."
-msgstr "Wywołanie narzędzia nie zawierało id."
 
 msgid "Tool call did not include search keywords."
 msgstr "Wywołanie narzędzia nie zawierało słów kluczowych wyszukiwania."

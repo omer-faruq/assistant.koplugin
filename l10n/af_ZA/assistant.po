@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 02:46+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: Afrikaans (AI translation)\n"
@@ -278,6 +278,9 @@ msgstr "KI-notapad is nie 'n lêer nie: %1"
 msgid "AI note path is unavailable."
 msgstr "KI-notapad is onbeskikbaar."
 
+msgid "API Format"
+msgstr "API-formaat"
+
 msgid "API Key"
 msgstr "API-sleutel"
 
@@ -327,8 +330,8 @@ msgstr "Bygevoeg <b>[%1 (KI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "Bygevoeg by woordeskatbouer"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "Voeg beskikbare boekmetadata (titel, skrywer, leesposisie, beskrywing en 'n beperkte inhoudsopgawe) by boekbewuste prompts en kenmerke. Boekteks word op aanvraag met plaaslike gereedskap opgehaal. Promptknoppies kan in- of uitsluit met use_book_context in die konfigurasielêer."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "Voeg beskikbare boekmetadata (titel, outeur, leesposisie, beskrywing en ’n beperkte inhoudsopgawe) by boekbewuste prompts en funksies. Boektext word op aanvraag met plaaslike gereedskap opgehaal. Prompts kan in die konfigurasielêer met include_book_metadata_context in- of uitgeskakel word."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "Voeg elke woord wat jy in die woordeboek naslaan by die Vocabulary Builder by sodra die resultaat verskyn."
@@ -602,6 +605,9 @@ msgstr "Kon nie KI-notalêer oopmaak nie."
 msgid "Could not parse the identification result."
 msgstr "Kon nie die identifikasieresultaat ontleed nie."
 
+msgid "Could not recognize the selected text."
+msgstr "Kon nie die geselekteerde teks herken nie."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "Noodsaaklike feite en gevolgtrekkings"
 msgid "Evolution & Connections"
 msgstr "Evolusie en verbande"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "Exa-gehoste MCP op sy gratis vlak (soek en haal op; spoedbeperk, geen API-sleutel nodig nie)."
+
 msgid "Example"
 msgstr "Voorbeeld"
+
+msgid "Example text to select:"
+msgstr "Voorbeeldteks om te selekteer:"
 
 msgid "Explain"
 msgstr "Verduidelik"
@@ -803,9 +815,6 @@ msgstr "Soek eerste"
 
 msgid "Find next"
 msgstr "Soek volgende"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Firecrawl-aangebode MCP op sy gratis vlak (soek, skrap, ontleed; spoedbeperk, geen API-sleutel nodig nie)."
@@ -886,6 +895,9 @@ msgstr "Identifiseer (KI)"
 msgid "Identify This Book"
 msgstr "Identifiseer hierdie boek"
 
+msgid "Import from Selected Text"
+msgstr "Voer in vanuit geselekteerde teks"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "Hoofpunte"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "Sleutelafleidings"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "Sleutel: %1 (%2 karakters)"
 
 msgid "Large Streaming Window"
 msgstr "Groot stroomvenster"
@@ -979,6 +994,9 @@ msgstr "MCP URL moet met http:// of https:// begin"
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP URL moet https:// gebruik (http:// word slegs vir plaaslike of private adresse toegelaat)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "MCP-URL bevat nog ’n plekhouer; vervang dit met jou API-sleutel."
 
 msgid "MCP error %1"
 msgstr "MCP-fout %1"
@@ -1069,6 +1087,12 @@ msgstr "Geen KI-notas-lêergids is gestel nie."
 
 msgid "No AI notes yet"
 msgstr "Nog geen KI-notas nie"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "Geen SerpApi-API-sleutel in die URL-pad nie; soek- en onttrekoproepe sal misluk totdat een bygevoeg is."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "Geen Tavily-API-sleutel in die URL nie (tavilyApiKey=...); soekoproepe sal misluk totdat een bygevoeg is."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "Geen aktiewe verskaffer gekonfigureer nie. Voeg asseblief een by in Instellings."
@@ -1226,6 +1250,9 @@ msgstr "Verskaffer-API"
 
 msgid "Provider Name"
 msgstr "Verskaffernaam"
+
+msgid "Provider Settings"
+msgstr "Verskafferinstellings"
 
 msgid "Provider data not initialized."
 msgstr "Verskafferdata nie geïnisialiseer nie."
@@ -1689,9 +1716,6 @@ msgstr "Die argumente van die gereedskapoproep is ongeldig."
 
 msgid "Tool call did not include a name."
 msgstr "Die gereedskapoproep het nie 'n naam ingesluit nie."
-
-msgid "Tool call did not include id."
-msgstr "Gereedskapoproep het nie 'n id ingesluit nie."
 
 msgid "Tool call did not include search keywords."
 msgstr "Gereedskapoproep het nie soektrefwoorde ingesluit nie."

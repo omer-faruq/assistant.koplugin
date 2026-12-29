@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 03:58+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: ქართული (AI translation)\n"
@@ -278,6 +278,9 @@ msgstr "AI შენიშვნის ბილიკი ფაილი არ
 msgid "AI note path is unavailable."
 msgstr "AI შენიშვნის ბილიკი მიუწვდომელია."
 
+msgid "API Format"
+msgstr "API ფორმატი"
+
 msgid "API Key"
 msgstr "API გასაღები"
 
@@ -327,8 +330,8 @@ msgstr "დაემატა <b>[%1 (AI)]</b>"
 msgid "Added to vocabulary builder"
 msgstr "დაემატა ლექსიკის შემგროვებელს"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "ამატებს წიგნის ხელმისაწვდომ მეტამონაცემებს (სათაური, ავტორი, კითხვის პოზიცია, აღწერა და შეზღუდული შინაარსი) წიგნის კონტექსტის მქონე პრომპტებსა და ფუნქციებში. წიგნის ტექსტი მოთხოვნის მიხედვით მიიღება ადგილობრივი ხელსაწყოებით. პრომპტის ღილაკებს შეუძლიათ ამ ფუნქციის ჩართვა ან გამორთვა კონფიგურაციის ფაილში use_book_context-ის საშუალებით."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "ამატებს წიგნის ხელმისაწვდომ მეტამონაცემებს (სათაური, ავტორი, კითხვის პოზიცია, აღწერა და შეზღუდული ზომის სარჩევი) იმ პრომპტებსა და ფუნქციებს, რომლებიც წიგნის კონტექსტს იყენებენ. წიგნის ტექსტი მიიღება მოთხოვნისამებრ ადგილობრივი ხელსაწყოების მეშვეობით. პრომპტებში ამის ჩართვა ან გამორთვა შეგიძლიათ კონფიგურაციის ფაილში include_book_metadata_context პარამეტრით."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "ყოველ სიტყვას, რომელსაც ლექსიკონში მოძებნით, შედეგის გამოჩენისთანავე ემატება ლექსიკის შემგროვებელს."
@@ -602,6 +605,9 @@ msgstr "AI შენიშვნის ფაილის გახსნა ვ
 msgid "Could not parse the identification result."
 msgstr "იდენტიფიკაციის შედეგის დამუშავება ვერ მოხერხდა."
 
+msgid "Could not recognize the selected text."
+msgstr "შერჩეული ტექსტის ამოცნობა ვერ მოხერხდა."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "არსებითი ფაქტები და დასკვნ
 msgid "Evolution & Connections"
 msgstr "ევოლუცია და კავშირები"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "Exa-ს ჰოსტინგული MCP მის უფასო ტარიფზე (ძიება და მიღება; მოთხოვნათა სიჩქარის შეზღუდვით, API გასაღები არ არის საჭირო)."
+
 msgid "Example"
 msgstr "მაგალითი"
+
+msgid "Example text to select:"
+msgstr "შესარჩევი მაგალითის ტექსტი:"
 
 msgid "Explain"
 msgstr "ახსნა"
@@ -803,9 +815,6 @@ msgstr "პირველის ძებნა"
 
 msgid "Find next"
 msgstr "შემდეგის ძებნა"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Firecrawl-ის მიერ ჰოსტინგირებული MCP უფასო ტარიფზე (ძიება, სკრეპინგი, ანალიზი; შეზღუდული სიხშირით, API-გასაღები არ არის საჭირო)."
@@ -886,6 +895,9 @@ msgstr "იდენტიფიცირება (AI)"
 msgid "Identify This Book"
 msgstr "ამ წიგნის იდენტიფიცირება"
 
+msgid "Import from Selected Text"
+msgstr "იმპორტი შერჩეული ტექსტიდან"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "ძირითადი პუნქტები"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "ძირითადი დასკვნები"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "გასაღები: %1 (%2 სიმბოლო)"
 
 msgid "Large Streaming Window"
 msgstr "დიდი სტრიმინგ ფანჯარა"
@@ -979,6 +994,9 @@ msgstr "MCP URL უნდა იწყებოდეს http://-ით ან h
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP URL-ში უნდა გამოიყენებოდეს https:// (http:// დასაშვებია მხოლოდ ლოკალური ან პირადი მისამართებისთვის)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "MCP URL კვლავ შეიცავს ჩასანაცვლებელ მნიშვნელობას; ჩაანაცვლეთ ის თქვენი API გასაღებით."
 
 msgid "MCP error %1"
 msgstr "MCP შეცდომა %1"
@@ -1069,6 +1087,12 @@ msgstr "AI შენიშვნების საქაღალდე არ 
 
 msgid "No AI notes yet"
 msgstr "AI შენიშვნები ჯერ არ არის"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "URL-ის გზაში არ არის SerpApi API გასაღები; ძიებისა და ამოღების გამოძახებები ვერ იმუშავებს, სანამ არ დაემატება."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "URL-ში არ არის Tavily API გასაღები (tavilyApiKey=...); ძიების გამოძახებები ვერ იმუშავებს, სანამ არ დაემატება."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "აქტიური პროვაიდერი არ არის კონფიგურირებული. გთხოვთ, დაამატეთ ერთი პარამეტრებში."
@@ -1226,6 +1250,9 @@ msgstr "პროვაიდერის API"
 
 msgid "Provider Name"
 msgstr "პროვაიდერის სახელი"
+
+msgid "Provider Settings"
+msgstr "პროვაიდერის პარამეტრები"
 
 msgid "Provider data not initialized."
 msgstr "პროვაიდერის მონაცემები არ არის ინიციალიზებული."
@@ -1689,9 +1716,6 @@ msgstr "ინსტრუმენტის გამოძახების �
 
 msgid "Tool call did not include a name."
 msgstr "ინსტრუმენტის გამოძახება არ შეიცავდა სახელს."
-
-msgid "Tool call did not include id."
-msgstr "ხელსაწყოს გამოძახება არ შეიცავდა id-ს."
 
 msgid "Tool call did not include search keywords."
 msgstr "ხელსაწყოს გამოძახება არ შეიცავდა საძიებო საკვანძო სიტყვებს."

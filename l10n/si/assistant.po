@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 04:37+0000\n"
 "Last-Translator: AI (auto)\n"
 "Language-Team: සිංහල (AI translation)\n"
@@ -278,6 +278,9 @@ msgstr "AI සටහන් මාර්ගය ගොනුවක් නොවේ
 msgid "AI note path is unavailable."
 msgstr "AI සටහන් මාර්ගය ලබාගත නොහැක."
 
+msgid "API Format"
+msgstr "API ආකෘතිය"
+
 msgid "API Key"
 msgstr "API යතුර"
 
@@ -327,8 +330,8 @@ msgstr "<b>[%1 (AI)]</b> එකතු කරන ලදි"
 msgid "Added to vocabulary builder"
 msgstr "වචන ගොඩනැගුමට එකතු කරන ලදි"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "ලබා ගත හැකි පොත් මෙටා දත්ත (මාතෘකාව, කතුවරයා, කියවීමේ ස්ථානය, විස්තරය සහ සීමිත අන්තර්ගත පട്ടිකාවක්) පොත පිළිබඳව දැනුවත් ප්‍රොම්ප්ට් සහ විශේෂාංගවලට එක් කරයි. පොත් පාඨය ඉල්ලීම මත දේශීය මෙවලම් මඟින් ලබා ගනු ලැබේ. වින්‍යාස ගොනුවේ use_book_context භාවිතයෙන් ප්‍රොම්ප්ට් බොත්තම්වලට සහභාගී වීමට හෝ නොවීමට තෝරා ගත හැක."
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "ලබා ගත හැකි පොත් මෙටාදත්ත (ශීර්ෂය, කතුවරයා, කියවීමේ ස්ථානය, විස්තරය සහ සීමිත අන්තර්ගත වගුව) පොත්-දැනුවත් ප්‍රොම්ප්ට් සහ විශේෂාංගවලට එක් කරයි. පොත් පාඨය දේශීය මෙවලම් භාවිතයෙන් අවශ්‍ය පරිදි ලබා ගනු ලැබේ. වින්‍යාස ගොනුවේ include_book_metadata_context මගින් ප්‍රොම්ප්ට්වලට එම විශේෂාංගය තෝරන්නට හෝ නොතෝරන්නට හැකිය."
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "ඔබ ශබ්දකෝෂයේ සොයන සෑම වචනයක්ම ප්රතිඵලය පෙනෙන විගසම Vocabulary Builder වෙත එක් කරයි."
@@ -602,6 +605,9 @@ msgstr "AI සටහන් ගොනුව විවෘත කිරීමට �
 msgid "Could not parse the identification result."
 msgstr "හඳුනා ගැනීමේ ප්‍රතිඵලය විග්‍රහ කිරීමට නොහැකි විය."
 
+msgid "Could not recognize the selected text."
+msgstr "තෝරාගත් පාඨය හඳුනා ගත නොහැකි විය."
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "අත්යවශ්ය කරුණු සහ නිගමන"
 msgid "Evolution & Connections"
 msgstr "පරිණාමය සහ සම්බන්ධතා"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "නොමිලේ සැලසුමේ පවතින Exa සත්කාරක MCP එක (සෙවුම සහ ලබා ගැනීම; වේග සීමාවන් සහිතයි, API යතුරක් අවශ්‍ය නැත)."
+
 msgid "Example"
 msgstr "උදාහරණය"
+
+msgid "Example text to select:"
+msgstr "තේරීම සඳහා උදාහරණ පාඨය:"
 
 msgid "Explain"
 msgstr "පැහැදිලි කරන්න"
@@ -803,9 +815,6 @@ msgstr "පළමුවැන්න සොයන්න"
 
 msgid "Find next"
 msgstr "ඊළඟ සොයන්න"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Firecrawl හි නොමිලේ සැලැස්ම මත සත්කාරකත්වය සපයන MCP (සෙවීම, ස්ක්‍රේප් කිරීම, පාර්ස් කිරීම; අනුපාත සීමා සහිතයි, API යතුරක් අවශ්‍ය නොවේ)."
@@ -886,6 +895,9 @@ msgstr "හඳුනා ගන්න (AI)"
 msgid "Identify This Book"
 msgstr "මෙම පොත හඳුනා ගන්න"
 
+msgid "Import from Selected Text"
+msgstr "තෝරාගත් පාඨයෙන් ආයාත කරන්න"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "ප්රධාන කරුණු"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "ප්රධාන කරුණු"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "යතුර: %1 (%2 අක්ෂර)"
 
 msgid "Large Streaming Window"
 msgstr "විශාල ප්‍රවාහ කවුළුව"
@@ -979,6 +994,9 @@ msgstr "MCP URL http:// හෝ https:// වලින් ආරම්භ වි�
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP URL විසින් https:// භාවිත කළ යුතුය (http:// භාවිත කිරීමට අවසර ඇත්තේ දේශීය හෝ පුද්ගලික ලිපින සඳහා පමණි)."
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "MCP URL එකේ තවමත් ආදේශකයක් අඩංගුයි; එය ඔබේ API යතුරෙන් ආදේශ කරන්න."
 
 msgid "MCP error %1"
 msgstr "MCP දෝෂය %1"
@@ -1069,6 +1087,12 @@ msgstr "AI සටහන් ෆෝල්ඩරයක් සකසා නැත."
 
 msgid "No AI notes yet"
 msgstr "තවම AI සටහන් නැත"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "URL මාර්ගයේ SerpApi API යතුරක් නැත; යතුරක් එක් කරන තුරු සෙවුම් සහ උපුටා ගැනීම් ඇමතුම් අසාර්ථක වේ."
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "URL එකේ Tavily API යතුරක් නැත (tavilyApiKey=...); යතුරක් එක් කරන තුරු සෙවුම් ඇමතුම් අසාර්ථක වේ."
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "සක්‍රීය සේවා සපයන්නෙකු වින්‍යාස කර නොමැත. කරුණාකර සැකසීම් තුළ එකක් එක් කරන්න."
@@ -1226,6 +1250,9 @@ msgstr "සැපයුම්කරු API"
 
 msgid "Provider Name"
 msgstr "සේවා සපයන්නාගේ නම"
+
+msgid "Provider Settings"
+msgstr "සේවා සැපයුම්කරු සැකසුම්"
 
 msgid "Provider data not initialized."
 msgstr "සැපයුම්කරු දත්ත ආරම්භ කර නොමැත."
@@ -1689,9 +1716,6 @@ msgstr "මෙවලම් ඇමතුම් තර්ක වලංගු න�
 
 msgid "Tool call did not include a name."
 msgstr "මෙවලම් ඇමතුමට නමක් ඇතුළත් කර නැත."
-
-msgid "Tool call did not include id."
-msgstr "මෙවලම් ඇමතුමට id ඇතුළත් නොවීය."
 
 msgid "Tool call did not include search keywords."
 msgstr "මෙවලම් ඇමතුමට සෙවුම් මූල පද ඇතුළත් නොවීය."

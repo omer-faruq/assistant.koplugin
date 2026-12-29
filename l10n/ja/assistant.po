@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assistant.koplugin 1.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0800\n"
+"POT-Creation-Date: 2026-12-29 13:54+0800\n"
 "PO-Revision-Date: 2026-08-13 10:35+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -278,6 +278,9 @@ msgstr "AIノートのパスはファイルではありません: %1"
 msgid "AI note path is unavailable."
 msgstr "AIノートのパスを利用できません。"
 
+msgid "API Format"
+msgstr "APIフォーマット"
+
 msgid "API Key"
 msgstr "APIキー"
 
@@ -327,8 +330,8 @@ msgstr "<b>[%1 (AI)]</b> を追加しました"
 msgid "Added to vocabulary builder"
 msgstr "単語帳に追加しました"
 
-msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompt buttons can opt in or out with use_book_context in the configuration file."
-msgstr "利用可能な書籍メタデータ（タイトル、著者、読書位置、説明、および制限付きの目次）を、書籍対応のプロンプトや機能に追加します。書籍の本文はローカルツールを使って必要に応じて取得されます。プロンプトボタンは設定ファイルの use_book_context で有効化／無効化できます。"
+msgid "Adds available book metadata (title, author, reading position, description and a bounded table of contents) to book-aware prompts and features. Book text is retrieved on demand with local tools. Prompts can opt in or out with include_book_metadata_context in the configuration file."
+msgstr "利用可能な書籍メタデータ（タイトル、著者、読書位置、説明、および制限付きの目次）を、書籍を認識するプロンプトと機能に追加します。書籍テキストはローカルツールで必要に応じて取得されます。プロンプトでは、設定ファイルの include_book_metadata_context を使用して有効化と無効化を切り替えることができます。"
 
 msgid "Adds every word you look up in the dictionary to the Vocabulary Builder as soon as the result appears."
 msgstr "辞書で調べたすべての単語を、結果が表示され次第すぐに語彙ビルダーに追加します。"
@@ -602,6 +605,9 @@ msgstr "AIノートファイルを開けませんでした。"
 msgid "Could not parse the identification result."
 msgstr "特定結果を解析できませんでした。"
 
+msgid "Could not recognize the selected text."
+msgstr "選択したテキストを認識できませんでした。"
+
 msgid ""
 "Could not save to the selected AI note.\n"
 "Saved to: %1"
@@ -762,8 +768,14 @@ msgstr "重要な事実と結論"
 msgid "Evolution & Connections"
 msgstr "変遷と関連性"
 
+msgid "Exa hosted MCP on its free tier (search and fetch; rate-limited, no API key needed)."
+msgstr "Exaの無料プランでホストされているMCP（検索と取得に対応。レート制限あり、APIキーは不要）。"
+
 msgid "Example"
 msgstr "例文"
+
+msgid "Example text to select:"
+msgstr "選択するテキストの例:"
 
 msgid "Explain"
 msgstr "説明"
@@ -803,9 +815,6 @@ msgstr "最初を検索"
 
 msgid "Find next"
 msgstr "次を検索"
-
-msgid "Firecrawl"
-msgstr "Firecrawl"
 
 msgid "Firecrawl hosted MCP on its free tier (search, scrape, parse; rate-limited, no API key needed)."
 msgstr "Firecrawlの無料プランでホストされるMCP（検索、スクレイピング、解析；レート制限あり、APIキー不要）。"
@@ -886,6 +895,9 @@ msgstr "特定 (AI)"
 msgid "Identify This Book"
 msgstr "この本を特定"
 
+msgid "Import from Selected Text"
+msgstr "選択したテキストからインポート"
+
 msgid ""
 "Improves response accuracy with real-time web results. \n"
 "Note: Higher token usage and additional API charges apply."
@@ -923,6 +935,9 @@ msgstr "重要ポイント"
 #. @translators annotations section headers
 msgid "Key Takeaways"
 msgstr "重要なポイント"
+
+msgid "Key: %1 (%2 characters)"
+msgstr "キー: %1（%2 文字）"
 
 msgid "Large Streaming Window"
 msgstr "大きなストリーミングウィンドウ"
@@ -978,6 +993,9 @@ msgstr "MCP URL は http:// または https:// で始まる必要があります
 
 msgid "MCP URL must use https:// (http:// is only allowed for local or private addresses)."
 msgstr "MCP URL には https:// を使用する必要があります（http:// が許可されるのはローカルアドレスまたはプライベートアドレスの場合のみです）。"
+
+msgid "MCP URL still contains a placeholder; replace it with your API key."
+msgstr "MCP URLにまだプレースホルダーが含まれています。APIキーに置き換えてください。"
 
 msgid "MCP error %1"
 msgstr "MCP エラー %1"
@@ -1068,6 +1086,12 @@ msgstr "AIノートフォルダが設定されていません。"
 
 msgid "No AI notes yet"
 msgstr "AIノートはまだありません"
+
+msgid "No SerpApi API key in the URL path; search and extract calls will fail until one is added."
+msgstr "URLパスにSerpApiのAPIキーが含まれていません。追加するまで検索および抽出の呼び出しは失敗します。"
+
+msgid "No Tavily API key in the URL (tavilyApiKey=...); search calls will fail until one is added."
+msgstr "URLにTavilyのAPIキーが含まれていません（tavilyApiKey=...）。追加するまで検索の呼び出しは失敗します。"
 
 msgid "No active provider configured. Please add one in Settings."
 msgstr "アクティブなプロバイダーが設定されていません。設定で追加してください。"
@@ -1225,6 +1249,9 @@ msgstr "プロバイダーAPI"
 
 msgid "Provider Name"
 msgstr "プロバイダー名"
+
+msgid "Provider Settings"
+msgstr "プロバイダー設定"
 
 msgid "Provider data not initialized."
 msgstr "プロバイダーデータが初期化されていません。"
@@ -1687,9 +1714,6 @@ msgstr "ツール呼び出しの引数が無効です。"
 
 msgid "Tool call did not include a name."
 msgstr "ツール呼び出しに名前が含まれていません。"
-
-msgid "Tool call did not include id."
-msgstr "ツール呼び出しにIDが含まれていません。"
 
 msgid "Tool call did not include search keywords."
 msgstr "ツール呼び出しに検索キーワードが含まれていません。"
