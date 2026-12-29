@@ -44,11 +44,14 @@ local HANDLER_OPTIONS = {
     { handler = "gemini", text = _("Gemini") },
 }
 
-local PARSE_ERRORS = {
-    empty = _("Select the API URL and API key text first, then tap AI Assistant again."),
-    no_url = _("No API URL found in the selected text. Select the address (containing /v1) together with the API key."),
-    no_key = _("No API key found next to the API URL in the selected text. Select the address and the API key together."),
-}
+local PARSE_ERROR = table.concat({
+    _("Could not recognize the selected text."),
+    "",
+    "",
+    _("Example text to select:"),
+    "URL: https://api.example.com/v1",
+    "API Key: sk-abc123456789",
+}, "\n")
 
 --- True when any non-search provider record exists. MCP search servers share
 --- the provider_settings table under mcp:* ids and must not count here.
@@ -399,11 +402,11 @@ end
 ---@param text string|nil selected text
 ---@return boolean opened
 function M.showFromText(assistant, text)
-    local parsed, err_code = M.parseSelection(text)
+    local parsed = M.parseSelection(text)
     if not parsed then
         UIManager:show(InfoMessage:new{
             icon = "notice-warning",
-            text = PARSE_ERRORS[err_code] or PARSE_ERRORS.no_url,
+            text = PARSE_ERROR,
         })
         return false
     end
