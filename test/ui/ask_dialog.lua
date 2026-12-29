@@ -339,9 +339,10 @@ NetUtils.runWhenOnlineFast = original_online
 Trapper.wrap = original_wrap
 UIManager:close(followup_result_viewer)
 
--- Top-left icon: small menu to import a provider from the selection or jump
--- to Provider Settings, replacing the direct model-selection jump.
+-- Top-left icon: small menu to import a provider/MCP server from the selection
+-- or jump to Provider Settings, replacing the direct model-selection jump.
 local Registry = require("core/provider_registry")
+local SearchRegistry = require("core/search_registry")
 local SettingsMenu = require("dialogs/settings_menu")
 local provider_calls = {}
 local orig_registry_show = Registry.showProviderDialog
@@ -374,6 +375,18 @@ local function topmost(pred)
         if found then return found end
     end
     return nil
+end
+
+local function widgetTextContains(widget, needle, seen)
+    if type(widget) ~= "table" or seen[widget] then return false end
+    seen[widget] = true
+    if type(widget.text) == "string" and widget.text:find(needle, 1, true) then
+        return true
+    end
+    for i = 1, #widget do
+        if widgetTextContains(widget[i], needle, seen) then return true end
+    end
+    return false
 end
 
 assistant_dialog:showAskDialog("https://api.example.com/v1/responses\nsk-abc123456789")
@@ -414,7 +427,35 @@ check("wizard OK opens the add-provider dialog with the parsed credentials",
 
 UIManager:close(import_ask)
 assistant_dialog.input_dialog = nil
+
+local mcp_calls = {}
+local orig_search_dialog = SearchRegistry.showWebSearchDialog
+SearchRegistry.showWebSearchDialog = function(_, server_id, preset)
+    mcp_calls[#mcp_calls + 1] = { server_id = server_id, preset = preset }
+end
+assistant_dialog:showAskDialog("https://mcp.serpapi.com/mcp\nserpapi123456789")
+local mcp_ask = assistant_dialog.input_dialog
+mcp_ask.title_bar_left_icon_tap_callback()
+menu = topmost(function(w) return w.buttons and w.anchor end)
+menu.buttons[1][1].callback()
+local mcp_wizard = topmost(function(w) return w.radio_buttons and w.button_select_callback end)
+check("MCP summary masks a SerpApi path key",
+    mcp_wizard ~= nil and not widgetTextContains(mcp_wizard, "serpapi123456789", {}))
+wizard_buttons = topmost(function(w) return type(w.getButtonById) == "function" end)
+ok_button = wizard_buttons and wizard_buttons:getButtonById("ok")
+if ok_button then ok_button.callback() end
+local mcp_call = mcp_calls[1]
+check("MCP selection opens the existing MCP dialog with the SerpApi URL and allowlist",
+    mcp_call ~= nil and mcp_call.server_id == nil
+        and mcp_call.preset ~= nil and mcp_call.preset.name == "SerpApi"
+        and mcp_call.preset.url == "https://mcp.serpapi.com/serpapi123456789/mcp"
+        and mcp_call.preset.tools ~= nil
+        and table.concat(mcp_call.preset.tools, ",") == "search,extract")
+
+UIManager:close(mcp_ask)
+assistant_dialog.input_dialog = nil
 Registry.showProviderDialog = orig_registry_show
+SearchRegistry.showWebSearchDialog = orig_search_dialog
 SettingsMenu.showProviderDialog = orig_settings_show
 UIManager.nextTick = orig_next_tick
 

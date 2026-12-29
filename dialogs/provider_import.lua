@@ -1,7 +1,5 @@
--- Import a provider from selected text: parse an API URL + API key out of a
--- text selection (typically a txt file the user prepared), let the user pick
--- the wire format in a radio wizard, then hand off to the existing
--- add-provider dialog pre-filled with the parsed credentials.
+-- Import a provider or MCP server from selected text, let the user confirm the
+-- detected target in a radio wizard, then hand off to its existing add dialog.
 
 local Blitbuffer = require("ffi/blitbuffer")
 local ButtonDialog = require("ui/widget/buttondialog")
@@ -25,6 +23,8 @@ local koutil = require("util")
 local T = require("ffi/util").template
 local _ = require("core/gettext")
 local Registry = require("core/provider_registry")
+local SearchRegistry = require("core/search_registry")
+local SearchTools = require("core/search_tools")
 
 local M = {}
 
@@ -35,6 +35,8 @@ local LABEL_TOKENS = {
     api = true, key = true, apikey = true, api_key = true, token = true,
     secret = true, url = true, base = true, base_url = true,
     endpoint = true, address = true, provider = true,
+    mcp = true, mcp_url = true, mcp_endpoint = true,
+    mcp_server = true, mcpserver = true, mcp_server_url = true,
 }
 
 local HANDLER_OPTIONS = {
@@ -47,11 +49,18 @@ local HANDLER_OPTIONS = {
 local PARSE_ERROR = table.concat({
     _("Could not recognize the selected text."),
     "",
-    _("Example text to select:"),
+    _("Provider example:"),
     "",
     "URL: https://api.example.com/v1",
     "API Key: sk-abc123456789",
+    "",
+    _("MCP example:"),
+    "",
+    "https://mcp.tavily.com/mcp",
+    "API Key: tvly-abc123456789",
 }, "\n")
+
+local MCP_KEY_ERROR = _("For custom MCP servers, include credentials in the URL. Separate keys are supported only for Exa, Tavily, and SerpApi.")
 
 --- True when any non-search provider record exists. MCP search servers share
 --- the provider_settings table under mcp:* ids and must not count here.
@@ -92,7 +101,7 @@ local function trimUrlTail(url)
 end
 
 --- Extract a URL candidate from one whitespace-delimited token, or nil when
---- the token carries neither a scheme nor a /v1 path segment.
+--- the token carries neither a scheme nor a recognizable provider/MCP marker.
 local function urlFromToken(token)
     local start_at = token:find("https?://")
     local url
@@ -100,12 +109,25 @@ local function urlFromToken(token)
         url = token:sub(start_at)
     else
         local v1_at = token:find("/v1", 1, true) or token:find("v1beta", 1, true)
-        if not v1_at then return nil end
-        local first = v1_at
-        while first > 1 and token:sub(first - 1, first - 1):match("[%w%._~%+%-]") do
-            first = first - 1
+        if v1_at then
+            local first = v1_at
+            while first > 1 and token:sub(first - 1, first - 1):match("[%w%._~%+%-]") do
+                first = first - 1
+            end
+            url = "https://" .. token:sub(first)
+        else
+            -- The hosted MCP presets are also recognizable when copied
+            -- without a scheme, matching the existing scheme-less /v1 path.
+            for _, preset in ipairs(SearchRegistry.MCP_PRESETS) do
+                local host = SearchTools.getHost(preset.url)
+                local host_at = host and token:lower():find(host:lower(), 1, true)
+                if host_at then
+                    url = "https://" .. token:sub(host_at)
+                    break
+                end
+            end
         end
-        url = "https://" .. token:sub(first)
+        if not url then return nil end
     end
     url = trimUrlTail(url)
     if url:match("^https?://[^/]+") then return url end
@@ -118,7 +140,8 @@ end
 local function keyFragment(token)
     if token:find("://", 1, true) then return "" end
     local bare = token:gsub("[:：]+$", "")
-    if LABEL_TOKENS[bare:lower()] then return "" end
+    local normalized_label = bare:lower():gsub("%-", "_")
+    if LABEL_TOKENS[normalized_label] then return "" end
     if hasNonAscii(bare) then return "" end
     local sep_at = bare:find("[:=]")
     if sep_at and sep_at > 1 and #bare - sep_at >= 4
@@ -144,6 +167,130 @@ local function urlFromTokens(tokens)
         end
     end
     return fallback, fallback_idx
+end
+
+local function knownMcpPreset(host)
+    if type(host) ~= "string" then return nil end
+    host = host:lower()
+    for _, preset in ipairs(SearchRegistry.MCP_PRESETS) do
+        local preset_host = SearchTools.getHost(preset.url)
+        if preset_host and preset_host:lower() == host then
+            return preset
+        end
+    end
+    return nil
+end
+
+local function hasMcpPath(url)
+    local path = url:match("^[^:]+://[^/]+(/[^?#]*)") or ""
+    return path:lower():match("/mcp/?$") ~= nil
+end
+
+local function hasMcpLabel(tokens, url_idx)
+    -- Accept custom endpoint paths when the selected text explicitly labels
+    -- the nearby URL as MCP, e.g. "MCP URL: https://host.example/rpc".
+    for i = math.max(1, (url_idx or 1) - 4), (url_idx or 1) - 1 do
+        local label = tokens[i]:lower()
+            :gsub("^[^%w]+", "")
+            :gsub("[^%w]+$", "")
+        if label == "mcp" or label == "mcpserver" or label == "mcp_server"
+            or label == "mcp_url" or label == "mcp_endpoint"
+            or label == "mcp_server_url" then
+            return true
+        end
+    end
+    return false
+end
+
+local function isMcpUrl(url, tokens, url_idx)
+    local host = SearchTools.getHost(url)
+    if host then host = host:lower() end
+    return knownMcpPreset(host) ~= nil or hasMcpPath(url)
+        or hasMcpLabel(tokens, url_idx), host
+end
+
+local function encodeUrlComponent(value)
+    return (value:gsub("([^%w%-_%.~])", function(char)
+        return string.format("%%%02X", char:byte())
+    end))
+end
+
+local function splitUrlSuffix(url)
+    local suffix_at = url:find("[?#]")
+    if not suffix_at then return url, "" end
+    return url:sub(1, suffix_at - 1), url:sub(suffix_at)
+end
+
+local function addQueryCredential(url, name, key)
+    local encoded_key = encodeUrlComponent(key)
+    local pattern = "([?&]" .. name .. "=)([^&#]*)"
+    local old_value = url:match(pattern)
+    if old_value ~= nil then
+        if old_value ~= "" then return nil, "mcp_key_conflict" end
+        local replaced, count = url:gsub(pattern, function(prefix)
+            return prefix .. encoded_key
+        end, 1)
+        if count > 0 then return replaced end
+    end
+
+    local fragment_at = url:find("#", 1, true)
+    local base = fragment_at and url:sub(1, fragment_at - 1) or url
+    local fragment = fragment_at and url:sub(fragment_at) or ""
+    local separator = base:find("?", 1, true) and "&" or "?"
+    return base .. separator .. name .. "=" .. encoded_key .. fragment
+end
+
+local function serpApiPathCredential(url)
+    local path = url:match("^[^:]+://[^/]+(/[^?#]*)") or ""
+    local segment = path:match("^/([^/]+)/mcp/?$")
+    if not segment then return nil end
+    if segment:match("^<[^>]+>$") then return "placeholder" end
+    return "embedded"
+end
+
+local function addSerpApiCredential(url, key)
+    local base, suffix = splitUrlSuffix(url)
+    local origin, path = base:match("^(https?://[^/]+)(.*)$")
+    if not origin then return nil, "unsupported_mcp_key" end
+    local encoded_key = encodeUrlComponent(key)
+    if path == "" or path == "/mcp" or path == "/mcp/" then
+        return origin .. "/" .. encoded_key .. "/mcp" .. suffix
+    end
+    if path:match("^/<[^/]+>/mcp/?$") then
+        local replaced = path:gsub("^/<[^/]+>/mcp/?$", function()
+            return "/" .. encoded_key .. "/mcp"
+        end)
+        return origin .. replaced .. suffix
+    end
+    return nil, "unsupported_mcp_key"
+end
+
+local function addMcpCredential(url, host, key)
+    if not key then return url end
+    if host then host = host:lower() end
+    if host == "mcp.tavily.com" then
+        return addQueryCredential(url, "tavilyApiKey", key)
+    end
+    if host == "mcp.exa.ai" then
+        return addQueryCredential(url, "exaApiKey", key)
+    end
+    if host == "mcp.serpapi.com" then
+        if serpApiPathCredential(url) == "embedded" then
+            return nil, "mcp_key_conflict"
+        end
+        return addSerpApiCredential(url, key)
+    end
+    return nil, "unsupported_mcp_key"
+end
+
+local function mcpPresetFor(url, host)
+    local preset = knownMcpPreset(host)
+    local result = { url = url }
+    if preset then
+        result.name = preset.name
+        if preset.tools then result.tools = preset.tools end
+    end
+    return result
 end
 
 --- How key-like a candidate token is. A key never contains spaces, so the
@@ -202,10 +349,10 @@ local function suggestHandler(url, key)
     return "openai"
 end
 
---- Parse an API base URL and key out of selected text.
+--- Parse a provider or MCP URL and its optional separate key out of selected text.
 ---@param text string|nil selected text (URL and key, in any order/layout)
----@return table|nil parsed { base_url, api_key, host, suggested_handler }
----@return string|nil err_code "empty" | "no_url" | "no_key"
+---@return table|nil parsed { target, base_url, source_url, api_key, host, suggested_handler }
+---@return string|nil err_code "empty" | "no_url" | "no_key" | MCP credential error
 function M.parseSelection(text)
     if type(text) ~= "string" or koutil.trim(text) == "" then
         return nil, "empty"
@@ -217,10 +364,34 @@ function M.parseSelection(text)
     local url, url_idx = urlFromTokens(tokens)
     if not url then return nil, "no_url" end
     local key = pickKeyToken(tokens, url_idx, url)
+    local is_mcp, host = isMcpUrl(url, tokens, url_idx)
+    if is_mcp then
+        local has_embedded_key = host == "mcp.tavily.com"
+                and url:match("[?&]tavilyApiKey=([^&#]+)") ~= nil
+            or host == "mcp.exa.ai"
+                and url:match("[?&]exaApiKey=([^&#]+)") ~= nil
+            or host == "mcp.serpapi.com"
+                and serpApiPathCredential(url) == "embedded"
+        if key and has_embedded_key then
+            return nil, "mcp_key_conflict"
+        end
+        local final_url, credential_err = addMcpCredential(url, host, key)
+        if not final_url then return nil, credential_err end
+        return {
+            target = "mcp",
+            base_url = final_url,
+            source_url = url,
+            mcp_url = final_url,
+            api_key = key,
+            host = host or url:match("://([^/]+)") or url,
+        }
+    end
     if not key then return nil, "no_key" end
     url = url:gsub("/+$", "")
     return {
+        target = "provider",
         base_url = url,
+        source_url = url,
         api_key = key,
         host = url:match("://([^/]+)") or url:match("^([^/]+)") or url,
         suggested_handler = suggestHandler(url, key),
@@ -232,9 +403,29 @@ local function maskKey(key)
     return key:sub(1, 4) .. "..." .. key:sub(-4)
 end
 
---- Radio wizard over the parsed credentials: shows what was recognized
---- (URL in full, key masked) and lets the user pick the wire format before
---- the existing add-provider dialog opens with the fields pre-filled.
+local function maskMcpUrl(url, host)
+    if host then host = host:lower() end
+    local masked = SearchTools.maskUrl(url)
+    if host == "mcp.serpapi.com" then
+        local origin, path, suffix = masked:match("^(https?://[^/]+)(/[^?#]*)(.*)$")
+        if path then
+            path = path:gsub("^/([^/]+)/mcp/?$", function()
+                return "/********/mcp"
+            end)
+            return origin .. path .. suffix
+        end
+    elseif not knownMcpPreset(host) then
+        local origin, rest = masked:match("^(https?://[^/]+)(.*)$")
+        if origin and rest ~= "" then
+            local suffix = rest:match("[?#].*$") or ""
+            return origin .. "/***" .. suffix
+        end
+    end
+    return masked
+end
+
+--- Radio wizard over the parsed credentials: shows a masked summary and lets
+--- the user select an API format or MCP Server before its existing add dialog.
 ---@param assistant table plugin instance
 ---@param parsed table parseSelection result
 ---@return table dialog the wizard widget
@@ -242,6 +433,7 @@ function M.showWizard(assistant, parsed)
     local dialog
     local movable
     local frame
+    local selected_target = parsed.target or "provider"
     local selected_handler = parsed.suggested_handler
     local function closeDialog()
         UIManager:close(dialog)
@@ -258,11 +450,35 @@ function M.showWizard(assistant, parsed)
             text = _("OK"),
             is_enter_default = true,
             callback = function()
+                local target = selected_target
                 local handler = selected_handler
+                local mcp_url
+                if target == "mcp" then
+                    mcp_url = parsed.mcp_url
+                    if not mcp_url then
+                        local err
+                        mcp_url, err = addMcpCredential(
+                            parsed.source_url or parsed.base_url, parsed.host, parsed.api_key)
+                        if not mcp_url then
+                            UIManager:show(InfoMessage:new{
+                                icon = "notice-warning",
+                                text = (err == "unsupported_mcp_key"
+                                    or err == "mcp_key_conflict")
+                                    and MCP_KEY_ERROR or PARSE_ERROR,
+                            })
+                            return
+                        end
+                    end
+                end
                 closeDialog()
                 UIManager:nextTick(function()
-                    Registry.showProviderDialog(assistant, parsed.host, handler,
-                        parsed.base_url, nil, nil, parsed.api_key)
+                    if target == "mcp" then
+                        SearchRegistry.showWebSearchDialog(assistant, nil,
+                            mcpPresetFor(mcp_url, parsed.host))
+                    else
+                        Registry.showProviderDialog(assistant, parsed.host, handler,
+                            parsed.source_url or parsed.base_url, nil, nil, parsed.api_key)
+                    end
                 end)
             end,
         },
@@ -288,10 +504,17 @@ function M.showWizard(assistant, parsed)
     for _, option in ipairs(HANDLER_OPTIONS) do
         radio_buttons[#radio_buttons + 1] = {{
             text = option.text,
+            target = "provider",
             handler = option.handler,
-            checked = option.handler == parsed.suggested_handler,
+            checked = selected_target == "provider"
+                and option.handler == parsed.suggested_handler,
         }}
     end
+    radio_buttons[#radio_buttons + 1] = {{
+        text = _("MCP Server"),
+        target = "mcp",
+        checked = selected_target == "mcp",
+    }}
     local radio_table = RadioButtonTable:new{
         radio_buttons = radio_buttons,
         width = inner_width,
@@ -303,15 +526,28 @@ function M.showWizard(assistant, parsed)
         parent = dialog,
         show_parent = dialog,
         button_select_callback = function(btn)
-            selected_handler = btn.handler
+            selected_target = btn.target
+            if btn.target == "provider" then
+                selected_handler = btn.handler
+            end
         end,
     }
 
     -- Two zones: what was recognized above the rule, the format choice below.
-    local info_text = table.concat({
-        T(_("URL: %1"), parsed.base_url),
-        T(_("Key: %1 (%2 characters)"), maskKey(parsed.api_key), #parsed.api_key),
-    }, "\n")
+    local info_lines
+    if selected_target == "mcp" then
+        info_lines = { T(_("MCP URL: %1"), maskMcpUrl(parsed.base_url, parsed.host)) }
+        if parsed.api_key then
+            info_lines[#info_lines + 1] = T(_("Key: %1 (%2 characters)"),
+                maskKey(parsed.api_key), #parsed.api_key)
+        end
+    else
+        info_lines = {
+            T(_("URL: %1"), SearchTools.maskUrl(parsed.source_url or parsed.base_url)),
+            T(_("Key: %1 (%2 characters)"), maskKey(parsed.api_key), #parsed.api_key),
+        }
+    end
+    local info_text = table.concat(info_lines, "\n")
     local button_table = ButtonTable:new{
         width = inner_width,
         buttons = buttons,
@@ -364,7 +600,7 @@ function M.showWizard(assistant, parsed)
                 VerticalGroup:new{
                     align = "left",
                     TextBoxWidget:new{
-                        text = _("API Format"),
+                        text = _("Import as"),
                         face = Font:getFace("xx_smallinfofont"),
                         width = inner_width,
                     },
@@ -402,11 +638,12 @@ end
 ---@param text string|nil selected text
 ---@return boolean opened
 function M.showFromText(assistant, text)
-    local parsed = M.parseSelection(text)
+    local parsed, err = M.parseSelection(text)
     if not parsed then
         UIManager:show(InfoMessage:new{
             icon = "notice-warning",
-            text = PARSE_ERROR,
+            text = (err == "unsupported_mcp_key" or err == "mcp_key_conflict")
+                and MCP_KEY_ERROR or PARSE_ERROR,
         })
         return false
     end
@@ -415,7 +652,7 @@ function M.showFromText(assistant, text)
 end
 
 --- Small anchored menu behind the Ask dialog's top-left icon, mirroring
---- ResultViewer:onShowMenu: import a provider from the current selection,
+--- ResultViewer:onShowMenu: import a provider or MCP server from the selection,
 --- or jump to the existing Provider Settings window.
 ---@param assistant table plugin instance
 ---@param anchor_dialog table|nil Ask dialog the menu anchors to
