@@ -592,6 +592,33 @@ local tests = {
         assert.matches(result.text, "abcdefg")
         assert.notMatches(result.text, "hijk")
         assert.notMatches(result.text, "LATER_PAGE_BODY")
+        assert.matches(result.text, "Returned page 1 of 3")
+        assert.matches(result.text, "%[Page 1 of 3%]")
+        local page = BookTools.execute("read_page", { page = 1 }, context)
+        assert.matches(page.text, "abcdefghijklmnop")
+    end),
+
+    test("opening-text tool names covered pages and registers fully returned pages", function()
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 3 end,
+            getPageText = function(_, page)
+                if page == 1 then return "" end
+                return "Text on page " .. page
+            end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 3) })
+        local opening = BookTools.execute("read_book_opening", {}, context)
+
+        assert.matches(opening.text, "Returned pages 1%-3 of 3")
+        assert.matches(opening.text, "%[Page 2 of 3%]")
+        assert.matches(opening.text, "End of returned range: pages 1%-3 of 3")
+        local page = BookTools.execute("read_page", { page = 2 }, context)
+        assert.matches(page.text, "already returned earlier")
+        assert.notMatches(page.text, "Text on page 2")
+        local repeated = BookTools.execute("read_book_opening", {}, context)
+        assert.matches(repeated.text, "already returned earlier")
+        assert.notMatches(repeated.text, "Text on page 3")
     end),
 
     test("read_chapter without an id reads the chapter at the current position", function()

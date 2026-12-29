@@ -669,16 +669,66 @@ end
 local function readBookOpening(context, args)
     local max_chars = math.floor(tonumber(args.max_chars) or 3000)
     max_chars = math.max(1, math.min(MAX_OPENING_TEXT_BYTES, max_chars))
-    local ok, opening = pcall(DocUtils.getOpeningText, context.ui, max_chars)
-    if not ok then
-        return "The opening text could not be read: " .. tostring(opening)
+    local sections = {}
+    local text_included = 0
+    local covered_end = 0
+    local has_new_section = false
+    local truncated = false
+    local page = 1
+    while not context.page_count or page <= context.page_count do
+        local text = DocUtils.getPageText(context.ui, page)
+        if text == nil then break end
+        text = trim(text)
+        if text ~= "" then
+            local label = pageLabel(context, page)
+            if hasTextSeen(context, page) then
+                sections[#sections + 1] = "[" .. label .. "]\n"
+                    .. "Page text already returned earlier in this request; "
+                    .. "use the earlier text for this page and do not read it again."
+                covered_end = page
+            else
+                local remaining = max_chars - text_included
+                if remaining <= 0 then break end
+                local body = TextUtils.truncateToHeadUtf8Safe(text, remaining)
+                local is_truncated = #body < #text
+                sections[#sections + 1] = "[" .. label .. "]\n\n" .. body
+                    .. (is_truncated and "\n[Page text truncated.]" or "")
+                text_included = text_included + #body
+                has_new_section = true
+                if is_truncated then
+                    truncated = true
+                else
+                    markTextSeen(context, page)
+                end
+                covered_end = page
+                if is_truncated then break end
+            end
+        else
+            covered_end = page
+        end
+        page = page + 1
+        if text_included >= max_chars then break end
     end
-    opening = TextUtils.truncateToHeadUtf8Safe(opening or "", max_chars)
-    if trim(opening) == "" then
+    if #sections == 0 then
         return "No local opening text is available. The opening pages may have no text layer."
     end
-    return string.format("Opening excerpt from the local book (up to %d bytes):\n%s",
-        max_chars, opening)
+    local range = pageRangeText(context, 1, covered_end)
+    local header
+    if has_new_section then
+        header = string.format("Opening excerpt from the local book, Returned %s (up to %d bytes):",
+            range, max_chars)
+    else
+        header = string.format(
+            "Opening excerpt already returned earlier in this request: %s (not repeated below).", range)
+    end
+    local result = header .. "\n\n" .. table.concat(sections, "\n\n")
+    local complete = not truncated and context.page_count ~= nil
+        and covered_end >= context.page_count
+    if complete and has_new_section then
+        result = result .. string.format(
+            "\n\nEnd of returned range: %s. Do not re-read pages already returned above.", range)
+    end
+    return result
 end
 
 --- Collect raw hits for one exact term; returns hits or nil, error_text.
@@ -1198,7 +1248,7 @@ local TOOL_DEFINITIONS = {
     },
     {
         name = "read_book_opening",
-        description = "Read a bounded excerpt from the beginning of the current document. Returns local text only; scanned pages without a text layer may have no result.",
+        description = "Read a bounded excerpt from the beginning of the current document. The result names the pages returned and heads each page [Page N of M - chapter]; pages already returned in this request are not repeated. Returns local text only; scanned pages without a text layer may have no result.",
         properties = {
             max_chars = {
                 type = "integer",
