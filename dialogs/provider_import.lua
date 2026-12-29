@@ -340,7 +340,7 @@ function M.showWizard(assistant, parsed)
                 bordersize = 0,
                 TextBoxWidget:new{
                     text = info_text,
-                    face = Font:getFace("xx_smallinfofont"),
+                    face = Font:getFace("smallinfont"),
                     width = inner_width,
                 },
             },
