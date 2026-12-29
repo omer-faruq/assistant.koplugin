@@ -450,10 +450,56 @@ local tests = {
         assert.matches(outline.text, "chapter_id=1, page=1, title=Opening")
         assert.matches(outline.text, "chapter_id=2, page=4, title=Middle")
         assert.matches(chapter.text, "Chapter 1: Opening %(pages 1%-3%)%.")
-        assert.matches(chapter.text, "%[Page 1%]")
-        assert.matches(chapter.text, "%[Page 2%]")
+        assert.matches(chapter.text, "Returned pages 1%-2 of 10:")
+        assert.matches(chapter.text, "%[Page 1 of 10%]")
+        assert.matches(chapter.text, "%[Page 2 of 10%]")
         assert.matches(chapter.text, "start_page=3")
-        assert.notMatches(chapter.text, "%[Page 4%]")
+        assert.notMatches(chapter.text, "%[Page 4 of 10%]")
+    end),
+
+    test("read_chapter does not repeat pages already returned in the request", function()
+        local toc = {
+            toc = { { page = 1, title = "Opening", depth = 1 } },
+            fillToc = function() end,
+            getTocTitleByPage = function() return nil end,
+        }
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 8 end,
+            getPageText = function(_, page) return "Text on page " .. page end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 1, toc) })
+        BookTools.execute("read_chapter", { chapter_id = 1, pages = 2 }, context)
+        local repeated = BookTools.execute("read_chapter", { chapter_id = 1, pages = 2 }, context)
+
+        assert.matches(repeated.text, "already returned earlier")
+        assert.notMatches(repeated.text, "Text on page 1")
+        assert.notMatches(repeated.text, "Text on page 2")
+        local fresh = BookTools.execute("read_chapter",
+            { chapter_id = 1, start_page = 3, pages = 1 }, context)
+        assert.matches(fresh.text, "Text on page 3")
+    end),
+
+    test("read_chapter echoes requested ids and pages in errors", function()
+        local toc = {
+            toc = { { page = 1, title = "Opening", depth = 1 } },
+            fillToc = function() end,
+            getTocTitleByPage = function() return nil end,
+        }
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 8 end,
+            getPageText = function(_, page) return "Text on page " .. page end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 1, toc) })
+        local invalid = BookTools.execute("read_chapter", { chapter_id = 1.5 }, context)
+        local missing = BookTools.execute("read_chapter", { chapter_id = 99 }, context)
+        local outside = BookTools.execute("read_chapter",
+            { chapter_id = 1, start_page = 99 }, context)
+
+        assert.matches(invalid.text, "got 1%.5")
+        assert.matches(missing.text, "chapter_id=99 is not present")
+        assert.matches(outside.text, "start_page=99 is outside the requested chapter %(pages 1%-8%)")
     end),
 
     test("outline depth=1 lists only top-level sections with page ranges", function()

@@ -1028,7 +1028,10 @@ local function readChapter(context, args)
     if args.chapter_id ~= nil then
         chapter_id = tonumber(args.chapter_id)
         if not chapter_id or chapter_id % 1 ~= 0 then
-            return "chapter_id must be an integer from get_book_outline."
+            local shown = (type(args.chapter_id) == "number" or type(args.chapter_id) == "string")
+                and tostring(args.chapter_id) or "?"
+            return string.format(
+                "chapter_id must be an integer from get_book_outline; got %s.", shown)
         end
         range = DocUtils.getChapterRangeByIndex(context.ui, chapter_id)
     else
@@ -1039,13 +1042,15 @@ local function readChapter(context, args)
         if args.chapter_id == nil then
             return "The current chapter cannot be resolved from this book's outline."
         end
-        return "The requested chapter_id is not present in this document's outline."
+        return string.format(
+            "The requested chapter_id=%d is not present in this document's outline.", chapter_id)
     end
 
     local start_page = tonumber(args.start_page) or range.start_page
     start_page = math.floor(start_page)
     if start_page < range.start_page or start_page > range.end_page then
-        return "start_page must be inside the requested chapter."
+        return string.format("start_page=%d is outside the requested chapter (pages %d-%d).",
+            start_page, range.start_page, range.end_page)
     end
     local page_limit = math.floor(tonumber(args.pages) or MAX_CHAPTER_PAGES)
     page_limit = math.max(1, math.min(MAX_CHAPTER_PAGES, page_limit))
@@ -1056,34 +1061,66 @@ local function readChapter(context, args)
     }
     local bytes = #lines[1]
     local next_page = start_page
+    local section_count = 0
+    local has_new_section = false
     for page = start_page, end_page do
+        local label = pageLabel(context, page)
         local text, err = DocUtils.getPageText(context.ui, page)
+        local already_seen = false
         if text == nil then
-            table.insert(lines, string.format("Page %d could not be read: %s", page, tostring(err)))
+            table.insert(lines, string.format("[%s] could not be read: %s", label, tostring(err)))
         elseif trim(text) == "" then
             table.insert(lines, string.format(
-                "Page %d has no local text layer. Use read_page(page=%d) to inspect a scanned PDF page image if applicable.",
-                page, page))
+                "[%s] has no local text layer. Use read_page(page=%d) to inspect a scanned PDF page image if applicable.",
+                label, page))
         else
             text = trim(text)
-            local truncated = #text > MAX_PAGE_TEXT_BYTES
-            local section = string.format("\n[Page %d]\n%s", page,
-                TextUtils.truncateToHeadUtf8Safe(text, MAX_PAGE_TEXT_BYTES)
-                    .. (truncated and "\n[Page text truncated.]" or ""))
+            local section
+            if hasTextSeen(context, page) then
+                already_seen = true
+                section = string.format("[%s]\nPage text already returned earlier in this request; "
+                    .. "use the earlier text for this page and do not read it again.", label)
+            else
+                local truncated = #text > MAX_PAGE_TEXT_BYTES
+                section = string.format("[%s]\n\n%s", label,
+                    TextUtils.truncateToHeadUtf8Safe(text, MAX_PAGE_TEXT_BYTES)
+                        .. (truncated and "\n[Page text truncated.]" or ""))
+            end
             if bytes + #section > MAX_CHAPTER_TEXT_BYTES then
                 break
             end
             table.insert(lines, section)
             bytes = bytes + #section
-            markTextSeen(context, page)
+            if not already_seen then
+                markTextSeen(context, page)
+            end
+        end
+        section_count = section_count + 1
+        if not already_seen then
+            has_new_section = true
         end
         next_page = page + 1
+    end
+    if section_count > 0 then
+        local range_text = pageRangeText(context, start_page, next_page - 1)
+        local header
+        if has_new_section then
+            header = string.format("Returned %s:", range_text)
+        else
+            header = string.format(
+                "Already returned earlier in this request: %s (not repeated below).", range_text)
+        end
+        table.insert(lines, 2, header)
     end
     if next_page <= range.end_page then
         table.insert(lines, string.format("Continue with read_chapter(chapter_id=%d, start_page=%d).",
             chapter_id, next_page))
+    elseif section_count > 0 and has_new_section then
+        table.insert(lines, string.format(
+            "End of returned range: %s. Do not re-read pages already returned above.",
+            pageRangeText(context, start_page, next_page - 1)))
     end
-    return table.concat(lines, "\n")
+    return table.concat(lines, "\n\n")
 end
 
 local TOOL_DEFINITIONS = {
@@ -1151,7 +1188,7 @@ local TOOL_DEFINITIONS = {
     },
     {
         name = "read_chapter",
-        description = "Read a bounded page chunk from the current chapter, or from one outline chapter. Omit chapter_id to read the chapter at the current reading position. Continue with the returned start_page; use read_page for a scanned PDF page that has no text layer.",
+        description = "Read a bounded page chunk from the current chapter, or from one outline chapter. Omit chapter_id to read the chapter at the current reading position. The result names the chunk returned; pages whose text was already returned in this request are not repeated. Continue with the returned start_page; use read_page for a scanned PDF page that has no text layer.",
         properties = {
             chapter_id = { type = "integer", minimum = 1, description = "Optional one-based chapter_id from get_book_outline. Omit it to read the chapter at the current reading position." },
             start_page = { type = "integer", minimum = 1, description = "Optional page within the chapter to continue from." },
