@@ -532,6 +532,29 @@ local tests = {
 
     end),
 
+    test("outline and chapter-info errors echo requested values", function()
+        local toc = {
+            toc = { { page = 1, title = "Opening", depth = 1 } },
+            fillToc = function() end,
+            getTocTitleByPage = function() return nil end,
+        }
+        local doc = {
+            info = { has_pages = true },
+            getPageCount = function() return 8 end,
+            getPageText = function() return "text" end,
+        }
+        local context = BookTools.capture({ ui = makePagedUI(doc, 1, toc) })
+        local outline = BookTools.execute("get_book_outline", {}, context)
+        local bad_depth = BookTools.execute("get_book_outline", { depth = 1.5 }, context)
+        local bad_id = BookTools.execute("get_chapter_info", { chapter_id = 1.5 }, context)
+        local missing = BookTools.execute("get_chapter_info", { chapter_id = 99 }, context)
+
+        assert.matches(outline.text, "End of returned outline entries: entries 1%-1 of 1 shown")
+        assert.matches(bad_depth.text, "got 1%.5")
+        assert.matches(bad_id.text, "got 1%.5")
+        assert.matches(missing.text, "chapter_id=99 is not present")
+    end),
+
     test("position and chapter info report the containing top-level section", function()
         local toc = {
             toc = {

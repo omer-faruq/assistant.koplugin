@@ -524,7 +524,9 @@ local function getOutline(context, args)
     if args.depth ~= nil then
         depth_filter = tonumber(args.depth)
         if not depth_filter or depth_filter % 1 ~= 0 or depth_filter < 1 then
-            return "depth must be a positive integer."
+            local shown = (type(args.depth) == "number" or type(args.depth) == "string")
+                and tostring(args.depth) or "?"
+            return string.format("depth must be a positive integer; got %s.", shown)
         end
         depth_filter = math.floor(depth_filter)
     end
@@ -584,6 +586,9 @@ local function getOutline(context, args)
         else
             table.insert(lines, string.format("More entries are available; call get_book_outline(offset=%d).", last))
         end
+    elseif offset < #indices then
+        table.insert(lines, string.format(
+            "End of returned outline entries: entries %d-%d of %d shown.", offset + 1, last, #indices))
     end
     return table.concat(lines, "\n")
 end
@@ -622,19 +627,25 @@ end
 
 local function getChapterInfo(context, args)
     local range
+    local chapter_id
     if args.chapter_id ~= nil then
-        local chapter_id = tonumber(args.chapter_id)
+        chapter_id = tonumber(args.chapter_id)
         if not chapter_id or chapter_id % 1 ~= 0 or chapter_id < 1 then
-            return "chapter_id must be a positive integer from get_book_outline."
+            local shown = (type(args.chapter_id) == "number" or type(args.chapter_id) == "string")
+                and tostring(args.chapter_id) or "?"
+            return string.format(
+                "chapter_id must be a positive integer from get_book_outline; got %s.", shown)
         end
         range = DocUtils.getChapterRangeByIndex(context.ui, chapter_id)
     else
         range = DocUtils.getCurrentChapterRange(context.ui, context.page)
     end
     if not range then
-        return args.chapter_id == nil
-            and "The current chapter cannot be resolved from this book's outline."
-            or "The requested chapter_id is not present in this document's outline."
+        if args.chapter_id == nil then
+            return "The current chapter cannot be resolved from this book's outline."
+        end
+        return string.format(
+            "The requested chapter_id=%d is not present in this document's outline.", chapter_id)
     end
 
     local text = string.format(
