@@ -129,6 +129,22 @@ local tests = {
         assert.equal(nil, handler:buildHeaders()["X-OpenRouter-Title"], "other hosts get no title")
     end),
 
+    test("buildHeaders: MartLLM gets the app title header", function()
+        local handler = makeHandler()
+        handler.base_url = "https://api.martllm.com/v1"
+        local headers = handler:buildHeaders()
+        assert.equal("assistant.koplugin", headers["X-Title"])
+        assert.equal("https://github.com/omer-faruq/assistant.koplugin", headers["HTTP-Referer"])
+        assert.equal(require("utils/net").USER_AGENT, headers["User-Agent"])
+        assert.equal(nil, headers["X-OpenRouter-Title"], "MartLLM gets no OpenRouter title")
+        assert.equal(nil, headers["x-opencode-session"], "MartLLM gets no session id")
+
+        handler.base_url = "https://api.martllm.com.evil.example/v1"
+        assert.equal(nil, handler:buildHeaders()["X-Title"], "lookalike host gets no title")
+        handler.base_url = "https://openrouter.ai/api/v1"
+        assert.equal(nil, handler:buildHeaders()["X-Title"], "other hosts get no X-Title")
+    end),
+
     test("buildHeaders: non-string entries are ignored", function()
         local handler = makeHandler({ ["x-ok"] = "1", ["x-num"] = 5, [1] = "positional" })
         local headers = handler:buildHeaders()

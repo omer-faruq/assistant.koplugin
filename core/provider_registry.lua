@@ -320,6 +320,7 @@ local PRESET_PROVIDERS = {
       } },
     { name = "OpenCode Go", handler = "openai", base_url = "https://opencode.ai/inference/go/openai/v1" },
     { name = "OpenCode Go - Responses", handler = "responses", base_url = "https://opencode.ai/inference/go/openai/v1" },
+    { name = "MartLLM", handler = "openai", base_url = "https://api.martllm.com/v1" },
 }
 Registry.PRESET_PROVIDERS = PRESET_PROVIDERS
 

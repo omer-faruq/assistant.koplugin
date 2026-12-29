@@ -115,6 +115,16 @@ local tests = {
         end
     end),
 
+    test("MartLLM preset speaks Chat Completions at its v1 base URL", function()
+        local preset
+        for i, p in ipairs(Registry.PRESET_PROVIDERS) do
+            if p.name == "MartLLM" then preset = p end
+        end
+        assert.notNil(preset, "MartLLM preset missing from PRESET_PROVIDERS")
+        assert.equal("openai", preset.handler)
+        assert.equal("https://api.martllm.com/v1", preset.base_url)
+    end),
+
     -- =========================================================================
     -- getAddProviderMenuItem
     -- =========================================================================

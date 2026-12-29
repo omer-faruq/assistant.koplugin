@@ -492,6 +492,13 @@ local PLATFORM_HEADER_RULES = {
         },
         matches = function(lower) return lower:find("/openrouter.ai/", 1, true) ~= nil end,
     },
+    {
+        headers = {
+            ["X-Title"] = NetUtils.USER_AGENT:match("^[^/]+"),
+            ["HTTP-Referer"] = "https://github.com/omer-faruq/assistant.koplugin",
+        },
+        matches = function(lower) return lower:find("//api.martllm.com/", 1, true) ~= nil end,
+    },
 }
 
 --- Add User-Agent + platform-rule headers when base_url matches a rule.
