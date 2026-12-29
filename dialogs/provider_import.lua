@@ -47,8 +47,8 @@ local HANDLER_OPTIONS = {
 local PARSE_ERROR = table.concat({
     _("Could not recognize the selected text."),
     "",
-    "",
     _("Example text to select:"),
+    "",
     "URL: https://api.example.com/v1",
     "API Key: sk-abc123456789",
 }, "\n")
