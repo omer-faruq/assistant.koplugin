@@ -110,6 +110,14 @@ local function storedRecord(record, existing)
         display_name = record.display_name,
         url = record.url,
     }
+    if record.kind ~= nil then
+        out.kind = record.kind
+        out.api_key = record.api_key
+        if record.base_url ~= nil then
+            out.base_url = record.base_url
+        end
+        return out
+    end
     local headers = record.headers
     if headers == nil and type(existing) == "table" then
         headers = existing.headers
@@ -182,14 +190,16 @@ function SearchRegistry.load(settings)
     local max_id = 0
     if type(decoded.tools) == "table" then
         for id, record in pairs(decoded.tools) do
-            if type(id) == "string" and id:match("^mcp:%d+$") and type(record) == "table" then
+            if type(id) == "string"
+                and (id:match("^mcp:%d+$") or SearchTools.isNativeId(id))
+                and type(record) == "table" then
                 local valid = validatedCopy(record)
                 if valid then
                     tools[id] = valid
                     local n = id:match("^mcp:(%d+)$")
                     if n then max_id = math.max(max_id, tonumber(n)) end
                 else
-                    logger.warn("SearchRegistry: dropping invalid stored MCP server ",
+                    logger.warn("SearchRegistry: dropping invalid stored search server ",
                         id, SearchTools.maskUrl(tostring(record.url or "")))
                 end
             end
@@ -227,11 +237,71 @@ end
 -- Validate
 ----------------------------------------------------------------------
 
+--- Validate a built-in provider record (DeepSeek Search): a known provider
+--- kind plus an API key; the base URL is optional and defaults to the
+--- provider's public endpoint.
+---@param record table { kind = string, api_key = string, base_url = string|nil, display_name = string|nil }
+---@return boolean ok
+---@return string|nil err
+local function validateNativeRecord(record)
+    local provider = SearchTools.NATIVE_PROVIDERS[record.kind]
+    if type(provider) ~= "table" then
+        return false, T(_("Unknown search provider: %1"), tostring(record.kind))
+    end
+
+    local ok, err = DocUtils.validate_credential_field(record, "api_key", {
+        required = _("API key is required."),
+        whitespace = _("API key must not contain spaces."),
+    })
+    if not ok then
+        return false, err
+    end
+
+    if record.base_url ~= nil then
+        if type(record.base_url) ~= "string" then
+            return false, _("Base URL must be a string.")
+        end
+        record.base_url = koutil.trim(record.base_url)
+        if record.base_url == "" then
+            record.base_url = nil
+        else
+            local scheme = record.base_url:match("^([^:]+)://")
+            if scheme then
+                record.base_url = scheme:lower() .. record.base_url:sub(#scheme + 1)
+            end
+            local okb, errb = DocUtils.validate_credential_field(record, "base_url", {
+                scheme = _("Base URL must start with http:// or https://"),
+                whitespace = _("Base URL must not contain spaces."),
+            })
+            if not okb then
+                return false, errb
+            end
+            local host = SearchTools.getHost(record.base_url)
+            if not host then
+                return false, _("Base URL must include a host.")
+            end
+            local hostport = record.base_url:match("^[^:]+://([^/?#]*)") or ""
+            if hostport:find("@", 1, true) then
+                return false, _("Base URL must not contain credentials; the API key goes in its own field.")
+            end
+            if record.base_url:lower():match("^http://") and not isLocalHost(host) then
+                return false, _("Base URL must use https:// (http:// is only allowed for local or private addresses).")
+            end
+        end
+    end
+
+    if not record.display_name then
+        record.display_name = provider.display_name
+    end
+    return true
+end
+
 --- Validate and normalize a server record before saving.
 --- Trims display_name and url; requires an http(s) URL; derives display_name
 --- from the URL host when blank; plain http is only accepted for local or
---- private addresses.
----@param record table { url = string, display_name = string|nil, headers = table|nil, tools = table|nil }
+--- private addresses. Records carrying a `kind` are built-in provider records
+--- (no URL; see validateNativeRecord).
+---@param record table { url = string, display_name = string|nil, headers = table|nil, tools = table|nil, kind = string|nil }
 ---@return boolean ok
 ---@return string|nil err
 function SearchRegistry.validate(record)
@@ -245,6 +315,10 @@ function SearchRegistry.validate(record)
     if type(record.display_name) == "string" then
         record.display_name = koutil.trim(record.display_name)
         if record.display_name == "" then record.display_name = nil end
+    end
+
+    if record.kind ~= nil then
+        return validateNativeRecord(record)
     end
 
     -- Normalize an uppercase scheme so the shared credential check and the
@@ -347,14 +421,16 @@ function SearchRegistry.merge(file_config, ui_data)
 
     if type(ui_data) == "table" and type(ui_data.tools) == "table" then
         for id, record in pairs(ui_data.tools) do
-            if type(id) == "string" and id:match("^mcp:%d+$") and type(record) == "table" then
+            if type(id) == "string"
+                and (id:match("^mcp:%d+$") or SearchTools.isNativeId(id))
+                and type(record) == "table" then
                 local copy = validatedCopy(record)
                 if copy then
                     copy.display_name = SearchTools.displayNameFor(copy, id)
                     copy.source = "ui"
                     merged[id] = copy
                 else
-                    logger.warn("SearchRegistry: skipping invalid UI MCP server ",
+                    logger.warn("SearchRegistry: skipping invalid UI search server ",
                         id, SearchTools.maskUrl(tostring(record.url or "")))
                 end
             end
@@ -368,13 +444,15 @@ end
 -- Mutations
 ----------------------------------------------------------------------
 
---- Add or update a UI MCP server record.
+--- Add or update a UI search server record (an MCP server, or a built-in
+--- provider record carrying a `kind`).
 --- When id is nil a new "mcp:<n>" id is allocated; otherwise the existing
 --- UI record with that id is replaced (after validating the candidate, so a
---- rejected update leaves the stored record untouched).
+--- rejected update leaves the stored record untouched). Built-in provider
+--- ids ("native:<name>") may be created on first install.
 ---@param data table The full UI data structure (from load())
 ---@param id string|nil Existing UI server id, or nil to add
----@param record table { url, display_name?, headers?, tools? }
+---@param record table { url?, display_name?, headers?, tools?, kind?, api_key?, base_url? }
 ---@return string|nil id The saved server id, or nil on failure
 ---@return string|nil err
 function SearchRegistry.upsert(data, id, record)
@@ -382,11 +460,15 @@ function SearchRegistry.upsert(data, id, record)
         data = { tools = {}, _next_id = 1 }
     end
     data.tools = type(data.tools) == "table" and data.tools or {}
+    local native = type(id) == "string" and SearchTools.isNativeId(id)
     if id ~= nil then
-        if type(id) ~= "string" or not id:match("^mcp:%d+$") then
+        if native then
+            if type(record) ~= "table" or record.kind ~= SearchTools.nativeName(id) then
+                return nil, T(_("Unknown search provider: %1"), tostring(id))
+            end
+        elseif type(id) ~= "string" or not id:match("^mcp:%d+$") then
             return nil, T(_("Unknown MCP server: %1"), tostring(id))
-        end
-        if not data.tools[id] then
+        elseif not data.tools[id] then
             return nil, _("MCP server not found.")
         end
     end
@@ -396,6 +478,9 @@ function SearchRegistry.upsert(data, id, record)
         display_name = type(record) == "table" and record.display_name or nil,
         headers = type(record) == "table" and record.headers or nil,
         tools = type(record) == "table" and record.tools or nil,
+        kind = type(record) == "table" and record.kind or nil,
+        api_key = type(record) == "table" and record.api_key or nil,
+        base_url = type(record) == "table" and record.base_url or nil,
     }
     local ok, err = SearchRegistry.validate(candidate)
     if not ok then
@@ -497,6 +582,44 @@ function SearchRegistry.installSearchTool(assistant, id, url, display_name, tool
         url = url,
         display_name = display_name,
         tools = tools,
+    })
+    if not saved_id then
+        return false, err
+    end
+
+    SearchRegistry.save(assistant.settings, assistant._ui_search_data)
+    assistant.config:setSearchTool(saved_id,
+        toConfigRecord(assistant._ui_search_data.tools[saved_id], saved_id, "ui"))
+    if type(assistant._mcp_sessions) == "table" then
+        assistant._mcp_sessions[saved_id] = nil
+    end
+    if assistant.settings and assistant.settings.delSetting then
+        assistant.settings:delSetting(SearchTools.toolCacheKey(saved_id))
+    end
+
+    return true, nil, saved_id
+end
+
+--- Install (or update) a built-in search provider record (DeepSeek Search)
+--- under its fixed "native:<name>" id and refresh the merged configuration.
+---@param assistant table The Assistant instance
+---@param provider_name string Provider name from SearchTools.NATIVE_PROVIDERS
+---@param api_key string Provider API key
+---@param base_url string|nil Optional endpoint override
+---@param display_name string|nil Optional display name
+---@return boolean ok
+---@return string|nil err
+---@return string|nil id
+function SearchRegistry.installNativeSearchTool(assistant, provider_name, api_key, base_url, display_name)
+    if not assistant._ui_search_data then
+        return false, _("Search tool data not initialized.")
+    end
+    local id = SearchTools.nativeId(provider_name)
+    local saved_id, err = SearchRegistry.upsert(assistant._ui_search_data, id, {
+        kind = provider_name,
+        api_key = api_key,
+        base_url = base_url,
+        display_name = display_name,
     })
     if not saved_id then
         return false, err
@@ -698,6 +821,23 @@ local function findServerByUrl(assistant, url)
     return nil
 end
 
+-- The configured built-in provider entry ("native:<name>") as a server
+-- record shaped like a listServers() entry, or nil when not installed.
+local function findNativeServer(assistant, name)
+    local id = SearchTools.nativeId(name)
+    local record = assistant.config:getProvider(id)
+    if type(record) ~= "table" then
+        return nil
+    end
+    return {
+        id = id,
+        record = record,
+        source = record.source,
+        display_name = SearchTools.displayNameFor(record, id),
+        deletable = SearchRegistry.is_deletable(record),
+    }
+end
+
 local function rememberMenu(assistant, menu)
     if type(menu) == "table" and menu.updateItems then
         assistant._menu_instance = menu
@@ -765,7 +905,13 @@ local function serverEditDeleteDialog(assistant, server, menu)
                 text = _("Edit"),
                 callback = function()
                     UIManager:close(dialog)
-                    SearchRegistry.showWebSearchDialog(assistant, server.id)
+                    local record = assistant._ui_search_data
+                        and assistant._ui_search_data.tools[server.id] or nil
+                    if type(record) == "table" and record.kind then
+                        SearchRegistry.showNativeSearchDialog(assistant, record.kind, server.id)
+                    else
+                        SearchRegistry.showWebSearchDialog(assistant, server.id)
+                    end
                 end,
             },
             {
@@ -900,6 +1046,48 @@ function SearchRegistry.getMcpServerMenuItems(assistant)
         })
     end
 
+    -- Built-in provider rows (DeepSeek Search): an unconfigured row opens
+    -- the API-key dialog, a configured row toggles the selection, and a
+    -- long-press edits or deletes it like any other server row.
+    for i = 1, #SearchTools.NATIVE_PROVIDER_ORDER do
+        local name = SearchTools.NATIVE_PROVIDER_ORDER[i]
+        local provider = SearchTools.NATIVE_PROVIDERS[name]
+        local id = SearchTools.nativeId(name)
+        table.insert(items, {
+            text_func = function()
+                return provider.display_name
+            end,
+            radio = true,
+            checked_func = function()
+                return assistant.settings:readSetting("use_websearch", "none") == id
+            end,
+            keep_menu_open = true,
+            callback = function(touchmenu_instance)
+                rememberMenu(assistant, touchmenu_instance)
+                local cur = assistant.settings:readSetting("use_websearch", "none")
+                local server = findNativeServer(assistant, name)
+                if server then
+                    selectWebSearchMode(assistant,
+                        cur == id and SearchTools.NONE or id)
+                    return
+                end
+                SearchRegistry.showNativeSearchDialog(assistant, name, nil)
+            end,
+            hold_callback = function(touchmenu_instance)
+                rememberMenu(assistant, touchmenu_instance)
+                local server = findNativeServer(assistant, name)
+                if server and server.deletable then
+                    serverEditDeleteDialog(assistant, server, touchmenu_instance)
+                else
+                    UIManager:show(InfoMessage:new{
+                        face = Font:getFace("smallinfofont"),
+                        text = T(_("Uses your %1 API key."), provider.display_name),
+                    })
+                end
+            end,
+        })
+    end
+
     for _, server in ipairs(SearchRegistry.listServers(assistant)) do
         if not keyless_urls[normalizeServerUrl(server.record.url)] then
             table.insert(items, makeServerRow(server))
@@ -951,7 +1139,7 @@ function SearchRegistry.getMcpServerMenuItem(assistant)
         text_func = function()
             local key = assistant.settings:readSetting("use_websearch", "none")
             local label = _("None")
-            if SearchTools.isMcpId(key) then
+            if SearchTools.isMcpId(key) or SearchTools.isNativeId(key) then
                 local record = assistant.config:getProvider(key)
                 if type(record) == "table" then
                     label = SearchTools.displayNameFor(record, key)
@@ -1062,6 +1250,73 @@ function SearchRegistry.showWebSearchDialog(assistant, server_id, preset)
               hint = _("Optional; defaults to the URL host"), text = default_name },
             { description = _("MCP URL"),
               hint = "https://.../mcp", text = default_url },
+        },
+        buttons = buttons,
+    }
+    UIManager:show(dialog)
+end
+
+--- Show the API-key dialog for a built-in search provider (DeepSeek Search).
+--- @param assistant table The Assistant instance
+--- @param provider_name string Provider name from SearchTools.NATIVE_PROVIDERS
+--- @param server_id string|nil Existing UI record id (edit), or nil to add
+function SearchRegistry.showNativeSearchDialog(assistant, provider_name, server_id)
+    local provider = SearchTools.NATIVE_PROVIDERS[provider_name]
+    if type(provider) ~= "table" then return end
+    local existing = server_id and assistant._ui_search_data
+        and assistant._ui_search_data.tools[server_id] or nil
+    local default_key = type(existing) == "table" and existing.api_key or ""
+    local title
+    if existing then
+        title = T(_("Edit %1"), provider.display_name)
+    else
+        title = T(_("Add %1"), provider.display_name)
+    end
+
+    local dialog
+    local buttons = {{
+        {
+            text = _("Cancel"),
+            callback = function() UIManager:close(dialog) end,
+        },
+        {
+            text = _("OK"),
+            is_enter_default = true,
+            callback = function()
+                local fields = DocUtils.trimDialogFields(dialog)
+                local ok, err, id = SearchRegistry.installNativeSearchTool(
+                    assistant, provider_name, fields[1], nil,
+                    existing and existing.display_name or nil)
+                if not ok then
+                    UIManager:show(InfoMessage:new{
+                        icon = "notice-warning",
+                        text = err or _("Failed to save search tool."),
+                    })
+                    return
+                end
+                UIManager:close(dialog)
+                if not existing then
+                    selectWebSearchMode(assistant, id)
+                end
+                refreshMcpMenu(assistant)
+                -- Refresh settings if open
+                if assistant._provider_dialog then
+                    UIManager:close(assistant._provider_dialog)
+                    assistant._provider_dialog = nil
+                    UIManager:scheduleIn(0.15, function()
+                        require("dialogs/settings_menu").showProviderDialog(assistant)
+                    end)
+                end
+            end,
+        },
+    }}
+
+    local MultiInputDialog = require("ui/widget/multiinputdialog")
+    dialog = MultiInputDialog:new{
+        title = title,
+        fields = {
+            { description = _("API Key"),
+              hint = "sk-...", text = default_key },
         },
         buttons = buttons,
     }
