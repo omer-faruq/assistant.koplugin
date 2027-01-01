@@ -13,6 +13,7 @@ local T = require("ffi/util").template
 local strbuf = require("string.buffer")
 local json = require("rapidjson")
 local McpClient = require("core/mcp_client")
+local DeepSeekSearch = require("core/deepseek_search")
 local ASUtils = require("utils/base")
 local NetUtils = require("utils/net")
 local TextUtils = require("utils/text")
@@ -132,13 +133,25 @@ end
 
 local ToolExecutor = {}
 
---- Map the selected web-search mode to its MCP server record.
---- Returns nil for "none"/"builtin" or when the server record is missing.
+--- Map the selected web-search mode to its server record: an MCP server
+--- record, or a built-in provider record (DeepSeek Search).
+--- Returns nil for "none"/"builtin" or when the record is missing.
 --- @param assistant table|nil Assistant instance
 --- @param ws_mode string|nil "use_websearch" value
 --- @return table|nil server
 function ToolExecutor.getSearchConfig(assistant, ws_mode)
-    if not assistant or not assistant.config or not SearchTools.isMcpId(ws_mode) then
+    if not assistant or not assistant.config then
+        return nil
+    end
+    if SearchTools.isNativeId(ws_mode) then
+        local record = assistant.config:getProvider(ws_mode)
+        if type(record) == "table" and type(record.api_key) == "string"
+            and record.api_key ~= "" then
+            return record
+        end
+        return nil
+    end
+    if not SearchTools.isMcpId(ws_mode) then
         return nil
     end
     local record = assistant.config:getProvider(ws_mode)
@@ -148,16 +161,17 @@ function ToolExecutor.getSearchConfig(assistant, ws_mode)
     return record
 end
 
---- Check whether a "use_websearch" value names an external MCP server.
+--- Check whether a "use_websearch" value names an external search backend
+--- (an MCP server or a built-in provider).
 --- @param key any
 --- @return boolean
 function ToolExecutor.IsMcpSearch(key)
-    return SearchTools.isMcpId(key)
+    return SearchTools.isMcpId(key) or SearchTools.isNativeId(key)
 end
 
 --- Human-readable label for a "use_websearch" mode value.
 --- @param key string|nil The mode value
---- @param assistant table|nil Assistant instance (resolves MCP display names)
+--- @param assistant table|nil Assistant instance (resolves search server names)
 --- @return string
 function ToolExecutor.ToolToText(key, assistant)
     if key == nil or key == SearchTools.NONE then
@@ -166,8 +180,19 @@ function ToolExecutor.ToolToText(key, assistant)
     if key == SearchTools.BUILTIN then
         return _("Model Built-In")
     end
-    if SearchTools.isMcpId(key) then
+    if SearchTools.isMcpId(key) or SearchTools.isNativeId(key) then
         local record = assistant and assistant.config and assistant.config:getProvider(key)
+        if SearchTools.isNativeId(key) then
+            if type(record) == "table" and type(record.display_name) == "string"
+                and record.display_name ~= "" then
+                return record.display_name
+            end
+            local provider = SearchTools.NATIVE_PROVIDERS[SearchTools.nativeName(key)]
+            if provider then
+                return provider.display_name
+            end
+            return _("None")
+        end
         if type(record) == "table" and type(record.url) == "string" and record.url ~= "" then
             return SearchTools.displayNameFor(record, key)
         end
@@ -1326,19 +1351,23 @@ local function persistCachedTools(session)
 end
 
 local function serverCacheKey(record)
+    if record.kind then
+        return "native:" .. tostring(record.kind) .. "\0" .. tostring(record.base_url or "")
+    end
     local ok_h, h = pcall(json.encode, type(record.headers) == "table" and record.headers or {})
     local ok_t, t = pcall(json.encode, type(record.tools) == "table" and record.tools or {})
     return tostring(record.url) .. "\0" .. (ok_h and h or "") .. "\0" .. (ok_t and t or "")
 end
 
---- Get (or create) the cached MCP session for a server id.
+--- Get (or create) the cached search session for a server id.
 --- The session carries the client (session id, server info) and the selected
---- tools; it is invalidated when the server record changes.
+--- tools; it is invalidated when the server record changes. Built-in
+--- providers use the same session shape with a DeepSeekSearch client.
 --- @param assistant table|nil Assistant instance
---- @param server_id string MCP server id
+--- @param server_id string Search server id ("mcp:<n>" or "native:<name>")
 --- @return table|nil session
 function ToolExecutor.getMcpSession(assistant, server_id)
-    if not assistant or not SearchTools.isMcpId(server_id) then return nil end
+    if not assistant or not ToolExecutor.IsMcpSearch(server_id) then return nil end
     local record = ToolExecutor.getSearchConfig(assistant, server_id)
     local cache = assistant._mcp_sessions
     if not record then
@@ -1350,6 +1379,18 @@ function ToolExecutor.getMcpSession(assistant, server_id)
         and cache[server_id].key == key then
         return cache[server_id].session
     end
+    local client
+    if record.kind then
+        client = DeepSeekSearch:new{
+            api_key = record.api_key,
+            base_url = record.base_url,
+        }
+    else
+        client = McpClient:new{
+            url = record.url,
+            headers = record.headers,
+        }
+    end
     local session = {
         id = server_id,
         server = record,
@@ -1357,10 +1398,7 @@ function ToolExecutor.getMcpSession(assistant, server_id)
         cache_key = key,
         from_cache = false,
         label = SearchTools.displayNameFor(record, server_id),
-        client = McpClient:new{
-            url = record.url,
-            headers = record.headers,
-        },
+        client = client,
     }
     local cached = loadCachedTools(assistant, server_id, key)
     if cached then

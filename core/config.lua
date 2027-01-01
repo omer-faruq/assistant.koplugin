@@ -328,9 +328,10 @@ function Config:buildEffectiveConfig(rawConfig)
         end
     end
 
-    -- Reconcile a stale web-search selection: if the selected MCP server no
-    -- longer exists in the merged config (e.g. its configuration.lua entry
-    -- was removed), fall back to "none" instead of reporting search enabled.
+    -- Reconcile a stale web-search selection: if the selected MCP server or
+    -- built-in provider no longer exists in the merged config (e.g. its
+    -- configuration.lua entry was removed or the provider record was
+    -- deleted), fall back to "none" instead of reporting search enabled.
     local settings = assistant and assistant.settings
     if settings and settings.readSetting then
         local ws = settings:readSetting("use_websearch", "none")
@@ -338,6 +339,15 @@ function Config:buildEffectiveConfig(rawConfig)
             local record = effective.provider_settings[ws]
             if type(record) ~= "table" or type(record.url) ~= "string" or record.url == "" then
                 require("logger").warn("Config: selected MCP server no longer exists, "
+                    .. "resetting use_websearch to none: ", ws)
+                settings:saveSetting("use_websearch", "none")
+                assistant.updated = true
+            end
+        elseif type(ws) == "string" and ws:match("^native:") then
+            local record = effective.provider_settings[ws]
+            if type(record) ~= "table" or type(record.api_key) ~= "string"
+                or record.api_key == "" then
+                require("logger").warn("Config: selected search provider is not configured, "
                     .. "resetting use_websearch to none: ", ws)
                 settings:saveSetting("use_websearch", "none")
                 assistant.updated = true
